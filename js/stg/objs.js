@@ -206,7 +206,8 @@ const orbGeo = () => merge([P(ico(0.42, 1), '#ffe06a', { shade: 0.9 }), P(ico(0.
 const gemGeo = () => merge([P(cone(0.42, 0.36, 6), '#7ae8ff', { p: [0, 0.18, 0], shade: 0.95 }), P(cone(0.42, 0.52, 6), '#3aa8f0', { p: [0, -0.26, 0], r: [Math.PI, 0, 0], shade: 0.9 })]);      // ほうせき(点)
 const heartGeo = () => merge([P(sph(0.3, 7, 6), '#ff5a8a', { p: [-0.22, 0.14, 0], shade: 0.85 }), P(sph(0.3, 7, 6), '#ff5a8a', { p: [0.22, 0.14, 0], shade: 0.85 }), P(cone(0.46, 0.62, 4), '#ff5a8a', { p: [0, -0.3, 0], r: [Math.PI, 0.78, 0], s: [1, 1, 0.62], shade: 1 })]);
 
-const obs = [], rings = [], picks = [];
+const obs = [], rings = [], picks = [], suck = [], bursts = [];      // suck = 取った物(隊へ すいこまれる) / bursts = くぐった輪(はじける)
+const SUCKC = { heart: '#ff8ab8', gem: '#7ae8ff', orb: '#ffe06a' };
 const ob = {}; let bladeB = null, ringB = null, orbB = null, heartB = null, gemB = null;
 const RED = [1, 0.03, 0.04], YEL = [1, 0.85, 0.3], GRN = [0.12, 1, 0.35], RINGC = { ring: rgb('#ffe06a'), a: rgb('#ff6a5a'), b: rgb('#5ac8ff'), heal: rgb('#ff8ab8') };
 
@@ -224,7 +225,7 @@ export const Objs = {
   },
   // よける物の形を 先に作っておく(面を読みこんだ時に まとめて)
   need(kind) { const d = OBST[kind]; if (d && !ob[kind]) ob[kind] = new Batch(d.geo(), d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : lam(), d.max * (d.twin != null ? 2 : 1), { colors: false }); },
-  reset() { obs.length = 0; rings.length = 0; picks.length = 0; },
+  reset() { obs.length = 0; rings.length = 0; picks.length = 0; suck.length = 0; bursts.length = 0; },
 
   // lead 秒あとに 隊の所へ来るように置く
   addObst(kind, x, lead, o = {}) {
@@ -265,15 +266,17 @@ export const Objs = {
     }
     for (let i = rings.length - 1; i >= 0; i--) {
       const o = rings[i]; o.z = -(o.d - S.dist);
-      if (!o.passed && o.z >= 0) { o.passed = true; const d = Math.hypot(px - o.x, py - o.y); if (d < o.r * 0.95) { o.got = true; if (this.onRing) this.onRing(o, d < o.r * 0.45 ? 'center' : 'in'); } }
+      if (!o.passed && o.z >= 0) { o.passed = true; const d = Math.hypot(px - o.x, py - o.y); if (d < o.r * 0.95) { o.got = true; bursts.push({ x: o.x, y: o.y, r: o.r, c: RINGC[o.kind], mid: d < o.r * 0.45, t: 0 }); if (this.onRing) this.onRing(o, d < o.r * 0.45 ? 'center' : 'in'); } }
       if (o.z > 14) rings.splice(i, 1);
     }
     for (let i = picks.length - 1; i >= 0; i--) {
       const o = picks[i]; o.t += dt; o.z += (S.v + 6) * dt;
       // 近くまで来たら 隊に すいよせる
       if (o.z > -30) { const k = Math.min(1, dt * (o.z > -12 ? 9 : 3)); const dx = px - o.x, dy = py - o.y; if (dx * dx + dy * dy < 30) { o.x += dx * k; o.y += dy * k; } }
-      if (o.z >= 0) { if (Math.hypot(px - o.x, py - o.y) < 2.2 && this.onPick) this.onPick(o); picks.splice(i, 1); }
+      if (o.z >= 0) { if (Math.hypot(px - o.x, py - o.y) < 2.2 && this.onPick) { suck.push({ kind: o.kind, x: o.x - px, y: o.y - py, t: 0, a: o.t * 3 }); this.onPick(o); } picks.splice(i, 1); }
     }
+    for (let i = suck.length - 1; i >= 0; i--) { const o = suck[i]; o.t += dt; if (o.t > 0.24) { suck.splice(i, 1); Fx.pop(px, py, 0.3, 1.2, 5.2, 0.32, SUCKC[o.kind], 0.95); for (let k = 0; k < 5; k++) { const a = k * 1.257 + o.a; Fx.spark(px, py, 0.4, SUCKC[o.kind], 0.9, 0.36, Math.cos(a) * 6, Math.sin(a) * 6 + 2, 0); } } }
+    for (let i = bursts.length - 1; i >= 0; i--) { bursts[i].t += dt; if (bursts[i].t > 0.4) bursts.splice(i, 1); }
   },
 
   // 面(z=0)に「もうすぐ ここを通る」形を 線で出す(k = 濃さ)
@@ -325,6 +328,14 @@ export const Objs = {
       if (z < -34) Fx.g(o.x, o.y, z, o.r * 2.4, c, 0.14);      // 光は 遠くだけ・うすく(明るい空で 白くとばない)
       Fx.sh(o.x, z, o.r * 2, o.y);
       if (z > -26 && z < 0) Fx.r(o.x, o.y, 0, o.r * 2 * (1 + -z / 60), o.r * 2 * (1 + -z / 60), c, 0.32 * (1 + z / 26));      // 面に ちぢむ輪(くぐる場所)
+    }
+    for (const o of bursts) {      // くぐった輪: ひろがりながら 星に なって とびちる
+      const q = o.t / 0.4, e = 1 - (1 - q) * (1 - q), d = o.r * 2 * (1 + e * 1.25), c = o.c; Fx.r(o.x, o.y, 0, d, d, c, 1 - q); if (o.mid) Fx.r(o.x, o.y, 0, d * 0.62, d * 0.62, WHITE, 0.9 * (1 - q));
+      for (let i = 0; i < 10; i++) { const a = i * 0.6283 + e * 0.9, rr = o.r * (1 + e * (i % 2 ? 1.7 : 1.1)), s = (i % 2 ? 0.75 : 1.05) * (1 - q * 0.9); Fx.star.add(o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr - q * q * 1.2, 0, s, s, 1, 0, 0, a + q * 6, c[0], c[1], c[2]); }
+    }
+    for (const o of suck) {      // 取った物は 小さく なりながら 隊の むねへ
+      const q = o.t / 0.24, k = (1 - q) * (1 - q), a = o.a + q * 5, w = 1.3 * Math.sin(q * 3.14), s = 1.5 * (1 - q * 0.75), b = o.kind === 'heart' ? heartB : o.kind === 'gem' ? gemB : orbB;
+      b.add(px + o.x * k + Math.cos(a) * w, py + o.y * k + Math.sin(a) * w, 0.6, s, s, s, a); 
     }
     for (const o of picks) {
       const b = o.kind === 'heart' ? heartB : o.kind === 'gem' ? gemB : orbB, s = 1.5 + 0.15 * Math.sin(o.t * 8);

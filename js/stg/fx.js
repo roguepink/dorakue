@@ -2,8 +2,8 @@
 //   空を飛ぶので、板は「カメラに向く」か「隊のいる面に平行」に置く。同じ板は まとめて1回で描く。
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine, Batch } from '../engine.js';
-import { canvasTex } from '../geo.js';
-import { S, bendy, View } from './core.js';
+import { canvasTex, P, merge, ico } from '../geo.js';
+import { S, bendy, lam, View } from './core.js';
 import { C } from './cfg.js';
 
 const _col = new THREE.Color(), cache = {};
@@ -17,7 +17,7 @@ export const WHITE = [1, 1, 1];
 // ---- 光の かさなりの 上限: 画面を ます目に分け、1ますに 足してよい明るさを LIT まで にする。
 //   先に描いた物(敵・弾・ボスの弱点)が 先に つかい、あとの物(自分たちの光・つぶ)は のこりだけ。→ ボスの体と 敵の弾が 白くとばない
 const GLOW = 0.72, LIT = 0.85, GN = 24, lit = new Float32Array(GN * GN), CELL = 0.075;
-const parts = [], waves = [];
+const parts = [], waves = [], chips = [], pops = [];      // chips = かけら(s)・しずく(d)・もや(p) / pops = ひろがって 消える輪
 let numEls = [], numI = 0, flashEl = null, sumP = null;
 const held = {}, busy = [];      // いま出ている字の 場所(重ならないように)
 const MAXP = 320;
@@ -80,7 +80,13 @@ export const Fx = {
     this.opq = opq;                                  // waza.js(ひっさつの絵)も 同じ重ね方を使う
     const quad = new THREE.PlaneGeometry(1, 1);
     const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
-    this.shadow = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: softT, transparent: true, depthWrite: false })), 150, { colors: false, order: 1 });
+    this.shadow = new Batch(flat, opq(softT, { fog: true }), 170, { order: 1 });      // 色の所 = こさ(高い物ほど うすい)
+    // かけら(かたい敵)・しずく(ゼリー)・もや(おばけ・雲)
+    const dropT = canvasTex(64, 64, (c) => { c.fillStyle = '#d4d4d4'; c.beginPath(); c.arc(32, 32, 29, 0, 6.283); c.fill(); c.fillStyle = '#ececec'; c.beginPath(); c.arc(30, 27, 22, 0, 6.283); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(23, 20, 8, 0, 6.283); c.fill(); });
+    const puffT = canvasTex(64, 64, (c) => { for (const q of [[32, 34, 22], [20, 36, 14], [44, 36, 14], [32, 22, 15]]) { const g = c.createRadialGradient(q[0], q[1] - 3, 0, q[0], q[1], q[2]); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.65, 'rgba(238,238,245,0.7)'); g.addColorStop(1, 'rgba(225,225,238,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); } });
+    this.shard = new Batch(merge([P(ico(0.5, 0), '#ffffff', { s: [1, 0.62, 0.8], shade: 0.8 })]), lam(), 90);
+    this.drop = new Batch(quad, opq(dropT), 90, { order: 6 });
+    this.puff = new Batch(quad, opq(puffT), 90, { order: 5 });
     this.gdisc = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: discT, transparent: true, opacity: 0.6, depthWrite: false, fog: false })), 24, { order: 2 });
     this.gring = new Batch(flat, add(ringT), 40, { order: 3 });
     this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 420, { order: 5 });
@@ -95,13 +101,29 @@ export const Fx = {
     this.hring = new Batch(quad, opq(ringT, { depthTest: false }), 90, { order: 21 });
     this.hmark = new Batch(quad, opq(markT, { depthTest: false }), 24, { order: 22 });
     this.hglow = new Batch(quad, add(glowT, { depthTest: false }), 60, { order: 23 });
-    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.lance, this.moon, this.star, this.ring, this.thin, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
+    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.lance, this.moon, this.star, this.ring, this.thin, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow, this.shard, this.drop, this.puff];
     const host = document.getElementById('floats');
     for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.className = 'num'; host.appendChild(d); numEls.push(d); }
     flashEl = document.getElementById('flash');
   },
 
-  clear() { parts.length = 0; waves.length = 0; sumP = null; },
+  clear() { parts.length = 0; waves.length = 0; chips.length = 0; pops.length = 0; sumP = null; },
+
+  // ---- 手ごたえの つぶ: かけら(はねて ころがる)・しずく(ぷるんと とぶ)・もや(ふわっと ほどける)
+  chip(k, x, y, z, hex, n, speed, size, life, up = 0) {
+    const c = rgb(hex);
+    for (let i = 0; i < n && chips.length < 150; i++) {
+      const a = (i + Math.random()) / n * 6.283, s = speed * (0.55 + Math.random() * 0.7), q = 0.75 + Math.random() * 0.4;
+      chips.push({ k, x: x + Math.cos(a) * size * 0.6, y: y + Math.sin(a) * size * 0.6, z, vx: Math.cos(a) * s, vy: Math.sin(a) * s + up, vz: (Math.random() - 0.4) * s * 0.7, g: k === 's' ? 34 : k === 'd' ? 26 : -3, r: Math.random() * 6.28, w: (Math.random() - 0.5) * 22, life: life * (0.75 + Math.random() * 0.4), max: life, size: size * (0.6 + Math.random() * 0.7), c0: c[0] * q, c1: c[1] * q, c2: c[2] * q });
+    }
+  },
+  shards(x, y, z, hex, n = 7, speed = 9, size = 0.7, life = 0.6) { this.chip('s', x, y, z, hex, n, speed, size, life, 6); },
+  drops(x, y, z, hex, n = 8, speed = 9, size = 0.7, life = 0.45) { this.chip('d', x, y, z, hex, n, speed, size, life, 5); },
+  puffs(x, y, z, hex, n = 5, speed = 5, size = 2, life = 0.55) { this.chip('p', x, y, z, hex, n, speed, size, life, 1); },
+  // ひろがって 消える輪(d0 → d1 は 直径)
+  pop(x, y, z, d0, d1, life, c, k = 1) { if (pops.length < 40) pops.push({ x, y, z, d0, d1, life, max: life, c: typeof c === 'string' ? rgb(c) : c, k }); },
+  // 画面の ふちだけ 色を つける(当たった時)
+  edge(rgba = '255,40,56', alpha = 0.9, ms = 420) { this.flash('radial-gradient(ellipse 72% 62% at 50% 52%, rgba(' + rgba + ',0) 55%, rgba(' + rgba + ',0.55) 82%, rgba(' + rgba + ',0.95) 100%)', alpha, ms); },
 
   // ---- ためておく効果(時間で消える)
   burst(x, y, z, hex, n = 8, speed = 6, size = 0.6, life = 0.5) {
@@ -170,6 +192,13 @@ export const Fx = {
       if (p.life <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
       p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt + dz * 0.6;
     }
+    for (let i = chips.length - 1; i >= 0; i--) {
+      const p = chips[i]; p.life -= dt; if (p.life <= 0) { chips[i] = chips[chips.length - 1]; chips.pop(); continue; }
+      if (p.k === 'p') { const f = Math.exp(-4 * dt); p.vx *= f; p.vy *= f; p.vz *= f; }
+      p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt + dz * 0.6; p.r += p.w * dt;
+      if (p.k === 's' && !S.sky && p.y < 0.2 && p.vy < 0) { p.y = 0.2; p.vy *= -0.45; p.vx *= 0.6; }
+    }
+    for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.life -= dt; if (p.z < -2) p.z = Math.min(-1, p.z + dz * 0.5); if (p.life <= 0) { pops[i] = pops[pops.length - 1]; pops.pop(); } }
     for (let i = waves.length - 1; i >= 0; i--) { const r = waves[i]; r.life -= dt; r.z += dz; if (r.life <= 0) waves.splice(i, 1); }
   },
 
@@ -199,8 +228,15 @@ export const Fx = {
   // 地面の 赤い丸(ここから 何か 出る・落ちる)
   warnDisc(x, z, r, c, k = 1) { this.gdisc.add(x, 0.1, z, r * 2, 1, r * 2, 0, 0, 0, c[0] * k, c[1] * k, c[2] * k); this.gring.add(x, 0.12, z, r * 2.3, 1, r * 2.3, 0, 0, 0, c[0] * k, c[1] * k, c[2] * k); },
   // 地面の影(高さ h にいる物。高いほど うすく小さく)
-  sh(x, z, size, h = 0) { const k = 1 / (1 + h * 0.07); this.shadow.add(x, 0.06, z, size * k, 1, size * k); },
+  sh(x, z, size, h = 0, a = 1) { const k = 1 / (1 + Math.max(0, h) * 0.05), q = a * Math.max(0.3, 1 - Math.max(0, h - 1) * 0.075); this.shadow.add(x, 0.06, z, size * k, 1, size * k, 0, 0, 0, q, q, q); },
   draw() {
+    for (const p of chips) {
+      const u = p.life / p.max, e = Math.min(1, u * 2.2);
+      if (p.k === 's') this.shard.add(p.x, p.y, p.z, p.size * e, p.size * e, p.size * e, p.r, p.r * 0.7, 0, p.c0, p.c1, p.c2);
+      else if (p.k === 'd') { const v = Math.min(0.5, Math.hypot(p.vx, p.vy) * 0.03); this.drop.add(p.x, p.y, p.z, p.size * e * (1 + v), p.size * e * (1 - v * 0.6), 1, this._ry, this._rx, Math.atan2(p.vy, p.vx), p.c0, p.c1, p.c2); }
+      else { const s = p.size * (1.35 - u * 0.75), m = Math.max(p.c0, p.c1, p.c2, 0.01), a = Math.min(0.8, u * 1.3) / m; this.puff.add(p.x, p.y, p.z, s, s, 1, this._ry, this._rx, p.r * 0.1, p.c0 * a, p.c1 * a, p.c2 * a); }
+    }
+    for (const p of pops) { const q = 1 - p.life / p.max, e = 1 - (1 - q) * (1 - q), d = p.d0 + (p.d1 - p.d0) * e; this.r(p.x, p.y, p.z, d, d, p.c, p.k * (1 - q)); }
     for (const p of parts) { const k = Math.min(1, p.life / p.max * 1.6); this.g(p.x, p.y, p.z, p.size * (0.5 + 0.5 * k), p.c, k); }
     for (const r of waves) { const t = 1 - r.life / r.max, rad = r.r0 + (r.r1 - r.r0) * t, k = 1 - t; this.gring.add(r.x, r.y, r.z, rad * 2, 1, rad * 2, 0, 0, 0, r.c[0] * k, r.c[1] * k, r.c[2] * k); }
   },

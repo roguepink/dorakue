@@ -258,6 +258,12 @@ const list = [], bullets = [], batches = {}, hulls = {}, subs = {}, groups = {},
 let bulletB = null, gid = 1;
 const SHADOW_R = 2.4, RED = [1, 0.03, 0.04], EYE = [1, 0.95, 0.45], SHC = [0.6, 0.9, 1];
 
+// ---- やられ方: ゼリー(つぶれて のびて はじける)/ かたい(ひびいて かけらに)/ おばけ(すーっと のびて きえる)/ ふわふわ(ほどける)/ とぶ(くるくる とばされる)
+const DIE = { purun: 'jelly', kinokon: 'jelly', medaman: 'jelly', iwakoro: 'hard', yoroi: 'hard', tatehei: 'hard', kazangame: 'hard', fubukin: 'hard', yurei: 'ghost', chochin: 'ghost', kagebo: 'ghost', madoushi: 'ghost', watage: 'fluff', kumokko: 'fluff' };
+const DIE_T = { jelly: 0.27, hard: 0.13, ghost: 0.5, fluff: 0.16, fly: 0.42 };
+const corpses = [];
+const backOut = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+
 export const Enemies = {
   list, DEFS,
   onKill: null, onContact: null, onDamage: null,
@@ -274,7 +280,7 @@ export const Enemies = {
     }
     EB.init();
   },
-  reset() { list.length = 0; bullets.length = 0; traps.length = 0; for (const k in groups) delete groups[k]; },
+  reset() { list.length = 0; corpses.length = 0; bullets.length = 0; traps.length = 0; for (const k in groups) delete groups[k]; },
 
   setTint(t, w = 0) { tint = t || {}; rimW = w; },
   // グループ(ぜんぶ倒すと ぜんめつボーナス)。n 体ぶん 作ってから 同じ番号を spawn に渡す
@@ -297,24 +303,42 @@ export const Enemies = {
     if (this.onDamage) this.onDamage(e, dmg, src, info);
     if (e.onDamage) { e.onDamage(dmg, src, info); return; }
     if (e.def.hard && src === 'shot') dmg *= 0.25;          // よろいの敵は 自動の弾が ほとんど効かない(ロックオンで)
-    e.hp -= dmg; e.flash = 0.12;
+    e.hp -= dmg; e.flash = 0.12; if (src === 'shot' || src === 'lock') e.kick = src === 'lock' ? 0.2 : 0.09;
+    if (e.def.hard && src === 'shot' && !(e.ck > 0)) { e.ck = 0.16; this.clank(e.x + rnd(-0.5, 0.5) * e.r, e.y + rnd(-0.3, 0.5) * e.r, e.z + e.r); }
     if (e.hp <= 0) this.kill(e, src, info);
   },
   kill(e, src, info) {
     if (e.dead) return; e.dead = true;
-    Fx.burst(e.x, e.y, e.z, e.def.col, 12, 9, 1.1 * e.r, 0.55); Fx.burst(e.x, e.y, e.z, '#ffffff', 5, 5, 0.8, 0.3);
+    const kind = DIE[e.type] || 'fly', D = e.def;
+    Fx.burst(e.x, e.y, e.z, D.col, 6, 9, 1.0 * e.r, 0.45); Fx.burst(e.x, e.y, e.z, '#ffffff', 3, 5, 0.8, 0.28); Fx.pop(e.x, e.y, e.z + 0.5, e.r * 1.4, e.r * 4.6, 0.26, D.rimC, 0.8);
     Fx.g(e.x, e.y, e.z, e.r * 4.5, WHITE, 0.55);
+    if (kind === 'hard') { Fx.shards(e.x, e.y, e.z, D.col, 8, 10, e.r * 0.5, 0.75); Fx.shards(e.x, e.y, e.z, '#8a90a8', 4, 7, e.r * 0.36, 0.7); }
+    else if (kind === 'fluff') { Fx.puffs(e.x, e.y, e.z, '#ffffff', 6, 11, e.r * 1.5, 0.6); Fx.puffs(e.x, e.y, e.z, D.col, 2, 6, e.r * 1.2, 0.5); }
+    else if (kind === 'ghost') Fx.puffs(e.x, e.y - 0.4 * e.r, e.z, D.col, 3, 4, e.r * 1.2, 0.6);
+    if (!e.hide && e.y > -2 && corpses.length < 24) corpses.push({ type: e.type, d: D, kind, x: e.x, y: e.y, z: e.z, s: e.s, r: e.r, ry: e.ry, rx: e.rx || 0, rz: e.rz || 0, t: 0, T: DIE_T[kind], vx: clamp((e.x - S.px) * 1.4, -9, 9) + rnd(-3, 3), vy: 10, w: rnd(0, 1) < 0.5 ? -17 : 17 });
     const gr = e.g && groups[e.g]; let wipe = false;
     if (gr) { gr.killed++; if (gr.killed === gr.n && gr.n >= 3 && !gr.lost) wipe = true; }
     if (this.onKill) this.onKill(e, src, info, wipe);
     if (S.D.revenge && e.z < -26 && src !== 'ult') EB.aim(e);
   },
 
+  // かたい物に はじかれた「カン」
+  clank(x, y, z) { Fx.pop(x, y, z, 0.5, 2.8, 0.15, '#dff6ff', 1.2); Fx.spark(x, y, z, '#ffffff', 1.5, 0.1); for (let i = 0; i < 2; i++) Fx.spark(x, y, z, '#ffe9a0', 0.8, 0.24, rnd(-12, 12), rnd(2, 12), 22); },
+
   update(dt) {
+    for (let i = corpses.length - 1; i >= 0; i--) {
+      const q = corpses[i]; q.t += dt;
+      if (q.kind === 'fly') { q.x += q.vx * dt; q.y += q.vy * dt; q.vy -= 34 * dt; q.z += (S.v * 0.5 - 24) * dt; q.rz += q.w * dt; q.rx += 6 * dt; }
+      else { q.z += S.v * 0.5 * dt; if (q.kind === 'ghost') q.y += 7 * dt; }
+      if (q.t < q.T) continue;
+      if (q.kind === 'jelly') { Fx.drops(q.x, q.y, q.z, q.d.col, 8, 11, q.r * 0.52, 0.5); Fx.drops(q.x, q.y, q.z, '#ffffff', 3, 8, q.r * 0.3, 0.4); }
+      else if (q.kind === 'fly') { Fx.puffs(q.x, q.y, q.z, '#ffffff', 3, 5, q.r * 0.9, 0.35); Fx.burst(q.x, q.y, q.z, q.d.col, 4, 7, 0.7 * q.r, 0.35); }
+      corpses[i] = corpses[corpses.length - 1]; corpses.pop();
+    }
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       if (e.dead || e.gone) { if (e.gone && !e.dead) { const gr = e.g && groups[e.g]; if (gr) gr.lost++; } list.splice(i, 1); continue; }
-      e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.tink > 0) e.tink -= dt;
+      e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.tink > 0) e.tink -= dt; if (e.ck > 0) e.ck -= dt; if (e.kick > 0) e.kick -= dt; if (e.rec > 0) e.rec -= dt;
       if (e.part) continue;                       // ボスの的は ボスが動かす
       const pz = e.z;
       BEH[e.beh](e, dt);
@@ -333,12 +357,14 @@ export const Enemies = {
       if (e.part || e.dead) continue;
       if (e.def.sub) { const q = e.def.sub; for (let i = 0; i < (q.n || 1); i++) { const m = q.pose(e, i, t); if (m) { const f = (m[9] || 1) * (e.flash > 0 ? 1.6 : 1); subs[e.type].add(m[0], m[1], m[2], m[3], m[4], m[5], m[6] || 0, m[7] || 0, m[8] || 0, f, f, f); } } }
       if (e.y < -3 || e.hide) continue;
-      const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1, sc = e.s / d.s;
-      let sx = e.s, sy = e.s, rz = e.rz || 0, rx = e.rx || 0;
+      const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
+      // こうげきの前の ため(ふくらんで 光る)→ うった 反動(ちぢむ)。当たると のけぞる。出てくる時は ぽんと 大きく
+      const cw = charge(e), rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1;
+      let sx = e.s * ap * (1 + 0.2 * cw + 0.16 * rc2 + 0.1 * kk), sy = e.s * ap * (1 + 0.2 * cw - 0.2 * rc2 - 0.07 * kk), rz = (e.rz || 0) + (cw > 0 ? Math.sin(t * 46) * 0.07 * cw : 0), rx = (e.rx || 0) - 0.32 * kk;
       if (d.flap) { sx *= 0.65 + 0.4 * Math.abs(Math.sin(e.t * d.flap + e.ph)); rz = Math.sin(e.t * 5 + e.ph) * 0.15; }
       if (e.sq != null) { const q = 1 + 0.25 * (e.sq - 0.5); sy *= q; sx *= 2 - q; }
       if (e.grow != null) { sy *= Math.max(0.05, e.grow); }
-      const tn = tint[e.type];
+      const tn = tint[e.type]; if (cw > 0.15) Fx.g(e.x, e.y, e.z + e.r * 0.8, e.r * (2.6 - 1.3 * cw), BC.aim, 0.5 * cw);      // 光が あつまる
       if (e.vis != null && e.vis < 1) { const v = 0.35 + 0.65 * e.vis; sx *= v; sy *= v; }
       if (e.vis == null || e.vis > 0.3) { if (tn) b.add(e.x, e.y, e.z, sx, sy, e.s, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(e.x, e.y, e.z, sx, sy, e.s, e.ry, rx, rz, f, f, f); }
       // ふち: 遠いほど 太く(小さく見える時も 色で分かる)。印がついた敵は だいだい色
@@ -358,10 +384,29 @@ export const Enemies = {
       // もうすぐ 隊のいる面を通る: 通る場所に ちぢむ輪(当たる所なら 赤)
       if (e.z < 0 && e.vzN > 8 && !e.hit) { const tt = -e.z / e.vzN; if (tt < 0.9) { const rr = e.r * 0.7 + C.HIT_R, hit = Math.hypot(e.x - px, e.y - py) < rr + 0.4, s2 = rr * 2 * (1 + tt * 1.4); Fx.r(e.x, e.y, 0, s2, s2, hit ? RED : d.rimC, (1 - tt * 0.8) * (hit ? 1.3 : 0.6)); if (hit) Fx.r(e.x, e.y, 0, rr * 2, rr * 2, RED, 0.9); } }
     }
+    for (const q of corpses) {
+      const b = batches[q.type], tn = tint[q.type], u = q.t / q.T; let sx = q.s, sy = q.s, f = q.t < 0.07 ? 2.4 : 1.15;
+      if (q.kind === 'jelly') { if (u < 0.4) { const k = u / 0.4; sy *= 1 - 0.62 * k; sx *= 1 + 0.6 * k; } else { const k = (u - 0.4) / 0.6; sy *= 0.38 + 1.25 * k; sx *= 1.6 - 0.95 * k; } }
+      else if (q.kind === 'hard') { const k = 1 - u * 0.7; sx *= k; sy *= k; f = 2; }
+      else if (q.kind === 'ghost') { sx *= Math.max(0.02, (1 - u) ** 1.5) * (1 + 0.25 * Math.sin(u * 22)); sy *= 1 + 1.1 * u; f = 1.3 + u; }
+      else if (q.kind === 'fluff') { sx *= 1 + 0.35 * u; sy *= 1 + 0.35 * u; f = 2; }
+      else { const k = u > 0.55 ? 1 - (u - 0.55) / 0.45 : 1; sx *= Math.max(0.02, k); sy *= Math.max(0.02, k); }
+      const sz = q.kind === 'fly' ? sx : Math.min(sx, q.s); b.add(q.x, q.y, q.z, sx, sy, sz, q.ry, q.rx, q.rz, f * (tn ? tn[0] : 1), f * (tn ? tn[1] : 1), f * (tn ? tn[2] : 1));
+      const rc = q.d.rimC; hulls[q.type].add(q.x, q.y, q.z, sx * 1.1, sy * 1.1, sz * 1.1, q.ry, q.rx, q.rz, rc[0], rc[1], rc[2]);
+    }
     for (const k in batches) { batches[k].end(); hulls[k].end(); if (subs[k]) subs[k].end(); }
     EB.draw(t);
   },
 };
+// うつ 少し前(0.36秒)から 0 → 1
+const CH_SC = { side: 1, lob: 1, thread: 1, mirror: 1, juggle: 1 };
+function charge(e) {
+  if (e.calm || e.z > -14 || e.z < -110) return 0;
+  if (e.sc != null && e.sc > 0 && e.sc < 0.36 && e.shoot !== false && (CH_SC[e.beh] || (e.st === 1 && (e.beh === 'hover' || e.beh === 'behind')))) return 1 - e.sc / 0.36;
+  if (!e.shot && e.beh === 'sprout' && e.z > -81) return clamp((e.z + 81) / 11, 0, 1);
+  if (!e.shot && e.beh === 'crawl' && e.z > -69) return clamp((e.z + 69) / 7, 0, 1);
+  return 0;
+}
 const OR2 = [1.2, 0.7, 0.15], YEL2 = [1, 0.88, 0.3];
 
 // ---- 敵の弾: 大きく・明るく・ゆっくり。隊のいる面に着く前に、着く場所に 輪が ちぢむ
@@ -388,7 +433,7 @@ export const EB = {
     const n = o.fan || e.fan || (e.def && e.def.fan) || 1, gap = o.gap || 2.3;
     const ob = o.b || (e.big ? { r: 1.25, c: BC.big, small: false } : undefined);
     for (let i = 0; i < n; i++) this.fire(e.x, e.y, e.z, tx + (i - (n - 1) / 2) * gap, ty, tt, ob);
-    Sfx.play('shoot'); Fx.g(e.x, e.y, e.z + 1, 3, BC.aim, 1);
+    e.rec = 0.18; Sfx.play('shoot'); Fx.g(e.x, e.y, e.z + 1, 3, BC.aim, 1);
   },
   // ---- 弾ではない こうげき: kind 'v' = かみなり(たての帯) / 'dot' = 光の線の 丸。T 秒後に おちる。follow 秒前まで 追いかける
   traps, trap(o) { if (traps.length < 8) traps.push(Object.assign({ t: o.T }, o)); },

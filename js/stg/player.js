@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine, Batch } from '../engine.js';
 import { buildHero } from '../heroes.js';
-import { P, merge, box } from '../geo.js';
+import { P, merge, box, lambert } from '../geo.js';
 import { C } from './cfg.js';
 import { S, View, lam } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
@@ -78,13 +78,14 @@ export const In = {
   },
 };
 
+const WHY = { bullet: 'たまに あたった!', enemy: 'てきに ぶつかった!', wall: 'わざに あたった!', slash: 'わざに あたった!', rects: 'かべに あたった!', hole: 'わの そとだった!', punch: 'パンチ!', meteor: 'おちてきた!', slam: 'ふみつけ!', pass: 'たいあたり!' };
 // 弾の見た目(色は cfg.js の SHOT)
 const members = [], shots = [], lasers = [], marks = [];
 const CY = [0.5, 0.95, 1], OR = [1, 0.62, 0.15], PINK = [1, 0.35, 0.55], OR2 = [1, 0.42, 0.05], HEAD = [1, 0.85, 0.5];
 const CAPE = { allen: [1.0, 0.24, 0.22], garudo: [0.25, 0.45, 1.0], mina: [0.75, 0.3, 1.0], clif: [0.4, 0.95, 0.65], leaf: [0.7, 1.0, 0.25], jin: [1.0, 0.66, 0.15], lulu: [1.0, 0.5, 0.78], drako: [0.95, 0.4, 0.1] };   // そらとぶ マントの色
 // ひっさつの いま: ultQ = 順番に わざを出す人 / ultN = つぎの人 / strikes = いま見えている わざ [{ id, m, t }]
 // ghost = 印をつけた後、放つ前に ちから(ほし・わかれた弾など)が 倒した敵の数。つぎの斉射の 数に 入れる(印は むだにならない)
-let ghost = 0, just = 0, ultQ = [], ultN = 0, ultAll = 0; const strikes = [];
+let m2 = 0, ghost = 0, just = 0, ultQ = [], ultN = 0, ultAll = 0; const strikes = [];
 let rainT = 0, rainN = 0, ultT = 0, markT = 0, fullT = 0, lowT = 0, capeB = null;
 
 export const Pl = {
@@ -119,7 +120,7 @@ export const Pl = {
     capeB = new Batch(merge([P(box(1, 0.05, 0.5), '#ffffff', { p: [0, 0, 0.25], s: [0.8, 1, 1], shade: 0.9 }), P(box(1, 0.05, 0.5), '#e8e8e8', { p: [0, 0, 0.75], shade: 0.7 })]), lam(), 4 * 2);
   },
   reset() {
-    this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0;
+    this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0; this.hurtT = this.land = this.was = 0;
     shots.length = 0; lasers.length = 0; marks.length = 0; ghost = 0; strikes.length = 0; ultT = 0; S.volPts = 0; S.nice = 0; markT = 0; fullT = 0; rainT = 0; S.cloneT = S.songT = 0; S.slowEB = this.trait.slow;
     for (const m of members) { m.x = 0; m.y = this.y; m.z = m.i * 1.2; m.away = 0; m.outer.visible = true; }
     S.px = this.x; S.py = this.y;
@@ -172,8 +173,9 @@ export const Pl = {
     if (this.inv > 0 || this.rollT > 0 || S.phase === 'clear' || S.phase === 'dead') return false;
     if (Pow.guard()) { this.inv = 1.0; Sfx.play('block'); Engine.shake(0.4); Fx.num(this.x, this.y + 1.6, 0, 'たてが まもった!', 'heal'); Fx.burst(this.x, this.y, 0, '#9affd0', 14, 9, 0.9, 0.5); return false; }
     S.hp--; S.hits++; S.combo = 0; this.inv = C.INV; if (S.lv > 1) S.lv--;
-    Engine.shake(0.9); Engine.hitStop(0.06); View.kickBack(1.6); Fx.flash('#ff3040', 0.4, 300); Sfx.play('hurt');
-    Fx.burst(this.x, this.y, 0, '#ff8a8a', 12, 8, 0.9, 0.5);
+    Engine.shake(0.9); Engine.hitStop(0.06); View.kickBack(1.6); Fx.edge(); Sfx.play('hurt'); this.hurtT = 0.55; this.hurtX = rnd(0, 1) < 0.5 ? -1 : 1;
+    Fx.burst(this.x, this.y, 0, '#ff8a8a', 8, 8, 0.9, 0.5); Fx.pop(this.x, this.y, 0.4, 1, 6.5, 0.34, '#ff4a4a', 1);
+    if (WHY[src]) Fx.num(this.x, this.y + 1.5, 0, WHY[src], 'hurt');      // 何に 当たったか
     S.hitBy[src] = (S.hitBy[src] || 0) + 1; if (S.phase === 'boss' || S.phase === 'mid') { const k = S.phase === 'mid' ? 'mid' : 'b' + S.stageNo; S.bossHits[k] = (S.bossHits[k] || 0) + 1; }      // ボス戦だけの 当たり(確かめ用)
     if (this.onHurt) this.onHurt(src);
     if (S.hp <= 0 && this.onDead) this.onDead();
@@ -227,7 +229,10 @@ export const Pl = {
     this.vx = damp(this.vx, ivx, 14, dtReal); this.vy = damp(this.vy, ivy, 14, dtReal);
     if (Math.abs(mv[0]) > 0.02) this.lastDir = Math.sign(mv[0]);
     this.x = nx; this.y = ny; S.px = nx; S.py = ny; S.pvx = this.vx; S.pvy = this.vy;
-    if (this.inv > 0) this.inv -= dt; if (this.barrier > 0) this.barrier -= dt;
+    if (this.inv > 0) this.inv -= dt; if (this.barrier > 0) this.barrier -= dt; if (this.hurtT > 0) this.hurtT -= dtReal; if (this.land > 0) this.land -= dtReal; if (this.rollT <= 0 && this.was > 0) this.land = 0.3; this.was = this.rollT;
+    // 体の かたむき: 先頭は すぐ・仲間は 少しずつ おくれて(ならんだ 波のように)
+    const bk0 = clamp(-this.vx * 0.065, -0.95, 0.95), ns0 = clamp(this.vy * 0.046, -0.5, 0.5);
+    for (const m of members) { const r = m.i ? 13 - m.i * 2.2 : 26; m.bk = damp(m.bk || 0, bk0, r, dtReal); m.ns = damp(m.ns || 0, ns0, r, dtReal); }
     // 川面すれすれ(低く飛ぶと 水しぶき・点)
     if (S.lowBonus && this.y < 2.0) { lowT += dt; if (lowT > 0.12) { lowT = 0; S.score += C.SCORE.low; S.lowN = (S.lowN || 0) + 1; Fx.spark(this.x + rnd(-0.8, 0.8), 0.3, rnd(0, 2), '#dff6ff', 0.9, 0.45, rnd(-3, 3), rnd(3, 7), 6); } }
 
@@ -272,12 +277,12 @@ export const Pl = {
         const dx = e.x - s.x, dy = e.y - s.y, d2 = dx * dx + dy * dy, rr = e.r + s.r;
         if (dz <= step + e.r && d2 < rr * rr && !(s.hit && s.hit.includes(e))) {
           if (e.shield && !s.ref) {          // たての敵: 正面の弾を はじく(ロックオンの光は 回りこんで当たる)
-            e.tink = 0.16; Fx.spark(s.x, s.y, e.z + e.r, '#dff6ff', 1.6, 0.16, rnd(-9, 9), rnd(2, 10), 30); Sfx.play('tink');
+            if (!(e.tink > 0.07)) Enemies.clank(s.x, s.y, e.z + e.r); e.tink = 0.16; Sfx.play('tink');
             if (S.tip && e.z > -60) S.tip('<b>たて</b>の てきは <b>ロックオン</b>で!');
             gone = true; break;
           }
           Enemies.damage(e, s.dmg, s.ref ? 'reflect' : 'shot', { id: s.id, pw: s.pw || s.kid || s.tw || (spear && !!s.hit && s.id !== 'garudo') });
-          Fx.spark(s.x, s.y, e.z + e.r, s.id === 'mina' ? '#ffb070' : '#ffffff', e.part ? 0.55 : 1.3, 0.12); Sfx.play('stghit'); Pow.onShot(s, e, shots);
+          Fx.spark(s.x, s.y, e.z + e.r, s.id === 'mina' ? '#ffb070' : '#ffffff', e.part ? 0.55 : 1.3, 0.12); if (!e.part && m2++ % 2) Fx.spark(s.x, s.y, e.z + e.r, m2 % 4 ? '#ffe9a0' : '#ffffff', 0.7, 0.22, rnd(-10, 10), rnd(-4, 11), 16); Sfx.play('stghit'); Pow.onShot(s, e, shots);
           if (s.pierce > 0) { if (Pow.lv('pierce')) Fx.hr(s.x, s.y, e.z + e.r, 2.4, 2.4, [0.75, 0.9, 1], 0.9); s.pierce--; (s.hit || (s.hit = [])).push(e); }
           else if (s.bounce > 0) {      // しゅりけん: 近くの べつの敵へ はね返る
             s.bounce--; s.hit = [e]; let nb = null, bd = 900; for (const q of list) { if (q === e || q.dead || q.noShot || q.shield || q.z > -4) continue; const d = (q.x - s.x) ** 2 + (q.y - s.y) ** 2 + (q.z - e.z) ** 2; if (d < bd) { bd = d; nb = q; } }
@@ -322,7 +327,7 @@ export const Pl = {
           const s0 = S.score; Enemies.damage(e, L.dmg * (v.self ? 1 + L.self : 1) * F.lock * this.trait.heavy * Pow.lockK(e) * (S.songT > 0 ? 1.5 : 1) * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + C.WEAPON_LOCK * (S.lv - 1)), 'lock', { n: l.n, i: l.i }); if (v.self) this.selfBonus(s0);
           if (this.trait.burn && !e.dead) { e.burnT = this.trait.burnT; e.burn = this.trait.burn; }
           if (e.dead) { if (!v.chain || v.kills < v.n) v.kills++; e.counted = true; Pow.onLockKill(e, v); }
-          Sfx.lockHit(l.i); if (e.part) { if (l.i < 3) Fx.burst(l.tx, l.ty, l.tz + 0.5, '#ff9a3a', 3, 7, 0.5, 0.26); } else { if (l.i < 4) Fx.burst(l.tx, l.ty, l.tz, '#ff9a3a', 6, 11, 0.8, 0.32); if (l.i < 2) Fx.r(l.tx, l.ty, l.tz, 5 + l.i, 5 + l.i, OR2, 0.6); }      // 火花と輪は はじめの 何発かだけ(ボスを かくさない)
+          Sfx.lockHit(l.i); if (e.part) { if (l.i < 3) Fx.burst(l.tx, l.ty, l.tz + 0.5, '#ff9a3a', 3, 7, 0.5, 0.26); } else { if (l.i < 4) Fx.burst(l.tx, l.ty, l.tz, '#ff9a3a', 6, 11, 0.8, 0.32); if (l.i < 5) Fx.pop(l.tx, l.ty, l.tz + 0.5, 1.6, 6.4, 0.24, OR2, 0.9); }      // 火花と輪は はじめの 何発かだけ(ボスを かくさない)
           Engine.shake(0.12 + l.n * 0.03);
         } else if (e.dead && !e.counted && e.aim === v && e.byPow) { if (v.kills < v.n) v.kills++; e.counted = true; }      // 光が とどく前に ちからが 倒した: この斉射で 倒した数に 入れる
         v.x = l.tx + (e.part ? (l.tx > this.x ? 6 : -6) : 0); v.y = l.ty; v.z = l.tz;      // ボスの時は 点の字を 横へ(顔を かくさない)
@@ -363,28 +368,32 @@ export const Pl = {
 
   draw(t) {
     const n = members.length, F = C.FORMS[this.form];
-    const blink = ultT <= 0 && this.inv > 0 && this.rollT <= 0 && Math.floor(t * 16) % 2 === 0;
-    const spin = this.rollT > 0 ? (1 - this.rollT / C.ROLL.time) * TAU * -this.rollDir : 0;
+    const ht = this.hurtT > 0 ? this.hurtT / 0.55 : 0, blink = ultT <= 0 && this.inv > 0 && this.rollT <= 0 && ht < 0.35 && Math.floor(t * 16) % 2 === 0;
+    { const r = ht > 0 ? ht * (0.55 + 0.45 * Math.sin(t * 40)) : 0, em = lambert().emissive; em.setRGB(r * 0.9, r * 0.05, r * 0.08); }      // 当たった: 赤く 点めつ
     // 飛ぶ姿勢: 体を ぐっと前へたおす・動いた方へ 体ごと かたむく・上下で 頭が上がる/下がる・くるりん で1回転
-    const bank = clamp(-this.vx * 0.065, -0.95, 0.95), nose = clamp(this.vy * 0.04, -0.45, 0.45);
-    const fast = 1 + clamp(S.speed - 1, 0, 0.8), cs = C.HERO_S / 0.6;
+    const fast = 1 + clamp(S.speed - 1, 0, 0.8), cs = C.HERO_S / 0.6, still = clamp(1 - Math.hypot(this.vx, this.vy) * 0.25, 0, 1);
+    const landK = this.land > 0 ? Math.sin((1 - this.land / 0.3) * Math.PI) : 0;      // くるりんの あと: ふわっと しずんで もどる
     capeB.begin();
     for (const m of members) {
       const o = m.outer, h = m.model;
+      // くるりん: はじめ はやく・おわり ゆっくり。仲間は 少し おくれて まわる(体を 小さく まるめる)
+      const rp = this.rollT > 0 ? clamp((1 - this.rollT / C.ROLL.time) * 1.18 - m.i * 0.06, 0, 1) : 0, spin = rp > 0 ? (1 - (1 - rp) ** 1.8) * TAU * -this.rollDir : 0, tuck = 1 - 0.14 * Math.sin(rp * Math.PI);
+      const bank = m.bk || 0, nose = (m.ns || 0) + ht * 0.7;
       o.visible = !(blink && m.away <= 0) && m.z < 6.5;
-      const bob = Math.sin(t * 3.1 + m.i * 1.9) * 0.07;
-      o.position.set(m.x, m.y + bob, m.z);
-      const wob = this.form === 'wa' && m.i > 0 ? Math.sin(t * 2.4 + m.i) * 0.2 : Math.sin(t * 2.2 + m.i * 2.3) * 0.05;
+      // 待っている時は ゆっくり ただよう(1人ずつ ずれる)。当たると のけぞって 少し ばらける
+      const bob = Math.sin(t * 3.1 + m.i * 1.9) * (0.06 + 0.07 * still) - landK * 0.32, sway = Math.sin(t * 1.7 + m.i * 2.1) * 0.07 * still + ht * ht * (m.i % 2 ? 0.7 : -0.7) * (m.i ? 1 : 0.3);
+      o.position.set(m.x + sway, m.y + bob + ht * 0.25, m.z + ht * 0.7); o.scale.set(C.HERO_S * tuck * (1 + landK * 0.08), C.HERO_S * tuck, C.HERO_S * tuck * (1 - landK * 0.06));
+      const wob = this.form === 'wa' && m.i > 0 ? Math.sin(t * 2.4 + m.i) * 0.2 : Math.sin(t * 2.2 + m.i * 2.3) * (0.05 + 0.05 * still) + ht * this.hurtX * 0.5;
       o.rotation.set(-1.34 + nose, bank * 0.35, bank + spin + wob);
       const fl = Math.sin(t * 9 + m.i * 1.7);
-      h.armR.rotation.x = 2.85 + fl * 0.05; h.armL.rotation.x = 0.5 + fl * 0.1; h.armL.rotation.z = -0.3; h.armR.rotation.z = 0.1;
-      h.legL.rotation.x = 0.1 + fl * 0.2 * fast; h.legR.rotation.x = 0.1 - fl * 0.2 * fast;
+      h.armR.rotation.x = 2.85 + fl * 0.05 - ht * 1.2; h.armL.rotation.x = 0.5 + fl * 0.1 + ht * 1.4; h.armL.rotation.z = -0.3 - ht * 0.5; h.armR.rotation.z = 0.1 + ht * 0.5;
+      h.legL.rotation.x = 0.1 + fl * 0.2 * fast + ht * 0.6; h.legR.rotation.x = 0.1 - fl * 0.2 * fast - ht * 0.3;
       if (m.away > 0 || !o.visible) continue;
       // マント: かたから うしろへ。風で はためき、動いた方と逆に なびく
       const w1 = Math.sin(t * 13 * fast + m.i * 1.7), w2 = Math.sin(t * 13 * fast + m.i * 1.7 - 1.4);
-      const ry = clamp(-this.vx * 0.04, -0.6, 0.6), rx1 = -0.2 + w1 * 0.1 * fast + clamp(this.vy * 0.035, -0.4, 0.4), rx2 = rx1 - 0.12 + w2 * 0.3 * fast;
+      const ry = clamp(bank * 0.62, -0.6, 0.6), rx1 = -0.2 + w1 * 0.1 * fast + clamp(nose * 0.76, -0.5, 0.5), rx2 = rx1 - 0.12 + w2 * 0.3 * fast;
       const L1 = 0.5 * cs, rz = bank + spin, cc = m.cape;
-      const sx = m.x - Math.sin(rz) * 0.16 * cs, sy = m.y + bob + Math.cos(rz) * 0.16 * cs, sz = m.z - 0.12 * cs;
+      const sx = m.x + sway - Math.sin(rz) * 0.16 * cs, sy = m.y + bob + Math.cos(rz) * 0.16 * cs, sz = m.z - 0.12 * cs;
       capeB.add(sx, sy, sz, 0.4 * cs, 1, L1, ry, rx1, rz, cc[0], cc[1], cc[2]);
       capeB.add(sx + Math.sin(ry) * Math.cos(rx1) * L1, sy - Math.sin(rx1) * L1, sz + Math.cos(ry) * Math.cos(rx1) * L1, 0.54 * cs, 1, 0.6 * cs, ry * 1.5, rx2, rz + w2 * 0.12, cc[0] * 0.85, cc[1] * 0.85, cc[2] * 0.85);
       Fx.sh(m.x, m.z, 1.3, m.y);
