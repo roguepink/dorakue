@@ -4,7 +4,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, sans-serif; font-weight: 700; color: #fff; -webkit-tap-highlight-color: transparent; }
 /* 画面の入れ物。横長(PC・横向き)では js/engine.js が --sx(左のあき)と --sw(幅)を入れて、まん中に縦長で置く */
 #app, #touch, #floats, #flash, #gateLabels, #hud, .overlay { position: fixed; left: var(--sx, 0px); width: var(--sw, 100%); top: 0; bottom: 0; }
-html.wide body::before { content: ""; position: fixed; left: -3rem; right: -3rem; top: -3rem; bottom: -3rem; background: url(../img/title.jpg) center / cover; filter: blur(1.4rem) brightness(0.32); }
+html.wide body::before { content: ""; position: fixed; left: -3rem; right: -3rem; top: -3rem; bottom: -3rem; background: url(../img/title-hashiru.jpg) center / cover; filter: blur(1.4rem) brightness(0.32); }
 #app { overflow: hidden; }
 #app canvas { display: block; width: 100%; height: 100%; }
 #touch { z-index: 2; left: 0; width: 100%; }   /* なぞる場所は 画面ぜんぶ(横長でも はしから なぞれる) */
@@ -132,10 +132,10 @@ h1, h2, p { margin: 0; }
 .ico .ring { border-radius: 50%; background: transparent; border: 0.34rem solid var(--c, #fff); box-sizing: border-box; }
 .ico .drop { border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; clip-path: polygon(50% 0, 100% 62%, 86% 100%, 14% 100%, 0 62%); }
 
-/* ---- タイトル(絵は img/title.jpg。上3分の1の空に題名・下にボタン) */
+/* ---- タイトル(絵は img/title-hashiru.jpg。上3分の1の空に題名・下にボタン) */
 #title { justify-content: flex-start; background: #0e1226; overflow: hidden; }
 #tArt { position: absolute; left: 0; right: 0; top: 0; min-width: 100%; aspect-ratio: 1071 / 1920; max-height: 100%; overflow: hidden; }
-#tArt .art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: url(../img/title.jpg) 52% 70% / cover no-repeat; transform-origin: 62% 38%; animation: artDrift 26s ease-in-out infinite alternate; will-change: transform; }
+#tArt .art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: url(../img/title-hashiru.jpg) 52% 70% / cover no-repeat; transform-origin: 62% 38%; animation: artDrift 26s ease-in-out infinite alternate; will-change: transform; }
 #tArt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, rgba(14, 18, 38, 0), rgba(14, 18, 38, 0.55) 60%, #0e1226); }
 @keyframes artDrift { from { transform: scale(1); } to { transform: scale(1.07) translate(-0.6%, 0.5%); } }
 /* ただよう光の粒 */

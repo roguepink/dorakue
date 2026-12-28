@@ -8,7 +8,7 @@ let art = null, artTried = false;
 function loadArt() {
   if (artTried) return Promise.resolve(art);
   artTried = true;
-  return new Promise((res) => { const im = new Image(); im.onload = () => { art = im; res(im); }; im.onerror = () => res(null); im.src = 'img/title.jpg'; });
+  return new Promise((res) => { const im = new Image(); im.onload = () => { art = im; res(im); }; im.onerror = () => res(null); im.src = 'img/title-hashiru.jpg'; });
 }
 function outline(c, text, x, y, size, fill, stroke, lw) {
   c.font = '900 ' + size + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
