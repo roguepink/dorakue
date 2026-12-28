@@ -3,7 +3,7 @@
 export default {
   no: 10, name: 'まおうのしろ', bgm: 'castle', bossBgm: 'maou', length: 172,
   rank: [450000, 320000, 190000],
-  k: { hp: 1.55, shoot: 2.15, tt: 0.78, care: 3 },
+  k: { hp: 1.55, shoot: 2.3, tt: 0.77, care: 3 },
   lv: [0.2, 0.7, 1.0, 1.4],
   spots: [{ t: 18, name: 'おにの かいろう', desc: 'ふりこの おのが ゆれる' }, { t: 40, name: 'うごく かべ', desc: 'すきまが みぎへ ひだりへ' }, { t: 148, name: 'ぎょくざの ま', desc: 'まおうの へやへ とうちゃく' }],
   theme: { eb: { rim: '#ffffff', glow: 0.35, aim: '#ff5ad0' },
@@ -72,7 +72,7 @@ export default {
     { t: 149, fn: (W) => { W.wheel(10, { y: 6 }); W.himawashi(2, { T: 8 }); } },
     { t: 153.6, fn: (W) => { W.parade(11, { y: 5 }); W.side(4, 1, { y: 8 }); W.side(4, -1, { y: 3 }); } },
     { t: 158, fn: (W) => { W.swarm(12, { y: 6 }); W.behind(5); } },
-    { t: 160, pick: 'orb', x: 2, y: 5 }, { t: 162.6, pick: 'heart', x: 0, y: 5 }, { t: 163.6, pick: 'heart', x: 0, y: 4 },
+    { t: 160, pick: 'orb', x: 2, y: 5 }, { t: 162.6, pick: 'heart', x: 0, y: 5 },
     { t: 165, check: true },
     { t: 165.6, banner: 'ぎょくざが ひかった…', sub: 'みんな、いくよ!' },
     { t: 168, boss: 'zolga' },
