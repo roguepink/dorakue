@@ -16,6 +16,8 @@ const FORM_TOKUI = { tate: 'ボスむき', yoko: 'むれむき', wa: 'たまけ�
 const HEART = (c) => ic('heart', c);
 // 数の 小さな はね(つづけて 変わる時は 0.25秒に 1回だけ)
 const hop = (el, k) => { const now = performance.now(); if (!el.animate || now - (el._hop || 0) < 250) return; el._hop = now; el.animate([{ transform: 'scale(' + k + ')' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }); };
+// 1回だけの 動き: class を つけなおす
+const once = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 let last = {}, tipT = 0, bannerT = 0, forkA = null, forkB = null;
 
 export const Hud = {
@@ -23,7 +25,7 @@ export const Hud = {
     forkA = $('forkA'); forkB = $('forkB');
     this.setForm(Pl.form);
   },
-  show(on) { show($('hud'), on); this.ult(null); $('banner').className = 'hidden'; bannerT = 0; S.bannerOn = false; $('hud').classList.remove('boss', 'ura'); if (on) last = {}; },
+  show(on) { show($('hud'), on); this.ult(null); $('banner').className = 'hidden'; bannerT = 0; S.bannerOn = false; $('hud').classList.remove('boss', 'ura'); if (on) { last = {}; $('btnUlt').classList.remove('ready'); $('bossBar').classList.remove('pika', 'k2'); $('combo').className = ''; } },
   ura(on) { $('hud').classList.toggle('ura', on); },      // 窓が 出ている間は しまう(窓の はしから 切れはしが 見えないように)
   setForm(f) { const b = $('btnForm'); b.className = 'rbtn f-' + f; b.querySelector('b').textContent = C.FORMS[f].name; b.querySelector('small').textContent = FORM_TOKUI[f] || 'たいれつ'; },
 
@@ -47,14 +49,14 @@ export const Hud = {
     if (bannerT > 0) { bannerT -= dtReal; if (bannerT <= 0) { $('banner').className = 'hidden'; S.bannerOn = false; } }
     // ハート
     const hk = S.hp + '/' + S.hpMax;
-    if (hk !== last.hk) { const pop = last.hp != null && S.hp > last.hp; last.hk = hk; const was = last.hp == null ? S.hp : last.hp; let h = ''; for (let i = 0; i < S.hpMax; i++) h += HEART(i < S.hp ? (pop && i >= was ? 'pop' : '') : i < was ? 'off lost' : 'off'); $('hearts').innerHTML = h; $('hearts').className = (S.hp === 1 && S.hpMax > 1 ? 'one ' : '') + (S.hpMax > 6 ? 'many' : ''); last.hp = S.hp; }
+    if (hk !== last.hk) { const pop = last.hp != null && S.hp > last.hp; last.hk = hk; const was = last.hp == null ? S.hp : last.hp; let h = ''; for (let i = 0; i < S.hpMax; i++) h += i < S.hp ? HEART(pop && i >= was ? 'pop' : '') : i < was ? '<span class="lost">' + HEART('off') + HEART('') + '</span>' : HEART('off'); $('hearts').innerHTML = h; $('hearts').className = (S.hp === 1 && S.hpMax > 1 ? 'one ' : '') + (S.hpMax > 6 ? 'many' : ''); last.hp = S.hp; }
     const sc = Math.round(S.score / 10) * 10;
-    if (sc !== last.sc) { const el = $('score'); if (last.sc != null && sc - last.sc >= 300) hop(el, 1.12); last.sc = sc; el.textContent = fmt(sc); }
+    if (sc !== last.sc) { const el = $('score'); if (last.sc != null && sc - last.sc >= 500) hop(el, sc - last.sc >= 2000 ? 1.24 : 1.12); last.sc = sc; el.textContent = fmt(sc); }
     if (S.lv !== last.lv) { last.lv = S.lv; let h = 'ぶき'; for (let i = 1; i <= C.WEAPON_MAX; i++) h += '<i class="' + (i <= S.lv ? '' : 'off') + '"></i>'; $('lv').innerHTML = h; }
     // 持っている ちからの しるし(ぶきの下。点 = Lv)
-    let pk = ''; for (const k in S.pw) pk += k + S.pw[k]; if (pk !== last.pk) { last.pk = pk; $('pwRow').innerHTML = Pow.owned().map(({ p, lv }) => '<span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i>' + (p.max > 1 ? '<u>' + '<s></s>'.repeat(lv) + '</u>' : '') + '</span>').join(''); }
+    let pk = ''; for (const k in S.pw) pk += k + S.pw[k]; if (pk !== last.pk) { const w = last.pk == null ? null : last.pw; last.pk = pk; last.pw = { ...S.pw }; $('pwRow').innerHTML = Pow.owned().map(({ p, lv }) => '<span class="ico' + (!w || w[p.id] === lv ? '' : w[p.id] ? ' up' : ' new') + '"><i class="' + p.ico + '" style="--c:' + p.c + '"></i>' + (p.max > 1 ? '<u>' + '<s></s>'.repeat(lv) + '</u>' : '') + '</span>').join(''); }
     const cb = S.combo >= 2 ? S.combo : 0;
-    if (cb !== last.cb) { if (cb > (last.cb || 0)) hop($('combo'), 1.18); last.cb = cb; $('combo').innerHTML = cb ? '<small>コンボ</small>×' + fmt(cb) : ''; }
+    if (cb !== last.cb) { if (cb > (last.cb || 0)) hop($('combo'), 1.24); last.cb = cb; const el = $('combo'); el.classList.toggle('kire', !cb); if (cb) el.innerHTML = '<small>コンボ</small>×' + fmt(cb); }      // 切れた時は 字を 残したまま すっと うすく
     const pr = Math.round(Stage.progress() * 200);
     if (pr !== last.pr) { last.pr = pr; $('prog').firstElementChild.style.setProperty('--w', pr / 200); }
     // ボタン
@@ -65,7 +67,7 @@ export const Hud = {
     // ボスの体力
     const b = Boss.cur, on = !!(b && b.state !== 'in');
     if (on !== last.bossOn) { last.bossOn = on; show($('bossBar'), on); $('hud').classList.toggle('boss', on); if (on) $('bossName').textContent = b.def.name; }
-    if (on) { const w = Math.round(100 * b.hp / b.maxHp); if (w !== last.bw) { last.bw = w; $('bossBar').lastElementChild.style.setProperty('--w', w / 100); } const nm = b.name || b.def.name; if (nm !== last.nm) { last.nm = nm; $('bossName').textContent = nm; } const k2 = b.phase > 1; if (k2 !== last.k2) { last.k2 = k2; $('bossBar').classList.toggle('k2', k2); } }
+    if (on) { const w = Math.round(100 * b.hp / b.maxHp); if (w !== last.bw) { last.bw = w; $('bossBar').lastElementChild.style.setProperty('--w', w / 100); } const nm = b.name || b.def.name; if (nm !== last.nm) { last.nm = nm; $('bossName').textContent = nm; } if (b.phase !== last.ph) { const el = $('bossBar'); el.classList.toggle('k2', b.phase > 1); if (b.phase > 1) once(el, 'pika'); last.ph = b.phase; } }
   },
 
   // わかれ道の札(輪の上に出す)
@@ -120,21 +122,21 @@ export const Hud = {
     this.ura(true); show($('over'), true);
   },
 };
-// けっかの「ごほうび」の動き(1.4秒): 点が 数え上がる → ランクが どんと出る → メダルが 1つずつ はまる。どこかに さわれば すぐ ぜんぶ出る
+// けっかの「ごほうび」の動き(1.9秒): 点が 数え上がって 止まる → ランクが どんと 押される → メダルが 1つずつ はまる → 新記録の はんこ。どこかに さわれば すぐ ぜんぶ出る
 //   動きは css の #result.play。飛ばした さわりでは ボタンを 押さない(すぐ「つぎの めんへ」に ならない)
 const Goku = {
   t0: 0, cut: 0, id: 0, evs: [], el: null,
   play(r) {
     const el = this.el = $('result'); if (!el._goku) { el._goku = true; el.addEventListener('pointerdown', () => { if (this.id) { this.end(); this.cut = performance.now(); } }, true); el.addEventListener('click', (e) => { if (performance.now() - this.cut < 400) { e.stopPropagation(); e.preventDefault(); } }, true); }
     this.nums = [...el.querySelectorAll('[data-n]')]; el.classList.remove('play', 'rec'); void el.offsetWidth; el.classList.add('play'); el.classList.toggle('rec', !!r.best);
-    $('rKira').innerHTML = r.best || r.rank === 'S' ? Array.from({ length: 22 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;--d:' + (0.5 + (i % 7) * 0.09).toFixed(2) + 's;--x:' + (((i * 53) % 9) - 4) + 'rem;--c:' + ['#ffe06a', '#ff8ac0', '#7ae8ff', '#9affa0'][i % 4] + '"></i>').join('') : '';
-    this.evs = r.mode ? [] : [[0.62, 'slam']].concat([true, r.hits === 0, r.rank === 'S'].map((v, i) => v && [0.92 + i * 0.17, 'pick']).filter(Boolean)); if (r.best) this.evs.push([r.mode ? 0.95 : 1.32, 'levelup']);
-    this.t0 = performance.now(); cancelAnimationFrame(this.id); this.id = requestAnimationFrame(() => this.step());
+    $('rKira').innerHTML = r.best || r.rank === 'S' ? Array.from({ length: 22 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;--d:' + ((r.mode ? 0.5 : 0.8) + (i % 7) * 0.09).toFixed(2) + 's;--x:' + (((i * 53) % 9) - 4) + 'rem;--c:' + ['#ffe06a', '#ff8ac0', '#7ae8ff', '#9affa0'][i % 4] + '"></i>').join('') : '';
+    this.evs = r.mode ? [] : [[0.78, 'slam']].concat([true, r.hits === 0, r.rank === 'S'].map((v, i) => v && [1.16 + i * 0.15, 'pick']).filter(Boolean)); if (r.best) this.evs.push([r.mode ? 0.95 : 1.82, 'levelup']);
+    this.stop = false; this.t0 = performance.now(); cancelAnimationFrame(this.id); this.id = requestAnimationFrame(() => this.step());
   },
   step() {
-    const t = (performance.now() - this.t0) / 1000, k = 1 - Math.pow(1 - Math.min(1, t / 0.85), 3); this.put(k);
+    const t = (performance.now() - this.t0) / 1000, k = 1 - Math.pow(1 - Math.min(1, t / 0.6), 3); this.put(k); if (k === 1 && !this.stop) { this.stop = true; hop($('rScore').firstElementChild, 1.16); }      // 数え終わりに ぴたっと 止まる
     while (this.evs.length && this.evs[0][0] <= t) Sfx.play(this.evs.shift()[1]);
-    if (t < 1.45) this.id = requestAnimationFrame(() => this.step()); else this.id = 0;
+    if (t < 1.95) this.id = requestAnimationFrame(() => this.step()); else this.id = 0;
   },
   put(k) { for (const e of this.nums) e.textContent = (e.dataset.pre || '') + fmt(+e.dataset.n * k); },
   end() { cancelAnimationFrame(this.id); this.id = 0; this.evs.length = 0; this.put(1); this.el.classList.remove('play'); },

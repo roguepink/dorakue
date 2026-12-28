@@ -17,9 +17,15 @@ export function show(el, on) {
   if (!el) return; const c = el.classList; clearTimeout(el._out); c.remove('out');
   if (on) { c.remove('hidden'); return; }
   if (c.contains('hidden')) return;
-  if (dark || !c.contains('overlay') || still()) { c.add('hidden'); return; }
+  if (dark || !(c.contains('overlay') || c.contains('ov')) || still()) { c.add('hidden'); return; }
   c.add('out'); el._out = setTimeout(() => { c.add('hidden'); c.remove('out'); }, 150);
 }
+// ボタンに さわった時の 手ごたえ(ぜんぶの ボタン 共通): くっと 小さくなって もどる。押せない物は 横に ぷるっと
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest && e.target.closest('button, .zcell[data-a]'); if (!b || !b.animate || still()) return;
+  const no = b.matches('.off, .lock, .fixed'), k = b.offsetWidth > 200 ? 0.965 : 0.9;
+  b.animate(no ? [{ transform: 'none' }, { transform: 'translateX(-0.2rem)' }, { transform: 'translateX(0.2rem)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'scale(' + k + ')', offset: 0.35 }, { transform: 'none' }], { duration: no ? 160 : 190, easing: 'ease-out' });
+}, { passive: true });
 // 暗くして → fn(画面を切りかえる) → 明るくする。切りかえの とちゅうの 2度押しは 受けつけない
 let busy = false;
 export function fade(fn) {

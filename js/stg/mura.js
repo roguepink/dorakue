@@ -10,21 +10,21 @@ import { STAGES, STAGE_NAMES } from './stages/index.js';
 import { Stg, FORGE, FORGE_MAX, forgeCost, LAST } from './save.js';
 import { Zukan, HERO_TEXT } from './zukan.js';
 import { Sugata } from './sugata.js';
-import { ic, more, show } from './ui.js';
+import { ic, more, show, still } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const pips = (n, max, fresh) => Array.from({ length: max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + (fresh && i === n - 1 ? ' new' : '') + '"></i>').join('');
 const dots = (n, max, cls) => '<span class="' + cls + '">' + pips(n, max) + '</span>';
-const medals = (m) => '<span class="md">' + [['clear', 'c'], ['nohit', 'n'], ['s', 's']].map(([k, c]) => ic('star', m && m[k] ? c : '')).join('') + '</span>';      // クリア・ノーダメージ・ランクS
+const medals = (m) => '<span class="md">' + ['clear', 'nohit', 's'].map((k) => ic('star', m && m[k] ? 'on' : '')).join('') + '</span>';      // 左から クリア・ノーダメージ・ランクS。取った★は 金、まだは 線だけ
 const FICO = { hp: 'heart', atk: 'sword', lock: 'mark', ult: 'bolt', weapon: 'star' };      // かじやの印
 const bgOf = (n) => { const b = STAGES[n] && STAGES[n].theme && STAGES[n].theme.bg; return b || 'img/bg/ch' + String(n).padStart(2, '0') + '.jpg'; };
 export const SENS_NAME = ['ゆっくり', 'ふつう', 'はやい'];
 const TITLES = { go: 'ぼうけんに でる', kajiya: 'かじや', hensei: 'へんせい', zukan: 'ずかん', kiroku: 'きろく', settei: 'せってい' };
 const MODES = [['all', 'ぜんめん とおし', '1めんから つづけて とぶ'], ['rush', 'ボスラッシュ', 'ボスだけと つづけて たたかう']];
 
-let panel = null, tab = 'enemy', wipeStep = 0, goldT = 0;
+let panel = null, tab = 'enemy', wipeStep = 0, goldT = 0, goldNow = null, goldN = 0;
 
 export const Mura = {
   onStage: null, onMode: null, onTitle: null, onSettings: null,
@@ -40,7 +40,7 @@ export const Mura = {
   // むらに入った時(と、中身が変わった時)
   render() {
     const d = Stg.d, tip = $('muraTip');
-    $('mGold').textContent = fmt(d.gold) + ' G';
+    this.gold(d.gold);
     // 1回だけの案内
     const t = !d.hints.forge && d.gold >= Math.min(...FORGE.map((f) => f.base)) ? 'G が たまった。「かじや」で つよくなれる'
       : !d.hints.hensei && Stg.owned().length > 4 ? 'なかまが ふえた。「へんせい」で えらべる' : '';
@@ -48,6 +48,14 @@ export const Mura = {
     for (const b of document.querySelectorAll('#muraMenu .mcell')) b.classList.toggle('mite', !!t && b.dataset.p === (t[0] === 'G' ? 'kajiya' : 'hensei'));
     MuraScene.set(d.party, 'ken');
     if (panel) this.draw();
+  },
+  // 右上の G。前に 見た時より ふえていたら 数え上がる
+  gold(to) {
+    const el = $('mGold'), from = goldNow, id = ++goldN, t0 = performance.now() + 260; goldNow = to;
+    if (from == null || to <= from || still()) { el.textContent = fmt(to) + ' G'; return; }
+    el.textContent = fmt(from) + ' G';
+    const step = () => { if (id !== goldN) return; const k = Math.max(0, Math.min(1, (performance.now() - t0) / 700)); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))) + ' G'; if (k < 1) requestAnimationFrame(step); else if (el.animate) el.animate([{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); };
+    requestAnimationFrame(step);
   },
   open(p) {
     panel = p; wipeStep = 0; Sfx.play('btn');
@@ -57,7 +65,7 @@ export const Mura = {
     if (p === 'go') { const el = $('mpBody').querySelector('.now'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
     more($('mpBody'));
   },
-  close() { if (!panel) return false; if (this.small()) return true; panel = null; $('muraPanel').classList.add('hidden'); return true; },
+  close() { if (!panel) return false; if (this.small()) return true; panel = null; show($('muraPanel'), false); return true; },
 
   draw() {
     const body = $('mpBody'), top = body.scrollTop;
@@ -118,7 +126,7 @@ export const Mura = {
       rows += '<tr' + (m.rank ? '' : ' class="no"') + '><td><i class="kbg" style="background-image:url(' + bgOf(n) + ')"></i></td><th>' + n + '. ' + STAGE_NAMES[n] + '<small>' + (m.score ? fmt(m.score) + 'てん' : 'まだ') + '</small></th><td><i class="kr r' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i></td><td>' + medals(m) + '</td></tr>';
     }
     let h = '<div class="ksum"><div><small>ランクS</small><b>' + sN + '</b> / ' + LAST + '</div><div><small>メダル</small><b>' + md + '</b> / ' + LAST * 3 + '</div></div>' +
-      '<p class="note kleg"><span>' + ic('star', 'c') + 'クリア</span><span>' + ic('star', 'n') + 'ノーダメージ</span><span>' + ic('star', 's') + 'ランクS</span></p><table class="ktab"><tbody>' + rows + '</tbody></table>';
+      '<p class="note kleg"><span>' + ic('star', 'on') + 'ひだりから</span><span>クリア・ノーダメージ・ランクS</span></p><table class="ktab"><tbody>' + rows + '</tbody></table>';
     for (const [id, name] of MODES) { const b = Math.max(0, ...Object.values(d.modes[id]).map((x) => x.score || 0)); if (b) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(b) + '</b></div>'; }
     for (const [name, v] of [['いちばんの コンボ', d.stats.maxCombo], ['どうじ ロックオン', d.stats.maxLock], ['たおした かず', d.stats.kills], ['とんだ かず', d.plays]]) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(v) + '</b></div>';
     return h;
@@ -128,11 +136,13 @@ export const Mura = {
       return '<p class="note warn">' + (wipeStep === 1 ? 'すすんだ めん・G・ずかん・きろくが<br>ぜんぶ きえます。けしますか?' : 'もとには もどせません。<br>ほんとうに けしますか?') + '</p>' +
         '<div class="row2"><button type="button" class="mbtn" data-a="wipeNo">やめる</button><button type="button" class="sbtn kesu" data-a="wipeYes">' + (wipeStep === 1 ? 'けす' : 'ぜんぶ けす') + '</button></div>';
     }
-    const s = Save.data.settings, row = (icon, name, a, v, text, on) => '<div class="item">' + ic(icon) + '<span class="txt"><b>' + name + '</b></span><button type="button" class="sbtn' + (on ? ' on' : '') + '" data-a="' + a + '" data-v="' + v + '">' + text + '</button></div>';
-    return [['bgm', 'おんがく', 'music'], ['sfx', 'こうかおん', 'sound'], ['shake', 'がめんの ゆれ', 'shake']].map(([k, name, i]) => row(i, name, 'set', k, s[k] ? 'あり' : 'なし', s[k])).join('') +
-      row('speed', 'うごきの はやさ', 'sens', '', SENS_NAME[d.sens]) + row('moji', 'じの おおきさ', 'set', 'big', s.big ? 'おおきい' : 'ふつう', s.big) + row('image', 'がしつ', 'quality', '', s.quality === 'low' ? 'かるい' : 'ふつう') +
-      '<button type="button" class="sbtn" data-a="title">タイトルへ</button>' +
-      '<p class="note">おまけ(べつの あそびかた)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div><button type="button" class="sbtn kesu" style="margin-top:1rem" data-a="wipe">セーブを けす</button>';
+    // 6つの 設定は ちゅうだん画面と 同じ 札(小さい画面でも スクロールなしで ぜんぶ 見える)
+    const s = Save.data.settings, tile = (icon, name, a, v, text, off) => '<button type="button" class="sbtn tile' + (off ? ' no' : '') + '" data-a="' + a + '" data-v="' + v + '">' + ic(icon) + name + '<b>' + text + '</b></button>';
+    const sw = (k, name, i) => tile(i, name, 'set', k, s[k] ? 'あり' : 'なし', !s[k]);
+    return '<div class="tiles">' + sw('bgm', 'おんがく', 'music') + sw('sfx', 'こうかおん', 'sound') + sw('shake', 'がめんの ゆれ', 'shake') +
+      tile('speed', 'うごき', 'sens', '', SENS_NAME[d.sens]) + tile('moji', 'じの おおきさ', 'set', 'big', s.big ? 'おおきい' : 'ふつう') + tile('image', 'がしつ', 'quality', '', s.quality === 'low' ? 'かるい' : 'ふつう') + '</div>' +
+      '<p class="note head">べつの あそびかた(おまけ)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div>' +
+      '<p class="note head">そのほか</p><div class="row2"><button type="button" class="sbtn" data-a="title">タイトルへ</button><button type="button" class="sbtn kesu" data-a="wipe">セーブを けす</button></div>';
   },
 
   // かじや: 強くした所が 光って、●が1つ ぽんと ふえ、「こうげき +8%」が 大きく出る。G は 数えながら へる
@@ -149,9 +159,9 @@ export const Mura = {
     const x = Zukan.list(tab).find((q) => q.id === id); if (!x || !x.seen) return;
     const bg = tab === 'spot' ? bgOf(+id.split('-')[0]) : '';
     $('zBig').innerHTML = '<div class="win box"><h2>' + esc(x.name) + '</h2><div class="zpic' + (bg ? ' keshiki' : '') + '"' + (bg ? ' style="background-image:url(' + bg + ')"' : '') + '>' + (bg ? '' : '<img data-pic="' + tab + ':' + id + '" data-big="1" alt="">') + '</div><p>' + (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) + '</p><button type="button" class="sbtn back">もどる</button></div>';
-    $('zBig').classList.remove('hidden'); Sugata.fill($('zBig'), true); Sfx.play('card');
+    show($('zBig'), true); Sugata.fill($('zBig'), true); Sfx.play('card');
   },
-  small() { const el = $('zBig'); if (el.classList.contains('hidden')) return false; el.classList.add('hidden'); el.innerHTML = ''; return true; },
+  small() { const el = $('zBig'); if (el.classList.contains('hidden') || el.classList.contains('out')) return false; show(el, false); return true; },
 
   // ---- 押した時
   act(a, v) {
