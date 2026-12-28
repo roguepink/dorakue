@@ -25,7 +25,7 @@ export const Sound = {
   },
   applySettings() {
     if (this.sfx) this.sfx.gain.value = Save.data.settings.sfx ? 0.55 : 0;
-    if (this.bgmEl) this.bgmEl.volume = Save.data.settings.bgm ? 0.5 : 0;
+    if (this.bgmEl) { this.bgmEl.muted = !Save.data.settings.bgm; this.bgmEl.volume = Save.data.settings.bgm ? 0.5 : 0; }   // iPhone は volume が効かないので muted も
   },
   now() { return this.ctx ? this.ctx.currentTime : 0; },
 
@@ -63,7 +63,7 @@ export const Sound = {
     if (!name || this.bgmMissing[name]) return;
     let el;
     try { el = new Audio('audio/bgm-' + name + '.mp3'); } catch (e) { return; }
-    el.loop = loop; el.volume = 0; el.preload = 'auto';
+    el.loop = loop; el.volume = 0; el.muted = !Save.data.settings.bgm; el.preload = 'auto';
     el.addEventListener('error', () => { this.bgmMissing[name] = true; if (this.bgmEl === el) this.bgmEl = null; });
     this.bgmEl = el;
     const p = el.play(); if (p && p.catch) p.catch(() => {});

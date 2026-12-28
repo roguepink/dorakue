@@ -26,11 +26,12 @@ export const In = {
     const first = () => { if (this.onFirst) { const f = this.onFirst; this.onFirst = null; f(); } };
     el.addEventListener('pointerdown', (e) => {
       first();
-      if (this._id != null) return;
+      if (this._id != null) { this._id2 = e.pointerId; this._x2 = e.clientX; this._y2 = e.clientY; return; }   // 2本め(持ちかえ用に覚える)
       this._id = e.pointerId; this._x = this._x0 = e.clientX; this._y = this._y0 = e.clientY; this._t0 = performance.now(); this._hist.length = 0; this.held = true;
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* 古い端末 */ }
     });
     el.addEventListener('pointermove', (e) => {
+      if (e.pointerId === this._id2) { this._x2 = e.clientX; this._y2 = e.clientY; return; }
       if (e.pointerId !== this._id) return;
       if (performance.now() > this._mute) { this.dx += e.clientX - this._x; this.dy += e.clientY - this._y; } this._x = e.clientX; this._y = e.clientY;
       // 押したまま すばやく横に はらった(0.09秒で 画面の幅の 26% より多く動いた)
@@ -39,7 +40,9 @@ export const In = {
       if (h.length >= 6) { const mx = e.clientX - h[1], my = e.clientY - h[2]; if (Math.abs(mx) > Engine.w * 0.26 && Math.abs(mx) > Math.abs(my) * 1.8) { this.toss(Math.sign(mx), 110); h.length = 0; } }
     });
     const up = (e) => {
+      if (e.pointerId === this._id2) { this._id2 = null; return; }
       if (e.pointerId !== this._id) return;
+      if (this._id2 != null) { this._id = this._id2; this._id2 = null; this._x = this._x0 = this._x2; this._y = this._y0 = this._y2; this._t0 = performance.now(); this._hist.length = 0; return; }   // のこった指に 乗りかえる
       this._id = null; this.held = false; this.released = true;
       // ちょん と 横にはらって はなした
       const dt = performance.now() - this._t0, mx = e.clientX - this._x0, my = e.clientY - this._y0;

@@ -5,7 +5,7 @@
    - プログラム(html・js・css)は、開くたびに まずネットで最新を取りにいく(つながらなければ 覚えている物)。
    - 絵と音楽は 覚えている物を先に出す(通信を使わない)。絵・音楽を入れかえたら VERSION を1つ上げる(古い覚えを 一斉に捨てる)。
    - おまけの「はしる ばん」(hashiru.html)と むかしの 2D 版(classic/)も 同じ仕組みで動く(はしる ばんは 1回開くと覚える)。 */
-const VERSION = 'dorakue-v3-1';
+const VERSION = 'dorakue-v3-2';
 const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/stg.css',
   'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js',
   'js/stg/main.js', 'js/engine.js', 'js/config.js', 'js/util.js', 'js/audio.js', 'js/save.js', 'js/sfx.js', 'js/stg/cfg.js', 'js/stg/core.js', 'js/stg/fx.js',
@@ -16,7 +16,7 @@ const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/stg
   'js/stg/auto.js', 'js/stg/stages/index.js', 'js/stg/stages/st01.js', 'js/stg/stages/st02.js', 'js/stg/stages/st03.js', 'js/stg/stages/st04.js',
   'js/stg/stages/st05.js', 'js/stg/stages/st06.js', 'js/stg/stages/st07.js', 'js/stg/stages/st08.js', 'js/stg/stages/st09.js', 'js/stg/stages/st10.js',
   'js/stg/save.js', 'js/stg/mura.js', 'js/murascene.js', 'js/stg/zukan.js', 'js/stg/power.js', 'js/stg/sugata.js', 'js/stg/ending.js', 'js/stg/waza.js', 'js/bosses/index.js', 'js/stg/share.js',
-  'img/title.jpg', 'img/bg/mura.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
+  'img/title.jpg', 'img/bg/mura.jpg', 'img/bg/ch01.jpg', 'img/bg/ch02.jpg', 'img/bg/ch03.jpg', 'img/bg/ch04.jpg', 'img/bg/ch05.jpg', 'img/bg/ch06.jpg', 'img/bg/ch07.jpg', 'img/bg/ch08.jpg', 'img/bg/ch09.jpg', 'img/bg/ch10.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
   'classic/', 'classic/index.html'];
 
 // 1つ読めなくても ほかは覚える(ファイルの名前が変わっても 入れるのに失敗しない)
