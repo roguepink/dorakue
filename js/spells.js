@@ -13,15 +13,15 @@ import { hashFlag, rnd, clamp } from './util.js';
 // minCh = 使えるようになる章(その章まで進んでいれば、前の章でも使える)
 export const SPELLS = [
   { id: 'sakebi', name: 'ゆうきのさけび', mp: 8, by: 'allen', minCh: 1, desc: 'てきを はじきとばす。こうげき +30%' },
-  { id: 'flare', name: 'フレア', mp: 6, by: 'mina', minCh: 3, desc: 'てきを おう ばくえんの たま ×3' },
-  { id: 'blaze', name: 'ブレイズ', mp: 10, by: 'mina', minCh: 3, desc: 'ほのおの かべが おくへ はしる' },
-  { id: 'frost', name: 'フロスト', mp: 12, by: 'mina', minCh: 4, desc: 'てきと たまを 4びょう こおらせる' },
-  { id: 'sandara', name: 'サンダラ', mp: 8, by: 'mina', minCh: 5, desc: 'かみなりが てきから てきへ 8かい' },
-  { id: 'barrier', name: 'バリアル', mp: 10, by: 'clif', minCh: 4, desc: 'みんなに ひかりの たて(3ぱつ ふせぐ)' },
-  { id: 'healia', name: 'ヒーリア', mp: 14, by: 'clif', minCh: 4, desc: 'みんなの HP を ぜんかいふく' },
-  { id: 'resurrect', name: 'リザレク', mp: 16, by: 'clif', minCh: 5, desc: 'たおれた なかまを みんな いきかえらせる' },
-  { id: 'explo', name: 'エクスプロ', mp: 20, by: 'mina', minCh: 6, desc: 'がめん ぜんたいに だいばくはつ' },
-  { id: 'meteora', name: 'メテオラ', mp: 26, by: 'mina', minCh: 8, desc: 'おおきな ほしが 3つ おちる' },
+  { id: 'flare', name: 'ひのたま', mp: 6, by: 'mina', minCh: 3, desc: 'てきを おう ばくえんの たま ×3' },
+  { id: 'blaze', name: 'ほのおのなみ', mp: 10, by: 'mina', minCh: 3, desc: 'ほのおの かべが おくへ はしる' },
+  { id: 'frost', name: 'こおりのかぜ', mp: 12, by: 'mina', minCh: 4, desc: 'てきと たまを 4びょう こおらせる' },
+  { id: 'sandara', name: 'いなずま', mp: 8, by: 'mina', minCh: 5, desc: 'かみなりが てきから てきへ 8かい' },
+  { id: 'barrier', name: 'まもりのかべ', mp: 10, by: 'clif', minCh: 4, desc: 'みんなに ひかりの たて(3ぱつ ふせぐ)' },
+  { id: 'healia', name: 'いやしのひかり', mp: 14, by: 'clif', minCh: 4, desc: 'みんなの HP を ぜんかいふく' },
+  { id: 'resurrect', name: 'よみがえり', mp: 16, by: 'clif', minCh: 5, desc: 'たおれた なかまを みんな いきかえらせる' },
+  { id: 'explo', name: 'だいばくはつ', mp: 20, by: 'mina', minCh: 6, desc: 'がめん ぜんたいに だいばくはつ' },
+  { id: 'meteora', name: 'ほしおとし', mp: 26, by: 'mina', minCh: 8, desc: 'おおきな ほしが 3つ おちる' },
 ];
 const BY = { allen: 'アレン', mina: 'ミーナ', clif: 'テオ' };
 // じゅもんの威力(章が進むと敵が固くなるので、それに合わせる)

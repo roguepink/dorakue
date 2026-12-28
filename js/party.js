@@ -75,7 +75,7 @@ export const Party = {
   // 仲間 m がダメージを受ける。当たったら true
   hit(m, dmg) {
     if (!m.alive || m.inv > 0 || this.formInv > 0 || G.mode !== 'play') return false;
-    // バリアル(光の盾)・まもりのたて
+    // まもりのかべ(光の盾)・まもりのたて
     if (G.buffs.barrier > 0) { G.buffs.barrier--; this._block(m); return false; }
     if (G.mods.shield > 0 && G.shieldCd <= 0) {
       G.shieldCd = G.mods.shieldCd; this._block(m);

@@ -331,12 +331,12 @@ const WMAX=5;
 const stars=n=>'★'.repeat(n)+'☆'.repeat(WMAX-n);
 const ITEMS={herb:{name:'くすりそう',col:'#80ff80'},water:{name:'まほうのみず',col:'#80c0ff'},chest:{name:'たからばこ',col:'#ffd860'},weapon:{name:'ぶき アップ',col:'#ffb060'},tome:{name:'まほうのしょ',col:'#d0a0ff'}};
 const SPELLS=[
-  {n:'フレア',mp:6,need:'mage',desc:'ちかくの てきに ばくえんの たまを 3つ はなつ',col:'#ff9a30'},
-  {n:'ブレイズ',mp:10,need:'mage',desc:'よこいちれつの ほのおの かべで なぎはらう',col:'#ffb040'},
-  {n:'フロスト',mp:12,need:'mage',desc:'てきを すべて こおらせ うごきを とめる',col:'#80e0ff'},
-  {n:'ヒーリア',mp:14,need:'priest',desc:'なかま ぜんいんの HPを かいふく',col:'#80ff80'},
-  {n:'エクスプロ',mp:20,need:'mage',desc:'だいばくはつで がめんぜんたいを こうげき',col:'#ffe080'},
-  {n:'リザレク',mp:16,need:'priest',desc:'たおれた なかまを ぜんいん いきかえらせる',col:'#fff0a0'}
+  {n:'ひのたま',mp:6,need:'mage',desc:'ちかくの てきに ばくえんの たまを 3つ はなつ',col:'#ff9a30'},
+  {n:'ほのおのなみ',mp:10,need:'mage',desc:'よこいちれつの ほのおの かべで なぎはらう',col:'#ffb040'},
+  {n:'こおりのかぜ',mp:12,need:'mage',desc:'てきを すべて こおらせ うごきを とめる',col:'#80e0ff'},
+  {n:'いやしのひかり',mp:14,need:'priest',desc:'なかま ぜんいんの HPを かいふく',col:'#80ff80'},
+  {n:'だいばくはつ',mp:20,need:'mage',desc:'だいばくはつで がめんぜんたいを こうげき',col:'#ffe080'},
+  {n:'よみがえり',mp:16,need:'priest',desc:'たおれた なかまを ぜんいん いきかえらせる',col:'#fff0a0'}
 ];
 const ENEMY={
   purun:{hp:3,r:13,sc:4,spr:'purun',name:'プルン',nm:'くさったプルン',col:'#78a8ff'},
@@ -348,7 +348,7 @@ const ENEMY={
 };
 // ボス：章が進むほど大きく・強く
 const BOSSES=[
-  {key:'slimeking',name:'キングプルン',sub:'そうげんの ぬし',hp:80,alts:['wall','summon','wave'],r:30,sc:150,pattern:'slime',draw:'slime',scale:0.9,ty:150,col:'#78a8ff'},
+  {key:'slimeking',name:'プルンおやぶん',sub:'そうげんの ぬし',hp:80,alts:['wall','summon','wave'],r:30,sc:150,pattern:'slime',draw:'slime',scale:0.9,ty:150,col:'#78a8ff'},
   {key:'bigbat',name:'ジャイアントバサリン',sub:'もりの あんさつしゃ',hp:126,alts:['spiral','burst','wave'],r:32,sc:220,pattern:'bat',draw:'bat',scale:0.95,ty:165,col:'#c48aff'},
   {key:'golem',name:'イワオトコ',sub:'がんせきの もりばん',hp:195,alts:['wall','cross','summon'],r:36,sc:300,pattern:'golem',draw:'golem',scale:0.85,ty:155,pal:'rock',col:'#b4b4c8'},
   {key:'ghostlord',name:'ゴーストロード',sub:'はかばの おう',hp:253,alts:['spiral','wave','summon'],r:34,sc:380,pattern:'ghost',draw:'ghost',scale:1,ty:190,col:'#e0e0ff'},
@@ -361,9 +361,9 @@ const BOSSES=[
 ];
 BOSSES.forEach(b=>b.boss=true);
 const NM_BOSS=[
-  ['くさりゆくキングプルン','にくの したたる ぬし'],['ちぬられたバサリン','ちを すする かげ'],['くずれゆくイワオトコ','しがいを つめこんだ がんせき'],['おんねんのゴーストロード','なげきを くらう おう'],
+  ['やみのプルンおやぶん','どろどろの ぬし'],['まよなかのバサリン','やみに ひそむ かげ'],['くずれゆくイワオトコ','のろいを つめこんだ がんせき'],['おんねんのゴーストロード','なげきを くらう おう'],
   ['じごくのドラゴ','ほのおに やかれた りゅう'],['こごえるしかばね','こおりづけの きょじん'],['やみのヘルバード','くろい ほのおの とり'],['しのブラックドラゴ','ほねと やみの りゅう'],
-  ['くびなしのきし','くびを もとめる よろい'],['しんのまおうゾルガ','すべてを のみこむ やみ']];
+  ['さまようきし','あるじを さがす よろい'],['しんのまおうゾルガ','すべてを のみこむ やみ']];
 function bossDefFor(stage){ const d=BOSSES[stage%10]; if(stage<10)return d; const n=stage-10;
   return Object.assign({},d,{name:NM_BOSS[n][0],sub:NM_BOSS[n][1],hp:Math.ceil(d.hp*(1.35+0.08*n)),scale:d.scale*1.08,r:d.r*1.08,ty:d.ty+40,sc:d.sc*3,nightmare:true}); }
 const STAGES=[
@@ -558,24 +558,24 @@ function castSelected(){
   burst(caster.x,caster.y,sp.col,16,100); ring(caster.x,caster.y,sp.col,70,0.5); fx({k:'cast',x:caster.x,y:caster.y,col:sp.col,life:0.6});
   const hx=caster.x,hy=caster.y;
   switch(sp.n){
-    case 'フレア':{
+    case 'ひのたま':{
       const tg=nearestEnemy(hx,hy,true);
       for(let i=0;i<3;i++){const a=-Math.PI/2+(i-1)*0.55; G.pb.push({x:hx,y:hy-10,vx:Math.cos(a)*110,vy:Math.sin(a)*110,r:11,dmg:16,kind:'fire',home:3.5,tg,col:'#ff9a30',life:5});}
       break;}
-    case 'ブレイズ': G.beams.push({y:hy-10,h:40,life:2.4,hit:new Set()}); SFX.wave(); G.flash={col:'rgba(255,140,40,0.35)',t:0.3}; break;
-    case 'フロスト':
+    case 'ほのおのなみ': G.beams.push({y:hy-10,h:40,life:2.4,hit:new Set()}); SFX.wave(); G.flash={col:'rgba(255,140,40,0.35)',t:0.3}; break;
+    case 'こおりのかぜ':
       SFX.freeze(); G.flash={col:'rgba(140,220,255,0.7)',t:0.45}; G.shake=5; ring(hx,hy,'#a0f0ff',300,0.6);
       for(const e of G.enemies){ if(e.entering)continue; e.frozen=e.boss?2.5:4.5; damageEnemy(e,8,false,'#78e4ff'); fx({k:'ice',x:e.x,y:e.y,r:e.r,life:0.7}); }
       for(let i=0;i<40;i++)G.parts.push({x:rnd(0,W),y:rnd(0,H),vx:rnd(-10,10),vy:rnd(30,70),life:rnd(0.8,1.6),col:'#d8f8ff',sz:rnd(2,4)});
       G.eb.length=0; addMsg('てきは こおりついた！'); break;
-    case 'ヒーリア': SFX.heal(); G.flash={col:'rgba(120,255,160,0.3)',t:0.35};
+    case 'いやしのひかり': SFX.heal(); G.flash={col:'rgba(120,255,160,0.3)',t:0.35};
       for(const m of party)if(m.alive){ m.hp=m.maxHp; fx({k:'heal',x:m.x,y:m.y,life:1.0}); for(let i=0;i<10;i++)G.parts.push({x:m.x+rnd(-14,14),y:m.y+rnd(-10,20),vx:0,vy:rnd(-90,-40),life:rnd(0.5,1),col:pick(['#a0ffa0','#ffffff','#d0ffd0']),sz:3}); }
       addMsg('なかまの きずが すべて なおった！'); break;
-    case 'リザレク':{ const dead=party.filter(m=>!m.alive); if(!dead.length){ addMsg('…しかし だれも たおれていない'); break; }
+    case 'よみがえり':{ const dead=party.filter(m=>!m.alive); if(!dead.length){ addMsg('…しかし だれも たおれていない'); break; }
       SFX.revive(); G.flash={col:'rgba(255,240,180,0.45)',t:0.4};
       for(const m of dead){ m.alive=true; m.hp=Math.ceil(m.maxHp*0.6); m.inv=1.5; fx({k:'heal',x:m.x,y:m.y,life:1.0}); ring(m.x,m.y,'#fff0a0',50); burst(m.x,m.y,'#ffffa0',16,100); addMsg(m.name+'は いきかえった！'); }
       break; }
-    case 'エクスプロ':
+    case 'だいばくはつ':
       SFX.boom(); G.flash={col:'rgba(255,255,255,0.95)',t:0.6}; G.shake=22; G.eb.length=0;
       fx({k:'nuke',x:W/2,y:H/2-80,life:1.2,n:14,nt:0});
       for(const e of G.enemies.slice()){ if(e.entering)continue; damageEnemy(e,48,false,'#ffe080'); burst(e.x,e.y,'#ffd040',12,180); fx({k:'boom',x:e.x,y:e.y,r:50,life:0.5}); }
@@ -1273,7 +1273,7 @@ function drawBullets(){
   for(const bm of G.beams){
     if(bm.slash&&bm.big){ const a=clamp(bm.life/0.35,0,1); const rr=150*(1-a*0.5); ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle='rgba(255,255,255,'+a+')'; ctx.lineWidth=8; ctx.beginPath(); ctx.arc(bm.x,bm.y,rr,0,TAU); ctx.stroke(); ctx.strokeStyle='rgba(160,200,255,'+a*0.8+')'; ctx.lineWidth=22; ctx.beginPath(); ctx.arc(bm.x,bm.y,rr*0.8,G.t*12,G.t*12+Math.PI*1.4); ctx.stroke(); ctx.restore(); }
     else if(bm.slash){ const a=bm.life/0.2; ctx.strokeStyle='rgba(255,255,255,'+a+')'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(bm.x,bm.y,70,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); ctx.strokeStyle='rgba(180,220,255,'+a*0.7+')'; ctx.lineWidth=12; ctx.beginPath(); ctx.arc(bm.x,bm.y,64,Math.PI*1.2,Math.PI*1.8); ctx.stroke(); }
-    else { // ブレイズ：炎の壁
+    else { // ほのおのなみ：炎の壁
       ctx.save(); ctx.globalCompositeOperation='lighter';
       const g=ctx.createLinearGradient(0,bm.y-bm.h,0,bm.y+bm.h); g.addColorStop(0,'rgba(255,120,20,0)'); g.addColorStop(0.5,'rgba(255,200,80,0.8)'); g.addColorStop(1,'rgba(255,120,20,0)'); ctx.fillStyle=g; ctx.fillRect(0,bm.y-bm.h,W,bm.h*2);
       for(let i=0;i<W/12;i++){ const x=i*12; const hgt=18+Math.sin(G.t*22+i*1.7)*10+Math.sin(G.t*9+i)*8; const fg=ctx.createLinearGradient(0,bm.y+8,0,bm.y-hgt-16); fg.addColorStop(0,'rgba(255,220,120,0.95)'); fg.addColorStop(0.6,'rgba(255,110,20,0.7)'); fg.addColorStop(1,'rgba(255,40,0,0)'); ctx.fillStyle=fg; ctx.beginPath(); ctx.moveTo(x,bm.y+8); ctx.quadraticCurveTo(x+3,bm.y-hgt*0.5,x+6,bm.y-hgt-16); ctx.quadraticCurveTo(x+9,bm.y-hgt*0.5,x+12,bm.y+8); ctx.fill(); }

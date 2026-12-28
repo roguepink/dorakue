@@ -43,7 +43,7 @@ h1, h2, p { margin: 0; }
 @keyframes heartPop { 0% { transform: scale(1.8); } 100% { transform: scale(1); } }
 #scoreBox { margin-left: auto; text-align: right; text-shadow: 0 0.08rem 0.2rem #000, 0 0 0.3rem #000; white-space: nowrap; }
 #score { font-size: 1.25rem; color: #fff; letter-spacing: 0.02em; } #scoreBox small { font-size: max(0.76rem, 12px); color: #ffe9a0; margin-left: 0.15rem; }
-#btnPause { pointer-events: auto; flex: none; width: 2.5rem; height: 2.1rem; background: rgba(20, 24, 60, 0.8); border: 0.1rem solid #e2c46a; border-radius: 0.4rem; font-size: 0.9rem; letter-spacing: 0.1em; }
+#btnPause { pointer-events: auto; flex: none; width: 2.8rem; height: 2.8rem; background: rgba(20, 24, 60, 0.8); border: 0.1rem solid #e2c46a; border-radius: 0.4rem; font-size: 0.9rem; letter-spacing: 0.1em; }
 #sub { position: absolute; left: 0.6rem; right: 0.6rem; top: calc(2.7rem + env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: flex-start; text-shadow: 0 0.06rem 0.2rem #000, 0 0 0.3rem #000; }
 #lv { font-size: max(0.78rem, 12px); color: #ffe9a0; } #lv i { display: inline-block; width: 0.42rem; height: 0.42rem; margin-left: 0.12rem; border-radius: 50%; background: #ffe06a; } #lv i.off { background: rgba(255, 255, 255, 0.25); }
 #pwRow { position: absolute; left: 0.55rem; top: calc(3.72rem + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; gap: 0.15rem; max-width: calc(100% - 1.1rem); }

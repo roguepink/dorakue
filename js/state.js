@@ -28,7 +28,7 @@ export const G = {
   combo: 0, comboT: 0, maxCombo: 0, kills: 0, deaths: 0, hits: 0, dmgDone: 0, tl: [], spellsUsed: 0, levelUps: 0, gatesPassed: 0,
   weapon: 'ken', weaponStar: 1,
   buffs: { atkT: 0, barrier: 0, barrierT: 0, spellPow: 1, curse: false },
-  freezeT: 0,          // フロスト(敵と弾が止まる)
+  freezeT: 0,          // こおりのかぜ(敵と弾が止まる)
   shieldCd: 0,         // まもりのたて
   hintSeen: {},
   result: null,
