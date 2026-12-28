@@ -47,7 +47,7 @@ export const CONFIG = {
   ENEMY_BULLET_DMG: 9,
   ELITE: { hp: 5, dmg: 1.3, scale: 1.55, xp: 6, gold: 8 },
   // 章が進むと敵が強くなる(章 n の倍率 = 1 + (n-1) × これ)
-  CH_HP_UP: 0.42, CH_DMG_UP: 0.14,
+  CH_HP_UP: 0.42, CH_DMG_UP: 0.2,
   // むずかしさ: [やさしい, ふつう, むずかしい]
   DIFF: [
     { name: 'やさしい', hp: 0.75, dmg: 0.6, count: 0.85 },
@@ -56,7 +56,7 @@ export const CONFIG = {
   ],
 
   // ---- 育ち(レベル・MP・ひっさつ・コンボ)
-  XP_BASE: 16, XP_STEP: 7,     // 次のレベルに要る経験値 = BASE + STEP × いまの Lv
+  XP_BASE: 18, XP_STEP: 11,     // 次のレベルに要る経験値 = BASE + STEP × いまの Lv
   REROLLS: 2,                  // ひきなおし(1章に)
   MP_MAX: 30, MP_START: 10, MP_PER_KILL: 0.3, MP_WATER: 6,
   ULT_MAX: 100, ULT_PER_KILL: 0.85, ULT_PER_BOSS_HIT: 0.12,
@@ -68,6 +68,10 @@ export const CONFIG = {
   SPELL_SLOW: 0.15,            // じゅもんの一覧を開いている間の時間の速さ
 
   // ---- 1章の流れ(秒)
+  SPAWN_GAP: 1.55,             // 道で 敵の組を出す間(秒)。章の density で割る
+  ROAD_HP: [1, 1.5, 2.2],      // みち①②③ で 敵の HP に掛ける(こちらも育つので)
+  ROAD_COUNT: [1, 1.15, 1.3],  // みち①②③ で 1組の数に掛ける
+  ULT_BOSS: { tate: 0.14, yoko: 0.08, kusabi: 0.08 },   // ひっさつが ボスの最大HPを けずる割合(中ボスは2倍)
   ROAD_TIME: 40,
   PHASE_TIME: { road: 40, gate: 7, mid: 22, chest: 4, fork: 3, event: 8, grow: 9, boss: 50 },  // 進み具合の線に使う目安
 
@@ -75,7 +79,7 @@ export const CONFIG = {
   GATE: { atk: 0.2, rate: 0.15, mp: 10, heal: 0.4, redAtk: 0.1, redRate: 0.1, growStart: 5, growMax: 40, growPerHit: 0.55, curseHp: 1.3 },
 
   // ---- ボス・中ボスの HP(1章の値。章の倍率が掛かる前の「その章での値」をそのまま書く)
-  BOSS_HP: { ooPurun: 520, kingPurun: 1700, mureOsa: 800, giantBasaky: 2900, iwakoroDai: 1250, iwaOtoko: 4600 },
+  BOSS_HP: { ooPurun: 900, kingPurun: 4400, mureOsa: 1800, giantBasaky: 6400, iwakoroDai: 1700, iwaOtoko: 8600 },
   BOSS_Z: -15,                // ボスが立つ奥行き
   WEAK_TIME: 3, WEAK_MUL: 2,  // 弱点の時間とダメージの倍率
 

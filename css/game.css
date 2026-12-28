@@ -134,7 +134,7 @@ h1, h2, p { margin: 0; }
 .logo { text-align: center; }
 .logo small { font-size: 0.8rem; color: #dfe6ff; text-shadow: 0 0 0.3rem #000; }
 .logo h1 { font-size: 3rem; line-height: 1.12; color: #ffe9a0; margin-top: 0.4rem; letter-spacing: 0.06em; text-shadow: 0 0.18rem 0 #b06a10, 0 0.34rem 0 #5a3000, 0 0 1rem rgba(0, 0, 0, 0.8); }
-.title-btns { display: flex; flex-direction: column; gap: 0.6rem; width: 17rem; max-width: 86vw; }
+.title-btns { display: flex; flex-direction: column; gap: 0.6rem; width: 17rem; max-width: 86vw; margin-top: auto; margin-bottom: 1rem; }   /* 下へ寄せる(まん中で走る ゆうしゃ を かくさない) */
 .credit { font-size: 0.7rem; color: #c8d8ff; text-align: center; line-height: 1.6; text-shadow: 0 0 0.3rem #000; font-weight: 400; }
 #mura { background: rgba(4, 4, 20, 0.5); }
 #diffRow { display: flex; gap: 0.3rem; justify-content: center; }

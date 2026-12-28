@@ -17,7 +17,7 @@ export const G = {
   level: 1, xp: 0, xpNeed: 40, skills: {}, fusions: {}, rerolls: 2, pendingLevels: 0,
   mods: null, gateMods: null,
   mp: 0, mpMax: 30, gold: 0, ult: 0,
-  combo: 0, comboT: 0, maxCombo: 0, kills: 0, deaths: 0, spellsUsed: 0, levelUps: 0, gatesPassed: 0,
+  combo: 0, comboT: 0, maxCombo: 0, kills: 0, deaths: 0, hits: 0, dmgDone: 0, tl: [], spellsUsed: 0, levelUps: 0, gatesPassed: 0,
   weapon: 'ken', weaponStar: 1,
   buffs: { atkT: 0, barrier: 0, barrierT: 0, spellPow: 1, curse: false },
   freezeT: 0,          // フロスト(敵と弾が止まる)
@@ -37,7 +37,7 @@ export function resetRun() {
   G.rerolls = CONFIG.REROLLS; G.pendingLevels = 0;
   G.gateMods = { atk: 0, rate: 0, multi: 0 };
   G.mp = CONFIG.MP_START; G.mpMax = CONFIG.MP_MAX; G.gold = 0; G.ult = 0;
-  G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.kills = 0; G.deaths = 0; G.spellsUsed = 0; G.levelUps = 0; G.gatesPassed = 0;
+  G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.kills = 0; G.deaths = 0; G.hits = 0; G.dmgDone = 0; G.tl = []; G.spellsUsed = 0; G.levelUps = 0; G.gatesPassed = 0;
   G.weapon = 'ken'; G.weaponStar = 1;
   G.buffs = { atkT: 0, barrier: 0, barrierT: 0, spellPow: 1, curse: false };
   G.freezeT = 0; G.shieldCd = 0; G.result = null;

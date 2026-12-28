@@ -46,7 +46,7 @@ export const Ult = {
     EBullets.clear(true); G.zones.length = 0;
     for (const e of G.enemies.slice()) {
       if (e.dead) continue;
-      if (e.big) { Enemies.damage(e, (form === 'tate' ? 620 : 360) * boss * (e.mid ? 0.7 : 1), { crit: false }); continue; }
+      if (e.big) { Enemies.damage(e, e.maxHp * CONFIG.ULT_BOSS[form] * (e.mid ? 2 : 1) / (e.weak ? CONFIG.WEAK_MUL : 1), {}); continue; }
       const inLine = Math.abs(e.x - l.x) < 2.4;
       if (form === 'tate' && !inLine) Enemies.damage(e, 70 * boss, {}); else Enemies.damage(e, 99999, { quiet: true });
     }

@@ -103,7 +103,7 @@ function upd(b, dt) {
     while (b.wait <= 0 && guard++ < 20) {
       if (!b.script) nextScript(b);
       const r = b.script.next();
-      if (r.done) { b.script = null; b.wait += def.mid ? 1.2 : 0.9; } else b.wait += r.value || 0;
+      if (r.done) { b.script = null; b.wait += def.mid ? 0.8 : 0.55; } else b.wait += r.value || 0;
     }
   } else if (b.state === 'dying') {
     b.dt0 += dt;

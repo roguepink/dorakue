@@ -112,7 +112,7 @@ export const World = {
       const batch = new Batch(make(p.c), lambert(), n, { colors: false });
       const items = [];
       for (let i = 0; i < n; i++) {
-        if (isArch) { items.push({ x: 0, z0: (i + 0.5) * (L / n), s: p.s ? p.s[0] : 1.1, sy: p.sy || 1.75, ry: 0 }); continue; }   // 頭の上を通る物は 高く(カメラに かぶらないように)
+        if (isArch) { items.push({ x: 0, z0: (i + 0.5) * (L / n), s: p.s ? p.s[0] : 1.1, sy: p.sy || 2.3, ry: 0 }); continue; }   // 頭の上を通る物は 高く(カメラに かぶらないように)
         const side = p.side ? p.side : (i % 2 ? 1 : -1);
         const near = p.near != null ? p.near : 6.5, far = p.far != null ? p.far : 20;
         items.push({ x: side * rnd(near, far), z0: (i + Math.random()) * (L / n), s: rnd(p.s[0], p.s[1]), ry: p.ry != null ? p.ry : rnd(0, 6.28) });

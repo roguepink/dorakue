@@ -53,6 +53,8 @@ export const Stage = {
   idx: 0, phase: 'road1', pt: 0, st: 0, spawnT: 0, hazT: 0, evDone: null, roadNo: 1, wait: 0, eventKind: null, ended: false,
 
   start() { this.clearNpc(); this.idx = 0; this.ended = false; this.eventKind = null; this.enter(SEQ[0]); },
+  // 確かめ用: とちゅうの場面へ とぶ(#play&ch=2&at=boss)。name = road1 / gate / road2 / mid / chest / fork / event / grow / road3 / gate2 / boss
+  jump(name) { const i = SEQ.indexOf(name); if (i >= 0) { this.idx = i; this.enter(name); } },
   clearNpc() { if (npc) { Engine.scene.remove(npc.model.group); npc = null; } },
   // 進み具合(0〜1)と、線の上の印
   progress() { let a = 0; for (let i = 0; i < this.idx; i++) a += DUR[SEQ[i]]; return clamp((a + Math.min(1, this.pt / DUR[this.phase]) * DUR[this.phase]) / TOTAL, 0, 1); },
@@ -68,6 +70,7 @@ export const Stage = {
   next() { this.idx++; this.enter(SEQ[Math.min(this.idx, SEQ.length - 1)]); },
   enter(p) {
     this.phase = p; this.pt = 0; this.st = 0; this.wait = 0;
+    G.tl.push([p, Math.round(G.time), G.hits, Math.round(G.dmgDone)]);      // 確かめ用の記録(いつ・何回うけた・与えたダメージ)
     const ch = G.ch;
     if (p.startsWith('road')) {
       this.roadNo = +p.slice(4); this.spawnT = 1.2; this.evDone = new Set();
@@ -83,15 +86,16 @@ export const Stage = {
   // ---- 敵の出し方の部品(章のファイルからも使える)
   // type の敵を「いつもの形」で1組出す。form を書くと形を選べる: 'row' 横一列 / 'col' たて一列 / 'vee' / 'blob'
   group(type, form, o = {}) {
-    const Z = CONFIG.SPAWN_Z, c = G.scale.count, X = 4.3, S = (x, z, oo) => Enemies.spawn(type, clamp(x, -4.5, 4.5), z, Object.assign({}, o, oo));
+    const road = this.phase.startsWith('road') ? this.roadNo - 1 : 1;
+    const Z = CONFIG.SPAWN_Z, c = G.scale.count * CONFIG.ROAD_COUNT[road], X = 4.3, S = (x, z, oo) => Enemies.spawn(type, clamp(x, -4.5, 4.5), z, Object.assign({ hpMul: CONFIG.ROAD_HP[road] }, o, oo));
     if (type === 'purun') {
       const f = form || pick(['row', 'row', 'col', 'vee', 'blob']), cx = rnd(-2.5, 2.5);
-      if (f === 'row') { const n = Math.round(5 * c + rnd(-0.5, 1.5)); for (let i = 0; i < n; i++) S(-X + 2 * X * (i / (n - 1)), Z + rnd(-0.4, 0.4)); this.hint('yoko'); }
+      if (f === 'row') { const n = Math.round(6 * c + rnd(-0.5, 1.5)); for (let i = 0; i < n; i++) S(-X + 2 * X * (i / (n - 1)), Z + rnd(-0.4, 0.4)); this.hint('yoko'); }
       else if (f === 'col') { const n = Math.round(5 * c); for (let i = 0; i < n; i++) S(cx, Z - i * 1.6); }
-      else if (f === 'vee') { for (let i = 0; i < 5; i++) S(cx + (i - 2) * 1.3, Z - Math.abs(i - 2) * 1.5); }
-      else { const n = Math.round(6 * c); for (let i = 0; i < n; i++) S(cx + rnd(-1.6, 1.6), Z - rnd(0, 4)); }
-    } else if (type === 'basaky') { const n = ri(2, 3); for (let i = 0; i < n; i++) S(rnd(-X, X), Z - i * 2.5); }
-    else if (type === 'kozuchi') { const n = ri(2, 3), x0 = rnd(-X, X - 2 * (n - 1) * 0.9); for (let i = 0; i < n; i++) S(clamp(x0 + i * 2.2, -X, X), Z - rnd(0, 2)); }
+      else if (f === 'vee') { const n = c > 1.2 ? 7 : 5, h = (n - 1) / 2; for (let i = 0; i < n; i++) S(cx + (i - h) * 1.2, Z - Math.abs(i - h) * 1.5); }
+      else { const n = Math.round(7 * c); for (let i = 0; i < n; i++) S(cx + rnd(-1.8, 1.8), Z - rnd(0, 4.5)); }
+    } else if (type === 'basaky') { const n = Math.round(ri(2, 3) * c); for (let i = 0; i < n; i++) S(rnd(-X, X), Z - i * 2.5); }
+    else if (type === 'kozuchi') { const n = Math.round(ri(2, 3) * c), x0 = rnd(-X, X - 2 * (n - 1) * 0.9); for (let i = 0; i < n; i++) S(clamp(x0 + i * 2.2, -X, X), Z - rnd(0, 2)); }
     else if (type === 'yurei') { const n = ri(1, 2); for (let i = 0; i < n; i++) S(rnd(-X, X), Z + 10 - i * 4); }
     else if (type === 'hanetori') { S(Math.random() < 0.5 ? -4.5 : 4.5, Z + 6); }
     else if (type === 'iwakoro') { const lanes = shuffle([-3.6, -1.2, 1.2, 3.6]), n = ri(1, 2); for (let i = 0; i < n; i++) S(lanes[i], Z - i * 6); this.hint('tate'); }
@@ -113,7 +117,7 @@ export const Stage = {
       if (t < T - 5) {
         // ふつうの敵(章の mix の おもみで選ぶ)
         this.spawnT -= dt;
-        if (this.spawnT <= 0) { const dens = (ch.density ? ch.density[r - 1] : 1); this.spawnT = 2.35 / dens * rnd(0.85, 1.15); this.group(wpick(ch.mix[r - 1])); }
+        if (this.spawnT <= 0) { const dens = (ch.density ? ch.density[r - 1] : 1); this.spawnT = CONFIG.SPAWN_GAP / dens * rnd(0.8, 1.2); this.group(wpick(ch.mix[r - 1])); }
         // 章のしかけ
         if (ch.hazards) { this.hazT -= dt; if (this.hazT <= 0) { const h = pick(ch.hazards.filter((x) => !x.roads || x.roads.includes(r))); if (h) { this.hazT = rnd(h.gap[0], h.gap[1]); for (const it of h.make()) Hazards.add(h.kind, it[0], it[1] || {}); if (h.hint) this.hint(h.hint); } else this.hazT = 1e9; } }
       }

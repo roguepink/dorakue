@@ -201,7 +201,7 @@ export const Enemies = {
     if (o.crit) amount *= CONFIG.CRIT_MUL;
     if (e.armor) amount *= e.armor;
     amount = Math.max(1, Math.round(amount));
-    e.hp -= amount; e.flash = 0.09;
+    G.dmgDone += Math.min(amount, Math.max(0, e.hp)); e.hp -= amount; e.flash = 0.09;
     if (!o.quiet) Fx.num(e.x + rnd(-0.3, 0.3), e.y + (e.numY || e.r + 0.7), e.z, amount, o.crit ? 'crit' : (e.weak ? 'big' : ''));
     Sfx.play(o.crit ? 'crit' : 'hit');
     if (e.big) { G.ult = Math.min(CONFIG.ULT_MAX, G.ult + CONFIG.ULT_PER_BOSS_HIT * M.ultGain); if (e.onHit) e.onHit(e, amount); }

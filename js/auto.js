@@ -59,24 +59,26 @@ export const Auto = {
     const n = Party.alive().length, hw = halfWidth(Party.form, n), lim = CONFIG.MOVE_LIMIT - hw, pad = hw + 0.75;
     const depth = Party.form === 'yoko' ? 0.6 : Math.min(3.4, n * 1.05);
     const S = G.scroll, row = Gates.row, noise = (1 - this.rate) * 3.2;
+    const react = 0.22 + (1 - this.rate) * 0.55;      // 気づくまでの おくれ(人は すぐには 動けない)
     let bestG = null;
     if (row && row.z > -45) { for (const g of row.gates) if (!bestG || g.score > bestG.score || (g.score === bestG.score && Math.abs(g.x - Party.x) < Math.abs(bestG.x - Party.x))) bestG = g; }
     let best = Party.x, bc = 1e9;
     for (let x = -lim; x <= lim + 0.01; x += 0.5) {
       let c = Math.abs(x - Party.x) * 0.3 + Math.random() * noise;
       for (const b of G.ebullets) {
-        const vz = b.vz + (b.ground ? S : 0); if (vz <= 0.5) continue;
+        const vz = b.vz + (b.ground ? S : 0); if (vz <= 0.5 || b.t < react) continue;
         const t0 = (-0.4 - b.z) / vz, t1 = (depth + 0.4 - b.z) / vz; if (t1 < 0 || t0 > 1.3) continue;
         const bx = b.x + b.vx * Math.max(0, (t0 + t1) / 2), d = Math.abs(x - bx), w = b.r + pad + Math.abs(b.vx) * 0.25;
         if (d < w) c += (1.6 - Math.max(0, t0)) * 9 * (1.2 - d / w);
       }
       for (const z of G.zones) {
-        if (z.t > 1.7 || !(z.dmg > 0)) continue;
+        if (z.t > 1.7 || !(z.dmg > 0) || z.dur - z.t < react) continue;
         const zz = z.z + (z.ground ? S * z.t : 0), rx = z.shape === 'circle' ? z.r : z.hw, rz = z.shape === 'circle' ? z.r : z.hd;
         if (zz + rz < -0.5 || zz - rz > depth + 0.5) continue;
         if (Math.abs(x - z.x) < rx + pad) c += 15;
       }
       for (const h of G.hazards) {
+        if (h.t < react) continue;
         if (h.kind === 'log') { const t = -h.z / (S + h.speed); if (t < 2.4 && t > -0.3 && Math.abs(x - h.x) < h.hw + pad + 0.3) c += 18; }
         else if (h.kind === 'tree') { if (h.z > -26 && h.z < depth + 1 && Math.abs(x - h.x) < h.hw + pad + 0.3) c += 18; }
       }

@@ -1,5 +1,5 @@
 // ゆうしゃの たいれつ 3D — 入口。画面の切りかえ・1コマの流れ(update → draw)・勝ち負け・セーブ
-//   アドレスの # : #play&ch=2(すぐ2章) &auto(自動で遊ぶ) &rate=0.6(上手さ) &speed=3(早回し) &diff=0〜2 &party=4(4人そろえる) &unlock(全部の章) &allspells
+//   アドレスの # : #play&ch=2(すぐ2章) &auto(自動で遊ぶ) &rate=0.6(上手さ) &speed=3(早回し) &diff=0〜2 &party=4(4人そろえる) &unlock(全部の章) &allspells &at=boss(とちゅうから) &lv=6(レベルアップ6回ぶん)
 import { CONFIG, scaleFor } from './config.js';
 import { G, resetRun } from './state.js';
 import { Engine } from './engine.js';
@@ -23,7 +23,7 @@ import { Mura } from './mura.js';
 import { Auto } from './auto.js';
 import { CHAPTERS } from './chapters/index.js';
 import { HERO_DEFS, HERO_ORDER } from './heroes.js';
-import { hashFlag, hashNum, clamp } from './util.js';
+import { hashFlag, hashNum, hashValue, clamp } from './util.js';
 
 const speed = clamp(Math.round(hashNum('speed', 1)), 1, 8);
 let paused = false, endT = -1, endKind = null, last = 0, booted = false, histArmed = false;
@@ -49,6 +49,8 @@ const Game = {
     const a = Party.get('allen'); if (a) for (const w in a.model.weapons) a.model.weapons[w].visible = w === G.weapon;
     World.setTheme(ch.theme);
     Stage.start(); Auto.reset();
+    if (hashValue('at')) Stage.jump(hashValue('at'));          // 確かめ用: #play&ch=2&at=boss&lv=6
+    G.pendingLevels = clamp(Math.round(hashNum('lv', 0)), 0, 30);
     UI.screen('play'); UI.startStage(Stage.marks());
     if (streak >= 2) UI.toast('まものが すこし よわく なった', 3000);
     Sound.bgm(ch.bgm || 'field');
@@ -84,7 +86,7 @@ const Game = {
     const gold = win ? G.gold : Math.floor(G.gold * 0.5);
     d.gold += gold; d.stats.kills += G.kills; d.stats.maxCombo = Math.max(d.stats.maxCombo, G.maxCombo);
     const res = { result: win ? 'win' : 'lose', ch: n, diff: G.diff, time: +G.time.toFixed(1), progress: +Stage.progress().toFixed(3), phase: Stage.phase, level: G.level, kills: G.kills, deaths: G.deaths, maxCombo: G.maxCombo, gold: G.gold,
-      spells: G.spellsUsed, gates: G.gatesPassed, party: Party.members.length, alive: Party.alive().length, skills: Object.assign({}, G.skills), fusions: Object.keys(G.fusions), fps: Engine.fps, calls: Engine.calls };
+      tl: G.tl.map((x) => x.join(':')).join(' '), hits: G.hits, hp: +Party.hpRate().toFixed(2), spells: G.spellsUsed, gates: G.gatesPassed, party: Party.members.length, alive: Party.alive().length, skills: Object.assign({}, G.skills), fusions: Object.keys(G.fusions), fps: Engine.fps, calls: Engine.calls };
     G.result = res;
     if (win) {
       d.cleared = Math.max(d.cleared, n); d.loseStreak[n] = 0;
