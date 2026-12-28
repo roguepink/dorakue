@@ -17,8 +17,8 @@
 //     check: true         やり直しの場所
 export default {
   no: 1, name: 'そうげん', bgm: 'field', length: 150,
-  rank: [285000, 240000, 182000],    // ランク S / A / B に いる点(S は 当たった回数 2回まで)。まとめてロックオン・当たらない ごほうびで 差がつく
-  theme: { bg: 'img/bg/ch01.jpg', horizon: 0.415, fog: '#bfe4c4', zone0: 'meadow', zones: ['meadow', 'village', 'river', 'tunnel', 'rapids'] },
+  rank: [313000, 240000, 182000],    // ランク S / A / B に いる点(S は 当たった回数 2回まで)。まとめてロックオン・当たらない ごほうびで 差がつく
+  theme: { eb: { rim: '#4a0a4a', glow: 0.25, aim: '#ff3a86' }, bg: 'img/bg/ch01.jpg', horizon: 0.415, fog: '#bfe4c4', zone0: 'meadow', zones: ['meadow', 'village', 'river', 'tunnel', 'rapids'] },
   curve: [
     [0, 0, 0], [5, 0, 0], [9, 0.0011, 0], [14, 0, 0.0003], [19, -0.0012, 0], [25, 0, -0.0003], [31, 0.0013, 0.0002], [37, 0, 0], [43, -0.0010, 0.0004], [49, 0, 0],
     [53, 0, 0], [66, 0, 0], [70, 0.0012, 0], [76, -0.0012, -0.0003], [82, 0.0008, 0.0003], [88, 0, 0],
@@ -34,7 +34,7 @@ export default {
     { t: 10.0, fn: (W) => W.swarm(8, { y: 6 }) },
     { t: 9.4, tip: '<b>むれ</b>は ロックオンで まとめて!' },
     { t: 11, pick: 'orb', x: 2, y: 5 },
-    { t: 13.2, fn: (W) => W.line(5, { y: 2.0 }) },
+    { t: 13.2, fn: (W) => W.line(5, { y: 2.0 }) }, { t: 24.8, tip: '<b>ポワタ</b>が ふわふわ おちてくる!' },
     { t: 13.4, tip: 'ひくい てき! <b>うえへ</b> よけるか おりて ねらおう' },
     { t: 16.0, fn: (W) => W.line(5, { y: 8.8 }) },
     { t: 18.5, obst: ['tree', -2.8] }, { t: 20.0, obst: ['tree', 3.0] }, { t: 21.4, obst: ['tree', -0.6] },
@@ -42,7 +42,8 @@ export default {
     { t: 17.5, fn: (W) => W.sprout(3) },
     { t: 22.0, fn: (W) => W.side(3, 1) },
     { t: 24.5, fn: (W) => W.yoroi(3) },
-    { t: 27.5, fn: (W) => W.wheel(6, { y: 5.5 }) },
+    { t: 24.6, fn: (W) => W.watage(5) },
+    { t: 29.0, fn: (W) => W.wheel(6, { y: 5.5 }) },
     { t: 29.6, rings: [[0, 5.5], [-3, 7.5], [2.5, 8.5]], gap: 0.9 },
     { t: 30.5, fn: (W) => W.roll(1, { x: 0 }) },
     { t: 30.7, tip: '<b>かたい</b> てきは ロックオンを 2つ!' },
@@ -61,7 +62,7 @@ export default {
     { t: 51.5, fn: (W) => W.hover(2, { y: 4, x: 3.6, gap: 3.6, T: 4 }) },
     { t: 55.5, fn: (W) => W.hover(2, { y: 4, x: -3.6, gap: 3.6, T: 4 }) },
     { t: 56, pick: 'heart', x: -4, y: 3 },
-    { t: 60, fn: (W) => W.side(4, 1, { y: 8 }) },
+    { t: 58.4, fn: (W) => W.watage(6) },
     { t: 61.5, fn: (W) => W.yoroi(2, { gap: 7 }) },
     // ---- わかれ道
     { t: 62.5, tip: 'わかれみち! すきな わっかを くぐろう' },
@@ -85,7 +86,7 @@ export default {
     { t: 86.5, check: true },
     // ---- 見せ場2: 川と 石の橋(アーチの下を くぐる)
     { t: 94, zone: 'river' },
-    { t: 88, fn: (W) => W.vee(5, { y: 5 }) },
+    { t: 88, fn: (W) => { W.vee(5, { y: 5 }); W.watage(5); } },
     { t: 91, fn: (W) => { W.behind(4); W.yoroi(2, { gap: 6 }); } },
     { t: 94.5, banner: 'いしの はし', sub: 'アーチの したを くぐれ!' },
     { t: 100, obst: ['bridge', 0] },
@@ -93,7 +94,7 @@ export default {
     { t: 96.2, obst: ['crock', -3.4] }, { t: 97.0, obst: ['crock', 3.2] },
     { t: 97, fn: (W) => W.hover(3, { y: 3.2, zh: -34, T: 3.5, e: { fan: 2 } }) },
     { t: 102, fn: (W) => W.side(3, 1, { y: 8 }) },
-    { t: 103, fn: (W) => W.swarm(8, { y: 7 }) },
+    { t: 103, fn: (W) => W.watage(7, { gap: 2 }) },
     { t: 107, obst: ['bridge', 0] },
     { t: 107, rings: [[0, 2.4]] },
     { t: 104.5, fn: (W) => W.hop(4, { jump: 3 }) },

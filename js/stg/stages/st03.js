@@ -2,8 +2,9 @@
 //   中ボス イワコロ大 → ボス イワオトコ(うでを とばすと 胸の石が 開く)。書き方は st01.js の頭を見る。
 export default {
   no: 3, name: 'どうくつ', bgm: 'dungeon', length: 150,
-  rank: [280000, 226000, 165000],
+  rank: [308000, 226000, 165000],
   k: { hp: 1.2, shoot: 1.12, tt: 0.94 },
+  lv: [0.14, 0.48, 0.78, 1.35],
   spots: [{ t: 12, name: 'つららの みち', desc: 'うえは つらら したは いしの とげ' }, { t: 46, name: 'ちかの きゅうりゅう', desc: 'まっくらな かわを すべりおりる' }, { t: 94, name: 'すいしょうの おおひろま', desc: 'あおと むらさきの ひかりの もり' }],
   theme: {
     bg: 'img/bg/ch03.jpg', horizon: 0.27, fog: '#35365a', near: 55, far: 165, top: '#1c1e36', grad: ['#1c1e36', '#2c3054', '#4a4f80'], hemi: 1.55, hemiC: '#ccd0ff', hemiG: '#6a6488', sun: 1.15, sunC: '#ffe8c8',
@@ -26,8 +27,8 @@ export default {
     { t: 12, obst: ['stal', -2.8], o: { y: 4.6 } }, { t: 13.2, obst: ['stag', 2.6], o: { y: 6 } }, { t: 14.4, obst: ['stal', 0.4], o: { y: 5.4 } }, { t: 14.4, obst: ['stag', -4.6], o: { y: 5 } },
     { t: 16.0, obst: ['stag', 0], o: { y: 4.8 } }, { t: 16.0, obst: ['stal', -5.2], o: { y: 5 } }, { t: 16.0, obst: ['stal', 5.2], o: { y: 5 } }, { t: 17.6, obst: ['stal', 2.4], o: { y: 4.2 } }, { t: 18.9, obst: ['stag', -2.4], o: { y: 6.6 } },
     { t: 12.5, fn: (W) => W.hover(3, { y: 5, T: 5 }) },
-    { t: 16, fn: (W) => W.kozu(3) },
-    { t: 16.5, tip: '<b>コヅチ</b>が とびかかる! うごいて よけよう' },
+    { t: 16, fn: (W) => W.mogu(3) },
+    { t: 16.5, tip: '<b>モグリン</b>! あかい まるから とびだすぞ' },
     { t: 19, pick: 'orb', x: 2, y: 5 },
     { t: 20, tip: 'つららが <b>おちる</b>! あかい まるに いないで' },
     { t: 23, obst: ['drop', 0], rep: 7, every: 1.3, xs: [-2.6, 2.4, 0, -4.6, 4.4, -1.2, 3.0] },
@@ -39,7 +40,7 @@ export default {
     { t: 35.5, obst: ['rockhole', -2.4], o: { y: 5.6 } }, { t: 35.5, rings: [[-2.4, 5.6]] },
     { t: 38.2, obst: ['rockhole', 2.6], o: { y: 4.2 } }, { t: 38.2, rings: [[2.6, 4.2]] },
     { t: 36.5, fn: (W) => W.spiral(6) },
-    { t: 40.5, fn: (W) => { W.hover(4, { y: 6, T: 4 }); W.kozu(2); } },
+    { t: 40.5, fn: (W) => { W.hover(4, { y: 6, T: 4 }); W.kozu(3); } },
     { t: 41, pick: 'heart', x: 0, y: 4 },
     // ---- 見せ場2: ちかの きゅうりゅう(はやい・ひくい)
     { t: 45, zone: 'rapid' },
@@ -66,11 +67,11 @@ export default {
     { t: 78.2, route: 'b', pick: 'heart', x: 0, y: 5 },
     { t: 81, route: 'b', pick: 'orb', x: 0, y: 5 },
     { t: 81, route: 'b', fn: (W) => W.hover(3, { y: 5 }) },
-    { t: 86, mid: 'iwakoroDai' },
+    { t: 84.5, fn: (W) => W.roll(2) },
     { t: 86.5, check: true },
     // ---- 見せ場3: すいしょうの おおひろま(ひかりの線が うごく)
     { t: 91, zone: 'hall' },
-    { t: 88, fn: (W) => W.vee(5, { y: 6 }) },
+    { t: 88, fn: (W) => { W.vee(5, { y: 6 }); W.mogu(3); } },
     { t: 91, obst: ['bighole', 0] },
     { t: 91.5, banner: 'すいしょうの おおひろま', sub: 'ひかりの せんを よけろ!' },
     { t: 95, obst: ['cryst', -3], o: { y: 5 } }, { t: 96.4, obst: ['cryst', 3.2], o: { y: 5 } }, { t: 98.0, obst: ['cryst', 0], o: { y: 2.4, lie: true } }, { t: 99.8, obst: ['cryst', 0], o: { y: 7.6, lie: true } },
@@ -82,7 +83,10 @@ export default {
     { t: 101.5, fn: (W) => { W.swarm(9, { y: 5 }); W.roll(1); } },
     { t: 105, pick: 'orb', x: -2, y: 5 },
     { t: 106, fn: (W) => W.side(4, 1, { y: 6 }) },
-    { t: 109.5, fn: (W) => { W.vee(7, { y: 6 }); W.kozu(3); } },
+    { t: 109.5, fn: (W) => { W.vee(7, { y: 6 }); } },
+    // ---- 中ボスは おおひろまの おくに いる(ほかの面より おそい)→ すぐ 急流へ
+    { t: 113.4, mid: 'iwakoroDai' },
+    { t: 113.8, check: true },
     // ---- はやい所: みずうみへ くだる
     { t: 116, zone: 'rapid' },
     { t: 114.5, banner: 'ふかい ところへ!', sub: 'はやいぞ! とまらず ぬけろ' },
@@ -93,7 +97,7 @@ export default {
     { t: 131.5, speed: 1 },
     { t: 133, zone: 'lake' },
     { t: 132.5, fn: (W) => { W.behind(5); W.drop(4); } },
-    { t: 136, fn: (W) => { W.hover(5, { y: 6, T: 4, e: { fan: 2 } }); W.hop(3, { jump: 4 }); } },
+    { t: 136, fn: (W) => { W.hover(5, { y: 6, T: 4, e: { fan: 2 } }); W.mogu(3); } },
     { t: 138, obst: ['ray', 0], o: { cy: 5, amp: 2.6, w: 1.3 } },
     { t: 139.4, fn: (W) => { W.swarm(10, { y: 5 }); W.yoroi(3); } },
     { t: 141, pick: 'heart', x: 0, y: 5 },

@@ -3,10 +3,10 @@
 const wind = (n, a, f) => Array.from({ length: n }, (_, i) => +(a * Math.sin(i * f) * Math.min(1, i / 6)).toFixed(2));      // うろの くねり
 export default {
   no: 2, name: 'もり', bgm: 'field', length: 150,
-  rank: [345000, 270000, 190000],
+  rank: [380000, 270000, 190000],
   k: { hp: 1.1, shoot: 1.05, tt: 0.97 },
   spots: [{ t: 96, name: 'ひかる キノコの たに', desc: 'いえより おおきな キノコが ひかる' }, { t: 113, name: 'たおれる たいぼく', desc: 'めきめき! おおきな きが たおれてくる' }, { t: 125, name: 'たいぼくの うろ', desc: 'きの なかの ながい トンネル' }],
-  theme: {
+  theme: { eb: { rim: '#4a0a4a', glow: 0.25, aim: '#ff3a86' },
     bg: 'img/bg/ch02.jpg', horizon: 0.36, fog: '#a4d8a4', near: 60, far: 175, top: '#4a9a6a', grad: ['#5ab07a', '#a8e0a8', '#e8ffd0'], hemi: 1.5, hemiC: '#f0ffd8', hemiG: '#5a8a4a', sun: 1.5, sunC: '#ffe9a8',
     ground: { base: '#3f8a3c', dark: '#2f7030', light: '#5fae4c' }, road: { base: '#a8895c', dark: '#86693f', light: '#c8ae7e', edge: '#5a9a48' }, river: { edge: '#7ad0a0', a: '#2f9a9a', b: '#237f8e', foam: '#e0fff0' },
     zone0: 'grove', zones: ['grove', 'deep', 'kinoko', 'stream'], tint: { purun: [0.55, 1.35, 0.7], kinokon: [1.7, 1.5, 1.7] },
@@ -26,7 +26,8 @@ export default {
     { t: 14, obst: ['trunk', 0], rep: 9, every: 1.25, xs: [-3.4, 3.2, -0.4, -5.4, 4.2, 0.6, -3.2, 3.6, -0.8] },
     { t: 12, pick: 'orb', x: 3, y: 5 },
     { t: 14, fn: (W) => W.side(3, 1) },
-    { t: 17.5, fn: (W) => W.hop(4) },
+    { t: 17.5, fn: (W) => W.donguri(4) },
+    { t: 17.8, tip: '<b>ドングリン</b>! おちた ところを ねらおう' },
     { t: 20.5, fn: (W) => W.drop(4) },
     { t: 21, tip: 'きのうえから <b>コウモリ</b>が くる!' },
     { t: 25, fn: (W) => W.kinoko(2) },
@@ -45,7 +46,7 @@ export default {
     { t: 56, pick: 'orb', x: 0, y: 4.5 },
     { t: 57, speed: 1 },
     { t: 57.6, fn: (W) => W.hover(4, { y: 5.6, T: 4 }) },
-    { t: 60.5, fn: (W) => { W.swarm(9, { y: 6 }); W.hop(3); } },
+    { t: 60.5, fn: (W) => { W.swarm(9, { y: 6 }); W.donguri(3); } },
     { t: 61, pick: 'heart', x: 0, y: 5 },
     // ---- わかれ道
     { t: 62.5, tip: 'わかれみち! すきな わっかを くぐろう' },
@@ -73,7 +74,7 @@ export default {
     { t: 101.2, obst: ['bigmush', -4.6], o: { s: 1.3 } }, { t: 101.2, obst: ['bigmush', 4.6], o: { s: 1.3 } }, { t: 103.4, obst: ['bigmush', 1.6], o: { s: 1.0 } }, { t: 105.2, obst: ['bigmush', -3.0], o: { s: 1.2 } }, { t: 107, obst: ['bigmush', 3.4], o: { s: 0.9 } },
     { t: 94.5, fn: (W) => W.kinoko(3, { gap: 5 }) },
     { t: 97.6, rings: [[3.6, 2.6]] }, { t: 101.2, rings: [[0, 3]] },
-    { t: 99, fn: (W) => { W.swarm(9, { y: 7 }); W.hop(3); } },
+    { t: 99, fn: (W) => { W.swarm(9, { y: 7 }); W.donguri(3); } },
     { t: 102.5, fn: (W) => W.hover(4, { y: 6, e: { fan: 2 } }) },
     { t: 105, fn: (W) => { W.kinoko(2); W.side(3, -1, { y: 7 }); } },
     { t: 106, pick: 'orb', x: 0, y: 5 },
@@ -98,7 +99,7 @@ export default {
     // ---- さいごの道(もりの 川)
     { t: 134, zone: 'stream' },
     { t: 133.2, fn: (W) => { W.behind(5); W.vee(5, { y: 7 }); } },
-    { t: 135.5, fn: (W) => { W.drop(5, { gap: 3 }); W.hop(3, { jump: 3 }); } },
+    { t: 135.5, fn: (W) => { W.drop(5, { gap: 3 }); W.donguri(4, { gap: 3 }); } },
     { t: 137.6, obst: ['fallen', 1], o: { h: 7 } },
     { t: 139, fn: (W) => { W.swarm(11, { y: 5 }); W.yoroi(2, { gap: 7 }); } },
     { t: 141, pick: 'heart', x: 0, y: 5 },

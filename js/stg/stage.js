@@ -62,6 +62,31 @@ export const W = {
   skate(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn(o.type || 'purun', { beh: 'skate', g, x: (i % 2 ? 1 : -1) * 5.5, y: 1.6, z: -140 - i * 9, vx: (i % 2 ? -1 : 1) * (o.sp || 8), sh: i % 2 === 0 }); },
   // 溶岩(川)から とび出す
   popup(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'popup', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), y: -4, z: -118 - i * 4, jump: o.jump || 8 + (i % 2) * 1.5 }); },
+  // ---- その面だけの まもの(1〜10面に 1〜2種ずつ)
+  // 1面 ポワタ: 空から ゆらゆら
+  watage(n = 5, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('watage', { beh: 'sway', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 2.6), y: (o.y || 11.5) + (i % 2) * 1.6, z: -140 - (i % 3) * 7, ph: i * 0.7, sh: i % 3 === 1 }); },
+  // 2面 ドングリン: 大きく はずむ
+  donguri(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('donguri', { beh: 'bound', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.4), y: 2, z: -145 - (i % 2) * 8, kp: i * 0.37, sh: i % 3 === 0 }); },
+  // 3面 モグリン: 土の中を おいかけて とび出す
+  mogu(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('mogurin', { beh: 'dig', g, x: (o.x || 0) + (i - (n - 1) / 2) * 4, y: -2.6, z: -120 - i * 26, ox: (i - (n - 1) / 2) * 1.6 }); },
+  // 4面 チョウチンバケ: ぶら下がって いっせいに 光る
+  lamps(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('chochin', { beh: 'lamp', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), y: (o.y || 5.4) + (i % 2) * 1.4, z: -150, zh: -26 - (i % 2) * 5, T: o.T || 6.5, ph: i * 0.6 }); },
+  // 5面 カザンガメ: 火の玉を うちあげる
+  kame(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kazangame', { beh: 'lob', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 6.4), y: 1.4, z: -140 - i * 8 }); },
+  // 6面 ペンスベリ / フブキン
+  pengin(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('pengin', { beh: 'slide', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * 3.4, y: 1.4, z: -145 - i * 5, ph: i * 2.1 }); },
+  fubuki(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('fubukin', { beh: 'breathe', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 7), y: o.y || 6, z: -150, zh: -30, T: o.T || 9 }); },
+  // 7面 ゴロピカ: 雲に かくれて かみなり
+  goro(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kumokko', { beh: 'cloudy', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.4), y: (o.y || 7) + (i % 2) * 1.2, z: -150, zh: -26, T: o.T || 8.5 }); },
+  // 8面 ツリグモン / ギョロメン
+  tsuri(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('itogumo', { beh: 'thread', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.6), y: 14, z: -150, zh: -24 - (i % 2) * 5, oy: (i % 2) * 2 - 0.6, T: o.T || 6.5 }); },
+  gyoro(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('medaman', { beh: 'stare', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.8), y: (o.y || 6) + (i % 2) * 1.6, z: -150, zh: -28, T: o.T || 9 }); },
+  // 9面 タテヘイ / ユミヘイ
+  tatehei(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('tatehei', { beh: 'guard', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), y: 2.2, z: -150, zh: -27, T: o.T || 8 }); },
+  yumihei(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('yumihei', { beh: 'archer', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.8), y: (o.y || 7) + (i % 2) * 1.2, z: -150, zh: -30, T: o.T || 8 }); },
+  // 10面 カゲボウ(2人1組)/ ヒマワシ
+  kage(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kagebo', { beh: 'mirror', g, x: (i % 2 ? 3 : -3), y: 5, z: -150, zh: -24 - i * 2, mx: i % 2, ox: (i >> 1) * 3.4, T: (o.T || 5.5) + i * 0.5 }); },
+  himawashi(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('himawashi', { beh: 'juggle', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 7.6), y: o.y || 6, z: -150, zh: -31, T: o.T || 9.5 }); },
   // 火の玉の雨(空から ななめに 落ちてくる。着く所に 輪が出る)
   rain(n = 5, o = {}) { for (let i = 0; i < n; i++) { const aim = i === (n >> 1), tx = aim ? S.px : clamp(S.px + rnd(-7, 7), -C.X, C.X), ty = aim ? S.py : rnd(1.5, 8.8); EB.fire(tx + rnd(-10, 10), 34 + rnd(0, 8), -88 - i * 7, tx, ty, (o.tt || 2.1) + i * (o.gap || 0.22), { r: 1.15, c: FIRE, small: false, fire: true }); } Sfx.play('fire'); },
 };
@@ -77,7 +102,7 @@ export const Stage = {
     def = this.def = d;
     // 「着く時間」で書いてある物(よける物・輪・ひろう物・景色)は、LEAD 秒早く 奥に出す
     //   rep: n, every: 秒 と書くと 同じ物を n 回(x の動きは xs: [..] で1つずつ変えられる)
-    Enemies.setTint(d.theme && d.theme.tint);
+    Enemies.setTint(d.theme && d.theme.tint); EB.look(d.theme && d.theme.eb);
     S.K = Object.assign({ hp: 1, shoot: 1, tt: 1, care: 1 }, d.k);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ・care ハートの 戻りにくさ)
     evs = [];
     for (const e of d.events) for (let i = 0; i < (e.rep || 1); i++) {

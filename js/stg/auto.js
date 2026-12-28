@@ -20,7 +20,8 @@ export const Auto = {
     const R = this.rate, px = Pl.x, py = Pl.y, speed = 3 + 15 * R, look = 0.3 + 1.2 * R, blind = (1 - R) * 0.55;
     // ---- あぶない物を集める
     th.length = 0;
-    for (const b of EB.list) { if (b.z >= 0 || b.vz <= 0) continue; if (b.am == null) b.am = Math.random() < blind; if (b.am) continue; const tt = -b.z / b.vz; if (tt < look) th.push({ k: 0, x: b.x + b.vx * tt, y: Math.max(b.r, b.y + b.vy * tt), r: b.r + C.HIT_R, tt, win: 0.16 }); }
+    for (const b of EB.list) { if (b.z >= 0 || b.vz <= 0) continue; if (b.am == null) b.am = Math.random() < blind; if (b.am) continue; const tt = -b.z / b.vz; if (tt < look) th.push({ k: 0, x: b.x + b.vx * tt, y: Math.max(b.r, b.y + b.vy * tt - (b.g ? 0.5 * b.g * tt * tt : 0)), r: b.r + C.HIT_R, tt, win: 0.16 }); }
+    for (const h of EB.traps) { if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.done || h.t > h.follow + 0.1) continue; th.push(h.kind === 'v' ? { k: 3, c: h.c, hw: h.hw, tt: h.t, win: 0.25 } : { k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.25 }); }
     for (const o of Objs.obs) { if (o.passed || o.z == null) continue; if (o.am == null) o.am = Math.random() < blind * 0.5; if (o.am) continue; const tt = -o.z / Math.max(1, S.v); if (tt < look + 0.5) th.push({ k: 1, o, tt, win: 0.2 }); }
     for (const e of Enemies.list) {
       if (e.part || e.dead || e.hit || e.z < -22 * (0.4 + R) || e.z > 0) continue;

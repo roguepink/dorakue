@@ -8,11 +8,53 @@ import { C } from './cfg.js';
 import { S, bendy, lam } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
 import { Sfx } from '../sfx.js';
-import { rnd, clamp, smooth } from '../util.js';
+import { P, merge, box, sph, cyl, cone, ico } from '../geo.js';
+import { rnd, clamp, damp, smooth } from '../util.js';
+
+// ---- その面だけの まもの(顔は +z = こちら側。1 = だいたい 体の半分)
+const half = (r, a = 9, b = 5) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, Math.PI / 2);
+const W0 = '#ffffff', K0 = '#241a30';
+const face = (x, y, z, s = 1, w = W0, k = K0) => [-1, 1].flatMap((q) => [P(sph(0.13 * s, 6, 5), w, { p: [q * x, y, z], shade: 1 }), P(sph(0.075 * s, 5, 4), k, { p: [q * x, y, z + 0.085 * s], shade: 1 })]);
+const both = (fn) => [-1, 1].flatMap(fn);
+const GEO = {
+  // わたげ: 白い ふわふわ + くき + 小さな たね
+  watage: () => merge([P(ico(0.52, 1), '#ffffff', { p: [0, 0.25, 0], shade: 0.86 }), ...Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283; return P(cone(0.09, 0.34, 4), '#fff6d8', { p: [Math.cos(a) * 0.55, 0.32 + Math.sin(a) * 0.5, 0], r: [0, 0, a - 1.57], shade: 1 }); }), P(cyl(0.05, 0.05, 0.6, 5), '#8ac050', { p: [0, -0.45, 0] }), P(sph(0.17, 6, 5), '#c08a40', { p: [0, -0.8, 0], s: [1, 1.3, 1] }), ...face(0.17, 0.26, 0.45), P(sph(0.07, 5, 4), '#ffb0b8', { p: [-0.32, 0.1, 0.42], shade: 1 }), P(sph(0.07, 5, 4), '#ffb0b8', { p: [0.32, 0.1, 0.42], shade: 1 })]),
+  // どんぐり: ぼうしつき
+  donguri: () => merge([P(sph(0.56, 10, 7), '#d08a3a', { p: [0, 0, 0], s: [1, 1.12, 1] }), P(cone(0.12, 0.26, 5), '#8a5420', { p: [0, -0.7, 0], r: [Math.PI, 0, 0] }), P(half(0.64, 10, 4), '#7a4a22', { p: [0, 0.14, 0], s: [1, 0.86, 1] }), P(cyl(0.05, 0.08, 0.3, 5), '#5a3418', { p: [0, 0.76, 0], r: [0, 0, 0.3] }), ...face(0.2, -0.04, 0.5, 1.1), ...both((q) => [P(sph(0.13, 6, 4), '#7a4a22', { p: [q * 0.26, -0.6, 0.14] })])]),
+  // もぐら: 大きな手・ヘルメット
+  mogurin: () => merge([P(sph(0.58, 9, 7), '#7a5a8a', { p: [0, 0, 0], s: [1, 1.1, 0.95] }), P(sph(0.3, 7, 5), '#ffc0c8', { p: [0, -0.02, 0.5], s: [1, 0.7, 0.7], shade: 0.95 }), P(sph(0.12, 6, 5), '#ff6a8a', { p: [0, 0.08, 0.74], shade: 1 }), P(half(0.56, 9, 4), '#ffc83a', { p: [0, 0.22, 0], s: [1, 0.9, 1] }), P(cyl(0.13, 0.13, 0.14, 8), '#fff8c0', { p: [0, 0.52, 0.42], r: [1.2, 0, 0], shade: 1 }), ...face(0.24, 0.18, 0.47, 0.85), ...both((q) => [P(box(0.34, 0.36, 0.16), '#ffb0b0', { p: [q * 0.68, 0.12, 0.3], r: [0, 0, q * -0.3] }), ...[-0.1, 0, 0.1].map((d) => P(cone(0.05, 0.2, 4), '#ffffff', { p: [q * 0.74 + d, 0.38, 0.32], shade: 1 }))])]),
+  mound: () => merge([P(half(1, 9, 3), '#6a5a70', { s: [1, 0.55, 1] }), P(ico(0.26, 0), '#8a7890', { p: [0.6, 0.25, 0.5] }), P(ico(0.2, 0), '#9a88a0', { p: [-0.7, 0.2, 0.3] })]),
+  // ちょうちん おばけ
+  chochin: () => merge([P(sph(0.56, 10, 7), '#ff7a3a', { p: [0, 0, 0], s: [1, 1.15, 1], shade: 0.86 }), ...[-0.32, 0, 0.32].map((y) => P(cyl(0.56 - Math.abs(y) * 0.32, 0.56 - Math.abs(y) * 0.32, 0.05, 10), '#c03a1a', { p: [0, y, 0], s: [1.02, 1, 1.02] })), P(cyl(0.34, 0.34, 0.14, 9), '#3a2a4a', { p: [0, 0.68, 0] }), P(cyl(0.34, 0.34, 0.14, 9), '#3a2a4a', { p: [0, -0.68, 0] }), ...face(0.2, 0.14, 0.52, 1.25), P(box(0.34, 0.06, 0.06), K0, { p: [0, -0.2, 0.56] }), P(box(0.18, 0.34, 0.06), '#ff9ab8', { p: [0.05, -0.38, 0.6], r: [-0.15, 0, 0], shade: 0.9 })]),
+  // かざんを しょった かめ
+  kazangame: () => merge([P(cone(0.8, 0.95, 9), '#7a4a40', { p: [0, 0.35, -0.12] }), P(cyl(0.26, 0.3, 0.16, 9), '#ffb03a', { p: [0, 0.76, -0.12], shade: 1 }), ...[0, 2.1, 4.2].map((a) => P(box(0.1, 0.6, 0.08), '#ff8a2a', { p: [Math.cos(a) * 0.48, 0.34, Math.sin(a) * 0.48 - 0.12], r: [Math.sin(a) * -0.68, 0, Math.cos(a) * 0.68], shade: 1 })), P(cyl(0.86, 0.8, 0.2, 9), '#c8a070', { p: [0, -0.16, -0.12] }), P(sph(0.34, 8, 6), '#9ac85a', { p: [0, 0.02, 0.86] }), ...face(0.15, 0.12, 1.12, 0.9), ...both((q) => [P(sph(0.2, 6, 4), '#7aa848', { p: [q * 0.62, -0.34, 0.42] }), P(sph(0.2, 6, 4), '#7aa848', { p: [q * 0.62, -0.34, -0.5] })])]),
+  // ペンギン(はらばい)
+  pengin: () => merge([P(sph(0.52, 9, 7), '#2a4a8a', { p: [0, 0.05, -0.15], s: [1, 0.86, 1.5] }), P(sph(0.44, 8, 6), '#ffffff', { p: [0, -0.08, 0.02], s: [1, 0.86, 1.5], shade: 0.95 }), P(sph(0.4, 9, 7), '#2a4a8a', { p: [0, 0.32, 0.66] }), P(sph(0.31, 8, 6), '#ffffff', { p: [0, 0.27, 0.82], shade: 0.95 }), P(cone(0.13, 0.34, 5), '#ff9a2a', { p: [0, 0.2, 1.2], r: [1.57, 0, 0], shade: 0.95 }), ...face(0.17, 0.42, 1.06, 0.85), ...both((q) => [P(box(0.62, 0.08, 0.34), '#1f3a70', { p: [q * 0.72, 0.1, -0.05], r: [0, q * 0.5, q * 0.35] }), P(box(0.22, 0.06, 0.34), '#ff9a2a', { p: [q * 0.24, 0, -0.98] })]), P(cyl(0.42, 0.42, 0.14, 9), '#ff5a6a', { p: [0, 0.12, 0.42], r: [1.1, 0, 0], shade: 0.95 })]),
+  // ふぶきの せい: 氷の つの と 大きな ほっぺ
+  fubukin: () => merge([P(sph(0.66, 10, 8), '#8adcff', { p: [0, 0, 0], shade: 0.85 }), P(sph(0.46, 8, 6), '#f0fcff', { p: [0, -0.12, 0.3], s: [1.1, 0.8, 0.9], shade: 0.95 }), ...[-0.7, -0.35, 0, 0.35, 0.7].map((a) => P(cone(0.14, 0.6 - Math.abs(a) * 0.25, 5), '#ffffff', { p: [Math.sin(a) * 0.72, Math.cos(a) * 0.72, 0], r: [0, 0, -a], shade: 0.8 })), ...face(0.24, 0.16, 0.6, 1.15), P(cyl(0.13, 0.13, 0.1, 8), '#2a5a9a', { p: [0, -0.2, 0.74], r: [1.57, 0, 0], shade: 1 }), ...both((q) => [P(ico(0.24, 0), '#5ab8f0', { p: [q * 0.86, -0.1, 0.1] })])]),
+  // かみなりの こども + かくれる くも
+  kumokko: () => merge([P(sph(0.56, 10, 7), '#ffd83a', { p: [0, 0, 0], shade: 0.88 }), P(half(0.6, 9, 4), '#7a4ad0', { p: [0, 0.1, -0.04], s: [1.02, 0.95, 1] }), P(cone(0.12, 0.36, 5), '#ffffff', { p: [0, 0.76, 0.05], shade: 0.9 }), ...face(0.21, 0.02, 0.5, 1.2), P(box(0.24, 0.1, 0.06), '#c0304a', { p: [0, -0.26, 0.5] }), ...both((q) => [P(sph(0.16, 6, 5), '#ffd83a', { p: [q * 0.64, 0.05, 0.22] })])]),
+  kumo: () => merge([[-0.8, -0.05, 0.62], [0.8, -0.05, 0.62], [0, 0.12, 0.82], [-0.4, -0.3, 0.6], [0.42, -0.3, 0.6]].map((q) => P(ico(q[2], 1), '#ffffff', { p: [q[0], q[1], 0], s: [1, 0.8, 0.8], shade: 0.7 }))),
+  // くも(8本あし・ぼうし)
+  itogumo: () => merge([P(sph(0.56, 9, 7), '#6a3ab0', { p: [0, 0.12, -0.2], s: [1, 0.95, 1] }), P(sph(0.4, 8, 6), '#8a5ad8', { p: [0, -0.12, 0.36] }), P(box(0.7, 0.1, 0.1), '#ffd84a', { p: [0, 0.42, 0.2], r: [0.4, 0, 0], shade: 1 }), P(box(0.54, 0.1, 0.1), '#ffd84a', { p: [0, 0.6, -0.08], shade: 1 }), ...face(0.17, -0.04, 0.68, 1.1), P(sph(0.06, 5, 4), '#ff6a8a', { p: [-0.32, 0.12, 0.6], shade: 1 }), P(sph(0.06, 5, 4), '#ff6a8a', { p: [0.32, 0.12, 0.6], shade: 1 }), ...both((q) => [0, 1, 2, 3].flatMap((i) => { const a = 0.9 - i * 0.55; return [P(box(0.62, 0.09, 0.09), '#4a2880', { p: [q * 0.72, 0.2 + a * 0.32, 0.1 - i * 0.14], r: [0, 0, q * (0.35 + a * 0.6)] }), P(box(0.09, 0.56, 0.09), '#ffd84a', { p: [q * 1.02, 0.12 + a * 0.6 - 0.1, 0.1 - i * 0.14], r: [0, 0, q * 0.25] })]; }))]),
+  // 大きな ひとつめ + まぶた
+  medaman: () => merge([P(sph(0.72, 12, 9), '#ffffff', { p: [0, 0, 0], shade: 0.86 }), P(sph(0.42, 10, 7), '#3ae8a0', { p: [0, 0, 0.42], s: [1, 1, 0.9], shade: 0.9 }), P(sph(0.25, 8, 6), K0, { p: [0, 0, 0.66], s: [0.7, 1.2, 0.8], shade: 1 }), P(sph(0.09, 6, 5), '#ffffff', { p: [-0.14, 0.18, 0.84], shade: 1 }), ...both((q) => [P(box(0.8, 0.06, 0.42), '#5a3a9a', { p: [q * 1.02, 0.18, -0.2], r: [0, 0, q * 0.4] })])]),
+  mabuta: () => merge([P(half(0.8, 12, 6), '#7a4ac8', { shade: 0.8 }), ...[-0.6, -0.2, 0.2, 0.6].map((a) => P(cone(0.07, 0.26, 4), '#ffd84a', { p: [Math.sin(a) * 0.8, 0.02, Math.cos(a) * 0.8], r: [1.9, 0, -a], shade: 1 }))]),
+  // しろの 兵: たて兵・ゆみ兵(ふうせん)
+  tatehei: () => merge([P(cyl(0.36, 0.46, 0.8, 8), '#5a6aa8', { p: [0, -0.2, 0] }), P(sph(0.36, 9, 7), '#d8e0f4', { p: [0, 0.46, 0], shade: 0.75 }), P(box(0.5, 0.12, 0.2), K0, { p: [0, 0.46, 0.26] }), ...both((q) => [P(sph(0.06, 5, 4), '#ffe04a', { p: [q * 0.12, 0.46, 0.38], shade: 1 }), P(box(0.2, 0.3, 0.26), '#3a4470', { p: [q * 0.2, -0.74, 0.04] })]), P(cone(0.1, 0.5, 5), '#ff4a5a', { p: [0, 0.98, -0.05], shade: 0.9 }), P(cyl(0.04, 0.04, 1.9, 5), '#8a5a30', { p: [0.58, 0.2, 0.1] }), P(cone(0.12, 0.36, 5), '#f4f8ff', { p: [0.58, 1.3, 0.1], shade: 0.9 })]),
+  tate: () => merge([P(box(1.16, 1.36, 0.14), '#8aa4d8', { shade: 0.8 }), P(box(1.3, 0.13, 0.18), '#ffd84a', { p: [0, 0.68, 0] }), P(box(1.3, 0.13, 0.18), '#ffd84a', { p: [0, -0.68, 0] }), P(box(0.13, 1.4, 0.18), '#ffd84a', { p: [-0.6, 0, 0] }), P(box(0.13, 1.4, 0.18), '#ffd84a', { p: [0.6, 0, 0] }), P(ico(0.24, 0), '#ff4a5a', { p: [0, 0, 0.12], shade: 1 })]),
+  yumihei: () => merge([P(sph(0.62, 10, 8), '#ff5a5a', { p: [0, 0.95, 0], s: [1, 1.1, 1] }), P(box(0.12, 1.3, 1.3), '#fff0c0', { p: [0, 0.95, 0], s: [1, 1, 0.98], shade: 0.9 }), ...both((q) => [P(cyl(0.025, 0.025, 0.6, 4), '#6a4a30', { p: [q * 0.26, 0.12, 0] })]), P(box(0.76, 0.36, 0.5), '#b07a40', { p: [0, -0.42, 0] }), P(sph(0.25, 8, 6), '#d8e0f4', { p: [0, 0, 0.02], shade: 0.8 }), P(box(0.36, 0.09, 0.16), K0, { p: [0, 0, 0.18] }), ...both((q) => [P(sph(0.05, 5, 4), '#ffe04a', { p: [q * 0.09, 0, 0.27], shade: 1 })]), P(new THREE.TorusGeometry(0.4, 0.045, 4, 9, Math.PI), '#8a5a20', { p: [0, -0.2, 0.44], shade: 1 }), P(box(0.8, 0.03, 0.03), '#ffffff', { p: [0, -0.2, 0.44], shade: 1 })]),
+  // まおうの かげ: フード・赤い目・ゆれる すそ
+  kagebo: () => merge([P(cone(0.62, 1.5, 9), '#3a1a5a', { p: [0, 0.05, 0], shade: 0.5 }), P(sph(0.42, 9, 7), '#4a2470', { p: [0, 0.6, 0] }), P(sph(0.31, 8, 6), '#0e0618', { p: [0, 0.56, 0.18], shade: 1 }), ...both((q) => [P(cone(0.1, 0.44, 5), '#4a2470', { p: [q * 0.32, 1.0, -0.04], r: [0, 0, q * -0.45] }), P(box(0.17, 0.08, 0.06), '#ff3a5a', { p: [q * 0.13, 0.6, 0.47], r: [0, 0, q * 0.35], shade: 1 }), P(cone(0.12, 0.56, 5), '#4a2470', { p: [q * 0.6, 0.12, 0.16], r: [0, 0, q * 1.9] })])]),
+  // 火の玉を まわす まほうつかい
+  himawashi: () => merge([P(cone(0.52, 1.2, 9), '#c0304a', { p: [0, -0.2, 0] }), P(cyl(0.54, 0.54, 0.08, 9), '#ffd24a', { p: [0, -0.74, 0] }), P(sph(0.32, 9, 7), '#ffe0c0', { p: [0, 0.44, 0.02] }), ...face(0.13, 0.46, 0.29, 0.8), P(cyl(0.52, 0.52, 0.06, 10), '#7a1a3a', { p: [0, 0.66, 0] }), P(cone(0.33, 0.8, 8), '#7a1a3a', { p: [0, 1.06, -0.06], r: [-0.22, 0, 0] }), P(cyl(0.35, 0.35, 0.09, 8), '#ffd24a', { p: [0, 0.74, 0], shade: 1 }), ...both((q) => [P(box(0.5, 0.17, 0.2), '#c0304a', { p: [q * 0.5, 0.18, 0.1], r: [0, 0, q * 0.7] }), P(sph(0.11, 6, 5), '#ffe0c0', { p: [q * 0.72, 0.36, 0.12] })])]),
+  tama: () => merge([P(ico(0.42, 1), '#ff8a1a', { shade: 1 }), P(ico(0.26, 0), '#fff0a0', { p: [0, 0, 0.24], shade: 1 })]),
+};
 
 // src = 走る版の魔物の名前(形を借りる) / s 大きさ / r 当たりの半径 / off 形の原点から 体のまん中までの高さ
 //   rim ふちの色(明るく。遠くからでも どこにいるか分かるように) / eye 光る目の場所(形の中の [x, y, z])
 //   hard = よろい(自動の弾が ほとんど効かない。ロックオンで) / shield = たて(正面の弾を はじく。ロックオンの光は 回りこむ)
+//   geo = ここで作る形(src の代わり) / sub = べつに動く部品 { geo, max, n 1体に いくつ, pose(e, i, t) → [x,y,z, sx,sy,sz, ry,rx,rz, 明るさ] か null } / desc 図かんの ひとこと
 //   mm = つけられる印の数(かたい敵は 2つ)。高さ: 地面 = purun, iwakoro, yoroi / 中空 = basaky / 上空 = hanetori
 export const DEFS = {
   purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#6ad0ff', rim: '#d8f8ff', max: 40 },
@@ -25,6 +67,21 @@ export const DEFS = {
   kozuchi: { src: 'kozuchi', name: 'コヅチ', s: 3.6, r: 2.0, off: 0.6, hp: 70, score: 200, col: '#a8e060', rim: '#ecffc0', max: 20 },
   yurei: { src: 'yurei', name: 'ユウレイ', s: 3.8, r: 2.1, off: 0.4, hp: 65, score: 180, col: '#d8e4ff', rim: '#bff4ff', max: 26 },
   madoushi: { src: 'madoushi', name: 'マドウシ', s: 3.2, r: 2.2, off: 0.95, hp: 150, score: 450, col: '#c08aff', rim: '#ffd0ff', max: 10, mm: 2 },
+  // ---- その面だけの まもの(1〜10面)。動きは BEH の「その面だけ」
+  watage: { geo: GEO.watage, name: 'ポワタ', desc: 'ゆらゆら おちてくる わたげ。みおろして ねらおう', s: 2.9, r: 1.9, off: 0, hp: 50, score: 180, col: '#fff0c0', rim: '#ffb84a', max: 12 },
+  donguri: { geo: GEO.donguri, name: 'ドングリン', desc: 'たかく はずんで くる。おちた ところを ねらおう', s: 2.9, r: 1.9, off: 0, hp: 60, score: 200, col: '#e8a04a', rim: '#fff0a0', max: 12 },
+  mogurin: { geo: GEO.mogurin, name: 'モグリン', desc: 'つちの なかを おいかけてくる。でてきたら よけよう', s: 2.9, r: 1.9, off: 0, hp: 60, score: 240, col: '#c8a0ff', rim: '#ffe08a', max: 8, sub: { geo: GEO.mound, max: 8, pose: (e) => (e.st < 2 ? [e.x, 0, e.z, 2.3, 2.0 + Math.sin(e.t * 26) * 0.25, 2.3] : null) } },
+  chochin: { geo: GEO.chochin, name: 'チョウチンバケ', desc: 'ひかった ときに いっせいに うってくる', s: 3.1, r: 2.0, off: 0, hp: 65, score: 220, col: '#ffa04a', rim: '#ffe0a0', max: 10 },
+  kazangame: { geo: GEO.kazangame, name: 'カザンガメ', desc: 'せなかから ひのたまを うちあげる', s: 2.7, r: 2.2, off: 0, hp: 130, score: 420, col: '#ff9a4a', rim: '#ffe07a', max: 8, mm: 2 },
+  pengin: { geo: GEO.pengin, name: 'ペンスベリ', desc: 'ねらいを さだめて いっきに すべってくる', s: 2.7, r: 1.9, off: 0, hp: 60, score: 240, col: '#8ad8ff', rim: '#ffd0a0', max: 12 },
+  fubukin: { geo: GEO.fubukin, name: 'フブキン', desc: 'いきを すったら ふぶきが くる。うえか したへ', s: 3.0, r: 2.2, off: 0, hp: 130, score: 420, col: '#a8ecff', rim: '#ffffff', max: 6, mm: 2 },
+  kumokko: { geo: GEO.kumokko, name: 'ゴロピカ', desc: 'くもに かくれて かみなりを おとす', s: 2.6, r: 1.9, off: 0, hp: 65, score: 260, col: '#ffe04a', rim: '#5a2a9a', max: 8, sub: { geo: GEO.kumo, max: 8, pose: (e) => [e.x, e.cy || e.y, e.z + 1.2, 2.3, 2.0, 1.6, 0, 0, 0, 0.72 + 0.28 * Math.min(1, (e.up || 0) * 1.4)] } },
+  itogumo: { geo: GEO.itogumo, name: 'ツリグモン', desc: 'いとで すーっと おりてきて いとの たまを とばす', s: 2.6, r: 1.9, off: 0, hp: 65, score: 260, col: '#c8a0ff', rim: '#fff08a', max: 8 },
+  medaman: { geo: GEO.medaman, name: 'ギョロメン', desc: 'めを ひらくと ひかりで ねらってくる。うごきつづけよう', s: 2.7, r: 2.0, off: 0, hp: 65, score: 280, col: '#8affc8', rim: '#c8ffe8', max: 8, sub: { geo: GEO.mabuta, max: 8, pose: (e) => [e.x, e.y, e.z, 2.7, 2.7, 2.7, e.ry, 1.57 - 1.95 * (e.up || 0), 0] } },
+  tatehei: { geo: GEO.tatehei, name: 'タテヘイ', desc: 'たてを さげて やりを なげる。その ときが チャンス', s: 2.8, r: 2.1, off: -0.1, hp: 100, score: 360, col: '#b8c8ff', rim: '#ffe08a', max: 10, sub: { geo: GEO.tate, max: 10, pose: (e) => { const u = e.up || 0; return [e.x - 1.5 * u, e.y - 0.2 - 1.3 * u, e.z + 1.9 - 0.6 * u, 2.7, 2.7, 2.7, 0, -1.1 * u, 0, e.tink > 0 ? 1.6 : 1]; } } },
+  yumihei: { geo: GEO.yumihei, name: 'ユミヘイ', desc: 'あかい せんで ねらって はやい やを いる', s: 2.7, r: 2.1, off: 0.35, hp: 65, score: 300, col: '#ff9a8a', rim: '#fff0c0', max: 8 },
+  kagebo: { geo: GEO.kagebo, name: 'カゲボウ', desc: 'まおうの かげ。きみの うごきを まねする', s: 2.9, r: 2.0, off: 0.2, hp: 75, score: 340, col: '#ff7ab8', rim: '#ff8ad0', max: 8 },
+  himawashi: { geo: GEO.himawashi, name: 'ヒマワシ', desc: 'ひのたまを くるくる まわして なげてくる', s: 2.7, r: 2.2, off: 0.1, hp: 140, score: 480, col: '#ffa04a', rim: '#ffe08a', max: 6, mm: 2, sub: { geo: GEO.tama, max: 18, n: 3, pose: (e, i) => { if (i >= e.balls) return null; const a = e.t * 3 + i * 2.094; return [e.x + Math.cos(a) * 3.1, e.y + Math.sin(a) * 2.2, e.z + 0.8, 1.9, 1.9, 1.9, a, 0, 0, 1.2]; } } },
 };
 
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -107,10 +164,97 @@ export const BEH = {
   orbit(e, dt) { const b = e.boss; if (!b || b.state === 'dying' || b.state === 'flee') { e.beh = 'come'; e.vz = 30; e.x0 = e.x; e.y0 = e.y; return; } e.a0 += dt * 1.7; const r = (e.rr || 6); e.x += (b.x + Math.cos(e.a0) * r - e.x) * Math.min(1, dt * 5); e.y += (clamp(b.y + b.def.cy + Math.sin(e.a0) * r * 0.62, 1.2, 12) - e.y) * Math.min(1, dt * 5); e.z += (b.z + b.def.r + 1.5 - e.z) * Math.min(1, dt * 5); },
   // ボスが呼ぶ子分: あわに入って ゆっくり来る
   bubble(e, dt) { e.z += (e.vz || 9) * dt; e.x = e.x0 + Math.sin(e.t * 1.2 + e.ph) * 0.8; e.y = e.y0 + Math.sin(e.t * 1.7 + e.ph) * 0.6; },
+  // ---- その面だけの まもの
+  // わたげ: 空から ふりこのように ゆれて おりてくる
+  sway(e, dt) { e.z += (e.vz || 21) * dt; const a = Math.sin(e.t * 1.7 + e.ph); e.x = e.x0 + a * 2.8; e.y = Math.max(2.4, e.y0 - e.t * 1.25) + (1 - Math.cos(a * 1.3)) * 1.6; e.rz = Math.cos(e.t * 1.7 + e.ph) * 0.42; if (e.sh && !e.shot && e.z > -66) { e.shot = true; EB.aim(e); } },
+  // どんぐり: 大きく はずむ(おちると 輪が ひろがる)
+  bound(e, dt) { e.z += (S.v * 0.5 + 7) * dt; const k = e.t / 1.15 + (e.kp || 0), q = k - Math.floor(k); e.y = e.r * 0.75 + Math.sin(q * Math.PI) * (e.jump || 7.4); e.x += clamp(S.px - e.x, -1.3 * dt, 1.3 * dt); e.rx = q * 6.283; if (e.pq != null && Math.floor(k) !== e.pq && !S.sky) { Fx.wave(e.x, e.z, 1, 6, 0.4, '#ffe08a'); } e.pq = Math.floor(k); if (e.sh && !e.shot && e.z > -60 && q > 0.45) { e.shot = true; EB.aim(e); } },
+  // もぐら: 土の中を おいかけ、止まって(赤い丸)から とび出す
+  dig(e, dt) {
+    if (e.st === 0) { e.z += 40 * dt; e.x += clamp(S.px + (e.ox || 0) - e.x, -3.4 * dt, 3.4 * dt); e.y = -2.6; e.noShot = true; e.lockable = false; e.hide = true; if (Math.random() < dt * 26) Fx.spark(e.x + rnd(-1.6, 1.6), 0.5, e.z, '#b89ac8', 0.9, 0.4, rnd(-3, 3), rnd(3, 8), 14); if (e.z > -38) { e.st = 1; e.jt = 0; } }
+    else if (e.st === 1) { e.jt += dt; Fx.warnDisc(e.x, e.z, 2.4, RED, 0.8); e.hide = false; e.noShot = false; e.lockable = true; e.y = -1.2 + Math.min(1, e.jt * 3) * 1.6 + Math.sin(e.jt * 30) * 0.1; if (e.jt > 0.8) { e.st = 2; e.jt = 0; e.ax0 = e.x; e.az0 = e.z; e.ay0 = e.y; e.tx = S.px; e.ty = S.py; Fx.wave(e.x, e.z, 1, 7, 0.4, '#e8d0ff'); } }
+    else { e.jt += dt; const k = e.jt / 1.1; if (k < 0.4) { e.tx = S.px; e.ty = S.py; } e.x = e.ax0 + (e.tx - e.ax0) * Math.min(1, k); e.z = e.az0 * (1 - k); e.y = e.ay0 + (e.ty - e.ay0) * k + Math.sin(Math.min(1, k) * Math.PI) * 4.6; e.rx = k * 6.283; }
+  },
+  // ちょうちん: 上から ぶら下がって ゆれる。いっせいに 光って うつ
+  lamp(e, dt) {
+    if (e.t < 1.3) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.3); else if (e.t > (e.T || 7)) { e.vz2 = (e.vz2 || 5) + 45 * dt; e.z += e.vz2 * dt; }
+    const a = Math.sin(e.t * 1.5 + e.ph) * 0.75, L = 14 - e.y0; e.x = e.x0 + Math.sin(a) * L * 0.62; e.y = 14 - Math.cos(a) * L; e.rz = a * 0.6;
+    const c = e.t % (2.6 / Math.max(0.6, S.K.shoot * 0.7)); e.lit = c < 0.7 ? 1 : 0; if (e.lit && !e.was && e.t > 1.3 && e.i % 2 === (Math.floor(e.t / 2) % 2)) EB.aim(e); e.was = e.lit;
+    Fx.l(e.x, e.y + 2, e.x0, 16, e.z, 0.14, [0.75, 0.65, 0.9], 0.8); if (e.lit) Fx.g(e.x, e.y, e.z + 2, 7, [1, 0.7, 0.3], 0.8);
+  },
+  // かざんの かめ: のそのそ来て、火の玉を 高く うちあげる(弓なり)
+  lob(e, dt) {
+    e.z += (e.z < -56 ? S.v * 0.6 + 12 : S.v * 0.16 + 3) * dt; e.y = e.r * 0.62 + Math.abs(Math.sin(e.t * 5 + e.ph)) * 0.15; e.rz = Math.sin(e.t * 5 + e.ph) * 0.05;
+    e.sc = (e.sc == null ? rnd(0.3, 1) : e.sc) - dt; if (e.sc <= 0 && e.z > -90 && e.z < -18) { e.sc = 2.7 / Math.max(0.7, S.D.shoot * S.K.shoot * 0.4); EB.fire(e.x, e.y + 3, e.z, clamp(S.px + rnd(-0.6, 0.6), -C.X, C.X), S.py, 1.75, { r: 1.05, c: BC.fire, small: false, fire: true, g: 15 }); Fx.g(e.x, e.y + 3, e.z, 7, BC.fire, 1); Sfx.play('fire'); }
+  },
+  // ペンギン: 左右に すべって来て、とまって ねらう(赤い わく)→ まっすぐ いっきに
+  slide(e, dt) {
+    e.y = e.r * 0.72;
+    if (e.st === 0) { e.z += 52 * dt; e.x = e.x0 + Math.sin(e.t * 3 + e.ph) * 3; e.ry = Math.cos(e.t * 3 + e.ph) * 0.7; if (e.z > -44 - (e.i || 0) * 3) { e.st = 1; e.jt = 0; } }
+    else if (e.st === 1) { e.jt += dt; e.ry = damp(e.ry, 0, 8, dt); const T = 0.95 + (e.i || 0) * 0.42; if (e.jt < T - 0.4) e.x += clamp(S.px - e.x, -9 * dt, 9 * dt); e.rz = Math.sin(e.jt * 44) * 0.06; EB.box(e.x - 1.75, 0.2, e.x + 1.75, 3.5, clamp(e.jt / T, 0.25, 1)); if (e.jt > T) { e.st = 2; Sfx.play('whoosh'); } }
+    else { e.vz2 = Math.min(95, (e.vz2 || 30) + 190 * dt); e.z += e.vz2 * dt; if (Math.random() < dt * 50) Fx.spark(e.x + rnd(-1, 1), 0.5, e.z - 2, '#dff6ff', 1.3, 0.35, rnd(-3, 3), rnd(2, 6), -10); EB.box(e.x - 1.75, 0.2, e.x + 1.75, 3.5, 1); }
+  },
+  // ふぶき: いきを すって(ふくらむ)、横に なぎはらう
+  breathe(e, dt) {
+    if (e.t < 1.4) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.4); else if (e.t > (e.T || 9)) { e.vz2 = (e.vz2 || 5) + 45 * dt; e.z += e.vz2 * dt; }
+    e.x = e.x0 + Math.sin(e.t * 0.9 + e.ph) * 1.4; e.y = e.y0 + Math.sin(e.t * 1.5 + e.ph) * 0.7;
+    const P1 = 3.9, c = (e.t + (e.i || 0) * 1.95) % P1, on = e.t > 1.4 && e.z < -18;
+    if (on && c < 1.0) { e.sq = 0.5 + c * 1.1; if (Math.random() < dt * 40) { const a = rnd(0, 6.28); Fx.spark(e.x + Math.cos(a) * 5, e.y + Math.sin(a) * 5, e.z + 2, '#e8fbff', 1.2, 0.3, -Math.cos(a) * 15, -Math.sin(a) * 15, 0); } e.dir = S.px > e.x ? 1 : -1; e.sn = 0; e.bx = S.px; e.by = S.py; }
+    else if (on && c < 2.1) { e.sq = damp(e.sq || 1.6, 0.3, 6, dt); const k = Math.floor((c - 1.0) / 0.13); while (e.sn <= k && e.sn < 8) { EB.fire(e.x, e.y - 0.4, e.z + 2, clamp(e.bx + e.dir * (e.sn * 1.7 - 7.5), -C.X - 1, C.X + 1), clamp(e.by + rnd(-0.3, 0.3), C.Y0, S.yMax), 1.15, { r: 0.75, c: BC.ice }); e.sn++; if (e.sn === 1) Sfx.play('wind'); } }
+    else e.sq = damp(e.sq == null ? 0.5 : e.sq, 0.5, 5, dt);
+  },
+  // ゴロピカ: くもの中に かくれ(当たらない)、顔を 出すと かみなりを 1本 おとす
+  cloudy(e, dt) {
+    if (e.t < 1.3) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.3); else if (e.t > (e.T || 9)) { e.vz2 = (e.vz2 || 5) + 45 * dt; e.z += e.vz2 * dt; }
+    e.x = e.x0 + Math.sin(e.t * 0.8 + e.ph) * 1.6; e.cy = e.y0 + Math.sin(e.t * 1.3 + e.ph) * 0.5;
+    const c = (e.t + (e.i || 0) * 0.85) % 3.6, op = c > 1.5; e.up = damp(e.up || 0, op ? 1 : 0, 10, dt); e.y = e.cy + 2.0 * e.up - 0.3; e.hide = e.up < 0.15; e.noShot = e.lockable === false; e.lockable = e.up > 0.5; e.noShot = !e.lockable;
+    if (op && !e.was && e.t > 1.3 && e.z < -14) { EB.trap({ kind: 'v', c: S.px, hw: 1.2, T: 1.35, follow: 0.55, e }); Sfx.play('warn'); } e.was = op;
+  },
+  // ツリグモン: 糸で まっすぐ おりてきて、いとの 玉。さいごは 糸を ゆらして とびこむ
+  thread(e, dt) {
+    if (e.t < 1.2) { e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.2); e.y = 14; } else if (e.t < (e.T || 6.5)) { e.y = damp(e.y, clamp(S.py + (e.oy || 0), 2, 9), 2.6, dt); e.sc = (e.sc == null ? 1.0 + (e.i || 0) * 0.5 : e.sc) - dt; if (e.sc <= 0) { e.sc = 2.5 / Math.max(0.7, S.D.shoot * S.K.shoot * 0.36); EB.aim(e, { b: { r: 1.05, c: BC.web, small: true }, tt: 1.5 * S.K.tt }); } }
+    else { e.vz2 = (e.vz2 || 5) + 45 * dt; e.z += e.vz2 * dt; }
+    e.x = e.x0 + Math.sin(e.t * 1.4 + e.ph) * 1.5; e.rz = Math.cos(e.t * 1.4 + e.ph) * 0.15; Fx.l(e.x, e.y + 1.2, e.x0, 19, e.z, 0.16, [0.95, 0.95, 1], 0.9);
+  },
+  // ギョロメン: まぶたを とじている間は 当たらない。ひらくと 光の線で ねらい(丸が ちぢむ)→ ピカッ
+  stare(e, dt) {
+    if (e.t < 1.3) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.3); else if (e.t > (e.T || 9)) { e.vz2 = (e.vz2 || 5) + 45 * dt; e.z += e.vz2 * dt; }
+    e.x = e.x0 + Math.sin(e.t * 0.7 + e.ph) * 1.8; e.y = e.y0 + Math.sin(e.t * 1.1 + e.ph) * 0.9; e.ry = clamp((S.px - e.x) * 0.05, -0.4, 0.4);
+    const c = (e.t + (e.i || 0) * 1.1) % 4.0, op = c > 1.4; e.up = damp(e.up || 0, op ? 1 : 0, 12, dt); e.lockable = e.up > 0.5; e.noShot = !e.lockable;
+    if (op && !e.was && e.t > 1.3 && e.z < -14) { EB.trap({ kind: 'dot', x: S.px, y: S.py, r: 1.25, T: 1.6, follow: 0.5, e }); Sfx.play('warn'); } e.was = op;
+  },
+  // タテヘイ: たてを かまえて ならぶ。ときどき たてを さげて やりを なげる(その時だけ 弾が きく)
+  guard(e, dt) {
+    if (e.t < 1.5) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.5); else if (e.t > (e.T || 9)) { e.z += (S.v * 0.4 + 14) * dt; }
+    e.x = e.x0 + Math.sin(e.t * 0.8) * 1.2; e.y = e.r * 1.05 + Math.abs(Math.sin(e.t * 7 + e.ph)) * 0.2;
+    const c = (e.t + (e.i || 0) * 0.5) % 3.3, op = c > 1.7; e.up = damp(e.up || 0, op ? 1 : 0, 9, dt); e.shield = e.up < 0.5; if (op && c > 2.3 && !e.was && e.z < -16 && e.t > 1.5) { e.was = true; EB.aim(e, { b: { r: 0.6, c: BC.aim, arrow: true, small: true } }); Sfx.play('arrow'); } if (!op) e.was = false;
+  },
+  // ユミヘイ: ふうせんで うかぶ。赤い線で ねらい → とまる → はやい 矢
+  archer(e, dt) {
+    if (e.t < 1.4) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.4); else if (e.t > (e.T || 9)) { e.y0 += 5 * dt; if (e.y0 > 17) e.gone = true; }
+    e.x = e.x0 + Math.sin(e.t * 0.9 + e.ph) * 1.6; e.y = e.y0 + Math.sin(e.t * 1.4 + e.ph) * 0.6; e.rz = Math.sin(e.t * 1.2 + e.ph) * 0.1;
+    const P2 = 5.2 / Math.max(1, S.D.shoot * S.K.shoot * 0.45), c = (e.t + (e.i || 0) * P2 / 3) % P2; if (e.t < 1.4 || e.t > (e.T || 9)) return;
+    if (c < 1.1) { if (c < 0.75) { e.tx = damp(e.tx == null ? S.px : e.tx, S.px, 9, dt); e.ty = damp(e.ty == null ? S.py : e.ty, S.py, 9, dt); } e.was = false; const k = c < 0.75 ? 0.5 : 1; EB.sight(e, e.tx, e.ty, 1.0, k); }
+    else if (!e.was && e.tx != null) { e.was = true; EB.fire(e.x, e.y - 0.6, e.z + 1, e.tx, e.ty, 0.5, { r: 0.66, c: BC.aim, arrow: true }); Sfx.play('arrow'); }
+  },
+  // カゲボウ: 隊の うごきを うつす(mx 0 = 左右 さかさま / 1 = 上下 さかさま)→ ふるえて → とっしん
+  mirror(e, dt) {
+    const T = e.T || 5.5; if (e.t < 1.2) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.2);
+    if (e.t < T) { const tx = e.mx ? S.px + (e.ox || 0) : -S.px + (e.ox || 0), ty = e.mx ? 10.7 - S.py : S.py; e.x = damp(e.x, clamp(tx, -7.5, 7.5), 5, dt); e.y = damp(e.y, clamp(ty, 1.8, 9.4), 5, dt); e.sc = (e.sc == null ? 1.5 + (e.mx ? 0.6 : 0) : e.sc) - dt; if (e.sc <= 0) { e.sc = 2.4 / Math.max(0.7, S.D.shoot * S.K.shoot * 0.38); EB.aim(e, { fan: 2, gap: 3 }); } if (Math.random() < dt * 14) Fx.spark(e.x + rnd(-1.5, 1.5), e.y - 1.5, e.z, '#c04a9a', 1.4, 0.5, 0, 3, -4); }
+    else if (e.t < T + 0.8) { e.rz = Math.sin(e.t * 50) * 0.12; Fx.g(e.x, e.y, e.z + 2, 6, RED, 0.7); }
+    else { if (e.dx == null) { e.dx = S.px - e.x; e.dy = S.py - e.y; e.dz = -e.z; e.rz = 0; } const q = 62 * dt; e.x += e.dx * q / e.dz; e.y += e.dy * q / e.dz; e.z += q; e.rx = 0.7; }
+  },
+  // ヒマワシ: まわりの 火の玉を 1つずつ なげる。なくなると また 出す
+  juggle(e, dt) {
+    if (e.t < 1.4) e.z = e.z0 + (e.zh - e.z0) * ease(e.t / 1.4); else if (e.t > (e.T || 10)) { e.vz2 = (e.vz2 || 5) + 45 * dt; e.z += e.vz2 * dt; }
+    if (e.balls == null) { e.balls = 3; e.sc = 1.6 + (e.i || 0) * 0.6; } e.x = e.x0 + Math.sin(e.t * 0.8 + e.ph) * 1.8; e.y = e.y0 + Math.sin(e.t * 1.5 + e.ph) * 0.6; e.sc -= dt;
+    for (let i = 0; i < e.balls; i++) { const q = DEFS.himawashi.sub.pose(e, i); Fx.g(q[0], q[1], q[2], 3.6, BC.fire, 0.55); }
+    if (e.sc <= 0 && e.t < (e.T || 10)) { if (e.balls > 0) { const q = DEFS.himawashi.sub.pose(e, e.balls - 1); e.balls--; EB.fire(q[0], q[1], q[2], clamp(S.px + (S.pvx || 0) * 0.5, -C.X, C.X), S.py, 1.35, { r: 0.95, c: BC.fire, small: false, fire: true }); Sfx.play('fire'); e.sc = e.balls ? 0.62 : 2.0; } else { e.balls = 3; e.sc = 1.0; Fx.g(e.x, e.y, e.z + 1, 9, BC.fire, 0.9); } }
+  },
 };
 
 let tint = {};           // 面ごとの 敵の色あい(theme.tint。もとの色に かける)
-const list = [], bullets = [], batches = {}, hulls = {}, groups = {};
+const list = [], bullets = [], batches = {}, hulls = {}, subs = {}, groups = {}, traps = [];
 let bulletB = null, gid = 1;
 const SHADOW_R = 2.4, RED = [1, 0.03, 0.04], EYE = [1, 0.95, 0.45], SHC = [0.6, 0.9, 1];
 
@@ -120,16 +264,17 @@ export const Enemies = {
 
   init() {
     for (const k in DEFS) {
-      const d = DEFS[k], src = RunEnemies.TYPES[d.src];
-      const g = src.geo(); g.translate(0, -d.off, 0);
+      const d = DEFS[k];
+      const g = d.geo ? d.geo() : RunEnemies.TYPES[d.src].geo(); g.translate(0, -d.off, 0);
       batches[k] = new Batch(g, lam(), d.max);
       // 明るい ふち(同じ形を 少し大きく・裏がえしに描く)。けしきに まぎれない
       hulls[k] = new Batch(g, bendy(new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false })), d.max);
+      if (d.sub) subs[k] = new Batch(d.sub.geo(), lam(), d.sub.max);
       d.rimC = rgb(d.rim || '#ffffff'); d.colC = rgb(d.col);
     }
     EB.init();
   },
-  reset() { list.length = 0; bullets.length = 0; for (const k in groups) delete groups[k]; },
+  reset() { list.length = 0; bullets.length = 0; traps.length = 0; for (const k in groups) delete groups[k]; },
 
   setTint(t) { tint = t || {}; },
   // グループ(ぜんぶ倒すと ぜんめつボーナス)。n 体ぶん 作ってから 同じ番号を spawn に渡す
@@ -182,12 +327,14 @@ export const Enemies = {
   },
 
   draw(t) {
-    for (const k in batches) { batches[k].begin(); hulls[k].begin(); }
+    for (const k in batches) { batches[k].begin(); hulls[k].begin(); if (subs[k]) subs[k].begin(); }
     const px = S.px, py = S.py;
     for (const e of list) {
-      if (e.part || e.dead || e.y < -3) continue;
-      const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : 1, sc = e.s / d.s;
-      let sx = e.s, sy = e.s, rz = 0, rx = e.rx || 0;
+      if (e.part || e.dead) continue;
+      if (e.def.sub) { const q = e.def.sub; for (let i = 0; i < (q.n || 1); i++) { const m = q.pose(e, i, t); if (m) { const f = (m[9] || 1) * (e.flash > 0 ? 1.6 : 1); subs[e.type].add(m[0], m[1], m[2], m[3], m[4], m[5], m[6] || 0, m[7] || 0, m[8] || 0, f, f, f); } } }
+      if (e.y < -3 || e.hide) continue;
+      const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1, sc = e.s / d.s;
+      let sx = e.s, sy = e.s, rz = e.rz || 0, rx = e.rx || 0;
       if (d.flap) { sx *= 0.65 + 0.4 * Math.abs(Math.sin(e.t * d.flap + e.ph)); rz = Math.sin(e.t * 5 + e.ph) * 0.15; }
       if (e.sq != null) { const q = 1 + 0.25 * (e.sq - 0.5); sy *= q; sx *= 2 - q; }
       if (e.grow != null) { sy *= Math.max(0.05, e.grow); }
@@ -201,7 +348,7 @@ export const Enemies = {
       // 光る目(正面を向いている時)
       if (d.eye && Math.abs(e.ry) < 0.4 && e.z > -110 && e.grow == null) { const ex = d.eye[0] * sx, ey = (d.eye[1] - d.off) * sy, ez = d.eye[2] * e.s + 0.15, es = 0.34 * e.s * (0.8 + 0.2 * Math.sin(t * 9 + e.ph)); Fx.g(e.x - ex, e.y + ey, e.z + ez, es, EYE, 1); Fx.g(e.x + ex, e.y + ey, e.z + ez, es, EYE, 1); }
       // たて(正面の弾を はじく): 青白い輪
-      if (e.shield) { const k = e.tink > 0 ? 1.6 : 0.75; Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 2.5, e.r * 2.5, SHC, k, t * 1.5); Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 1.5, e.r * 1.5, SHC, k * 0.6, -t * 2); }
+      if (e.shield && !d.sub) { const k = e.tink > 0 ? 1.6 : 0.75; Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 2.5, e.r * 2.5, SHC, k, t * 1.5); Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 1.5, e.r * 1.5, SHC, k * 0.6, -t * 2); }
       if (e.y < 16 && e.z < 2) {
         Fx.sh(e.x, e.z, e.r * SHADOW_R, e.y);
         // 高さの線(空の敵が どの高さ・どの奥行きにいるか)
@@ -211,22 +358,26 @@ export const Enemies = {
       // もうすぐ 隊のいる面を通る: 通る場所に ちぢむ輪(当たる所なら 赤)
       if (e.z < 0 && e.vzN > 8 && !e.hit) { const tt = -e.z / e.vzN; if (tt < 0.9) { const rr = e.r * 0.7 + C.HIT_R, hit = Math.hypot(e.x - px, e.y - py) < rr + 0.4, s2 = rr * 2 * (1 + tt * 1.4); Fx.r(e.x, e.y, 0, s2, s2, hit ? RED : d.rimC, (1 - tt * 0.8) * (hit ? 1.3 : 0.6)); if (hit) Fx.r(e.x, e.y, 0, rr * 2, rr * 2, RED, 0.9); } }
     }
-    for (const k in batches) { batches[k].end(); hulls[k].end(); }
+    for (const k in batches) { batches[k].end(); hulls[k].end(); if (subs[k]) subs[k].end(); }
     EB.draw(t);
   },
 };
-const OR2 = [1.2, 0.7, 0.15];
+const OR2 = [1.2, 0.7, 0.15], YEL2 = [1, 0.88, 0.3];
 
 // ---- 敵の弾: 大きく・明るく・ゆっくり。隊のいる面に着く前に、着く場所に 輪が ちぢむ
-const BC = { aim: rgb('#ff5a9a'), ring: rgb('#ffb03a'), big: rgb('#c86aff') };
+const BC = { aim: [...rgb('#ff5a9a')], ring: rgb('#ffb03a'), big: rgb('#c86aff'), fire: [1, 0.42, 0.06], ice: [0.35, 0.8, 1], web: [0.9, 0.86, 1] };
+// 弾の 見た目(面の表の theme.eb で 変えられる): rim ふち / glow まわりの光 / aim ふつうの弾の色。明るい面は こい ふち・暗い面は 白い ふち
+const LOOK = { rim: [1, 1, 1], glow: 0.45, body: 1 };
+let rimB = null;
 export const EB = {
   list: bullets, onHit: null, onGraze: null,
-  init() { bulletB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false })), 80); },
+  init() { bulletB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false })), 80); rimB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide })), 80); },
+  look(o = {}) { LOOK.rim = rgb(o.rim || '#ffffff'); LOOK.glow = o.glow == null ? 0.45 : o.glow; const a = rgb(o.aim || '#ff5a9a'); BC.aim[0] = a[0]; BC.aim[1] = a[1]; BC.aim[2] = a[2]; },
   // (x,y,z) から、tt 秒後に 面の (tx,ty) へ着く弾
   fire(x, y, z, tx, ty, tt, o = {}) {
     if (bullets.length >= 78 || z > -8) return null;
     tt *= S.slowEB || 1;          // ルルが いると 敵の弾が おそい
-    const b = Object.assign({ x, y, z, vx: (tx - x) / tt, vy: (ty - y) / tt, vz: -z / tt, r: 0.62, c: BC.aim, small: true, t: 0 }, o);
+    const b = Object.assign({ x, y, z, vx: (tx - x) / tt, vy: (ty - y) / tt, vz: -z / tt, r: 0.62, c: BC.aim, small: true, t: 0 }, o); if (b.g) b.vy += 0.5 * b.g * tt;      // g = 弓なり(おちる強さ)
     bullets.push(b); return b;
   },
   // 隊を ねらって撃つ。動いている先を 少し読む(lead)。def.fan = 横に ならんだ弾の数
@@ -239,10 +390,35 @@ export const EB = {
     for (let i = 0; i < n; i++) this.fire(e.x, e.y, e.z, tx + (i - (n - 1) / 2) * gap, ty, tt, ob);
     Sfx.play('shoot'); Fx.g(e.x, e.y, e.z + 1, 3, BC.aim, 1);
   },
-  clear(fx) { if (fx) for (const b of bullets) Fx.burst(b.x, b.y, b.z, '#ffffff', 3, 4, 0.6, 0.3); bullets.length = 0; },
+  // ---- 弾ではない こうげき: kind 'v' = かみなり(たての帯) / 'dot' = 光の線の 丸。T 秒後に おちる。follow 秒前まで 追いかける
+  traps, trap(o) { if (traps.length < 8) traps.push(Object.assign({ t: o.T }, o)); },
+  // 地面を すべってくる物の 通り道(赤い わく)
+  box(x0, y0, x1, y1, k) { Fx.box(x0, y0, x1, y1, 0, 0.26, RED, k); Fx.l((x0 + x1) / 2, y0, (x0 + x1) / 2, y1, 0, 0.5, RED, k * 0.35); },
+  // ねらいの線(e から 着く所まで。奥行きの ある線は 点を つなぐ)
+  sight(e, tx, ty, r, k, c = RED) { for (let i = 1; i < 12; i++) { const q = i / 12; Fx.g(e.x + (tx - e.x) * q, e.y + (ty - e.y) * q, e.z * (1 - q), 0.9 + (1 - q) * 1.6, c, k); } Fx.r(tx, ty, 0, r * 2, r * 2, RED, k); Fx.r(tx, ty, 0, r * 0.8, r * 0.8, RED, k); },
+  clear(fx) { traps.length = 0; if (fx) for (const b of bullets) Fx.burst(b.x, b.y, b.z, '#ffffff', 3, 4, 0.6, 0.3); bullets.length = 0; },
+  updTraps(dt) {
+    for (let i = traps.length - 1; i >= 0; i--) {
+      const h = traps[i]; h.t -= dt; if (h.t > 0 && h.e && h.e.dead) { traps.splice(i, 1); continue; }      // うつ前に たおせば 止まる
+      if (h.t > h.follow) { if (h.kind === 'v') h.c = damp(h.c, S.px, 6, dt); else { h.x = damp(h.x, S.px, 6, dt); h.y = damp(h.y, S.py, 6, dt); } }
+      if (h.t <= 0 && !h.done) { h.done = true; const hit = h.kind === 'v' ? Math.abs(S.px - h.c) < h.hw + C.HIT_R * 0.5 : Math.hypot(S.px - h.x, S.py - h.y) < h.r + C.HIT_R * 0.5; if (hit && this.onHit) this.onHit(h); Sfx.play(h.kind === 'v' ? 'thunder' : 'whoosh'); }
+      if (h.t < -0.24) traps.splice(i, 1);
+    }
+  },
+  drawTraps(t) {
+    for (const h of traps) {
+      const k = clamp(1 - h.t / h.T, 0, 1), bl = 0.75 + 0.25 * Math.sin(t * 22), q = h.done ? 1 + h.t / 0.24 : 0;
+      if (h.kind === 'v') {
+        if (h.done) { let x = h.c, y = 17; for (let i = 1; i <= 7; i++) { const ny = 17 - i * 2.4, nx = h.c + (i === 7 ? 0 : (((i * 7919 + Math.floor(q * 9) * 131) % 100) / 50 - 1) * 1.1); Fx.l(x, y, nx, ny, 0, 1.2 * q + 0.2, YEL2, q); Fx.l(x, y, nx, ny, 0, 0.36, WHITE, q); x = nx; y = ny; } continue; }
+        Fx.box(h.c - h.hw, 0.2, h.c + h.hw, 12, 0, 0.24, RED, (0.3 + 0.7 * k) * bl); for (let x = h.c - h.hw + 0.5; x < h.c + h.hw; x += 0.75) Fx.l(x, 0.2, x, 12, 0, 0.42, YEL2, 0.12 + 0.24 * k);
+      } else if (h.done) { const e = h.e; for (let i = 0; i < 16; i++) { const u = i / 16; Fx.g(e.x + (h.x - e.x) * u, e.y + (h.y - e.y) * u, e.z * (1 - u), 3.2 * q + 0.5, [0.4, 1, 0.75], q); } Fx.g(h.x, h.y, 0, h.r * 4 * q, WHITE, q); }
+      else { this.sight(h.e, h.x, h.y, h.r, 0.35 + 0.65 * k, [0.4, 1, 0.75]); Fx.r(h.x, h.y, 0, h.r * (2 + h.t * 1.5), h.r * (2 + h.t * 1.5), RED, 0.5); }
+    }
+  },
   update(dt) {
+    this.updTraps(dt);
     for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i], pz = b.z; b.t += dt;
+      const b = bullets[i], pz = b.z; b.t += dt; if (b.g) b.vy -= b.g * dt;
       b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.5; }
       if (pz < 0 && b.z >= 0) {
@@ -254,12 +430,13 @@ export const EB = {
     }
   },
   draw(t) {
-    bulletB.begin();
+    this.drawTraps(t); bulletB.begin(); rimB.begin(); const RM = LOOK.rim;
     const px = S.px, py = S.py;
     for (const b of bullets) {
       const c = b.c, pu = 1 + 0.12 * Math.sin(t * 16 + b.t * 9);
       bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + 0.2, c[1] * 0.85 + 0.2, c[2] * 0.85 + 0.2);
-      Fx.g(b.x, b.y, b.z, b.r * 2.6, c, 0.45); Fx.g(b.x, b.y, b.z, b.r * 1.0, WHITE, 0.8);
+      const rk = b.r * pu * (1.2 + clamp(-b.z / 70, 0, 1) * 0.22); rimB.add(b.x, b.y, b.z, rk, rk, rk, 0, 0, 0, RM[0], RM[1], RM[2]);
+      Fx.g(b.x, b.y, b.z, b.r * 2.6, c, LOOK.glow); Fx.g(b.x, b.y, b.z, b.r * 0.9, WHITE, 0.5);
       if (b.arrow) { const q = 0.09; Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.95, [1, 0.5, 0.3], 1); Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.32, WHITE, 1); }
       if (b.fire) for (let q = 1; q < 5; q++) Fx.g(b.x - b.vx * q * 0.035, b.y - b.vy * q * 0.035, b.z - b.vz * q * 0.035, b.r * (3 - q * 0.45), c, 0.8 - q * 0.15);
       Fx.sh(b.x, b.z, b.r * 2.4, b.y);
@@ -268,7 +445,7 @@ export const EB = {
       if (b.z < 0) {
         const tt = -b.z / b.vz;
         if (tt < 1.2) {
-          const lx = b.x + b.vx * tt, ly = Math.max(b.r, b.y + b.vy * tt), rr = b.r + C.HIT_R, dd = Math.hypot(lx - px, ly - py), hit = dd < rr + 0.35, s = rr * 2 * (1 + tt * (hit ? 1.7 : 0.7)), k = 1 - tt * 0.7;
+          const lx = b.x + b.vx * tt, ly = Math.max(b.r, b.y + b.vy * tt - (b.g ? 0.5 * b.g * tt * tt : 0)), rr = b.r + C.HIT_R, dd = Math.hypot(lx - px, ly - py), hit = dd < rr + 0.35, s = rr * 2 * (1 + tt * (hit ? 1.7 : 0.7)), k = 1 - tt * 0.7;
           // 当たらない弾の輪は 小さく うすく(近くに来る物だけ)。画面を 輪で うめない
           if (hit) Fx.r(lx, ly, 0, s, s, RED, k * 1.4); else if (dd < 5 && tt < 0.8) Fx.r(lx, ly, 0, s, s, c, k * 0.4);
           if (hit) Fx.r(lx, ly, 0, rr * 2, rr * 2, RED, 1);
@@ -276,6 +453,6 @@ export const EB = {
         }
       }
     }
-    bulletB.end();
+    bulletB.end(); rimB.end();
   },
 };

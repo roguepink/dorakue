@@ -173,7 +173,7 @@ const OBST = {
   door: { zMax: 0.5, geo: doorGeo, max: 6, s: 1, twin: 0, mirror: true, pass: true,      // 左右から しまる門。まん中の すきま(gap)を ぬける
     rects: (o) => [[-20, o.x - (o.gap || 1.9), 0, 15], [o.x + (o.gap || 1.9), 20, 0, 15]], open: (o, tt) => (o.gap || 1.9) + 6 * (1 - rise(tt, 2.6, 0.7)) },
   // ---- 5面 かざん: 溶岩の柱(ふき上がる)/黒い岩/溶岩の穴
-  lpillar: { zMax: 6, geo: lpillarGeo, max: 14, s: 1, mat: 'lit', rects: (o) => [[o.x - 1.45, o.x + 1.45, 0, 14]], pose: (o, tt) => { const k = rise(tt, 1.35, 0.7); return { x: o.x, y: -0.5, sy: 0.02 + k * (1 + 0.03 * Math.sin(S.time * 20)), sx: 0.5 + 0.5 * k }; },
+  lpillar: { lead: 1.8, zMax: 6, geo: lpillarGeo, max: 14, s: 1, mat: 'lit', rects: (o) => [[o.x - 1.45, o.x + 1.45, 0, 14]], pose: (o, tt) => { const k = rise(tt, 1.35, 0.7); return { x: o.x, y: -0.5, sy: 0.02 + k * (1 + 0.03 * Math.sin(S.time * 20)), sx: 0.5 + 0.5 * k }; },
     fx: (o, z, tt) => { if (tt < 2.8) { const h = tt < 1.35 ? 0.5 : 1; Fx.warnDisc(o.x, z, 2.6, [1, 0.45, 0.1], h); if (Math.random() < 0.5) Fx.spark(o.x + Math.random() * 2 - 1, 0.6, z, '#ffc04a', 1.4, 0.6, Math.random() * 4 - 2, 7 + Math.random() * 9, 0); } if (tt < 1.2) Fx.g(o.x, 6, z + 1, 11, [1, 0.5, 0.15], 0.4); } },
   lrock: { geo: lrockGeo, max: 12, s: 1, rects: (o) => [[o.x - 1.6 * o.s, o.x + 1.6 * o.s, 0, 4.7 * o.s]] },
   firehole: { zMax: 2, geo: () => merge([...slabGeo(3.6, 40, 14, 40, 3.0, '#6a4440', '#ffae4a'), ...slabRocks(3.6, '#7a504a')]), max: 5, s: 1, pass: true, low: true, r: 3.45, hole: holeOf, pose: holePose, fx: (o, z, tt, t) => Fx.g(o.x, o.y == null ? 5 : o.y, z - 1, 11, [1, 0.5, 0.15], 0.35 + 0.08 * Math.sin(t * 5)) },

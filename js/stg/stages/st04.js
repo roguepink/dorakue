@@ -2,8 +2,8 @@
 //   中ボス ユウレイ3きょうだい → ボス ゴーストロード(消えて 出る・分身。王かんが 光るのが 本物)。書き方は st01.js の頭を見る。
 export default {
   no: 4, name: 'はかば', bgm: 'dungeon', length: 150,
-  rank: [310000, 250000, 175000],
-  k: { hp: 1.3, shoot: 1.65, tt: 0.85, care: 3 },
+  rank: [340000, 250000, 175000],
+  k: { hp: 1.3, shoot: 1.4, tt: 0.85, care: 3 },
   spots: [{ t: 12, name: 'せりあがる ぼせき', desc: 'じめんから にゅっと でてくる おはか' }, { t: 38, name: 'おばけの ぎょうれつ', desc: 'ちょうちんの みちを おばけが すすむ' }, { t: 96, name: 'こわれた きょうかい', desc: 'いろガラスの まどから つきが みえる' }],
   theme: {
     bg: 'img/bg/ch04.jpg', horizon: 0.31, fog: '#4c4284', near: 60, far: 175, top: '#2a2456', grad: ['#241e4c', '#3e3478', '#6a5aa8'], hemi: 1.5, hemiC: '#d4c8ff', hemiG: '#5a6a80', sun: 1.1, sunC: '#d8e0ff',
@@ -26,7 +26,8 @@ export default {
     { t: 12, obst: ['tomb', 0], rep: 12, every: 1.05, xs: [-3, 2.6, -0.4, 4.6, -4.8, 1.4, -2.2, 3.6, 0, -4, 2.2, -1] },
     { t: 12.5, fn: (W) => W.drop(4) },
     { t: 15.5, pick: 'orb', x: -2, y: 7 },
-    { t: 16, fn: (W) => W.hover(3, { y: 7, T: 5 }) },
+    { t: 16, fn: (W) => W.lamps(4) },
+    { t: 17.6, tip: '<b>チョウチンバケ</b>は ひかった ときに うつぞ' },
     { t: 19.5, fn: (W) => W.kozu(3) },
     { t: 22.5, fn: (W) => W.ghosts(5, { y: 5.5 }) },
     { t: 26.5, fn: (W) => { W.yoroi(3); W.side(3, -1, { y: 8 }); } },
@@ -42,7 +43,7 @@ export default {
     { t: 47, pick: 'orb', x: 0, y: 5 },
     { t: 46, obst: ['tomb', -4.6] }, { t: 46, obst: ['tomb', 4.6] }, { t: 51, obst: ['tomb', -4.6] }, { t: 51, obst: ['tomb', 4.6] },
     { t: 54, zone: 'graves' },
-    { t: 52.6, fn: (W) => W.hover(4, { y: 6, e: { fan: 2 } }) },
+    { t: 52.6, fn: (W) => W.lamps(5, { gap: 3 }) },
     { t: 56, obst: ['tomb', -2.4], o: { s: 1.15 } }, { t: 57.1, obst: ['tomb', 2.4], o: { s: 1.15 } }, { t: 58.2, obst: ['tomb', 0], o: { s: 1.15 } },
     { t: 55.4, fn: (W) => W.swarm(9, { y: 6.6 }) },
     // ---- 中ボスが さき、わかれ道が あと(ほかの面と 順番が ちがう)
@@ -62,7 +63,7 @@ export default {
     { t: 77.5, route: 'b', pick: 'heart', x: 3, y: 5 },
     { t: 79, route: 'b', fn: (W) => W.parade(7, { y: 6 }) },
     { t: 82, route: 'b', pick: 'orb', x: 0, y: 5 },
-    { t: 84.5, fn: (W) => W.hover(3, { y: 5.5, T: 3.5 }) },
+    { t: 84, fn: (W) => W.lamps(4, { T: 5 }) },
     // ---- 見せ場3: こわれた きょうかいの 中
     { t: 88, fn: (W) => W.ghosts(4) },
     { t: 90.5, banner: 'こわれた きょうかい', sub: 'とびらから なかへ とびこめ!' },
@@ -90,7 +91,7 @@ export default {
     { t: 126.5, fn: (W) => { W.behind(5); W.ghosts(4, { y: 6 }); } },
     { t: 130, fn: (W) => { W.parade(9, { y: 5 }); W.hop(3, { jump: 4 }); } },
     { t: 134, obst: ['tomb', -3], rep: 5, every: 1.1, xs: [-3, 2.8, 0, -4.4, 4] },
-    { t: 134, fn: (W) => W.hover(4, { y: 7, e: { fan: 3 } }) },
+    { t: 134, fn: (W) => W.lamps(5, { gap: 3, y: 6.4 }) },
     { t: 137.5, fn: (W) => { W.madou(2); W.swarm(9, { y: 5 }); } },
     { t: 140.5, pick: 'heart', x: 0, y: 5 },
     { t: 142.6, check: true },
