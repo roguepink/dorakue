@@ -5,6 +5,7 @@ import { S, bend } from './core.js';
 import { Scene } from './scene.js';
 import { Objs } from './objs.js';
 import { Enemies, EB } from './enemy.js';
+import { Fx } from './fx.js';
 import { Sfx } from '../sfx.js';
 import { rnd, clamp, damp, lerp } from '../util.js';
 

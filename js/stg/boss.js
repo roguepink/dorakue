@@ -21,7 +21,7 @@ import '../bosses/blackdrago.js';
 import '../bosses/yamikishi.js';
 import '../bosses/zolga.js';
 import { C } from './cfg.js';
-import { S, bendy, View, lam } from './core.js';
+import { S, bendy, View } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
 import { Enemies, EB } from './enemy.js';
 import { Sfx } from '../sfx.js';
@@ -388,7 +388,7 @@ export const BOSS_DEFS = {
       at: 0.5, grow: 1.1, tint: '#ffd0f0', glow: [0.18, 0.02, 0.14],
       attacks: [
         function* (b) { A.say(b, 'きゅうこうか 2れんぞく!'); A.dive(b, 1.6); yield 3.0; A.dive(b, 1.5); yield 3.1; b.openT = 5.5; Fx.numAt(Engine.w / 2, Engine.h * 0.25, 'いまだ! むねを うて', 'nice'); yield 2.2; },
-        function* (b) { A.say(b, 'おおたつまき! あいた ところへ'); const s = Math.random() * 3 | 0; A.lanes(b, s, 2.2); yield 1.8; A.lanes(b, (s + 1) % 3, 2.0); yield 2.8; b.openT = 4.5; },
+        function* (b) { A.say(b, 'おおたつまき! あいた ところへ'); const s = Math.random() * 3 | 0; A.lanes(b, s, 2.2); yield 1.9; A.lanes(b, s === 1 ? 2 : 1, 2.2); yield 2.9; b.openT = 4.5; },
         function* (b) { A.say(b, 'かみなり おとし! うごきつづけろ'); A.bolts(b, 5, 1.6, 0.5); yield 4.4; b.openT = 4.5; },
         function* (b) { A.say(b, 'うしろから くる!'); A.pass(b); yield 4.6; b.openT = 4; },
       ],
@@ -406,7 +406,7 @@ export const BOSS_DEFS = {
     ],
   },
   blackDrago: {
-    name: 'ブラックドラゴ', src: 'blackDrago', move: 'fly', hp: 34000, scale: 1.95, r: 4.8, cy: 4.6, baseY: -1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#a88aff', lit: [2.0, 1.9, 2.1], score: 19000, z: -28, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
+    name: 'ブラックドラゴ', src: 'blackDrago', move: 'fly', hp: 34000, scale: 1.95, r: 4.8, cy: 4.6, baseY: -1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -28, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
     intro: 'やみの なかに おおきな かげ…!', tip: 'どくの きりは <b>うえ</b>へ。むねの いしを ねらおう', kakuseiText: 'きりが ふかく なった! よわいのは くち!',
     weak: (b) => (b.phase > 1 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) { const m = b.model; wing(m, Math.sin(b.life * 5.4) * 0.5); const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase > 1 ? 0.7 : 0); m.head.position.z = 1.55 + b.hk * 0.6; const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5; if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#b07aff', 1.6, 0.7, rnd(-2, 2), rnd(1, 4), 4); },
@@ -438,7 +438,7 @@ export const BOSS_DEFS = {
     ],
   },
   yamiKishi: {
-    name: 'やみのきし', src: 'yamiKishi', move: 'float', hp: 36000, scale: 1.95, r: 4.4, cy: 4.2, baseY: -0.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#d0a0ff', lit: [2.0, 1.9, 2.1], score: 21000, z: -27, sway: 5.5, skin: 'dark', splash: '#e0d0ff', sx: 5, sy: 0.6,
+    name: 'やみのきし', src: 'yamiKishi', move: 'float', gift: true, hp: 35000, scale: 1.95, r: 4.4, cy: 4.2, baseY: -0.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -27, sway: 5.5, skin: 'dark', splash: '#e0d0ff', sx: 5, sy: 0.6,
     intro: 'もんの まえに きしが いる!', tip: 'けんを ふった あと <b>むねの いし</b>が ひらく!', kakuseiText: 'ほんきの けんだ!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.5 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 2.5 + Math.sin(b.life * 2.4) * 0.12; m.ar.rotation.z = c * 0.3; m.al.rotation.x = b.openT > 0 ? 0.6 : -0.5; m.body.position.y = Math.sin(b.life * 2) * 0.12; },
@@ -446,7 +446,7 @@ export const BOSS_DEFS = {
       function* (b) { A.say(b, 'ななめぎり! せんから はなれろ'); A.slash(b, off(0.8), 1.6, 1.35); yield 2.0; b.openT = 4.2; yield 1.6; },
       function* (b) { A.say(b, 'たてぎり よこぎり!'); A.snipe(b, 1.4, 1.6); yield 1.4; A.wall(b, 'h', S.py, 1.6, 1.6); yield 2.1; b.openT = 4.2; yield 1.6; },
       function* (b) { A.warp(b, S.px > 0 ? -4.5 : 4.5); yield 1.0; A.fan(b, 5, 8); yield 1.6; b.openT = 3; yield 0.6; },
-      function* (b) { A.say(b, 'ばってんぎり! うえ した よこへ'); A.slash(b, 0.8, 1.8, 1.2); A.slash(b, -0.8, 1.8, 1.2); yield 2.3; b.openT = 4.6; yield 1.8; },
+      function* (b) { A.say(b, 'ばってんぎり! うえ した よこへ'); A.slash(b, 0.8, 1.9, 1.15, { follow: 0.8 }); A.slash(b, -0.8, 1.9, 1.15, { follow: 0.8 }); yield 2.3; b.openT = 4.6; yield 1.8; },
     ],
     kakusei: {
       at: 0.5, grow: 1.12, tint: '#ffc8d8', glow: [0.24, 0.0, 0.06],
@@ -454,7 +454,7 @@ export const BOSS_DEFS = {
         function* (b) { A.say(b, '3れんぞく ぎり!'); A.slash(b, 0.8, 1.6, 1.3); yield 1.3; A.slash(b, -0.8, 1.5, 1.3); yield 1.3; A.snipe(b, 1.4, 1.5); yield 2.0; b.openT = 5; yield 1.8; },
         function* (b) { A.say(b, 'ぶんしん! かんむりが ほんもの'); A.clones(b, 6); yield 1.4; A.fan(b, 5, 8); yield 2.0; b.openT = 4; A.fan(b, 3, 5); yield 1.8; },
         function* (b) { A.say(b, 'やみの とっしん! よこへ'); A.dive(b, 1.6); yield 3.1; b.openT = 4.6; yield 1.6; },
-        function* (b) { A.say(b, 'やみの けん! あいた ところへ'); const s = Math.random() * 3 | 0; A.lanes(b, s, 2.1); yield 1.7; A.lanes(b, (s + 2) % 3, 2.0); yield 2.5; b.openT = 4.6; yield 1.2; },
+        function* (b) { A.say(b, 'やみの けん! あいた ところへ'); const s = Math.random() * 3 | 0; A.lanes(b, s, 2.2); yield 1.9; A.lanes(b, s === 1 ? 0 : 1, 2.2); yield 2.7; b.openT = 4.6; yield 1.2; },
       ],
     },
   },
@@ -470,10 +470,10 @@ export const BOSS_DEFS = {
     ],
   },
   zolga: {
-    name: 'まおうゾルガ', src: 'zolga', move: 'float', hp: 50000, scale: 1.85, r: 4.4, cy: 4.0, baseY: -0.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8ad5', lit: [1.8, 1.7, 1.9], score: 40000, z: -28, sway: 5, skin: 'dark', splash: '#ffd0f0', sx: 5, sy: 1.0,
+    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, hp: 40000, scale: 1.85, r: 4.4, cy: 4.0, baseY: -0.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8ad5', lit: [1.8, 1.7, 1.9], score: 40000, z: -28, sway: 5, skin: 'dark', splash: '#ffd0f0', sx: 5, sy: 1.0,
     intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
-    guard: { form: true, n: 5, hp: 190, r: 3.6, open: 9, s: 1.0, col: '#ff9ae0' },
-    weak: (b) => (b.phase > 2 ? [b.x, b.y + 5.0 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big] : [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big]), open: (b) => b.phase < 3 || b.openT > 0,
+    guard: { form: true, n: 4, hp: 130, r: 3.6, open: 10, s: 1.0, col: '#ff9ae0' },
+    weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 1.7 + Math.sin(b.life * 2) * 0.06; m.al.rotation.x = -c * 2.4 - Math.sin(b.life * 2) * 0.06; m.body.position.y = Math.sin(b.life * 1.6) * 0.14; if (b.phase > 1) { m.wl.visible = m.wr.visible = true; const f = Math.sin(b.life * 4) * 0.28; m.wl.rotation.y = 0.3 + f; m.wr.rotation.y = -0.3 - f; } if (b.phase > 2 && Math.random() < 0.4) Fx.spark(b.x + rnd(-6, 6), rnd(0, 3), b.z + 2, '#ff8ad5', 2, 0.8, rnd(-1, 1), rnd(4, 9), 0); },
     attacks: [
       function* (b) { A.say(b, 'やみの たま! まるから でろ'); A.meteor(b, 4, 1.9, 1.7, 0.42); yield 3.2; },
@@ -482,18 +482,18 @@ export const BOSS_DEFS = {
       function* (b) { A.say(b, 'やみの かべ! うえか したへ'); A.wall(b, 'h', S.py, 1.8, 1.8); yield 1.3; A.snipe(b, 1.4, 1.6); yield 2.3; },
     ],
     forms: [
-      { at: 0.68, grow: 1.1, tint: '#ffd8c8', glow: [0.22, 0.04, 0.0], text: 'だい2けいたい! つばさが はえた!',
+      { at: 0.68, grow: 1.1, tint: '#ffe8d8', glow: [0.08, 0.02, 0.0], text: 'だい2けいたい! つばさが はえた!',
         attacks: [
           function* (b) { A.say(b, 'ひの いき! ひかる れつへ'); A.breath(b, S.px > 0 ? -1 : 1, 1.6, 0.48); yield 3.8; },
           function* (b) { A.say(b, 'かみなり! うごきつづけろ'); A.bolts(b, 4, 1.6, 0.5); yield 3.8; },
           function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.6); yield 3.4; },
           function* (b) { A.say(b, 'こおりの まど! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 2.7; },
         ] },
-      { at: 0.36, grow: 1.32, tint: '#ffb8e8', glow: [0.3, 0.0, 0.16], on: (b) => makeGuard(b), text: 'さいごの すがた! まわりの いしを こわせ!',
+      { at: 0.36, grow: 1.32, tint: '#ffd8f0', glow: [0.1, 0.0, 0.07], on: (b) => makeGuard(b), text: 'さいごの すがた! まわりの いしを こわせ!',
         attacks: [
-          function* (b) { A.say(b, 'ばってんぎり! うえ した よこへ'); A.slash(b, 0.8, 1.8, 1.2); A.slash(b, -0.8, 1.8, 1.2); yield 2.6; A.fan(b, 5, 8); yield 1.6; },
+          function* (b) { A.say(b, 'ばってんぎり! うえ した よこへ'); A.slash(b, 0.8, 1.9, 1.15, { follow: 0.8 }); A.slash(b, -0.8, 1.9, 1.15, { follow: 0.8 }); yield 2.6; A.fan(b, 5, 8); yield 1.6; },
           function* (b) { A.say(b, 'どくの きり! うえで よけろ'); A.mist(b, 4.4, 6.0); yield 1.7; A.snipe(b, 1.4, 1.7); yield 1.9; A.bolts(b, 2, 1.6, 0.6); yield 2.8; },
-          function* (b) { A.say(b, 'まおうの ほのお! あいた ところへ'); const s = Math.random() * 3 | 0; A.lanes(b, s, 2.1); yield 1.6; A.lanes(b, (s + 1) % 3, 2.0); yield 1.6; A.lanes(b, (s + 2) % 3, 2.0); yield 2.7; },
+          function* (b) { A.say(b, 'まおうの ほのお! あいた ところへ'); const s = Math.random() < 0.5 ? 0 : 2; A.lanes(b, s, 2.2); yield 1.8; A.lanes(b, 1, 2.2); yield 1.8; A.lanes(b, 2 - s, 2.2); yield 2.9; },
           function* (b) { A.say(b, 'いんせき! まるから でろ'); A.meteor(b, 6, 2.0, 1.7, 0.4); yield 4.0; },
         ] },
     ],
@@ -510,7 +510,7 @@ export const Boss = {
   cur: null, haz,
   onDown: null, onHurt: null, onKakusei: null,
 
-  init() { gemB = new Batch(new THREE.OctahedronGeometry(1, 0), lam(), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), lam(), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, depthWrite: false, fog: false })), 16, { order: 4 }); },
+  init() { const flat = (e) => bendy(new THREE.MeshLambertMaterial({ flatShading: true, emissive: e })); gemB = new Batch(new THREE.OctahedronGeometry(1, 0), flat('#505060'), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), flat('#303040'), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, depthWrite: false, fog: false })), 16, { order: 4 }); },
   reset() { if (this.cur) this.dispose(); haz.length = 0; S.gust = 0; S.mistTo = S.mist = -3; },
   dropClones(b) { if (!b.clones) return; for (const c of b.clones) { c.tg.dead = true; Engine.scene.remove(c.m.group); c.m.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } b.clones = null; },
   dispose() { const b = this.cur; if (!b) return; this.dropClones(b); dropGuard(b); S.mistTo = -3; S.gust = 0; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; },
