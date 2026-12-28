@@ -2,8 +2,8 @@
 //   はやい回廊(今までの面の 物が つぎつぎ)→ 玉座の間 → まおうゾルガ(3けいたい)。
 export default {
   no: 10, name: 'まおうのしろ', bgm: 'castle', bossBgm: 'maou', length: 172,
-  rank: [410000, 320000, 190000],
-  k: { hp: 1.55, shoot: 1.8, tt: 0.8, care: 3 },
+  rank: [450000, 320000, 190000],
+  k: { hp: 1.55, shoot: 2.15, tt: 0.78, care: 3 },
   lv: [0.2, 0.7, 1.0, 1.4],
   spots: [{ t: 18, name: 'おにの かいろう', desc: 'ふりこの おのが ゆれる' }, { t: 40, name: 'うごく かべ', desc: 'すきまが みぎへ ひだりへ' }, { t: 148, name: 'ぎょくざの ま', desc: 'まおうの へやへ とうちゃく' }],
   theme: { eb: { rim: '#ffffff', glow: 0.35, aim: '#ff5ad0' },

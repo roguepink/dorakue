@@ -146,10 +146,10 @@ export const BOSS_DEFS = {
     weak: (b) => [b.cx, b.cy2, b.z + 0.6],
     attacks: [
       function* (b) { A.fan(b, 3, 5); yield 1.6; },
-      function* (b) { A.say(b, 'みずの かべ! うえか したへ'); A.wall(b, 'h', S.py, 1.7, 2.0); yield 2.7; },
-      function* (b) { A.say(b, 'なみの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.4), S.py + off(1.8), 2.3, 2.3); yield 2.9; },
+      function* (b) { A.say(b, 'みずの かべ! うえか したへ'); A.wall(b, 'h', S.py, 1.7, 2.3); yield 3.0; },
+      function* (b) { A.say(b, 'なみの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.4), S.py + off(1.8), 2.7, 2.6); yield 3.2; },
       function* (b) { A.say(b, 'まわりこむぞ!'); A.pass(b); yield 4.3; },
-      function* (b) { A.say(b, 'たての かべ! よこへ'); A.wall(b, 'v', S.px, 2.0, 2.0); yield 2.7; },
+      function* (b) { A.say(b, 'たての かべ! よこへ'); A.wall(b, 'v', S.px, 1.9, 2.3); yield 3.0; },
       function* (b) { A.say(b, 'のしかかり!'); yield* hop(b, 1); },
       function* (b) { A.say(b, 'こぶんを よぶ'); A.summon(b, 'purun', 6, { g: Enemies.group() }); S.tip && S.tip('「よこ」で まとめて <b>ロックオン</b>!'); yield 3.4; },
     ],
@@ -157,8 +157,8 @@ export const BOSS_DEFS = {
     kakusei: {
       at: 0.5, tint: '#ff5a66', glow: [0.5, 0.04, 0.1],
       attacks: [
-        function* (b) { A.say(b, 'じゅうじの かべ! すみへ'); A.wall(b, 'h', S.py, 1.5, 2.2); A.wall(b, 'v', S.px, 1.7, 2.2); yield 2.9; },
-        function* (b) { A.say(b, 'なみの わ! 2れんぞく'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.2, 2.1); yield 1.5; A.hole(b, S.px + off(3.6), S.py + off(1.8), 2.2, 2.1); yield 2.7; },
+        function* (b) { A.say(b, 'じゅうじの かべ! すみへ'); A.wall(b, 'h', S.py, 1.5, 2.6); A.wall(b, 'v', S.px, 1.6, 2.6); yield 3.3; },
+        function* (b) { A.say(b, 'なみの わ! 2れんぞく'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.6, 2.4); yield 1.9; A.hole(b, S.px + off(3.0), S.py + off(1.6), 2.6, 2.5); yield 3.1; },
         function* (b) { A.say(b, 'まわりこむぞ!'); A.pass(b); yield 4.3; A.fan(b, 5, 8); yield 1.4; },
         function* (b) { A.say(b, 'のしかかり!'); yield* hop(b, 2); },
         function* (b) { A.summon(b, 'purun', 6, { g: Enemies.group() }); yield 1.2; A.fan(b, 3, 5); yield 2.2; },
