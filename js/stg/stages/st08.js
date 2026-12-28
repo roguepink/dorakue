@@ -3,13 +3,13 @@
 export default {
   no: 8, name: 'やみのもり', bgm: 'dungeon', length: 158,
   rank: [340000, 245000, 165000],
-  k: { hp: 1.5, shoot: 2.4, tt: 0.76, care: 3 },
+  k: { hp: 1.5, shoot: 1.6, tt: 0.86, care: 3 },
   lv: [0.2, 0.75, 1.05, 1.5],
   spots: [{ t: 22, name: 'ひかる め', desc: 'まっくらな もりで めだけが ひかる' }, { t: 46, name: 'おおきな くものす', desc: 'やぶれた ところを くぐる' }, { t: 74, name: 'どくの きり', desc: 'したから きりが のぼってくる' }],
   theme: {
     bg: 'img/bg/ch08.jpg', horizon: 0.24, fog: '#2e2c58', near: 55, far: 165, top: '#141030', grad: ['#1a1440', '#3c2c6c', '#5a8a80'], hemi: 1.5, hemiC: '#d4ccff', hemiG: '#3a6a60', sun: 0.95, sunC: '#d8d0ff',
     ground: { base: '#4a5a72', dark: '#3c4c66', light: '#5c7080' }, road: { base: '#6e6284', dark: '#5a4e70', light: '#8a7ca4', edge: '#54708a' }, river: { edge: '#8a7ac8', a: '#5a3c98', b: '#4c2f86', foam: '#a8ffb0', flow: 0.2 },
-    zone0: 'darkwood', zones: ['darkwood', 'swamp', 'eyewood'], tint: { purun: [1.2, 0.9, 1.6], basaky: [1.2, 1.0, 1.7], kozuchi: [1.3, 1.1, 1.6], kinokon: [1.1, 0.9, 1.6], yurei: [1.0, 1.4, 1.1], madoushi: [1.2, 1.1, 1.6] },
+    zone0: 'darkwood', zones: ['darkwood', 'swamp', 'eyewood'], rimW: 0.06, tint: { purun: [1.4, 1.1, 1.8], basaky: [1.6, 1.4, 2.1], kozuchi: [1.6, 1.4, 1.9], kinokon: [1.4, 1.2, 1.8], yurei: [1.2, 1.6, 1.3], madoushi: [1.5, 1.4, 1.9], itogumo: [1.5, 1.4, 1.6], medaman: [1.2, 1.2, 1.2] },
   },
   curve: [
     [0, 0, 0], [6, -0.0012, 0], [13, 0.0012, 0], [20, 0, 0], [28, 0.0010, 0], [36, -0.0010, 0], [44, 0, 0], [54, 0.0006, 0], [62, -0.0008, 0], [70, 0, 0], [84, 0.0007, 0.0003], [92, 0, 0],
@@ -43,6 +43,7 @@ export default {
     { t: 71, rings: [[0, 7], [-3, 8], [-4, 6.6], [0, 6.4], [4, 7], [3, 8.6]], gap: 1.1 },
     { t: 72, fn: (W) => W.side(4, 1, { y: 8 }) }, { t: 74, fn: (W) => W.gyoro(3, { y: 7.2 }) }, { t: 77.5, obst: ['spider', -3], o: { y: 8, amp: 1.6 } }, { t: 79.4, obst: ['spider', 3], o: { y: 7.4, amp: 1.6 } },
     { t: 80.6, mist: 0.6 },
+    { t: 56, pick: 'heart', x: 0, y: 5 },
     { t: 82, fn: (W) => W.popup(6, { jump: 9 }) }, { t: 83, pick: 'heart', x: 0, y: 3 },
     { t: 85.6, mist: 5.0 }, { t: 86, tip: 'きりが また のぼってくる!' },
     { t: 86, fn: (W) => W.ghosts(5, { y: 8 }) }, { t: 88.4, obst: ['web', 2], o: { y: 8 } }, { t: 90, pick: 'orb', x: 2, y: 8 },

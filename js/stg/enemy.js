@@ -57,7 +57,7 @@ const GEO = {
 //   geo = ここで作る形(src の代わり) / sub = べつに動く部品 { geo, max, n 1体に いくつ, pose(e, i, t) → [x,y,z, sx,sy,sz, ry,rx,rz, 明るさ] か null } / desc 図かんの ひとこと
 //   mm = つけられる印の数(かたい敵は 2つ)。高さ: 地面 = purun, iwakoro, yoroi / 中空 = basaky / 上空 = hanetori
 export const DEFS = {
-  purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#6ad0ff', rim: '#d8f8ff', max: 40 },
+  purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#ffa08a', rim: '#fff4c0', max: 40 },
   basaky: { src: 'basaky', name: 'バサキー', s: 4.4, r: 2.0, off: 0, hp: 55, score: 120, col: '#b08aff', rim: '#f4d0ff', max: 44, flap: 12, eye: [0.14, 0.06, 0.34] },
   hanetori: { src: 'hanetori', name: 'ハネトリ', s: 4.2, r: 2.1, off: 0, hp: 120, score: 220, col: '#ffc04a', rim: '#fff4a8', max: 16, flap: 9, fan: 3, eye: [0.12, 0.32, 0.68] },
   iwakoro: { src: 'iwakoro', name: 'イワコロ', s: 3.3, r: 2.9, off: 0, hp: 180, score: 500, col: '#d8d0c0', rim: '#ffffff', max: 8, hard: true, mm: 2 },
@@ -253,7 +253,7 @@ export const BEH = {
   },
 };
 
-let tint = {};           // 面ごとの 敵の色あい(theme.tint。もとの色に かける)
+let tint = {}, rimW = 0;      // rimW = ふちを 太くする(暗い面)           // 面ごとの 敵の色あい(theme.tint。もとの色に かける)
 const list = [], bullets = [], batches = {}, hulls = {}, subs = {}, groups = {}, traps = [];
 let bulletB = null, gid = 1;
 const SHADOW_R = 2.4, RED = [1, 0.03, 0.04], EYE = [1, 0.95, 0.45], SHC = [0.6, 0.9, 1];
@@ -276,7 +276,7 @@ export const Enemies = {
   },
   reset() { list.length = 0; bullets.length = 0; traps.length = 0; for (const k in groups) delete groups[k]; },
 
-  setTint(t) { tint = t || {}; },
+  setTint(t, w = 0) { tint = t || {}; rimW = w; },
   // グループ(ぜんぶ倒すと ぜんめつボーナス)。n 体ぶん 作ってから 同じ番号を spawn に渡す
   group() { const id = gid++; groups[id] = { n: 0, killed: 0, lost: 0 }; return id; },
 
@@ -342,7 +342,7 @@ export const Enemies = {
       if (e.vis != null && e.vis < 1) { const v = 0.35 + 0.65 * e.vis; sx *= v; sy *= v; }
       if (e.vis == null || e.vis > 0.3) { if (tn) b.add(e.x, e.y, e.z, sx, sy, e.s, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(e.x, e.y, e.z, sx, sy, e.s, e.ry, rx, rz, f, f, f); }
       // ふち: 遠いほど 太く(小さく見える時も 色で分かる)。印がついた敵は だいだい色
-      const far = clamp(-e.z / 120, 0, 1), hk = 1.08 + far * 0.1, rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
+      const far = clamp(-e.z / 120, 0, 1), hk = 1.08 + rimW + far * (0.1 + rimW * 1.6), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
       hulls[e.type].add(e.x, e.y, e.z, sx * hk, sy * hk, e.s * hk, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
       if (e.z > -130) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), d.colC, 0.32);
       // 光る目(正面を向いている時)

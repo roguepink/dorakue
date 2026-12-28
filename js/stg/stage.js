@@ -102,7 +102,7 @@ export const Stage = {
     def = this.def = d;
     // 「着く時間」で書いてある物(よける物・輪・ひろう物・景色)は、LEAD 秒早く 奥に出す
     //   rep: n, every: 秒 と書くと 同じ物を n 回(x の動きは xs: [..] で1つずつ変えられる)
-    Enemies.setTint(d.theme && d.theme.tint); EB.look(d.theme && d.theme.eb);
+    Enemies.setTint(d.theme && d.theme.tint, d.theme && d.theme.rimW); EB.look(d.theme && d.theme.eb);
     S.K = Object.assign({ hp: 1, shoot: 1, tt: 1, care: 1 }, d.k);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ・care ハートの 戻りにくさ)
     evs = [];
     for (const e of d.events) for (let i = 0; i < (e.rep || 1); i++) {

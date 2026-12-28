@@ -14,7 +14,7 @@ export { Bosses, BOSSES } from './base.js';
 // ずかん用: id → 名前・出てくる章・ひとこと(mid = 中ボス)
 export const BOSS_INFO = {
   ooPurun: { name: 'おおプルン', ch: 1, mid: true, text: 'おおきな プルン。はねて おしつぶしに くる' },
-  kingPurun: { name: 'キングプルン', ch: 1, text: 'プルンの おうさま。とんだ あとに じゃくてんが でる' },
+  kingPurun: { name: 'プルンおやぶん', ch: 1, text: 'プルンの おやぶん。あたまの きんの はなが じゃくてん' },
   mureOsa: { name: 'バサキーのむれ長', ch: 2, mid: true, text: 'バサキーの むれを つれた リーダー' },
   giantBasaky: { name: 'ジャイアントバサキー', ch: 2, text: 'もりの ぬし。たまの かべは たて で ぬけよう' },
   iwakoroDai: { name: 'イワコロ大', ch: 3, mid: true, text: 'まっすぐ ころがってくる おおきな いわ' },
