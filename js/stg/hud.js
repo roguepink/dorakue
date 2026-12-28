@@ -93,7 +93,7 @@ export const Hud = {
     show($('rRank'), !r.mode); show($('rMedals'), !r.mode);
     $('rRank').innerHTML = '<small>ランク</small><b class="r' + r.rank + '">' + r.rank + '</b>' + (r.best ? '<em>しん<br>きろく!</em>' : '');
     // つぎの ランクまで: 「あと 12,300てんで S」「あたり 2かいまで」
-    const w = r.want, wt = !w ? '' : [w.score ? 'あと <b>' + fmt(w.score) + '</b>てん' : '', w.hits >= 0 ? 'あたり <b>' + w.hits + '</b>かいまで' : ''].filter(Boolean).join('・'); $('rWant').innerHTML = wt ? wt + ' で ランク<b>' + w.rank + '</b>' : ''; show($('rWant'), !!wt);
+    const w = r.want, wt = !w ? '' : [w.score ? 'あと <b>' + fmt(w.score) + '</b>てん' : '', w.hits >= 0 ? 'あたり <b>' + w.hits + '</b>かいまで' : ''].filter(Boolean).join('・'); $('rWant').innerHTML = wt ? 'ランク<b>' + w.rank + '</b>: ' + wt : ''; show($('rWant'), !!wt);
     const md = [['クリア', true], ['ノーダメージ', r.hits === 0], ['ランク S', r.rank === 'S']];
     $('rMedals').innerHTML = md.map((m) => '<div class="medal' + (m[1] ? ' on' : '') + '"><i></i>' + m[0] + '</div>').join('');
     const rows = [scoreRow(r), ['さいだい コンボ', '×' + r.maxCombo]];

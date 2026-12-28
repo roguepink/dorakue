@@ -34,6 +34,8 @@ const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const speedMul = clamp(Math.round(hashNum('speed', 1)), 1, 8);
 const SENS = [0.8, 1, 1.3];
 const HITS = [2, 4, 9];      // ランク S・A・B は 当たった数も ここまで(点の線は 面の表の rank)
+// 点と 当たりの数から ランク(勝った時だけ)
+const rankOf = (sc) => { const R = stage.rank || [60000, 40000, 22000]; for (let i = 0; i < 3; i++) if (sc >= R[i] && S.hits <= HITS[i]) return 'SAB'[i]; return 'C'; };
 let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, tipT0 = -99, moved = 0, dropN = 0, drawT = 0, orbT = 0;
 // run = 'ぜんめん とおし'・'ボスラッシュ' の いま { kind, list 面の番号, i, score, gold, cleared, carry }(ふつうの面では null)
 // got = この面で もらった ごほうびの数(1 = 中ボスのあと、2 = ボスの前)
@@ -180,17 +182,17 @@ const Game = {
   // 勝ち負けが 決まった: 10面を クリアしたら エンディングを はさむ(自動プレイの時は はさまない)
   ended() {
     const d = Save.data.stg;
-    if (endKind === 'win' && stage.no === LAST && (!run || (run.kind === 'all' && run.i === run.list.length - 1)) && (!S.auto || hashFlag('ending'))) { Game.ending(() => { S.phase = 'clear'; show('hud', true); Game.finish(); }, !!d.hints.ending); d.hints.ending = 1; saveSave(); return; }
+    if (endKind === 'win' && stage.no === LAST && (!run || (run.kind === 'all' && run.i === run.list.length - 1)) && (!S.auto || hashFlag('ending'))) { Game.ending(() => { S.phase = 'clear'; show('hud', true); Game.finish(); }, !!d.hints.ending, run ? null : { no: stage.no, nohit: S.hits === 0, rank: rankOf(S.score + Math.max(0, C.SCORE.nomiss - C.SCORE.miss * S.hits)) }); d.hints.ending = 1; saveSave(); return; }
     Game.finish();
   },
-  ending(done, ask) { S.phase = 'ending'; show('hud', false); Fx.clear(); Hud.fork(null, null); Hud.drawFork(); Sound.bgm(null); Ending.play(done, ask); },
+  ending(done, ask, res) { S.phase = 'ending'; show('hud', false); Fx.clear(); Hud.fork(null, null); Hud.drawFork(); Sound.bgm(null); Ending.play(done, ask, res); },
 
   finish() {
     const win = endKind === 'win', d = Save.data.stg, key = stage.no + '-' + S.diff, st = window.__stats;
     // 当たらなかった ごほうび(1回も当たらないと いちばん多い)
     const bonus = win ? Math.max(0, C.SCORE.nomiss - C.SCORE.miss * S.hits) : 0; S.score = Math.round((S.score + bonus) / 10) * 10;
     const R = stage.rank || [60000, 40000, 22000];
-    const rank = !win ? '-' : (S.score >= R[0] && S.hits <= HITS[0]) ? 'S' : (S.score >= R[1] && S.hits <= HITS[1]) ? 'A' : (S.score >= R[2] && S.hits <= HITS[2]) ? 'B' : 'C';
+    const rank = win ? rankOf(S.score) : '-';
     const res = { result: win ? 'win' : 'lose', stage: stage.no, diff: S.diff, rate: S.auto ? Auto.rate : null, time: +S.time.toFixed(1), t: +S.t.toFixed(1), phase: S.phase, score: Math.round(S.score), rank, bonus, hits: S.hits, hitBy: S.hitBy,
       maxCombo: S.maxCombo, maxLock: S.maxLock, lockKills: S.lockKills, volleys: S.volleys, chains: S.chains, chainPts: S.chainPts, maxChain: S.maxChain, rings: S.rings, ringsAll: S.ringsAll, passes: S.passes, kills: S.kills, wipes: S.wipes, graze: S.graze, nice: S.nice, pw: S.pw, reflects: S.reflects, blocks: S.blocks, low: S.lowN, lv: S.lv, hp: S.hp, route: S.route, continued: S.continued,
       boss: Boss.cur ? +(Boss.cur.hp / Boss.cur.maxHp).toFixed(2) : null, fps: Engine.fps, fpsMin: st.fpsMin, calls: Engine.calls, callsMax: st.callsMax };

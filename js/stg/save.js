@@ -76,6 +76,15 @@ export const Stg = {
   canPlay(n) { return !!STAGES[n] && (unlockAll || n <= this.d.cleared + 1); },
   modesOpen() { return unlockAll || this.d.cleared >= LAST; },
   key(n, diff) { return n + '-' + diff; },
+  // 面ごとの いちばん いい物(むずかしさ3つを まとめて): { 1: { rank, score, clear, nohit, s }, … }
+  bests() {
+    const o = {};
+    for (let n = 1; n <= LAST; n++) {
+      const x = o[n] = { rank: '', score: 0, clear: false, nohit: false, s: false };
+      for (let i = 0; i < 3; i++) { const k = this.key(n, i), m = this.d.medals[k] || {}, r = this.d.ranks[k]; for (const q of ['clear', 'nohit', 's']) if (m[q]) x[q] = true; x.score = Math.max(x.score, this.d.best[k] || 0); if (r && (!x.rank || 'SABC'.indexOf(r) < 'SABC'.indexOf(x.rank))) x.rank = r; }
+    }
+    return o;
+  },
   // いま遊べる一番先の面(「ぼうけんに でる」で 目立たせる)
   nextNo() { let n = 1; for (let i = 1; i <= LAST; i++) if (this.canPlay(i)) n = i; return n; },
   allStages() { const a = []; for (let i = 1; i <= LAST && STAGES[i]; i++) a.push(i); return a; },

@@ -1,4 +1,4 @@
-// エンディング(10面クリア): 城が くずれる → 朝の草原 → 仲間8人が ならぶ → ひとこと → おしまい。約25秒。はじめては「とばす」ボタンで、2回目からは どこを押しても 飛ばせる。
+// エンディング(10面クリア): 城が くずれる → 朝の草原 → 仲間8人が ならぶ → 1人ずつ 手をふって ひとこと → 旅の写真(面の空の絵)→ クリア おめでとう(S と メダルの数)。約29秒。はじめては「とばす」ボタンで、2回目からは どこを押しても 飛ばせる。
 //   絵は 面の空の絵(img/bg/ch10.jpg・ch01.jpg)と 仲間の体だけ。Ending.play(おわったら呼ぶ物)・毎コマ Ending.draw(dt)。
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine } from '../engine.js';
@@ -7,13 +7,19 @@ import { canvasTex } from '../geo.js';
 import { Sound } from '../audio.js';
 import { Sfx } from '../sfx.js';
 import { Fx } from './fx.js';
-import { HEROES } from './save.js';
+import { HEROES, LAST, Stg } from './save.js';
+import { HERO_DEFS } from '../heroes.js';
+import { STAGES, STAGE_NAMES } from './stages/index.js';
 import { clamp, smooth } from '../util.js';
 
 const $ = (id) => document.getElementById(id);
-const CUT = 7.2, END = 26;                       // 城 → 朝 の かわり目 / おわり(秒)
-const LINES = [[0.4, 'まおうゾルガを たおした!'], [3.4, 'しろが くずれていく…'], [8.2, 'あさが きた'], [10.6, 'むらに へいわが もどった'], [14.2, '<small>アレン</small>みんな ありがとう!'], [18.2, 'ぼうけんは まだまだ つづく'], [21.4, '']];
-let on = false, t = 0, line = -1, cb = null, art = null, cx = null, blocks = null, scene = null, cam = null, heroes = [], bg = null, boomT = 0, cut = false;
+const CUT = 7.2, HI = 11.4, EACH = 0.86, PIC = HI + EACH * 8 + 0.1, PEACH = 0.78, FIN = PIC + PEACH * 6 + 0.5, END = FIN + 6;      // 城 → 朝 の かわり目 / 1人ずつ / 旅の写真 / おめでとう / おわり(秒。ぜんぶで 30秒より 短く)
+// 1人ずつ 手をふる順と ひとこと
+const SAY = [['garudo', 'よく がんばったな!'], ['mina', 'まほう すごかった?'], ['clif', 'けがは ないかい?'], ['leaf', 'かぜが きもちいい!'], ['jin', 'おみごと!'], ['lulu', 'おどっちゃおう!'], ['drako', 'りゅうも よろこんでる!'], ['allen', 'みんな ありがとう!']];
+const PICS = [1, 3, 5, 6, 7, 9];                  // ふり返る面
+const LINES = [[0.4, 'まおうゾルガを たおした!'], [3.4, 'しろが くずれていく…'], [8.2, 'あさが きた'], ...SAY.map((x, i) => [HI + EACH * i, '<small>' + ((HERO_DEFS[x[0]] || {}).name || '') + '</small>' + x[1]]), [PIC, 'たくさん とんだね'], [PIC + PEACH * 3, 'ぼうけんは まだまだ つづく'], [FIN, '']];
+let on = false, t = 0, line = -1, cb = null, art = null, cx = null, blocks = null, scene = null, cam = null, heroes = [], bg = null, boomT = 0, cut = false, fin = false, picN = 0, now = null;
+const look = { x: 0, y: 2.3, d: 16.4 };
 
 // 城の絵の 中の 城の場所(絵の 横・たての 割合)
 const CASTLE = { x0: 0.33, x1: 0.70, y0: 0.03, y1: 0.75, nx: 13, ny: 15 };
@@ -72,25 +78,39 @@ function fit() {
   if (bg) { const A = 1280 / 714, rx = a / A; bg.repeat.set(rx, 1); bg.offset.set(clamp(0.52 - rx / 2, 0, 1 - rx), 0); }
 }
 function morning(dt) {
-  if (cam.aspect !== Engine.w / Engine.h) fit(); const m = t - CUT, cheer = t > 14.2;
+  if (cam.aspect !== Engine.w / Engine.h) fit(); const m = t - CUT, who = t >= HI && t < PIC ? Math.min(7, Math.floor((t - HI) / EACH)) : -1, cheer = t >= PIC;
   for (const h of heroes) {
     const e = smooth(clamp((m - 0.8 - h.i * 0.3) / 0.9, 0, 1)), g = h.model, ph = t * 1.7 + h.i;      // 横から 歩いて来て 1人ずつ ならぶ
-    const walk = e > 0 && e < 1 ? 1 : 0, jump = cheer ? Math.max(0, Math.sin(t * 5.4 + h.i * 0.9)) * 0.42 * (t < 21 ? 1 : 0.35) : 0;
-    g.group.position.set(h.x + h.side * (1 - e) * 7, h.y + jump + Math.abs(Math.sin(t * 11)) * 0.06 * walk, h.z); g.group.rotation.y = Math.PI + h.x * 0.1 + (walk ? -h.side * 1.2 * (1 - e) : 0);      // 体は もともと 奥を向いているので くるっと こちらへ
+    const walk = e > 0 && e < 1 ? 1 : 0, me = who >= 0 && SAY[who][0] === h.id, q = me ? clamp((t - HI - EACH * who) / EACH, 0, 1) : 0, jump = cheer ? Math.max(0, Math.sin(t * 5.4 + h.i * 0.9)) * 0.4 * (t < FIN + 2 ? 1 : 0.35) : me ? Math.abs(Math.sin(q * Math.PI * 2)) * 0.55 : 0, wave = cheer || me;
+    g.group.position.set(h.x + h.side * (1 - e) * 7, h.y + jump + Math.abs(Math.sin(t * 11)) * 0.06 * walk, h.z + (me ? Math.sin(Math.min(1, q * 1.6) * Math.PI / 2) * 0.5 : 0)); g.group.rotation.y = Math.PI + h.x * 0.1 + (walk ? -h.side * 1.2 * (1 - e) : 0);      // 体は もともと 奥を向いているので くるっと こちらへ
     g.legL.rotation.x = Math.sin(t * 11) * 0.7 * walk; g.legR.rotation.x = -g.legL.rotation.x; g.core.position.y = Math.sin(ph) * 0.015;
     // 手をふる(手は2本。ぶきを 持っていない ほうの 手)
-    g.armR.rotation.x = -0.35 + Math.sin(ph) * 0.05; g.armL.rotation.x = cheer ? -2.75 : -0.15; g.armL.rotation.z = cheer ? -0.25 + Math.sin(t * 9 + h.i) * 0.3 : 0;
+    g.armR.rotation.x = -0.35 + Math.sin(ph) * 0.05; g.armL.rotation.x = wave ? -2.75 : -0.15; g.armL.rotation.z = wave ? -0.25 + Math.sin(t * (me ? 15 : 9) + h.i) * 0.34 : 0; if (me) now = h;
   }
-  cam.position.y = 2.9 + Math.max(0, 1 - m / 4) * 1.6; cam.lookAt(0, 2.3 + Math.max(0, 1 - m / 4) * 2.2, 0);
+  // 1人ずつの時は その人へ 少し よる
+  const c = Math.max(0, 1 - m / 4), k = 1 - Math.exp(-dt * 6), near = who >= 0 && now, tx = near ? now.x * 0.72 : 0, ty = near ? now.y * 0.8 + 1.5 : cheer ? 3.1 : 2.3; look.x += (tx - look.x) * k; look.y += (ty - look.y) * k; look.d += ((near ? 10.2 : 16.4) - look.d) * k;
+  cam.position.set(look.x, look.y + 0.6 + c * 1.6, look.d * Math.max(1, 0.56 / cam.aspect)); cam.lookAt(look.x, look.y + c * 2.2, 0);
   Engine.render(dt, scene, cam);
+}
+
+// 旅の写真: 面の空の絵を 1枚ずつ 重ねて 置く
+function photo(i) {
+  const n = PICS[i], th = STAGES[n] && STAGES[n].theme, d = document.createElement('figure'); if (!th) return;
+  d.style.cssText = '--r:' + [-6, 5, -3, 7, -5, 2][i] + 'deg;--x:' + [-7, 7, -3, 8, -8, 0][i] + '%'; d.innerHTML = '<i style="background-image:url(' + th.bg + ')"></i><figcaption>' + n + '. ' + STAGE_NAMES[n] + '</figcaption>'; $('endPics').appendChild(d); Sfx.play('card');
+}
+// ランクの まとめ(むずかしさ3つの いちばん いい物)。cur = いま クリアした面の分(まだ 書きこむ前)
+function matome(cur) {
+  const a = Stg.bests(); if (cur) { const m = a[cur.no]; m.clear = true; m.nohit = m.nohit || cur.nohit; if (!m.rank || 'SABC'.indexOf(cur.rank) < 'SABC'.indexOf(m.rank)) m.rank = cur.rank; m.s = m.s || cur.rank === 'S'; }
+  let s = 0, md = 0, rk = ''; for (let n = 1; n <= LAST; n++) { const m = a[n]; if (m.rank === 'S') s++; md += !!m.clear + !!m.nohit + !!m.s; rk += '<i class="' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i>'; }
+  $('endSum').innerHTML = '<div class="rks">' + rk + '</div><div><span>ランクS <b>' + s + '</b> / ' + LAST + '</span><span>メダル <b>' + md + '</b> / ' + LAST * 3 + '</span></div>';
 }
 
 export const Ending = {
   get on() { return on; },
   // ask = 2回目から(みる / とばす を 先に聞く)
-  play(done, ask) {
-    on = true; cb = done; t = 0; line = -1; cut = false; boomT = 0; load(); makeBlocks(); if (!scene) build();
-    const el = $('ending'); el.className = 'overlay' + (ask ? ' ask' : ''); $('endText').innerHTML = ''; $('endFin').className = 'hidden'; $('endAsk').classList.toggle('hidden', !ask); $('endSkip').classList.add('hidden');
+  play(done, ask, res) {
+    on = true; cb = done; t = 0; line = -1; cut = fin = false; picN = 0; now = null; look.x = 0; look.y = 2.3; look.d = 16.4; boomT = 0; $('endPics').innerHTML = ''; matome(res); for (const n of PICS) if (STAGES[n]) new Image().src = STAGES[n].theme.bg; load(); makeBlocks(); if (!scene) build();
+    const el = $('ending'); el.className = 'overlay' + (ask ? ' ask' : ''); $('endText').innerHTML = ''; $('endFin').className = 'hidden'; $('endPics').className = ''; $('endAsk').classList.toggle('hidden', !ask); $('endSkip').classList.add('hidden');
     this.first = !ask; this.waiting = !!ask; castle(0);
   },
   start() { this.waiting = false; $('ending').className = 'overlay'; $('endAsk').classList.add('hidden'); },
@@ -100,10 +120,12 @@ export const Ending = {
   draw(dt) {
     if (this.waiting) { castle(0); Engine.tick(dt); return; }
     t += dt; if (t > (this.first ? 3 : 0.7)) $('endSkip').classList.remove('hidden');
-    if (line < LINES.length - 1 && t >= LINES[line + 1][0]) { line++; const el = $('endText'); el.innerHTML = LINES[line][1] ? '<p>' + LINES[line][1] + '</p>' : ''; if (line === 4) Sfx.play('join'); }
+    if (line < LINES.length - 1 && t >= LINES[line + 1][0]) { line++; const el = $('endText'); el.innerHTML = LINES[line][1] ? '<p>' + LINES[line][1] + '</p>' : ''; if (line >= 3 && line < 11) Sfx.play('shout'); }
     if (t > CUT - 0.9) $('endWhite').style.opacity = clamp(t < CUT ? (t - CUT + 0.9) / 0.9 : 1 - (t - CUT) / 1.6, 0, 1).toFixed(2);
     if (!cut && t >= CUT) { cut = true; $('ending').className = 'overlay asa'; Sound.bgm('mura'); }
-    if (t >= 21.4 && $('endFin').className) { $('endFin').className = ''; Sfx.play('clear'); }
+    if (picN < PICS.length && t >= PIC + PEACH * picN) photo(picN++);
+    if (!fin && t >= FIN - 0.35) { fin = true; $('endPics').classList.add('bye'); }
+    if (t >= FIN && $('endFin').className) { $('endFin').className = ''; Sfx.play('clear'); }
     if (t < CUT) { castle(dt); Engine.tick(dt); } else morning(dt);
     if (t >= END) this.finish();
   },

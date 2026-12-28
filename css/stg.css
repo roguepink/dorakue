@@ -227,7 +227,7 @@ button.item { text-align: left; width: 100%; } button.item.on { background: rgba
 
 /* ---- けっか・負けた */
 #rTitle span { display: inline-block; white-space: nowrap; }
-#rWant { font-size: 0.86rem; color: #dfe6ff; margin: -0.3rem 0 0; } #rWant b { color: #ffe06a; font-size: 1.05em; }
+#rWant { word-break: keep-all; font-size: 0.86rem; color: #dfe6ff; margin: -0.3rem 0 0; } #rWant b { color: #ffe06a; font-size: 1.05em; }
 #result, #over, #pause { background: rgba(4, 4, 20, 0.6); }
 #result { overflow: hidden; } #result .box { position: relative; }
 #rRank { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
@@ -289,7 +289,14 @@ button.item { text-align: left; width: 100%; } button.item.on { background: rgba
 #ending.asa { background: none; } #ending.asa #endCv { display: none; } #ending.asa #endSun { display: block; }
 #endText { position: absolute; left: 0; right: 0; bottom: 15%; text-align: center; } #endText p { display: inline-block; max-width: 90%; font-size: 1.3rem; line-height: 1.5; padding: 0.4rem 1.1rem 0.5rem; border-radius: 0.6rem; background: rgba(8, 8, 30, 0.72); color: #fff; animation: endIn 0.6s ease-out; box-sizing: border-box; } #endText small { display: block; font-size: 0.86rem; color: #ffe06a; line-height: 1.2; }
 @keyframes endIn { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
-#endFin { position: absolute; left: 0; right: 0; top: 15%; text-align: center; animation: endIn 1s ease-out; } #endFin b { display: block; font-size: 3.4rem; color: #fff; -webkit-text-stroke: 0.4rem #3a1a78; paint-order: stroke fill; text-shadow: 0 0.24rem 0 #2a1058; } #endFin span { display: inline-block; margin-top: 0.4rem; font-size: 1.05rem; color: #fff; background: rgba(58, 26, 120, 0.8); border-radius: 1rem; padding: 0.2rem 1rem; }
+#endFin { position: absolute; left: 0; right: 0; top: 7%; text-align: center; animation: endIn 1s ease-out; } #endFin b { color: #ffe06a; } #endFin > b { display: block; font-size: 2.9rem; line-height: 1.15; color: #fff; -webkit-text-stroke: 0.4rem #3a1a78; paint-order: stroke fill; text-shadow: 0 0.24rem 0 #2a1058; } #endFin > span { display: inline-block; margin-top: 0.5rem; font-size: 1.05rem; color: #fff; background: rgba(58, 26, 120, 0.8); border-radius: 1rem; padding: 0.2rem 1rem; }
+#endSum { width: 19rem; max-width: 92%; box-sizing: border-box; margin: 0.6rem auto 0; padding: 0.55rem 0.5rem 0.5rem; border-radius: 0.7rem; background: rgba(8, 8, 40, 0.8); border: 0.1rem solid #e2c46a; color: #fff; font-size: 1.05rem; } #endSum > div { display: flex; justify-content: center; gap: 1.1rem; white-space: nowrap; } #endSum b { font-size: 1.5rem; line-height: 1.2; } #endSum .rks { gap: 0.2rem; margin-bottom: 0.25rem; }
+#endSum i { font-style: normal; font-weight: 900; width: 1.55rem; line-height: 1.55rem; border-radius: 0.3rem; font-size: 1rem; background: #3a4a8a; color: #fff; } #endSum i.S { background: #ffd23a; color: #7a3a00; } #endSum i.A { background: #ff7a8a; } #endSum i.no { background: rgba(255, 255, 255, 0.12); color: #8890b8; }
+/* 旅の写真 */
+#endPics { position: absolute; left: 0; right: 0; top: 7%; height: 40%; transition: opacity 0.35s, transform 0.35s; } #endPics.bye { opacity: 0; transform: translateY(-1.5rem); }
+#endPics figure { position: absolute; left: 50%; top: 0; width: 15.5rem; margin: 0 0 0 -7.75rem; padding: 0.5rem 0.5rem 0; box-sizing: border-box; background: #fffaf0; border-radius: 0.25rem; box-shadow: 0 0.3rem 1rem rgba(40, 20, 0, 0.45); transform: translateX(var(--x)) rotate(var(--r)); animation: endPic 0.34s cubic-bezier(0.2, 0.8, 0.4, 1); }
+#endPics i { display: block; height: 10.2rem; background: #446 center / cover; } #endPics figcaption { font-size: 1.05rem; line-height: 2.1rem; color: #4a2a10; text-align: center; font-weight: 900; }
+@keyframes endPic { from { opacity: 0; transform: translate(var(--x), -4rem) rotate(calc(var(--r) * -2)) scale(1.35); } to { opacity: 1; } }
 #endSkip { position: absolute; right: 0.8rem; bottom: calc(1rem + env(safe-area-inset-bottom)); min-height: 2.75rem; padding: 0.4rem 1.1rem; } #ending.ask { justify-content: center; } #endAsk { position: relative; }
 
 /* 背の低い画面: けっかの札を つめる(ボタンが 下に かくれないように) */
