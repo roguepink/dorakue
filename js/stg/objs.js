@@ -295,13 +295,15 @@ export const Objs = {
       const z = o.z, d = o.def; if (z == null || z < C.SPAWN_Z - 20 || (d.zMax && z > d.zMax)) continue;
       const tt = Math.max(0, -z / Math.max(1, S.v)), H = d.hole && d.hole(o);
       const p = d.pose ? d.pose(o, tt) : null, b = ob[o.kind];
+      // 通りすぎた 木や 柱は、カメラの前を ふさがないように 横へ すばやく よける(見た目だけ)
+      const yk = z > 0 && !H && !d.pass && !d.wideShadow && !d.quiet && !d.twin && !d.open ? ((p ? p.x : o.x) < px ? -1 : 1) * (0.4 + 0.1 * z) * z : 0;
       if (d.open) { const g = d.open(o, tt); b.add(o.x + g, 0, z, 1, 1, 1); b.add(o.x - g, 0, z, 1, 1, 1, Math.PI); }      // しまる門(2まい)
       else if (d.twin) { b.add(-d.twin, p.y, z, o.s, o.s, o.s, 0, 0, t * 2); b.add(d.twin, p.y, z, o.s, o.s, o.s, 0, 0, -t * 2); }
-      else if (p) b.add(p.x, p.y, z, o.s * (p.sx || 1), o.s * (p.sy || 1), o.s * (p.sx || 1), 0, 0, p.rz || 0);
-      else b.add(o.x, 0, z, o.s, o.s, o.s, 0);
+      else if (p) b.add(p.x + yk, p.y, z, o.s * (p.sx || 1), o.s * (p.sy || 1), o.s * (p.sx || 1), 0, 0, p.rz || 0);
+      else b.add(o.x + yk, 0, z, o.s, o.s, o.s, 0);
       const bl = d.blades;
       if (bl) bladeB.add(o.x, bl.y, z + 1.9, 1, 1, 1, 0, 0, this.bladeAngle(o, 0));
-      if (d.wideShadow) Fx.shadow.add(0, 0.07, z, 40, 1, d.wideShadow); else if (!H && !d.open && !d.twin) Fx.sh(p ? p.x : o.x, z, 6);
+      if (d.wideShadow) Fx.shadow.add(0, 0.07, z, 40, 1, d.wideShadow); else if (!H && !d.open && !d.twin) Fx.sh((p ? p.x : o.x) + yk, z, 6);
       if (d.fx && z < 2 && z > -125) d.fx(o, z, tt, t);
       if (z < 0 && z > -95) {
         // 当たる高さ・位置に 色の線(いまの高さのまま進むと ぶつかる所は 赤)
