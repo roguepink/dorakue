@@ -1,0 +1,307 @@
+// ゆうしゃの たいれつ 3D シューティング版 — 入口。1コマの流れ(update → draw)・点・勝ち負け・セーブ。
+//   アドレスの # : #play(すぐ始める) &auto(自動で遊ぶ) &rate=0.6(上手さ) &speed=3(早回し) &diff=0〜2 &at=mid / boss / 秒(とちゅうから) &mute &noinstall
+//   面を足すときは: stages/stNN.js を作って 下の STAGES に入れる。
+import { Engine } from '../engine.js';
+import { Sound } from '../audio.js';
+import { Sfx } from '../sfx.js';
+import { Save } from '../save.js';
+import { hashFlag, hashNum, hashValue, clamp, damp, rnd } from '../util.js';
+import { C } from './cfg.js';
+import { S, View, bend } from './core.js';
+import { Fx } from './fx.js';
+import { Scene } from './scene.js';
+import { Objs } from './objs.js';
+import { Enemies, EB } from './enemy.js';
+import { Pl, In } from './player.js';
+import { Boss } from './boss.js';
+import { Stage } from './stage.js';
+import { Hud } from './hud.js';
+import { Auto } from './auto.js';
+import st01 from './stages/st01.js';
+
+const STAGES = { 1: st01 };
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const speedMul = clamp(Math.round(hashNum('speed', 1)), 1, 8);
+const SENS = [0.8, 1, 1.3], SENS_NAME = ['ゆっくり', 'ふつう', 'はやい'];
+const MIRROR = 'yuusha3d_stg_v1';
+let last = 0, booted = false, endT = -1, endKind = null, stage = st01, bossWait = null, cardT = 0, tut = 0, tutT = 0, moved = 0, dropN = 0, drawT = 0;
+
+// ---- セーブ: js/save.js の yuusha3d_v1 に stg の入れ物を足す(save.js は変えない)。走る版が上書きしても消えないよう、写しも持つ
+function loadSave() {
+  Save.load();
+  let stg = null;
+  try { const raw = JSON.parse(localStorage.getItem('yuusha3d_v1') || 'null'); if (raw && raw.stg) stg = raw.stg; } catch (e) { /* */ }
+  if (!stg) try { stg = JSON.parse(localStorage.getItem(MIRROR) || 'null'); } catch (e) { /* */ }
+  Save.data.stg = Object.assign({ best: {}, medals: {}, diff: 1, sens: 1, plays: 0 }, stg || {});
+}
+function saveSave() { Save.save(); try { localStorage.setItem(MIRROR, JSON.stringify(Save.data.stg)); } catch (e) { /* */ } }
+
+function addScore(n) { S.score += n; }
+function ultGain(n) { if (!Pl.ulting()) { const was = S.ult; S.ult = Math.min(100, S.ult + n); if (was < 100 && S.ult >= 100) { Sfx.play('ultready'); Hud.tip('<b>ひっさつ</b> が つかえる!', 2.2); } } }
+function heal(n, x, y) { if (S.hp < S.hpMax) { S.hp = Math.min(S.hpMax, S.hp + n); Sfx.play('heal'); Fx.num(x, y + 1.2, 0, 'ハート +' + n, 'heal'); return true; } return false; }
+
+const Game = {
+  // t0 = 面のこの秒から始める。cont = つづきから(1回だけ)
+  start(t0 = 0, cont = false) {
+    const d = Save.data.stg;
+    stage = STAGES[1];
+    S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
+    Object.assign(S, {
+      phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
+      score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
+      hp: C.HEARTS[S.diff], hpMax: C.HEARTS[S.diff], lv: cont || t0 > 60 ? 3 : 1, ult: t0 > 60 ? 60 : 0, shards: 0,
+      lockMax: C.LOCK.max + C.LOCK.mina, rollCd: C.ROLL.cd, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
+      result: null, hitBy: {}, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0,
+    });
+    endT = -1; endKind = null; bossWait = null; cardT = 0; dropN = 0;
+    bend.value.set(0, 0);
+    Engine.slowT = 0; Engine.hitStopT = 0; Engine.shakeAmt = 0;
+    Enemies.reset(); EB.clear(); Objs.reset(); Boss.reset(); Fx.clear(); Pl.reset(); Scene.reset();
+    Stage.load(stage); Stage.reset(t0); Auto.reset();
+    for (const id of ['title', 'result', 'over', 'pause', 'cards']) show(id, false);
+    Hud.show(true); Hud.setForm(Pl.form); Hud.tip(''); Hud.fork(null, null);
+    // 最初の案内(動かしながら 3つ)。はじめの2回だけ
+    tut = (t0 === 0 && d.plays < 2 && !S.auto) ? 1 : 0; tutT = 0; moved = 0;
+    if (tut) Hud.tip('ゆびを <b>すべらせて</b> うごこう', 0);
+    d.plays++; saveSave();
+    Sound.bgm(stage.bgm || 'field');
+    window.__stats.result = null;
+  },
+
+  title() {
+    Enemies.reset(); EB.clear(); Objs.reset(); Boss.reset(); Fx.clear(); Pl.reset();
+    Object.assign(S, { phase: 'title', modal: null, t: 0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V * 0.8, yMax: C.Y1, yMaxTo: C.Y1, flat: false, lowBonus: false, hitBy: {}, combo: 0, score: 0 });
+    bend.value.set(0, 0); Scene.reset(); Stage.load(stage); Stage.reset(0);
+    endT = -1; endKind = null; bossWait = null;
+    for (const id of ['result', 'over', 'pause', 'cards']) show(id, false);
+    Hud.show(false); show('title', true); refreshTitle();
+    Sound.bgm('title');
+  },
+
+  pause(on) {
+    if (S.phase === 'title' || endKind || S.modal === 'choice') return;
+    S.modal = on ? 'pause' : null; show('pause', on);
+    if (on) { Sound.suspend(); refreshPause(); } else { Sound.resume(); last = performance.now(); }
+  },
+
+  // ---- 1コマ(dt = ゲームの時間、dtReal = 本当の時間)
+  update(dtReal) {
+    let dt = Engine.step(dtReal);
+    S.time += dt;
+    const live = S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss';
+    // 速さ: はやい所で上がる。みずうみ に着いたら 止まって ボスのまわりを回る
+    S.speed = damp(S.speed, S.speedTo, 1.6, dt);
+    let v = C.V * S.speed;
+    if (Scene.arenaAt < Infinity) { const left = Scene.arenaAt - S.dist; v = Math.min(v, Math.max(0, left * 1.4)); if (left < 60) S.flat = true; if (left < 1.5) Scene.angle += dt * 0.13 * (1 + 0.5 * Math.sin(S.time * 0.21)); }
+    if (S.phase === 'dead') v = damp(S.v, 0, 3, dt);
+    S.v = v; S.dist += v * dt;
+    if (S.phase === 'fly') S.t += dt;
+
+    let mv = In.take(dtReal);
+    if (S.phase === 'title') mv = [(Math.sin(S.time * 0.7) * 3 - Pl.x) * dt * 2, (4.4 + Math.sin(S.time * 1.1) * 1.2 - Pl.y) * dt * 2];
+    else if (S.auto && live) { mv = Auto.move(dt); Auto.act(dt); }
+    else if (!live) mv = [0, 0];
+    if (In.flick && live && !S.auto) { Pl.roll(In.flick); } In.flick = 0;
+    moved += Math.abs(mv[0]) + Math.abs(mv[1]);
+
+    if (S.phase !== 'title') Stage.update(dt); else { bend.value.x = damp(bend.value.x, Math.sin(S.time * 0.3) * 0.0008, 1, dt); }
+    Pl.update(dt, dtReal, mv);
+    Enemies.update(dt); Objs.update(dt, Pl.x, Pl.y); Boss.update(dt);
+    Fx.update(dt); Scene.update(dt, dtReal, View.x, View.y);
+
+    if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
+    // ボス: みずうみ に着いたら 出てくる
+    if (bossWait && Scene.arenaAt - S.dist < 14) { const id = bossWait; bossWait = null; Boss.start(id, -36); S.phase = 'boss'; Sound.bgm('boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, 'じゃくてんは あたまの おうかん!', true); Hud.tip('おうかんに <b>ねらい</b>を かさねよう', 4); View.pullBack(1, 2.5); }
+    // 3つから1つ(自動のときは 少し待って 1つめを えらぶ)
+    if (S.modal === 'choice' && S.auto) { cardT += dtReal; if (cardT > 0.7) { const b = $('cardsList').firstElementChild; if (b) b.click(); } }
+    // 最初の案内
+    if (tut) {
+      tutT += dt;
+      if (tut === 1 && (moved > 9 || tutT > 6)) { tut = 2; tutT = 0; Hud.tip('<b>ねらい</b>を てきに かさねると ロックオン!<br>ゆびを <b>はなす</b>と はっしゃ', 0); }
+      else if (tut === 2 && (S.maxLock >= 1 || tutT > 12)) { tut = 3; tutT = 0; Hud.tip('すばやく <b>よこに はらう</b>と くるりん!<br>たまを はじきかえす', 0); }
+      else if (tut === 3 && (Pl.rollT > 0 || tutT > 7)) { tut = 0; Hud.tip('その ちょうし!', 1.6); }
+    }
+    if (endT >= 0) { endT -= dtReal; if (endT < 0) Game.finish(); }
+  },
+
+  draw(dtReal) {
+    const t = (drawT += dtReal);
+    Scene.draw(t); Objs.draw(t, Pl.x, Pl.y); Enemies.draw(t); Boss.draw(t); Pl.draw(t);
+    Fx.draw(); Fx.end();
+    View.update(dtReal, Pl.x, Pl.y, Pl.vx, Pl.vy);
+    Engine.render(dtReal);
+    if (S.phase !== 'title') { Hud.update(dtReal, t); Hud.drawFork(); }
+  },
+
+  finish() {
+    const win = endKind === 'win', d = Save.data.stg, key = stage.no + '-' + S.diff, st = window.__stats;
+    const R = stage.rank || [60000, 40000, 22000];
+    const rank = !win ? '-' : (S.score >= R[0] && S.hits <= 2) ? 'S' : S.score >= R[1] ? 'A' : S.score >= R[2] ? 'B' : 'C';
+    const res = { result: win ? 'win' : 'lose', stage: stage.no, diff: S.diff, rate: S.auto ? Auto.rate : null, time: +S.time.toFixed(1), t: +S.t.toFixed(1), phase: S.phase, score: Math.round(S.score), rank, hits: S.hits, hitBy: S.hitBy,
+      maxCombo: S.maxCombo, maxLock: S.maxLock, rings: S.rings, ringsAll: S.ringsAll, passes: S.passes, kills: S.kills, wipes: S.wipes, graze: S.graze, reflects: S.reflects, blocks: S.blocks, low: S.lowN, lv: S.lv, hp: S.hp, route: S.route, continued: S.continued,
+      boss: Boss.cur ? +(Boss.cur.hp / Boss.cur.maxHp).toFixed(2) : null, fps: Engine.fps, fpsMin: st.fpsMin, calls: Engine.calls, callsMax: st.callsMax };
+    if (win) {
+      res.best = !S.continued && S.score > (d.best[key] || 0);
+      if (res.best) d.best[key] = Math.round(S.score);
+      const m = d.medals[key] || (d.medals[key] = {});
+      m.clear = true; if (S.hits === 0) m.nohit = true; if (rank === 'S') m.s = true;
+      S.phase = 'clear';
+    }
+    saveSave();
+    S.result = res; window.__result = res; st.result = res.result;
+    console.log('RESULT ' + JSON.stringify(res));
+    Hud.tip('');
+    if (win) { Hud.result(res); Sfx.play('rank'); } else Hud.over(res, !S.continued && S.checkT > 0);
+  },
+};
+
+// ---- つなぎ: 敵・弾・よける物・ボス からの知らせ
+function wire() {
+  Enemies.onDamage = (e, dmg, src, info) => {
+    if (src === 'shot') { ultGain(C.ULT.hit); if (info && info.id === 'clif' && ++S.shards >= C.CLIF_SHARDS) { S.shards = 0; heal(1, Pl.x, Pl.y); } }
+  };
+  Enemies.onKill = (e, src, info, wipe) => {
+    S.kills++; S.combo++; S.comboT = C.COMBO_T; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+    const n = src === 'lock' && info ? info.n : 1;
+    const pts = Math.round(e.def.score * n * (1 + Math.min(S.combo, 50) * 0.02) / 10) * 10;
+    addScore(pts); ultGain(C.ULT.kill + (n > 1 ? 1 : 0));
+    Sfx.play(e.def.hard ? 'bigkill' : 'kill');
+    if (S.combo % 10 === 0) Sfx.play('combo');
+    Fx.num(e.x, e.y + 0.8, e.z, n > 1 ? pts + ' ×' + n : '' + pts, n >= 3 ? 'big' : 'pt');
+    if (e.z < -12) { Engine.shake(0.06); }
+    if (wipe) { S.wipes++; addScore(500); Fx.num(e.x, e.y + 2.2, e.z, 'ぜんめつ! +500', 'nice'); if (S.wipes % 4 === 2) Objs.addPick('orb', e.x, clamp(e.y, 1.5, 9), e.z); }
+    else if (++dropN >= 30) { dropN = 0; Objs.addPick(S.hp < S.hpMax && Math.random() < 0.4 ? 'heart' : 'orb', e.x, clamp(e.y, 1.5, 9), e.z); }
+    if (e.def.hard) Objs.addPick('orb', e.x, 2, e.z);
+  };
+  Enemies.onContact = () => { Pl.hurt('enemy'); };
+  EB.onHit = (b) => { Pl.hurt('bullet'); return true; };
+  EB.onGraze = (b) => { if (Pl.inv > 0) return; S.graze++; addScore(C.SCORE.graze); ultGain(1.2); Sfx.play('graze'); Fx.spark(b.x, b.y, 0, '#ffffff', 1.2, 0.2); if (S.graze % 5 === 1) Fx.num(Pl.x, Pl.y + 1.4, 0, 'すれすれ!', 'pt'); };
+  Objs.onHit = (o) => { if (Pl.hurt(o.kind)) Fx.num(Pl.x, Pl.y + 1.5, 0, 'ごつん!', 'hurt'); };
+  Objs.onRing = (o, how) => {
+    if (how === 'pass') { S.passes++; addScore(200); ultGain(2); Fx.num(Pl.x, Pl.y + 1.6, 0, 'くぐった! +200', 'nice'); return; }
+    Fx.g(o.x, o.y, 0, o.r * 5, [1, 0.9, 0.4], 1); Fx.burst(o.x, o.y, 0, '#ffe06a', 10, 8, 0.8, 0.4);
+    if (o.kind === 'a' || o.kind === 'b') { S.route = o.kind; addScore(C.SCORE.forkring); Sfx.play('gate'); Hud.banner(o.kind === 'a' ? 'てきの みち' : 'たからの みち', o.kind === 'a' ? 'てきが いっぱい! かせごう' : 'わっかと たから'); return; }
+    S.rings++; S.combo++; S.comboT = C.COMBO_T; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+    const center = how === 'center'; addScore(C.SCORE.ring * (center ? 2 : 1)); ultGain(C.ULT.ring);
+    Sfx.play('ring'); Fx.num(o.x, o.y + 1.2, 0, center ? 'ど まんなか!! +' + C.SCORE.ring * 2 : 'ナイス! +' + C.SCORE.ring, center ? 'big' : 'nice');
+  };
+  Objs.onPick = (o) => {
+    if (o.kind === 'heart') { if (!heal(1, Pl.x, Pl.y)) { addScore(C.SCORE.heart); Fx.num(Pl.x, Pl.y + 1.2, 0, '+' + C.SCORE.heart, 'nice'); Sfx.play('pick'); } return; }
+    if (S.lv < C.WEAPON_MAX) { S.lv++; Sfx.play('power'); Fx.num(Pl.x, Pl.y + 1.4, 0, 'パワーアップ! Lv' + S.lv, 'big'); Fx.g(Pl.x, Pl.y, 0, 8, [1, 0.9, 0.4], 1); }
+    else { addScore(C.SCORE.orb); Sfx.play('pick'); Fx.num(Pl.x, Pl.y + 1.2, 0, '+' + C.SCORE.orb, 'pt'); }
+    ultGain(3);
+  };
+  Pl.onHurt = () => { if (S.hp === 1) Hud.tip('ピンチ! <b>くるりん</b>で よけよう', 2.5); };
+  Pl.onDead = () => { if (endKind) return; S.phase = 'dead'; endKind = 'lose'; endT = 1.5; Engine.slow(0.3, 1.5); Sound.bgm(null); Sfx.play('over'); };
+  Boss.onHit = (src) => { Pl.hurt(src); };
+  Boss.onHurt = (b, d, src) => { addScore(d * 2); if (src === 'shot') ultGain(C.ULT.hit * 0.6); };
+  Boss.onKakusei = (b) => { Hud.banner('かくせい!', 'おうかんが とびまわる!', true); Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.5, 500); };
+  Boss.onDown = (b, killed) => {
+    if (b.def.mid) {
+      if (killed) { addScore(b.def.score); S.combo += 5; Fx.num(0, 6, -20, 'げきは! +' + b.def.score, 'big'); for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax ? 'heart' : 'orb', -3 + i * 3, 4.5, -40 - i * 6); }
+      else Hud.banner('にげられた…', '');
+      S.phase = 'fly'; Sound.bgm(stage.bgm || 'field');
+      // 3つから1つ(時間が止まる)
+      setTimeout(() => { if (S.phase !== 'fly' || endKind) return; S.modal = 'choice'; cardT = 0; Sfx.play('levelup'); Hud.cards((r) => { S.modal = null; Pl.inv = Math.max(Pl.inv, 1.5); Sfx.play('card'); Hud.banner(r.name, 'を てにいれた!'); last = performance.now(); }); }, S.auto ? 300 : 1100);
+      return;
+    }
+    addScore(b.def.score + S.hp * 1000);
+    S.phase = 'clear'; endKind = 'win'; endT = 2.6; Sound.bgm('clear', false); Sfx.play('clear');
+    Hud.banner('やったね!', b.def.name + 'を たおした');
+  };
+  Stage.hooks.banner = (a, b) => Hud.banner(a, b);
+  Stage.hooks.tip = (t) => { if (!tut) Hud.tip(t, 3.6); };
+  Stage.hooks.fork = (a, b) => Hud.fork(a, b);
+  Stage.hooks.check = (t) => { S.checkT = t; };
+  Stage.hooks.mid = (id) => { S.phase = 'mid'; Boss.start(id); Sound.bgm('midboss'); Sfx.play('warn'); Hud.banner(Boss.cur.def.name, 'ちゅうボスが あらわれた!', true); };
+  Stage.hooks.boss = (id) => { bossWait = id; };
+  S.tip = (t) => { if (!S.tipSeen) S.tipSeen = {}; if (S.tipSeen[t]) return; S.tipSeen[t] = 1; Hud.tip(t, 3); };
+  S.onForm = (f) => Hud.setForm(f);
+}
+
+function refreshTitle() {
+  const d = Save.data.stg, df = clamp(Math.round(hashNum('diff', d.diff)), 0, 2);
+  for (const b of $('tDiff').children) b.classList.toggle('on', +b.dataset.d === df);
+  const best = d.best['1-' + df];
+  $('tBest').textContent = best ? 'さいこう ' + best.toLocaleString('en-US') + ' てん' : '';
+}
+function refreshPause() {
+  const s = Save.data.settings, d = Save.data.stg;
+  $('pBgm').textContent = 'おんがく: ' + (s.bgm ? 'あり' : 'なし'); $('pSfx').textContent = 'こうかおん: ' + (s.sfx ? 'あり' : 'なし'); $('pSens').textContent = 'うごき: ' + SENS_NAME[d.sens];
+}
+function applySettings() {
+  const s = Save.data.settings, d = Save.data.stg;
+  Engine.shakeOn = s.shake; In.sens = SENS[d.sens] || 1;
+  Sound.applySettings();
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dtReal = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
+  Fx.begin();
+  if (!S.modal) for (let i = 0; i < speedMul && !S.modal; i++) Game.update(dtReal);
+  else { In.take(dtReal); In.flick = 0; In.released = false; if (S.modal === 'choice' && S.auto) { cardT += dtReal; if (cardT > 0.7) { const b = $('cardsList').firstElementChild; if (b) b.click(); } } }
+  Game.draw(dtReal);
+  const st = window.__stats, b = Boss.cur;
+  st.fps = Engine.fps; st.calls = Engine.calls; st.tris = Engine.tris; st.phase = S.phase; st.t = +S.t.toFixed(1); st.time = +S.time.toFixed(1); st.hp = S.hp; st.score = Math.round(S.score); st.combo = S.combo; st.lv = S.lv; st.ult = Math.floor(S.ult);
+  st.enemies = Enemies.list.length; st.bullets = EB.list.length; st.lock = S.maxLock; st.form = Pl.form; st.modal = S.modal; st.boss = b ? +(b.hp / b.maxHp).toFixed(2) : null; st.hits = S.hits;
+  if (S.time > 3 && S.phase !== 'title') st.fpsMin = Math.min(st.fpsMin, Engine.fps); st.callsMax = Math.max(st.callsMax, Engine.calls);
+}
+
+function boot() {
+  if (booted) return; booted = true;
+  window.__stats = { fps: 0, calls: 0, fpsMin: 99, callsMax: 0, result: null };
+  loadSave();
+  if (!Engine.init($('app'))) { window.__showFallback('no-webgl'); return; }
+  Engine.setOptions(Save.data.settings.quality, Save.data.settings.big ? 1.14 : 1);
+  View.fit(); addEventListener('resize', () => View.fit());
+  S.auto = hashFlag('auto'); Auto.rate = S.rate = clamp(hashNum('rate', 0.6), 0, 1);
+  Scene.init(stage.theme); Fx.init(); Objs.init(); Enemies.init(); Pl.init(); Boss.init(); Hud.init();
+  In.init($('touch'));
+  In.onFirst = () => Sound.init();
+  addEventListener('pointerdown', () => Sound.init(), { once: true, capture: true });
+  wire(); applySettings();
+
+  const live = () => (S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss') && !S.modal;
+  const press = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); Sound.init(); fn(); });
+  press('btnForm', () => { if (live()) Hud.setForm(Pl.nextForm()); });
+  press('btnRoll', () => { if (live() && !Pl.roll(0)) Sfx.play('ng'); });
+  press('btnUlt', () => { if (live() && !Pl.ult()) Sfx.play('ng'); });
+  press('btnPause', () => Game.pause(true));
+  const click = (id, fn) => $(id).addEventListener('click', () => { Sound.init(); Sfx.play('btn'); fn(); });
+  click('pResume', () => Game.pause(false));
+  click('pRetry', () => { Sound.resume(); Game.start(0); });
+  click('pTitle', () => { Sound.resume(); Game.title(); });
+  click('pBgm', () => { const s = Save.data.settings; s.bgm = !s.bgm; applySettings(); saveSave(); refreshPause(); });
+  click('pSfx', () => { const s = Save.data.settings; s.sfx = !s.sfx; applySettings(); saveSave(); refreshPause(); });
+  click('pSens', () => { const d = Save.data.stg; d.sens = (d.sens + 1) % 3; applySettings(); saveSave(); refreshPause(); });
+  click('tStart', () => Game.start(0));
+  for (const b of $('tDiff').children) b.addEventListener('click', () => { Save.data.stg.diff = +b.dataset.d; saveSave(); Sfx.play('cursor'); refreshTitle(); });
+  click('rRetry', () => Game.start(0)); click('rTitleBtn', () => Game.title());
+  click('oCont', () => Game.start(S.checkT, true)); click('oRetry', () => Game.start(0)); click('oTitle', () => Game.title());
+  In.onKey = (c) => {
+    if (S.phase === 'title') { if (c === 'Enter' || c === 'Space') Game.start(0); return; }
+    if (c === 'Escape' || c === 'KeyP') { Game.pause(S.modal !== 'pause'); return; }
+    if (!live()) return;
+    if (c === 'KeyC') Hud.setForm(Pl.nextForm());
+    else if (c === 'KeyX' || c === 'ShiftLeft') { if (!Pl.roll(0)) Sfx.play('ng'); }
+    else if (c === 'Space') { if (!Pl.ult()) Sfx.play('ng'); }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (live() && !S.auto) Game.pause(true); Sound.suspend(); }
+    else if (S.modal !== 'pause') Sound.resume();
+  });
+
+  // 代わりの画面が出ていたら消す(読みこみが おそかっただけ の時)
+  const fb = $('fallback'); if (fb && window.__fbReason !== 'hash') fb.classList.add('hidden');
+  show('loading', false);
+  window.__game = { S, Game, Pl, Stage, Engine, Save, Hud, Auto, Boss, Enemies, Scene };
+  const at = hashValue('at');
+  if (S.auto || hashFlag('play') || at) Game.start(at === 'boss' ? 142.5 : at === 'mid' ? 84 : at === 'river' ? 92 : clamp(parseFloat(at) || 0, 0, 145));
+  else Game.title();
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+
+try { boot(); } catch (e) { console.error(e); if (!window.__game && window.__showFallback) window.__showFallback('boot-error'); }

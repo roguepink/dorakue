@@ -1,0 +1,155 @@
+// 見た目の効果(シューティング版): 光の玉・輪・線・影・つぶ・画面の字。
+//   空を飛ぶので、板は「カメラに向く」か「隊のいる面に平行」に置く。同じ板は まとめて1回で描く。
+import * as THREE from '../../vendor/three/build/three.module.js';
+import { Engine, Batch } from '../engine.js';
+import { canvasTex } from '../geo.js';
+import { S, bendy, View } from './core.js';
+
+const _col = new THREE.Color(), cache = {};
+export function rgb(hex) {
+  let c = cache[hex];
+  if (!c) { _col.set(hex); c = cache[hex] = [_col.r, _col.g, _col.b]; }
+  return c;
+}
+export const WHITE = [1, 1, 1];
+
+const parts = [], waves = [];
+let numEls = [], numI = 0, flashEl = null;
+const MAXP = 320;
+
+export const Fx = {
+  glow: null, ring: null, line: null, shadow: null, gring: null, gdisc: null, streak: null,
+  hglow: null, hring: null, hline: null,       // いつも手前に見える(ねらい・印・胸の光)
+
+  init() {
+    const glowT = canvasTex(64, 64, (c) => {
+      const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.75)'); g.addColorStop(0.6, 'rgba(255,255,255,0.18)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    });
+    const ringT = canvasTex(128, 128, (c) => {
+      c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 14; c.beginPath(); c.arc(64, 64, 53, 0, 6.283); c.stroke();
+      c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.arc(64, 64, 55, 0, 6.283); c.stroke();
+    });
+    // 印(ロックオン): 輪 + 4つの つめ
+    const markT = canvasTex(128, 128, (c) => {
+      c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round';
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.arc(64, 64, 50, a - 0.5, a + 0.5); c.stroke(); }
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.beginPath(); c.moveTo(64 + Math.cos(a) * 60, 64 + Math.sin(a) * 60); c.lineTo(64 + Math.cos(a) * 38, 64 + Math.sin(a) * 38); c.stroke(); }
+    });
+    const softT = canvasTex(64, 64, (c) => {
+      const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.6, 'rgba(0,0,0,0.4)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    });
+    const discT = canvasTex(64, 64, (c) => {
+      const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(0.8, 'rgba(255,255,255,0.75)'); g.addColorStop(0.92, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    });
+    const lineT = canvasTex(16, 16, (c) => {
+      const g = c.createLinearGradient(0, 0, 0, 16);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 16, 16);
+    });
+    const streakT = canvasTex(16, 64, (c) => {
+      const g = c.createLinearGradient(0, 0, 16, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 16, 64);
+      const g2 = c.createLinearGradient(0, 0, 0, 64);
+      g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(0.3, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)');
+      c.globalCompositeOperation = 'destination-out'; c.fillStyle = g2; c.fillRect(0, 0, 16, 64);
+    });
+    const add = (map, extra) => bendy(new THREE.MeshBasicMaterial(Object.assign({ map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }, extra || {})));
+    const quad = new THREE.PlaneGeometry(1, 1);
+    const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
+    this.shadow = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: softT, transparent: true, depthWrite: false })), 150, { colors: false, order: 1 });
+    this.gdisc = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: discT, transparent: true, opacity: 0.6, depthWrite: false, fog: false })), 24, { order: 2 });
+    this.gring = new Batch(flat, add(ringT), 40, { order: 3 });
+    this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 220, { order: 5 });
+    this.ring = new Batch(quad, add(ringT, { side: THREE.DoubleSide }), 120, { order: 6 });
+    this.line = new Batch(quad, add(lineT, { side: THREE.DoubleSide }), 120, { order: 6 });
+    this.glow = new Batch(quad, add(glowT), 900, { order: 7 });
+    this.hline = new Batch(quad, add(lineT, { depthTest: false, side: THREE.DoubleSide }), 90, { order: 20 });
+    this.hring = new Batch(quad, add(ringT, { depthTest: false }), 90, { order: 21 });
+    this.hmark = new Batch(quad, add(markT, { depthTest: false }), 24, { order: 22 });
+    this.hglow = new Batch(quad, add(glowT, { depthTest: false }), 60, { order: 23 });
+    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.ring, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
+    const host = document.getElementById('floats');
+    for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.className = 'num'; host.appendChild(d); numEls.push(d); }
+    flashEl = document.getElementById('flash');
+  },
+
+  clear() { parts.length = 0; waves.length = 0; },
+
+  // ---- ためておく効果(時間で消える)
+  burst(x, y, z, hex, n = 8, speed = 6, size = 0.6, life = 0.5) {
+    const c = rgb(hex);
+    for (let i = 0; i < n && parts.length < MAXP; i++) {
+      const a = Math.random() * 6.283, u = Math.random() * 2 - 1, k = Math.sqrt(1 - u * u), s = speed * (0.4 + Math.random() * 0.8);
+      parts.push({ x, y, z, vx: Math.cos(a) * k * s, vy: u * s, vz: Math.sin(a) * k * s, life: life * (0.6 + Math.random() * 0.6), max: life, size: size * (0.6 + Math.random() * 0.8), c, g: 6 });
+    }
+  },
+  spark(x, y, z, hex, size = 0.5, life = 0.3, vx = 0, vy = 0, vz = 0) {
+    if (parts.length >= MAXP) return;
+    parts.push({ x, y, z, vx, vy, vz, life, max: life, size, c: rgb(hex), g: 0 });
+  },
+  // 地面に広がる輪(着地・水しぶき)
+  wave(x, z, r0, r1, life, hex, y = 0.08) { if (waves.length < 30) waves.push({ x, y, z, r0, r1, life, max: life, c: rgb(hex) }); },
+
+  // ---- 画面の字(世界の位置から 画面の位置へ)。cls: '' / 'nice' / 'lock' / 'hurt' / 'big' / 'heal'
+  num(x, y, z, text, cls = '') {
+    const p = View.toScreen(x, y, z); if (!p.ok) return;
+    this.numAt(p.x, p.y, text, cls);
+  },
+  numAt(sx, sy, text, cls = '') {
+    const el = numEls[numI]; numI = (numI + 1) % numEls.length;
+    if (!el || !el.animate) return;
+    el.textContent = text; el.className = 'num ' + cls;
+    el.style.left = Math.max(30, Math.min(Engine.w - 30, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
+    const big = cls === 'big' || cls === 'lock';
+    el.animate([
+      { transform: 'translate(-50%,-50%) scale(' + (big ? 1.9 : 1.4) + ')', opacity: 1 },
+      { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: 0.3 },
+      { transform: 'translate(-50%,-200%) scale(0.9)', opacity: 0 },
+    ], { duration: big ? 950 : 650, easing: 'ease-out', fill: 'forwards' });
+  },
+  flash(color = '#fff', alpha = 0.5, ms = 220) {
+    if (!flashEl || !flashEl.animate) return;
+    flashEl.style.background = color;
+    flashEl.animate([{ opacity: alpha }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+  },
+
+  update(dt) {
+    const dz = S.v * dt;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.life -= dt;
+      if (p.life <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+      p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt + dz * 0.6;
+    }
+    for (let i = waves.length - 1; i >= 0; i--) { const r = waves[i]; r.life -= dt; r.z += dz; if (r.life <= 0) waves.splice(i, 1); }
+  },
+
+  begin() { for (const b of this.all) b.begin(); const r = Engine.camera.rotation; this._ry = r.y; this._rx = r.x; this._rz = r.z; },
+  // カメラに向いた光の玉
+  g(x, y, z, size, c, k = 1) { this.glow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
+  hg(x, y, z, size, c, k = 1) { this.hglow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
+  // 隊のいる面に平行な輪(sx, sy = 横・たての大きさ)
+  r(x, y, z, sx, sy, c, k = 1, rz = 0) { this.ring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
+  hr(x, y, z, sx, sy, c, k = 1, rz = 0) { this.hring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
+  // 面に平行な線(x0,y0 → x1,y1。z は同じ)
+  l(x0, y0, x1, y1, z, w, c, k = 1, b = this.line) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    b.add((x0 + x1) / 2, (y0 + y1) / 2, z, len, w, 1, 0, 0, Math.atan2(dy, dx), c[0] * k, c[1] * k, c[2] * k);
+  },
+  hl(x0, y0, x1, y1, z, w, c, k = 1) { this.l(x0, y0, x1, y1, z, w, c, k, this.hline); },
+  // 四角のふち
+  box(x0, y0, x1, y1, z, w, c, k = 1, b = this.line) { this.l(x0, y0, x1, y0, z, w, c, k, b); this.l(x0, y1, x1, y1, z, w, c, k, b); this.l(x0, y0, x0, y1, z, w, c, k, b); this.l(x1, y0, x1, y1, z, w, c, k, b); },
+  // 地面の影(高さ h にいる物。高いほど うすく小さく)
+  sh(x, z, size, h = 0) { const k = 1 / (1 + h * 0.07); this.shadow.add(x, 0.06, z, size * k, 1, size * k); },
+  draw() {
+    for (const p of parts) { const k = Math.min(1, p.life / p.max * 1.6); this.g(p.x, p.y, p.z, p.size * (0.5 + 0.5 * k), p.c, k); }
+    for (const r of waves) { const t = 1 - r.life / r.max, rad = r.r0 + (r.r1 - r.r0) * t, k = 1 - t; this.gring.add(r.x, r.y, r.z, rad * 2, 1, rad * 2, 0, 0, 0, r.c[0] * k, r.c[1] * k, r.c[2] * k); }
+  },
+  end() { for (const b of this.all) b.end(); },
+};

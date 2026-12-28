@@ -72,3 +72,29 @@ export const Sfx = {
     try { d[1](); } catch (e) { /* 音は失敗してもゲームを止めない */ }
   },
 };
+
+// ---- ここから下は 3D シューティング版(js/stg/)用に足した音。上の音は変えていない。
+Object.assign(DEF, {
+  stgshot: [0.11, () => { T({ f: 980, f2: 520, d: 0.05, type: 'triangle', v: 0.028 }); }],
+  stghit: [0.05, () => { T({ f: 420, f2: 260, d: 0.04, type: 'square', v: 0.035 }); }],
+  stgfire: [0.2, () => { N({ d: 0.3, v: 0.1, f: 900, f2: 4200, hp: true }); T({ f: 300, f2: 1500, d: 0.26, type: 'sawtooth', v: 0.07 }); T({ f: 600, f2: 2400, d: 0.3, type: 'sine', v: 0.06, t: 0.03 }); }],
+  roll: [0.3, () => { N({ d: 0.32, v: 0.14, f: 600, f2: 3600 }); T({ f: 500, f2: 1400, d: 0.28, type: 'sine', v: 0.07 }); }],
+  reflect: [0.06, () => { T({ f: 1700, f2: 2500, d: 0.07, type: 'triangle', v: 0.07 }); }],
+  ring: [0.08, () => { T({ f: 1047, d: 0.07, type: 'sine', v: 0.08 }); T({ f: 1568, d: 0.14, type: 'sine', v: 0.08, t: 0.06 }); }],
+  power: [0.1, () => { [784, 988, 1319].forEach((f, i) => T({ f, d: 0.09, type: 'square', v: 0.06, t: i * 0.05 })); }],
+  whoosh: [0.25, () => { N({ d: 0.5, v: 0.12, f: 2600, f2: 300 }); }],
+  graze: [0.12, () => { T({ f: 2200, f2: 2800, d: 0.04, type: 'sine', v: 0.03 }); }],
+  rank: [0.5, () => { [659, 784, 1047, 1319, 1568].forEach((f, i) => T({ f, d: 0.2, type: 'triangle', v: 0.09, t: i * 0.09 })); }],
+});
+// ロックオンの「ピッ」: 印の数(1〜8)で音が上がる / 追いかける光が当たった音(何発目かで上がる)
+const LOCK_SCALE = [659, 784, 880, 988, 1175, 1319, 1568, 1760, 2093];
+Sfx.lock = (n) => {
+  if (!Sound.ctx || Sound.paused) return;
+  const f = LOCK_SCALE[Math.max(0, Math.min(LOCK_SCALE.length - 1, n - 1))];
+  try { T({ f, d: 0.06, type: 'square', v: 0.07 }); T({ f: f * 2, d: 0.05, type: 'sine', v: 0.04, t: 0.02 }); } catch (e) { /* */ }
+};
+Sfx.lockHit = (n) => {
+  if (!Sound.ctx || Sound.paused) return;
+  const f = LOCK_SCALE[Math.max(0, Math.min(LOCK_SCALE.length - 1, n))];
+  try { T({ f, f2: f * 1.5, d: 0.12, type: 'triangle', v: 0.09 }); N({ d: 0.08, v: 0.08, f: 3000, hp: true }); } catch (e) { /* */ }
+};
