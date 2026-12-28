@@ -181,7 +181,7 @@ export const BOSS_DEFS = {
   },
   // ---- 2面 もり: 羽の音のむれ → 大コウモリ(羽で 胸の宝石を かくす)
   mureOsa: {
-    name: 'バサキーのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
+    name: 'バサリンのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
     anim(b) { wing(b.model, Math.sin(b.life * 10) * 0.6); b.model.body.rotation.z = Math.sin(b.life * 2) * 0.08; },
     attacks: [
       function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b); yield 3.6; },
@@ -191,7 +191,7 @@ export const BOSS_DEFS = {
     ],
   },
   giantBasaky: {
-    name: 'ジャイアントバサキー', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
+    name: 'ジャイアントバサリン', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
     intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
     weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
     anim(b, dt) {
@@ -507,7 +507,7 @@ export const BOSS_DEFS = {
         attacks: [
           // いままでの 面の わざが 1面から じゅんばんに 出る
           function* (b) { A.say(b, 'プルンの なみの わ! まんなかへ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.4, 2.0); yield 2.5; },
-          function* (b) { A.say(b, 'バサキーの きゅうこうか! よこへ'); A.dive(b, 1.6); yield 3.4; },
+          function* (b) { A.say(b, 'バサリンの きゅうこうか! よこへ'); A.dive(b, 1.6); yield 3.4; },
           function* (b) { A.say(b, 'いわの かべ! あいた ところへ'); const s = Math.random() < 0.5 ? 0 : 2; A.lanes(b, s, 2.1, 'rock'); yield 1.8; A.lanes(b, 2 - s, 2.2, 'rock'); yield 2.7; },
           function* (b) { A.say(b, 'ゴーストの ワープ!'); A.warp(b, S.px > 0 ? -4.5 : 4.5); yield 1.0; A.half(b, S.px > 0 ? 1 : -1, 1.8, 'ghost'); yield 2.4; },
           function* (b) { A.say(b, 'ドラゴの ひの いき! ひかる れつへ'); A.breath(b, S.px > 0 ? -1 : 1, 1.6, 0.45, 'fire'); yield 3.5; },

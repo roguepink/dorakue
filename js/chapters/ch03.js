@@ -19,8 +19,8 @@ export default {
       { kind: 'archRock', every: 43, c: ['#4a4640', '#5a5650'] },
     ],
   },
-  tint: { purun: [0.75, 0.75, 0.9], basaky: [0.6, 0.6, 0.75] },   // いしプルン・こうもりバサキー
-  enemyNames: { purun: 'いしプルン', basaky: 'どうくつバサキー' },
+  tint: { purun: [0.75, 0.75, 0.9], basaky: [0.6, 0.6, 0.75] },   // いしプルン・こうもりバサリン
+  enemyNames: { purun: 'いしプルン', basaky: 'どうくつバサリン' },
   mix: [{ purun: 4, basaky: 2.5, kozuchi: 1.5, yurei: 1 }, { purun: 2.5, basaky: 2.5, kozuchi: 2.5, yurei: 2.5, iwakoro: 1.5 }, { purun: 2.5, basaky: 2.5, kozuchi: 3, yurei: 3, iwakoro: 2, hanetori: 1 }],
   density: [1.0, 1.15, 1.3],
   // 章のしかけ: 落石(赤い丸に 岩が落ちる)

@@ -21,7 +21,7 @@ export default {
     ],
   },
   tint: { purun: [1.5, 0.55, 0.35], basaky: [1.3, 0.6, 0.4], iwakoro: [1.2, 0.6, 0.45], kozuchi: [1.2, 0.8, 0.6] },
-  enemyNames: { purun: 'マグマプルン', basaky: 'ひのこバサキー', iwakoro: 'ようがんイワコロ', kozuchi: 'かざんコヅチ' },
+  enemyNames: { purun: 'マグマプルン', basaky: 'ひのこバサリン', iwakoro: 'ようがんイワコロ', kozuchi: 'かざんコヅチ' },
   mix: [{ purun: 3, basaky: 2.5, kozuchi: 2.5, yoroimushi: 2 }, { purun: 2.5, basaky: 2.5, kozuchi: 2.5, yoroimushi: 2.5, iwakoro: 1.5, hanetori: 1 }, { purun: 2.5, basaky: 3, kozuchi: 3, yoroimushi: 3, iwakoro: 2, hanetori: 1.5 }],
   density: [1.1, 1.2, 1.35],
   // 章のしかけ: 溶岩の川(道が左右に割れる)と 火の玉

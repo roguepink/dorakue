@@ -30,7 +30,7 @@ function coreParts(o) {
   if (h === 'hair') { a.push(P(sph(0.32, 8, 5), o.c3, { p: [0, 1.1, 0.05], s: [1, 0.85, 1] }), P(cone(0.12, 0.3, 4), o.c3, { p: [0, 1.42, 0], r: [0.3, 0, 0] }), P(cone(0.1, 0.26, 4), o.c3, { p: [-0.17, 1.36, 0.05], r: [0.2, 0, 0.5] }), P(cone(0.1, 0.26, 4), o.c3, { p: [0.17, 1.36, 0.05], r: [0.2, 0, -0.5] }), P(box(0.5, 0.06, 0.5), '#ffd24a', { p: [0, 1.17, -0.02], s: [1, 1, 1.02] })); }
   else if (h === 'horn') { a.push(P(sph(0.33, 8, 5), o.c3, { p: [0, 1.12, 0.02], s: [1, 0.8, 1] }), P(cone(0.08, 0.34, 5), '#f4ead0', { p: [-0.3, 1.32, 0], r: [0, 0, 0.7] }), P(cone(0.08, 0.34, 5), '#f4ead0', { p: [0.3, 1.32, 0], r: [0, 0, -0.7] }), P(box(0.08, 0.2, 0.06), o.c3, { p: [0, 1.0, -0.3] })); }
   else if (h === 'witch') { a.push(P(cyl(0.5, 0.5, 0.05, 10), o.c3, { p: [0, 1.24, 0] }), P(cone(0.3, 0.7, 8), o.c3, { p: [0, 1.6, 0.06], r: [0.25, 0, 0] }), P(cyl(0.31, 0.31, 0.08, 8), '#ffd24a', { p: [0, 1.3, 0] }), P(sph(0.3, 7, 5), o.c4 || '#f7c9e0', { p: [0, 0.98, 0.1], s: [1.05, 1, 0.9] })); }
-  else if (h === 'mitre') { a.push(P(box(0.42, 0.5, 0.36), o.c3, { p: [0, 1.48, 0], s: [1, 1, 1] }), P(box(0.44, 0.1, 0.38), '#ffd24a', { p: [0, 1.28, 0] }), P(box(0.1, 0.3, 0.02), '#ffd24a', { p: [0, 1.52, -0.19] }), P(box(0.26, 0.09, 0.02), '#ffd24a', { p: [0, 1.56, -0.19] })); }
+  else if (h === 'mitre') { a.push(P(box(0.42, 0.5, 0.36), o.c3, { p: [0, 1.48, 0], s: [1, 1, 1] }), P(box(0.44, 0.1, 0.38), '#ffd24a', { p: [0, 1.28, 0] }), P(box(0.17, 0.17, 0.03), '#3ab880', { p: [0, 1.54, -0.19] })); }
   else if (h === 'hood') {
     // リーフ: みどりの ずきん + 赤い はね + 金の まえがみ
     a.push(P(cone(0.36, 0.62, 7), o.c3, { p: [0, 1.32, 0.1], r: [0.35, 0, 0] }), P(sph(0.335, 8, 5), o.c3, { p: [0, 1.07, 0.08], s: [1, 0.95, 1] }),
@@ -81,7 +81,7 @@ export const HERO_DEFS = {
   allen: { name: 'アレン', role: 'ゆうしゃ', chip: '#3a7bf0', joinCh: 1, look: { body: 'tunic', hat: 'hair', back: 'cape', c1: '#3a6cf0', c2: '#ffd24a', c3: '#f5b731', c4: '#e0403a', arm: '#3a6cf0', leg: '#2a3a70' }, weapons: ['ken', 'yumi', 'boom'] },
   garudo: { name: 'ガルド', role: 'せんし', chip: '#c0c8d8', joinCh: 2, big: 1.14, look: { body: 'armor', hat: 'horn', back: 'shield', c1: '#aab4c8', c2: '#7a8498', c3: '#8a94a8', c4: '#b0483a', arm: '#aab4c8', leg: '#5a6478' }, weapons: ['axe'] },
   mina: { name: 'ミーナ', role: 'まほうつかい', chip: '#b06af0', joinCh: 3, big: 0.95, look: { body: 'robe', hat: 'witch', c1: '#8a4ad8', c2: '#ffd24a', c3: '#5a2aa8', c4: '#ffb0d0', arm: '#8a4ad8', leg: '#3a2060' }, weapons: ['staff'] },
-  clif: { name: 'クリフ', role: 'そうりょ', chip: '#5ad8a0', joinCh: 4, look: { body: 'robe', hat: 'mitre', c1: '#f4f4ff', c2: '#3ab880', c3: '#3ab880', arm: '#f4f4ff', leg: '#4a6a5a' }, weapons: ['mace'] },
+  clif: { name: 'テオ', role: 'そうりょ', chip: '#5ad8a0', joinCh: 4, look: { body: 'robe', hat: 'mitre', c1: '#f4f4ff', c2: '#3ab880', c3: '#fbfbff', arm: '#f4f4ff', leg: '#4a6a5a' }, weapons: ['mace'] },
   // ここから下の4人は、5〜8章クリアで むら で選べるようになる
   leaf: { name: 'リーフ', role: 'ゆみつかい', chip: '#7ac84a', joinCh: 5, look: { body: 'tunic', hat: 'hood', back: 'quiver', c1: '#5a9a3a', c2: '#7a4a2a', c3: '#3a7a2a', arm: '#5a9a3a', leg: '#4a3a20' }, weapons: ['longbow'] },
   jin: { name: 'ジン', role: 'とうぞく', chip: '#f0a03a', joinCh: 6, big: 0.95, look: { body: 'tunic', hat: 'bandana', back: 'pouch', c1: '#4a4a5a', c2: '#f0a03a', c3: '#f0a03a', arm: '#4a4a5a', leg: '#2a2a3a' }, weapons: ['dagger'], weaponL: 'dagger' },

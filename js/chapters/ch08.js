@@ -21,7 +21,7 @@ export default {
     ],
   },
   tint: { purun: [0.9, 0.5, 1.3], basaky: [0.5, 0.5, 0.7], kozuchi: [0.7, 0.6, 1.0], kinokon: [0.75, 0.6, 1.3], yurei: [0.8, 1.2, 0.8] },
-  enemyNames: { purun: 'どくプルン', basaky: 'やみバサキー', kozuchi: 'もりのコヅチ', kinokon: 'どくキノコン', yurei: 'もりのユウレイ' },
+  enemyNames: { purun: 'どくプルン', basaky: 'やみバサリン', kozuchi: 'もりのコヅチ', kinokon: 'どくキノコン', yurei: 'もりのユウレイ' },
   mix: [{ purun: 2.5, basaky: 2.5, kinokon: 3, yurei: 2, madoushi: 1.5 }, { purun: 2.5, basaky: 2.5, kinokon: 3, yurei: 2.5, madoushi: 2.5, kozuchi: 2.5, yoroimushi: 2 }, { purun: 2.5, basaky: 3, kinokon: 3, yurei: 3, madoushi: 3, kozuchi: 3, yoroimushi: 2.5 }],
   density: [1.0, 1.2, 1.35],
   // 章のしかけ: 毒の沼(上に立つと ダメージ)

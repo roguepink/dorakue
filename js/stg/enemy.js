@@ -58,7 +58,7 @@ const GEO = {
 //   mm = つけられる印の数(かたい敵は 2つ)。高さ: 地面 = purun, iwakoro, yoroi / 中空 = basaky / 上空 = hanetori
 export const DEFS = {
   purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#ffa08a', rim: '#fff4c0', max: 40 },
-  basaky: { src: 'basaky', name: 'バサキー', s: 4.4, r: 2.0, off: 0, hp: 55, score: 120, col: '#b08aff', rim: '#f4d0ff', max: 44, flap: 12, eye: [0.14, 0.06, 0.34] },
+  basaky: { src: 'basaky', name: 'バサリン', s: 4.4, r: 2.0, off: 0, hp: 55, score: 120, col: '#b08aff', rim: '#f4d0ff', max: 44, flap: 12, eye: [0.14, 0.06, 0.34] },
   hanetori: { src: 'hanetori', name: 'ハネトリ', s: 4.2, r: 2.1, off: 0, hp: 120, score: 220, col: '#ffc04a', rim: '#fff4a8', max: 16, flap: 9, fan: 3, eye: [0.12, 0.32, 0.68] },
   iwakoro: { src: 'iwakoro', name: 'イワコロ', s: 3.3, r: 2.9, off: 0, hp: 180, score: 500, col: '#d8d0c0', rim: '#ffffff', max: 8, hard: true, mm: 2 },
   yoroi: { src: 'yoroimushi', name: 'ヨロイムシ', s: 3.4, r: 2.2, off: 0.5, hp: 90, score: 400, col: '#8ab0d8', rim: '#a8e0ff', max: 12, shield: true, eye: [0.22, 0, 0.84] },

@@ -21,7 +21,7 @@ export default {
     ],
   },
   tint: { purun: [0.9, 0.45, 0.9], basaky: [0.9, 0.4, 0.5], kozuchi: [0.9, 0.5, 1.0], yurei: [1.2, 0.7, 0.9], yoroimushi: [0.9, 0.6, 1.0], madoushi: [1.2, 0.5, 0.6], kinokon: [1.0, 0.5, 0.7], iwakoro: [0.8, 0.6, 0.9], hanetori: [0.8, 0.6, 0.9] },
-  enemyNames: { purun: 'まおうプルン', basaky: 'まおうバサキー', kozuchi: 'まおうコヅチ', yurei: 'しろのユウレイ', yoroimushi: 'まおうヨロイムシ', madoushi: 'まおうのマドウシ', kinokon: 'しろキノコン', iwakoro: 'やみイワコロ', hanetori: 'やみハネトリ' },
+  enemyNames: { purun: 'まおうプルン', basaky: 'まおうバサリン', kozuchi: 'まおうコヅチ', yurei: 'しろのユウレイ', yoroimushi: 'まおうヨロイムシ', madoushi: 'まおうのマドウシ', kinokon: 'しろキノコン', iwakoro: 'やみイワコロ', hanetori: 'やみハネトリ' },
   mix: [{ purun: 4.5, basaky: 2.5, kozuchi: 2, yurei: 1, yoroimushi: 2, madoushi: 1, kinokon: 0.8 }, { purun: 3, basaky: 2.5, kozuchi: 2.5, yurei: 1.5, yoroimushi: 2.5, madoushi: 2, kinokon: 1.5, iwakoro: 1.5, hanetori: 1.5 }, { purun: 3, basaky: 3, kozuchi: 2.5, yurei: 2, yoroimushi: 3, madoushi: 2.5, kinokon: 2, iwakoro: 2, hanetori: 1.5 }],
   density: [0.9, 1.2, 1.35],
   // 章のしかけ: これまでの物が 全部まじる(みち① は かるめ)

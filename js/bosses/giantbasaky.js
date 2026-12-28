@@ -1,4 +1,4 @@
-// 2章: 中ボス バサキーのむれ長 / ボス ジャイアントバサキー
+// 2章: 中ボス バサリンのむれ長 / ボス ジャイアントバサリン
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { CONFIG } from '../config.js';
 import { Engine } from '../engine.js';
@@ -43,7 +43,7 @@ function* dive(b, n, dmg) {
 }
 
 defBoss('mureOsa', {
-  name: 'バサキーのむれ長', mid: true, r: 1.2, y0: 2.2, color: '#b08aff', scale: 0.58, numY: 2.2,
+  name: 'バサリンのむれ長', mid: true, r: 1.2, y0: 2.2, color: '#b08aff', scale: 0.58, numY: 2.2,
   build: (mat) => build(mat, false), anim,
   attacks: [
     function* (b) { B.summon(b, 'basaky', 3); yield 1.4; },
@@ -53,7 +53,7 @@ defBoss('mureOsa', {
 });
 
 defBoss('giantBasaky', {
-  name: 'ジャイアントバサキー', r: 1.9, y0: 3.0, color: '#b08aff', numY: 3.4,
+  name: 'ジャイアントバサリン', r: 1.9, y0: 3.0, color: '#b08aff', numY: 3.4,
   build: (mat) => build(mat, true), anim,
   weakAt: (b) => [b.x, b.y + 0.2, b.z + 1.7],
   attacks: [

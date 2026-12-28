@@ -1,4 +1,4 @@
-// 4章 はかば: クリフが道の途中で仲間に。夜・むらさきの霧・せり上がる墓石・かわいい おばけ。中ボス ユウレイ3きょうだい / ボス ゴーストロード
+// 4章 はかば: テオが道の途中で仲間に。夜・むらさきの霧・せり上がる墓石・かわいい おばけ。中ボス ユウレイ3きょうだい / ボス ゴーストロード
 import { rnd, pick, shuffle } from '../util.js';
 
 const LANE = [-3.6, -1.2, 1.2, 3.6];
@@ -22,7 +22,7 @@ export default {
     ],
   },
   tint: { purun: [1.25, 1.2, 1.45], basaky: [0.7, 0.55, 0.9], kozuchi: [0.8, 0.9, 1.2] },
-  enemyNames: { purun: 'おばけプルン', basaky: 'よるのバサキー', kozuchi: 'はかもりコヅチ' },
+  enemyNames: { purun: 'おばけプルン', basaky: 'よるのバサリン', kozuchi: 'はかもりコヅチ' },
   mix: [{ purun: 4, basaky: 2.5, yurei: 1.5, kinokon: 1.5 }, { purun: 3, basaky: 2.5, yurei: 2.5, kozuchi: 2.5, kinokon: 2 }, { purun: 2.5, basaky: 2.5, yurei: 3, kozuchi: 3, kinokon: 2, iwakoro: 1 }],
   density: [1.0, 1.15, 1.3],
   // 章のしかけ: 墓石が せり上がる(2〜3こ。あいだを ぬける)
@@ -35,6 +35,6 @@ export default {
     { road: 3, t: 9, fn: (st) => { if (Math.random() < 0.5) st.group('mimikka'); } },
     { road: 3, t: 20, spawn: ['purun', 'row'] },
   ],
-  join: { hero: 'clif', road: 1, t: 18 },        // クリフ加入(みち① の とちゅう。3人だと きびしいので 早め)
+  join: { hero: 'clif', road: 1, t: 18 },        // テオ加入(みち① の とちゅう。3人だと きびしいので 早め)
   mid: 'yurei3', boss: 'ghostLord', elite: 'yurei',
 };

@@ -66,7 +66,7 @@ export const C = {
     garudo: { name: 'だいちゆらし!', dmg: 60, boss: 80 }, mina: { name: 'ほのおの あらし!', dmg: 60, boss: 80 }, clif: { name: 'みんな かいふく!', heal: 1, barrier: 3 },
     leaf: { name: 'やの あめ!', dmg: 30, boss: 40, arrows: 12 }, jin: { name: 'ぶんしん!', dmg: 20, boss: 30, clone: 6 }, lulu: { name: 'みんな 2ばい!', dmg: 20, boss: 30, song: 6 }, drako: { name: 'りゅうの ほのお!', dmg: 70, boss: 100, burn: 3 },
   },
-  CLIF_SHARDS: 45,       // クリフの弾が この数 当たると ハート1つ
+  CLIF_SHARDS: 45,       // テオの弾が この数 当たると ハート1つ
   SCORE: { ring: 300, forkring: 500, graze: 20, orb: 200, gem: 300, heart: 500, low: 12, chain: 160, nomiss: 30000, miss: 6000 },      // chain = まとめて倒した数 × 数 × これ(5体で 4000)   // nomiss = 1回も当たらない時の ごほうび。1回 当たるごとに miss ずつ へる
   COMBO_T: 3.0,
 };

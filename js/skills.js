@@ -35,7 +35,7 @@ export const SKILLS = {
   kotori: { name: 'ことりの うた', max: 3, icon: ['tri', '#ffe06a'], desc: 'ことりが てきの たまを けす' },
   garudo: { name: 'かいてんぎり', max: 3, icon: ['ring', '#c0c8d8'], desc: 'ガルドの かいてんぎりが つよく はやく', need: 'garudo' },
   mina: { name: 'まほうのたま', max: 3, icon: ['circle', '#b06af0'], desc: 'ミーナの たまが 1つ ふえる', need: 'mina' },
-  clif: { name: 'キュア', max: 3, icon: ['plus', '#5ad8a0'], desc: 'クリフの かいふくが つよく はやく', need: 'clif' },
+  clif: { name: 'キュア', max: 3, icon: ['plus', '#5ad8a0'], desc: 'テオの かいふくが つよく はやく', need: 'clif' },
 };
 // 合体わざ: 2つの力を どちらも Lv3 以上にすると、次の3択に金色の札で必ず出る
 export const FUSIONS = {

@@ -15,8 +15,8 @@ export { Bosses, BOSSES } from './base.js';
 export const BOSS_INFO = {
   ooPurun: { name: 'おおプルン', ch: 1, mid: true, text: 'おおきな プルン。はねて おしつぶしに くる' },
   kingPurun: { name: 'プルンおやぶん', ch: 1, text: 'プルンの おやぶん。あたまの きんの はなが じゃくてん' },
-  mureOsa: { name: 'バサキーのむれ長', ch: 2, mid: true, text: 'バサキーの むれを つれた リーダー' },
-  giantBasaky: { name: 'ジャイアントバサキー', ch: 2, text: 'もりの ぬし。たまの かべは たて で ぬけよう' },
+  mureOsa: { name: 'バサリンのむれ長', ch: 2, mid: true, text: 'バサリンの むれを つれた リーダー' },
+  giantBasaky: { name: 'ジャイアントバサリン', ch: 2, text: 'もりの ぬし。たまの かべは たて で ぬけよう' },
   iwakoroDai: { name: 'イワコロ大', ch: 3, mid: true, text: 'まっすぐ ころがってくる おおきな いわ' },
   iwaOtoko: { name: 'イワオトコ', ch: 3, text: 'うでを ふりおろす いわの きょじん。じしん に ちゅうい' },
   yurei3: { name: 'ユウレイ3きょうだい', ch: 4, mid: true, text: 'なかよし 3にんぐみ。じゅんばんに ねらってくる' },

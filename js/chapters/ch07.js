@@ -20,7 +20,7 @@ export default {
     ],
   },
   tint: { purun: [1.5, 1.5, 1.6], kozuchi: [1.3, 1.2, 0.8], basaky: [0.8, 1.0, 1.4], madoushi: [1.3, 1.2, 0.7] },
-  enemyNames: { purun: 'くもプルン', kozuchi: 'てんくうコヅチ', basaky: 'そらバサキー', madoushi: 'かぜのマドウシ' },
+  enemyNames: { purun: 'くもプルン', kozuchi: 'てんくうコヅチ', basaky: 'そらバサリン', madoushi: 'かぜのマドウシ' },
   mix: [{ purun: 2.5, basaky: 3.5, hanetori: 2.5, madoushi: 1.5 }, { purun: 2.5, basaky: 3.5, hanetori: 3, madoushi: 2, kozuchi: 2.5, yurei: 1.5 }, { purun: 2.5, basaky: 3.5, hanetori: 3, madoushi: 2.5, kozuchi: 3, yurei: 2, yoroimushi: 2 }],
   density: [1.15, 1.25, 1.4],
   // 章のしかけ: 細い橋(たて で わたる)と 突風(左右に流される)

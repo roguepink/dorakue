@@ -23,7 +23,7 @@ export const SPELLS = [
   { id: 'explo', name: 'エクスプロ', mp: 20, by: 'mina', minCh: 6, desc: 'がめん ぜんたいに だいばくはつ' },
   { id: 'meteora', name: 'メテオラ', mp: 26, by: 'mina', minCh: 8, desc: 'おおきな ほしが 3つ おちる' },
 ];
-const BY = { allen: 'アレン', mina: 'ミーナ', clif: 'クリフ' };
+const BY = { allen: 'アレン', mina: 'ミーナ', clif: 'テオ' };
 // じゅもんの威力(章が進むと敵が固くなるので、それに合わせる)
 const pow = () => 1 + (G.chNo - 1) * 0.4;
 const all = hashFlag('allspells');
