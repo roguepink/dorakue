@@ -340,7 +340,7 @@ export const BOSS_DEFS = {
     ],
   },
   iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', move: 'walk', hp: 32000, scale: 1.7, r: 4.6, cy: 4.4, baseY: -0.6, coreR: 1.8, shotMul: 0.3, slamR: 3, col: '#9ae6ff', lit: [1.7, 1.6, 1.5], score: 17000, z: -27, sway: 5, skin: 'ice', splash: '#e8f8ff',
+    name: 'アイスゴーレム', src: 'iceGolem', move: 'walk', hp: 38500, scale: 1.7, r: 4.6, cy: 4.4, baseY: -0.6, coreR: 1.8, shotMul: 0.3, slamR: 3, col: '#9ae6ff', lit: [1.7, 1.6, 1.5], score: 17000, z: -27, sway: 5, skin: 'ice', splash: '#e8f8ff',
     intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
     guard: { n: 4, hp: 170, r: 3.4, open: 9, s: 1.0, col: '#bff2ff' },
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
@@ -374,7 +374,7 @@ export const BOSS_DEFS = {
     ],
   },
   hellBird: {
-    name: 'ヘルバード', src: 'hellBird', move: 'fly', hp: 33000, scale: 2.5, r: 4.4, cy: 0.4, baseY: 5.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -28, sway: 6, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
+    name: 'ヘルバード', src: 'hellBird', move: 'fly', hp: 39000, scale: 2.5, r: 4.4, cy: 0.4, baseY: 5.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -28, sway: 6, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
     intro: 'くもの したから くるぞ!', tip: 'きゅうこうかの あと <b>むねの いし</b>が ひらく!', kakuseiText: 'かぜが つよく なった!',
     weak: (b) => [b.x, b.y + 0.1, b.z + 2.0 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b) { const f = Math.sin(b.life * (b.phase > 1 ? 9 : 7)) * (b.openT > 0 && !b.dive ? 0.25 : 0.55); wing(b.model, f); if (Math.random() < 0.3) Fx.spark(b.x + rnd(-6, 6), b.y + rnd(-2, 2), b.z, '#c0a0ff', 1.6, 0.6, rnd(-2, 2), rnd(-5, 0), 10); },
@@ -406,7 +406,7 @@ export const BOSS_DEFS = {
     ],
   },
   blackDrago: {
-    name: 'ブラックドラゴ', src: 'blackDrago', move: 'fly', hp: 34000, scale: 1.95, r: 4.8, cy: 4.6, baseY: -1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -28, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
+    name: 'ブラックドラゴ', src: 'blackDrago', move: 'fly', hp: 42000, scale: 1.95, r: 4.8, cy: 4.6, baseY: -1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -28, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
     intro: 'やみの なかに おおきな かげ…!', tip: 'どくの きりは <b>うえ</b>へ。むねの いしを ねらおう', kakuseiText: 'きりが ふかく なった! よわいのは くち!',
     weak: (b) => (b.phase > 1 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) { const m = b.model; wing(m, Math.sin(b.life * 5.4) * 0.5); const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase > 1 ? 0.7 : 0); m.head.position.z = 1.55 + b.hk * 0.6; const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5; if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#b07aff', 1.6, 0.7, rnd(-2, 2), rnd(1, 4), 4); },
@@ -438,7 +438,7 @@ export const BOSS_DEFS = {
     ],
   },
   yamiKishi: {
-    name: 'やみのきし', src: 'yamiKishi', move: 'float', gift: true, hp: 35000, scale: 1.95, r: 4.4, cy: 4.2, baseY: -0.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -27, sway: 5.5, skin: 'dark', splash: '#e0d0ff', sx: 5, sy: 0.6,
+    name: 'やみのきし', src: 'yamiKishi', move: 'float', gift: true, hp: 42000, scale: 1.95, r: 4.4, cy: 4.2, baseY: -0.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -27, sway: 5.5, skin: 'dark', splash: '#e0d0ff', sx: 5, sy: 0.6,
     intro: 'もんの まえに きしが いる!', tip: 'けんを ふった あと <b>むねの いし</b>が ひらく!', kakuseiText: 'ほんきの けんだ!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.5 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 2.5 + Math.sin(b.life * 2.4) * 0.12; m.ar.rotation.z = c * 0.3; m.al.rotation.x = b.openT > 0 ? 0.6 : -0.5; m.body.position.y = Math.sin(b.life * 2) * 0.12; },
@@ -470,7 +470,7 @@ export const BOSS_DEFS = {
     ],
   },
   zolga: {
-    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, hp: 40000, scale: 1.85, r: 4.4, cy: 4.0, baseY: -0.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8ad5', lit: [1.8, 1.7, 1.9], score: 40000, z: -28, sway: 5, skin: 'dark', splash: '#ffd0f0', sx: 5, sy: 1.0,
+    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, hp: 56000, scale: 1.85, r: 4.4, cy: 4.0, baseY: -0.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8ad5', lit: [1.8, 1.7, 1.9], score: 40000, z: -28, sway: 5, skin: 'dark', splash: '#ffd0f0', sx: 5, sy: 1.0,
     intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
     guard: { form: true, n: 4, hp: 130, r: 3.6, open: 10, s: 1.0, col: '#ff9ae0' },
     weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,

@@ -3,7 +3,7 @@
 export default {
   no: 8, name: 'やみのもり', bgm: 'dungeon', length: 158,
   rank: [315000, 245000, 165000],
-  k: { hp: 1.5, shoot: 1.65, tt: 0.84, care: 3 },
+  k: { hp: 1.5, shoot: 1.85, tt: 0.81, care: 3 },
   lv: [0.2, 0.75, 1.05, 1.5],
   spots: [{ t: 22, name: 'ひかる め', desc: 'まっくらな もりで めだけが ひかる' }, { t: 46, name: 'おおきな くものす', desc: 'やぶれた ところを くぐる' }, { t: 74, name: 'どくの きり', desc: 'したから きりが のぼってくる' }],
   theme: {
