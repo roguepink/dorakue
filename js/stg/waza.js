@@ -50,9 +50,9 @@ const ART = {
     f(1, 214); ink(c, '#7a1408', 14); f(1, 214, lg(c, 0, 14, 0, 214, [[0, '#ff5a1c'], [1, '#e02410']])); f(0.7, 208, '#ff9a22'); f(0.4, 202, '#ffe76a');
   }],
   iki: [30, 128, 160, (c) => { const g = c.createRadialGradient(64, 96, 4, 64, 88, 62); g.addColorStop(0, '#fff4a8'); g.addColorStop(0.42, '#ffd03a'); g.addColorStop(0.78, '#ff8a1c'); g.addColorStop(1, 'rgba(255,96,24,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 160); }],
-  // いやしの 輪と しるし と 葉
+  // いやしの 輪と ハート と 葉
   wa: [10, 256, 256, (c) => { for (const [r, w, col] of [[110, 26, '#0e7a4a'], [110, 17, '#4ae88a'], [113, 6, '#d8ffe0'], [84, 7, 'rgba(120,255,170,0.75)']]) { c.beginPath(); c.arc(128, 128, r, 0, TAU); ink(c, col, w); } for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = 128 + Math.cos(a) * 97, y = 128 + Math.sin(a) * 97; c.beginPath(); c.arc(x, y, 5, 0, TAU); c.fillStyle = '#eafff0'; c.fill(); } }],
-  juu: [26, 96, 96, (c) => { path(c, [[36, 10], [60, 10], [60, 36], [86, 36], [86, 60], [60, 60], [60, 86], [36, 86], [36, 60], [10, 60], [10, 36], [36, 36]]); ink(c, '#0e7a4a', 14); c.fillStyle = lg(c, 0, 10, 0, 86, [[0, '#f4fff4'], [1, '#6af0a0']]); c.fill(); }],
+  heart: [26, 96, 96, (c) => { c.beginPath(); c.moveTo(48, 84); c.bezierCurveTo(-6, 48, 8, 10, 32, 12); c.bezierCurveTo(42, 13, 47, 21, 48, 27); c.bezierCurveTo(49, 21, 54, 13, 64, 12); c.bezierCurveTo(88, 10, 102, 48, 48, 84); c.closePath(); ink(c, '#0e7a4a', 13); c.fillStyle = lg(c, 0, 10, 0, 86, [[0, '#e8ffe8'], [1, '#5ae898']]); c.fill(); c.beginPath(); c.ellipse(29, 31, 7, 10, 0.5, 0, TAU); c.fillStyle = '#fff'; c.fill(); }],
   leaf: [20, 64, 96, (c) => { c.beginPath(); c.moveTo(32, 6); c.bezierCurveTo(68, 34, 58, 74, 32, 90); c.bezierCurveTo(6, 74, -4, 34, 32, 6); c.closePath(); ink(c, '#1a6a2a', 8); c.fillStyle = '#8af05a'; c.fill(); path(c, [[32, 18], [32, 86]], false); ink(c, '#2a8a3a', 4); }],
   // 矢(下が やじり)。うしろに 風の尾
   arrow: [30, 96, 512, (c) => {
@@ -120,10 +120,10 @@ const WAZA = {
     }
     for (let i = 0; i < 8; i++) { const q = (T * 1.6 + i / 8) % 1; put('fire', (rand(i) - 0.5) * 2, -0.6 + q * 1.5, 0.12 * (1 - q), 0.17 * (1 - q), Math.sin(T * 14 + i) * 0.4, end); }
   },
-  // みどりの 光の輪が 広がって、しるしと 葉が まいあがる(元気になる)
+  // みどりの 光の輪が 広がって、ハートと 葉が まいあがる(元気になる)
   clif(T, end, me) {
     for (let i = 0; i < 4; i++) { const q = seg(T, i * 0.13, 0.5 + i * 0.13), s = 0.25 + out(q, 2.4) * 2.3; if (q > 0 && q < 1) put('wa', me.u * (1 - q), me.v + q * 0.16, s, s, T * (i % 2 ? 2 : -2), Math.min(1, (1 - q) * 1.8)); }
-    for (let i = 0; i < 18; i++) { const q = seg(T, rand(i) * 0.35, 0.6 + rand(i) * 0.4); if (q <= 0) continue; const u = (rand(i + 20) - 0.5) * 1.9, s = (0.13 + rand(i + 3) * 0.15) * Math.min(1, q * 5); put(i % 3 === 2 ? 'leaf' : 'juu', u + Math.sin(q * 5 + i) * 0.06, -0.75 + q * 1.5 + rand(i + 5) * 0.2, i % 3 === 2 ? s * 0.6 : s, s, i % 3 === 2 ? Math.sin(q * 6 + i) : 0, Math.min(1, (1 - q) * 3) * end); }
+    for (let i = 0; i < 18; i++) { const q = seg(T, rand(i) * 0.35, 0.6 + rand(i) * 0.4); if (q <= 0) continue; const u = (rand(i + 20) - 0.5) * 1.9, s = (0.13 + rand(i + 3) * 0.15) * Math.min(1, q * 5); put(i % 3 === 2 ? 'leaf' : 'heart', u + Math.sin(q * 5 + i) * 0.06, -0.75 + q * 1.5 + rand(i + 5) * 0.2, i % 3 === 2 ? s * 0.6 : s, s, i % 3 === 2 ? Math.sin(q * 6 + i) : 0, Math.min(1, (1 - q) * 3) * end); }
   },
   // 矢の 雨
   leaf(T, end) {
