@@ -108,7 +108,7 @@ function tsunagi(dt) {
   for (const o of Objs.obs) if (!o.passed && o.z != null && o.z > -125) { fillT = 0; return; }
   for (const o of Objs.rings) if (!o.passed && o.z != null && o.z > -125) { fillT = 0; return; }
   fillT += dt; if (fillT < 0.3) return;
-  for (let i = idx; i < evs.length && evs[i].at < S.t + 4.5; i++) { const e = evs[i]; if (e.route && e.route !== (S.route || 'b')) continue; if (e.mid || e.boss || (e.fn && e.at < S.t + 1.0)) return; }
+  for (let i = idx; i < evs.length && evs[i].at < S.t + 4.5; i++) { const e = evs[i]; if (e.route && e.route !== (S.route || 'b')) continue; if (e.mid || e.boss || (e.fn && e.at < S.t + 0.7)) return; }
   fillT = 0; const n0 = Enemies.list.length; def.fill[fillI++ % def.fill.length](W, S);
   for (let i = n0; i < Enemies.list.length; i++) { const e = Enemies.list[i]; e.calm = true; S.fillN = (S.fillN || 0) + 1; if (e.z < -120) { e.z += 26; e.z0 += 26; } }      // 少し 手前から
 }

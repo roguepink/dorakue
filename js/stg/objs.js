@@ -324,7 +324,7 @@ export const Objs = {
       ringB.add(o.x, o.y, z, o.r * pu, o.r * pu, o.r, 0, 0, t * 0.6, c[0], c[1], c[2]);
       if (z < -34) Fx.g(o.x, o.y, z, o.r * 2.4, c, 0.14);      // 光は 遠くだけ・うすく(明るい空で 白くとばない)
       Fx.sh(o.x, z, o.r * 2, o.y);
-      if (z > -42 && z < 0) Fx.r(o.x, o.y, 0, o.r * 2 * (1 + -z / 50), o.r * 2 * (1 + -z / 50), c, 0.4 * (1 + z / 42));      // 面に ちぢむ輪(くぐる場所)
+      if (z > -26 && z < 0) Fx.r(o.x, o.y, 0, o.r * 2 * (1 + -z / 60), o.r * 2 * (1 + -z / 60), c, 0.32 * (1 + z / 26));      // 面に ちぢむ輪(くぐる場所)
     }
     for (const o of picks) {
       const b = o.kind === 'heart' ? heartB : o.kind === 'gem' ? gemB : orbB, s = 1.5 + 0.15 * Math.sin(o.t * 8);

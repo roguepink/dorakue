@@ -73,6 +73,7 @@ export default {
     { t: 85.6, mist: 5.0 }, { t: 86, tip: 'きりが また のぼってくる!' },
     { t: 86, fn: (W) => W.ghosts(5, { y: 8 }) }, { t: 88.4, obst: ['web', 2], o: { y: 8 } }, { t: 90, pick: 'orb', x: 2, y: 8 },
     { t: 92.6, mist: -3 },
+    { t: 92.6, rings: [[2, 7.6], [0, 6], [-2, 4.6]], gap: 0.8 },
     { t: 95, mid: 'yamiMadoushi' },
     { t: 95.5, check: true },
     { t: 96, zone: 'darkwood' },

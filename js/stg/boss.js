@@ -274,7 +274,7 @@ export const BOSS_DEFS = {
     ],
   },
   ghostLord: {
-    name: 'ゴーストロード', src: 'ghostLord', tight: 0.25, oi: [4.8, 2], move: 'float', enter: 'fade', hp: 27500, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
+    name: 'ゴーストロード', src: 'ghostLord', tight: 0.2, oi: [6.0, 2], move: 'float', enter: 'fade', hp: 27500, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
     intro: 'おばけの ぬしが でた!', tip: 'ろうそくの <b>むらさきの いし</b>を ねらおう', kakuseiText: 'ぶんしん! ひかる いしが ほんもの',
     weak: (b) => [b.x, b.y + 4.0 * b.def.scale, b.z + 1.2 * b.def.scale], open: (b) => b.vis > 0.5,
     anim(b, dt) {
@@ -305,7 +305,7 @@ export const BOSS_DEFS = {
   },
   // ---- 5面 かざん: 火の鳥 → 赤い竜(第2形態は 口が 弱点)
   hinotori: {
-    name: 'ひのとり', src: 'hinotori', mid: true, move: 'fly', hp: 12500, scale: 2.35, r: 4.2, cy: 0.5, baseY: 6.6, shotMul: 1, slamR: 2.6, halo: [0.9, 0.5, 0.2], col: '#ffb04a', score: 5000, z: -22, skin: 'fire', sx: 4.5, sy: 2,
+    name: 'ひのとり', src: 'hinotori', slow: 0.92, diveW: 2.4, mid: true, move: 'fly', hp: 11500, scale: 2.35, r: 4.2, cy: 0.5, baseY: 6.6, shotMul: 1, slamR: 2.6, halo: [0.9, 0.5, 0.2], col: '#ffb04a', score: 5000, z: -22, skin: 'fire', sx: 4.5, sy: 2,
     anim(b) { wing(b.model, Math.sin(b.life * 9) * 0.6); if (Math.random() < 0.4) Fx.spark(b.x + rnd(-3, 3), b.y + rnd(-1.5, 1.5), b.z, '#ffb04a', 1.6, 0.5, rnd(-2, 2), rnd(-4, 1), 12); },
     attacks: [
       function* (b) { A.say(b, 'ひの きゅうこうか! よこへ'); A.dive(b, 1.6); yield 2.9; A.dive(b, 1.5); yield 3.4; },
@@ -354,7 +354,7 @@ export const BOSS_DEFS = {
     ],
   },
   iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.25, oi: [4.4, 2], move: 'walk', hp: 34000, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
+    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.2, oi: [5.8, 2], move: 'walk', hp: 34000, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
     intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
     guard: { n: 4, hp: 170, r: 4.4, open: 9, s: 1.0, col: '#bff2ff' },
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
@@ -484,7 +484,7 @@ export const BOSS_DEFS = {
     ],
   },
   zolga: {
-    name: 'まおうゾルガ', src: 'zolga', tight: 0.1, oi: [7.5, 2], move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 70000, hpD: [0.75, 1, 0.75], scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
+    name: 'まおうゾルガ', src: 'zolga', tight: 0.1, oi: [9, 2], move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 68000, hpD: [0.75, 1, 0.75], scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
     intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
     guard: { form: true, n: 4, hp: 130, r: 4.4, open: 10, s: 1.0, col: '#ff9ae0' },
     weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,

@@ -2,7 +2,7 @@
 //   はやい所は 「しまる門の れんぞく」(上・下・上・下)→ 城の 中庭 やりの かべ → ボス やみのきし。
 export default {
   no: 9, name: 'しろのまえ', bgm: 'fire', length: 156,
-  rank: [552000, 340000, 215000],
+  rank: [560000, 340000, 215000],
   k: { hp: 1.55, shoot: 2.2, tt: 0.77, care: 3 },
   hard: 0.8,
   lv: [0.2, 0.7, 1.0, 1.4],
@@ -95,6 +95,7 @@ export default {
     { t: 145, pick: 'orb', x: 2, y: 5 }, { t: 147, pick: 'heart', x: 0, y: 5 },
     { t: 149, check: true },
     { t: 149.6, banner: 'しろの もん', sub: 'だれか たっている…' },
+    { t: 149.4, rings: [[-2, 4], [2, 5.4], [0, 7]], gap: 0.8 },
     { t: 152, boss: 'yamiKishi' },
   ],
 };
