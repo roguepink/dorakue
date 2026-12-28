@@ -73,7 +73,7 @@ const Game = {
     G.endlessLoop++; endKind = null; endT = -1;
     G.chNo = n; G.ch = CHAPTERS[n];
     const E = CONFIG.ENDLESS || {}, L = G.endlessLoop;
-    G.scale = scaleFor(1, G.diff); G.scale.hp *= 1 + (E.hpPerLoop || 0.5) * L; G.scale.dmg *= 1 + (E.dmgPerLoop || 0.16) * L; G.scale.count *= 1 + (E.countPerLoop || 0.04) * L;
+    G.scale = scaleFor(1, G.diff); G.scale.hp *= Math.pow(1.6, L); G.scale.dmg *= Math.pow(1.3, L); G.scale.count *= 1 + (E.countPerLoop || 0.04) * Math.min(L, 8);     // こちらも育つので、国を こえるごとに ぐんと強く(いつかは たおれる)
     World.setTheme(G.ch.theme); Stage.start(); UI.startStage(Stage.marks());
     Sound.bgm(G.ch.bgm || 'field');
     UI.banner('つぎの くにへ', Math.round(G.endlessDist) + 'm');

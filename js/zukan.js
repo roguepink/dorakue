@@ -46,6 +46,9 @@ function enemies() {
   const info = norm(E.ENEMY_INFO), base = norm(ENEMY_BASE), out = [];
   const ids = Object.keys(info).length ? Object.keys(info) : Object.keys(base);
   for (const id of ids) out.push(Object.assign({ id }, info[id] || base[id]));
+  // うらのせかい での すがた(10章クリア後か、出会ったあとに 一覧へ入る)
+  const raw = E.ENEMY_INFO || {}, z = Save.data.zukan.enemy || {};
+  for (const id of ids) { const u = raw[id] && raw[id].ura; if (u && u.name && (Save.data.cleared >= 10 || z['ura_' + id])) out.push({ id: 'ura_' + id, name: u.name, desc: u.text || u.desc || ((info[id] || base[id]).name + 'の うらの すがた'), tag: 'うら' }); }
   // ボス(BOSS_INFO が無ければ、名前だけ BOSSES から)
   const bi = norm(B.BOSS_INFO), defs = B.BOSSES || {};
   const bids = Object.keys(bi).length ? Object.keys(bi) : Object.keys(defs);

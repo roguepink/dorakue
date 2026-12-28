@@ -56,11 +56,15 @@ export const Mura = {
 
   // むら に入った時(と、中身が変わった時)
   render() {
-    $('mGold').textContent = Save.data.gold + 'G';
+    const d = Save.data, tip = $('muraTip');
+    $('mGold').textContent = d.gold + 'G';
+    // 1回だけの案内: G が たまったら かじや を教える
+    const t = !d.hints.forge && d.gold >= Math.min(...FORGE.map((f) => f.base)) ? 'G が たまった。「かじや」で つよく なれる' : '';
+    tip.textContent = t; tip.classList.toggle('hidden', !t);
     MuraScene.set(this.partyIds(), Save.data.weapon || 'ken');
     if (panel) this.draw();
   },
-  open(p) { panel = p; wipeStep = 0; Sfx.play('btn'); $('muraPanel').classList.remove('hidden'); this.draw(); $('mpBody').scrollTop = 0; },
+  open(p) { panel = p; wipeStep = 0; Sfx.play('btn'); if (p === 'kajiya' && !Save.data.hints.forge) { Save.data.hints.forge = 1; Save.save(); $('muraTip').classList.add('hidden'); } $('muraPanel').classList.remove('hidden'); this.draw(); $('mpBody').scrollTop = 0; },
   close() { if (!panel) return false; panel = null; $('muraPanel').classList.add('hidden'); return true; },
 
   draw() {
