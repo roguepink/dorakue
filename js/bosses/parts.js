@@ -82,7 +82,17 @@ export function dragon(mat, o) {
   ], mat);
   head.position.set(0, 4.85, 1.55);
   // つばさは 立てた面(カメラから 大きく見える)。上のふちに ほね、下のふちに とがり
-  const wing = (s) => { const m = M([P(box(3.8, 2.3, 0.14), w, { p: [s * 1.9, 0.2, 0], shade: 0.8 }), P(box(4.1, 0.28, 0.3), c, { p: [s * 2.0, 1.4, 0] }), P(cone(0.2, 0.8, 4), '#f4ead0', { p: [s * 4.0, 1.85, 0] }), ...[0.9, 2.1, 3.3].map((x) => P(cone(0.55, 1.3, 4), w, { p: [s * x, -1.5, 0], r: [Math.PI, 0, 0], s: [1, 1, 0.25] }))], mat); m.position.set(s * 1.3, 3.9, -0.7); return m; };
+  // ほね 4本(うでから 広がる)と、その間に 張った まく(下のふちは 波がた)
+  const wing = (s) => {
+    const tip = [[4.5, 1.9], [4.7, -0.9], [3.2, -2.1], [1.5, -2.3], [0, -1.1]], el = [1.5, 1.7], sh = new THREE.Shape();
+    sh.moveTo(0, 0.6); sh.lineTo(s * el[0], el[1]); sh.lineTo(s * tip[0][0], tip[0][1]);
+    for (let i = 1; i < 5; i++) { const a = tip[i - 1], q = tip[i]; sh.quadraticCurveTo(s * ((a[0] + q[0]) / 2 * 0.86), (a[1] + q[1]) / 2 * 0.86 + 0.3, s * q[0], q[1]); }
+    sh.lineTo(0, 0.6);
+    const bone = (a, q, r) => { const dx = s * (q[0] - a[0]), dy = q[1] - a[1], l = Math.hypot(dx, dy); return P(cyl(r * 0.45, r, l, 5), c, { p: [s * a[0] + dx / 2, a[1] + dy / 2, 0.1], r: [0, 0, Math.atan2(-dx, dy)], shade: 0.8 }); };
+    const m = M([P(new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: false, curveSegments: 4 }), w, { shade: 0.6 }), bone([0, 0.5], el, 0.26), bone(el, tip[0], 0.2), bone(el, tip[1], 0.14), bone(el, tip[2], 0.14), bone(el, tip[3], 0.13),
+      P(cone(0.18, 0.7, 5), '#f4ead0', { p: [s * el[0], el[1] + 0.4, 0.1] }), ...[0, 1, 2, 3].map((i) => P(cone(0.12, 0.4, 4), '#f4ead0', { p: [s * tip[i][0], tip[i][1] - (i ? 0.14 : -0.16), 0.1], r: [i ? Math.PI : 0, 0, 0] }))], mat);
+    m.position.set(s * 1.3, 3.9, -0.7); return m;
+  };
   const wl = wing(-1), wr = wing(1);
   group.add(body, head, wl, wr);
   return { group, body, head, wl, wr };

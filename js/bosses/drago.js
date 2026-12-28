@@ -26,7 +26,7 @@ defBoss('hinotori', {
 
 defBoss('drago', {
   name: 'ドラゴ', r: 2.6, color: '#ff7a4a', numY: 7.0,
-  build: (mat) => dragon(mat, { body: '#d8482a', dark: '#8a2418', belly: '#ffc86a', wing: '#b03020', spike: '#ffb03a', gem: '#ffe06a' }),
+  build: (mat) => dragon(mat, { body: '#b02a44', dark: '#5e1630', belly: '#ffd88a', wing: '#6e2050', spike: '#ffc84a', gem: '#ffe06a' }),
   anim: dragonAnim,
   weakAt: (b) => [b.x, b.y + 3.4, b.z + 2.6],
   attacks: [
