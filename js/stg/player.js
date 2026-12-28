@@ -78,7 +78,7 @@ export const In = {
   },
 };
 
-const WHY = { bullet: 'たまに あたった!', enemy: 'てきに ぶつかった!', wall: 'わざに あたった!', slash: 'わざに あたった!', rects: 'かべに あたった!', hole: 'わの そとだった!', punch: 'パンチ!', meteor: 'おちてきた!', slam: 'ふみつけ!', pass: 'たいあたり!' };
+const WHY = { bullet: 'たまに あたった!', enemy: 'てきに ぶつかった!', wall: 'わざに あたった!', slash: 'わざに あたった!', rects: 'かべに あたった!', hole: 'わの そとだった!', punch: 'パンチ!', meteor: 'おちてきた!', slam: 'ふみつけ!', pass: 'たいあたり!', dive: 'たいあたり!', rollball: 'たいあたり!', clap: 'はさまれた!', bolt: 'かみなり!', drago: 'ほのお!', hinotori: 'ほのお!', zolga: 'わざに あたった!', mist: 'どくの きり!' };
 // 弾の見た目(色は cfg.js の SHOT)
 const members = [], shots = [], lasers = [], marks = [];
 const CY = [0.5, 0.95, 1], OR = [1, 0.62, 0.15], PINK = [1, 0.35, 0.55], OR2 = [1, 0.42, 0.05], HEAD = [1, 0.85, 0.5];
@@ -435,8 +435,9 @@ export const Pl = {
         else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = 2.7 * (1.8 - k * 0.8); Fx.hmark.add(e.x, e.y, z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
         continue;
       }
-      if (e.marks > 0) { const s = Math.min(e.r, 2.2) * 3.2 + Math.sin(t * 12) * 0.3; Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1, 0.5, 0.05); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.3, s * 1.3, 1, 0, 0, -t * 2, 0.6, 0.22, 0.02); }
-      else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = Math.min(e.r, 2.5) * 3.2 * (2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
+      const nr = clamp((8 - e.z) / 26, 0.5, 1);      // 目の前まで 来た敵の印は 小さく(画面を ふさがない)
+      if (e.marks > 0) { const s = nr * (Math.min(e.r, 2.2) * 3.2 + Math.sin(t * 12) * 0.3); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1, 0.5, 0.05); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.3, s * 1.3, 1, 0, 0, -t * 2, 0.6, 0.22, 0.02); }
+      else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = nr * Math.min(e.r, 2.5) * 3.2 * (2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
     }
     // 弾。look(ぶき Lv)で 形と色が かわる: 0 = 細い光 / 1 = 三日月・わっか つき / 2 = 金色の 大きな形
     const GOLD = [1, 0.84, 0.3], spear = Pow.lv('pierce'), split = Pow.lv('wakare');

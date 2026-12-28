@@ -737,7 +737,7 @@ export const Boss = {
         if (nx && nx.t < 0.7) for (let i = 0; i < 9; i++) { const q = (i / 9 + t * 2.4) % 1; Fx.g(hx + (nx.c - hx) * q + rnd(-0.4, 0.4), hy + (3.5 - hy) * q + rnd(-0.6, 0.6), hz * (1 - q), 2 + q * 5, def.skin !== 'fire' ? SKIN[def.skin] || BLUE : q < 0.4 ? [1, 0.85, 0.4] : [1, 0.45, 0.1], 0.55 * (1 - q * 0.5)); }
         Fx.g(hx, hy, hz, 5 + Math.sin(t * 20), def.skin !== 'fire' ? SKIN[def.skin] || BLUE : [1, 0.6, 0.2], 0.8);
       }
-      if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.4, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
+      if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.74 - 0.2 * b.orbit, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
       const f = b.flash > 0 ? 0.06 : (b.kt > 0 ? 0.12 + 0.12 * Math.sin(t * 30) : 0), fm = formOf(b), gl = fm && fm.glow ? fm.glow : [0, 0, 0];
       b.mat.emissive.setRGB(f + gl[0], f * 0.6 + gl[1], f * 0.6 + gl[2]);
       if (fm && fm.tint) b.mat.color.set(fm.tint); else if (def.lit) b.mat.color.setRGB(1, 1, 1);

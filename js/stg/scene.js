@@ -246,7 +246,8 @@ const drawRoad = (T) => (c, w, h) => {
   c.fillStyle = T.base; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 200; i++) { c.fillStyle = Math.random() < 0.5 ? T.dark : T.light; c.globalAlpha = 0.4; const s = 1 + Math.random() * 3; c.fillRect(Math.random() * w, Math.random() * h, s * 1.6, s); }
   // 道の はし: まっすぐの帯でなく、草や土が 出たり 入ったり + 小石
-  c.globalAlpha = 1; c.fillStyle = T.edge; c.fillRect(0, 0, w * 0.045, h); c.fillRect(w * 0.955, 0, w * 0.045, h);
+  c.globalAlpha = 1; c.fillStyle = T.edge; if (T.neat) { c.fillRect(0, 0, w * 0.07, h); c.fillRect(w * 0.93, 0, w * 0.07, h); c.fillStyle = T.dark; c.fillRect(w * 0.09, 0, w * 0.02, h); c.fillRect(w * 0.89, 0, w * 0.02, h); c.fillStyle = T.light; for (let y = 0; y < h; y += 32) { c.fillRect(w * 0.47, y + 4, w * 0.06, 14); } return; }      // じゅうたん・石だたみは まっすぐ
+  c.fillRect(0, 0, w * 0.045, h); c.fillRect(w * 0.955, 0, w * 0.045, h);
   for (let i = 0; i < 46; i++) { const s = 1.5 + Math.random() * 3.4, x = Math.random() < 0.5 ? w * 0.035 : w * 0.965, y = Math.random() * h; c.fillStyle = i % 4 ? T.edge : T.dark; for (const dy of [0, -h, h]) { c.beginPath(); c.ellipse(x + (Math.random() - 0.5) * 2, y + dy, s * 0.8, s * 1.5, 0, 0, 6.283); c.fill(); } }
   for (let i = 0; i < 16; i++) { const x = (Math.random() < 0.5 ? 0.09 : 0.83) * w + Math.random() * w * 0.08, y = 3 + Math.random() * (h - 6); c.fillStyle = T.dark; c.fillRect(x, y + 1, 2.6, 2); c.fillStyle = T.light; c.fillRect(x, y, 2.4, 1.6); }
   c.fillStyle = T.light; for (let y = 0; y < h; y += 32) { c.fillRect(w * 0.47, y + 4, w * 0.06, 14); }
@@ -290,7 +291,7 @@ const BASE = {
   ground: { base: '#62b84c', dark: '#4fa040', light: '#7ccc5c' }, road: { base: '#d2b075', dark: '#b08e58', light: '#ecdcae', edge: '#8fbf5a' },
   river: { edge: '#8ad0c0', a: '#3a9ae0', b: '#2a84d8', foam: '#dff6ff' }, shell: null,
 };
-let nightM = null, mistM = null;      // 星空(べつの空を かさねる)・どくの きり
+let capM = null, nightM = null, mistM = null;      // 星空(べつの空を かさねる)・どくの きり
 let T = BASE, sky = null, ground = null, gen = 0;
 const wind = [], motes = [], flock = [], bits = [], shades = [];      // flock = 遠くの鳥・bits = 花びら/雪・shades = 雲のかげ
 let smokeT = 0, boltT = 4;     //          // 速さの線(風)・ただよう光
@@ -336,6 +337,8 @@ export const Scene = {
     // 星空: mood の night(0〜1)で ふつうの空に かさなる
     nightM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1034'); g.addColorStop(0.4, '#152a5e'); g.addColorStop(0.62, '#2a4a86'); g.addColorStop(1, '#1c2c5e'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 130; i++) { c.globalAlpha = 0.4 + Math.random() * 0.6; c.fillStyle = i % 5 ? '#ffffff' : '#ffe9b0'; const s = Math.random() < 0.12 ? 1.8 : 0.9; c.fillRect(Math.random() * w, Math.random() * h * 0.6, s, s); } c.globalAlpha = 1; c.fillStyle = '#3a5a94'; c.beginPath(); c.moveTo(0, h * 0.68); for (let x = 0; x <= w; x += 12) c.lineTo(x, h * (0.6 - 0.05 * Math.abs(Math.sin(x * 0.09)) - 0.03 * Math.sin(x * 0.31))); c.lineTo(w, h * 0.7); c.lineTo(0, h * 0.7); c.fill(); }), fog: false, depthWrite: false, transparent: true, opacity: 0 }));      // depthTest は 切らない(切ると とうめいの物は さいごに描かれるので、ボスや敵の上に かぶさってしまう)
     nightM.renderOrder = -9; nightM.frustumCulled = false; nightM.scale.set(620, 330, 1); nightM.visible = false; E.scene.add(nightM);
+    // トンネルの いちばん奥: かすみの色で ふさぐ(空の絵が 四角く のぞかないように)
+    capM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false }))); capM.frustumCulled = false; capM.visible = false; E.scene.add(capM);
     // どくの きり(むらさきの 波)
     const mg = new THREE.PlaneGeometry(120, 220, 1, 26); mg.rotateX(-Math.PI / 2);
     mistM = new THREE.Mesh(mg, bendy(new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#8a4ac0'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { const x = Math.random() * w, y = Math.random() * h, s = 8 + Math.random() * 18; for (const dx of [0, x > w / 2 ? -w : w]) for (const dy of [0, y > h / 2 ? -h : h]) { c.globalAlpha = 0.4; c.fillStyle = ['#b478e8', '#6a32a4', '#9ae88a'][i % 7 === 0 ? 2 : i % 2]; c.beginPath(); c.ellipse(x + dx, y + dy, s, s * 0.55, 0, 0, 6.283); c.fill(); } } }, { repeat: true }), transparent: true, opacity: 0.8, depthWrite: false, fog: true })));
@@ -479,7 +482,7 @@ export const Scene = {
 
   draw(t) {
     for (const k in strips) this.placeStrip(strips[k], (strips[k].flow || 0) * t);
-    for (const k in shells) this.placeStrip(shells[k], 0);
+    capM.visible = false; for (const k in shells) { const s = shells[k]; this.placeStrip(s, 0); if (s.m.visible && s.d1 - S.dist > 290) { capM.visible = true; capM.material.color.copy(Engine.scene.fog.color); capM.scale.set(s.w * 2.4, s.h * 2.4, 1); capM.position.set(0, s.h * 0.4, -286); } }
     const fast = clamp(S.speed - 1, 0, 0.7), k = 0.1 + fast * 0.75, len = 6 + fast * 26;
     for (const w of wind) { Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a, k, k, k); Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a + 1.571, k, k, k); }
     // calm = 飾りを 半分に・隊のまわりは 光を 出さず 地面を 暗く(玉座の間と まおう戦)
