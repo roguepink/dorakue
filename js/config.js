@@ -52,6 +52,7 @@ export const CONFIG = {
   ELITE: { hp: 5, dmg: 1.3, scale: 1.55, xp: 6, gold: 8 },
   // 章が進むと敵が強くなる(章 n の倍率 = 1 + (n-1) × これ)
   CH_HP_UP: 0.42, CH_DMG_UP: 0.2,
+  CH_LATE: { from: 7, hp: 0.1, dmg: 0.03 },   // 7章より先は ゆるやかに(仲間が6人で頭打ちになるので)
   // むずかしさ: [やさしい, ふつう, むずかしい]
   DIFF: [
     { name: 'やさしい', hp: 0.75, dmg: 0.6, count: 0.85 },
@@ -85,9 +86,9 @@ export const CONFIG = {
   // ---- ボス・中ボスの HP(1章の値。章の倍率が掛かる前の「その章での値」をそのまま書く)
   BOSS_HP: {
     ooPurun: 900, kingPurun: 4400, mureOsa: 1500, giantBasaky: 5800, iwakoroDai: 1700, iwaOtoko: 8600,
-    yurei3: 3000, ghostLord: 12500, hinotori: 3800, drago: 16500, yukiOtoko: 4800, iceGolem: 21000,
-    kaminariGumo: 5600, hellBird: 25000, yamiMadoushi: 6400, blackDrago: 29000, tetsuMonban: 7200, yamiKishi: 33000,
-    shinigamiKozuchi: 8200, zolga: 26000,
+    yurei3: 3000, ghostLord: 12500, hinotori: 3800, drago: 16500, yukiOtoko: 4800, iceGolem: 19500,
+    kaminariGumo: 5400, hellBird: 22000, yamiMadoushi: 6000, blackDrago: 22500, tetsuMonban: 6400, yamiKishi: 24000,
+    shinigamiKozuchi: 7000, zolga: 14500,      // まおうゾルガは「しんの すがた」で HP が ぜんぶ もどる(じっさいは 2倍)
   },
   // ボスに 一気に大きなダメージを入れても 一瞬で終わらないように: 1秒あたり 最大HP の この割合 をこえた分は over 倍だけ通る(じゃくてん の間は 2倍まで通る)
   BOSS_CAP: { boss: 0.03, mid: 0.06, over: 0.35 },
@@ -97,7 +98,7 @@ export const CONFIG = {
 
   // ---- うらのせかい(10章クリア後)・どこまでも
   URA: { hp: 1.7, dmg: 1.3, count: 1.2, speed: 1.15, mp: 20, bossHp: 1.5 },
-  ENDLESS: { road: 26, hpPerLoop: 0.5, dmgPerLoop: 0.16, countPerLoop: 0.04, bossHp: 0.55, bossHpPerLoop: 0.3 },   // 1つの国(門→中ボス→ボス)ごとに敵が強くなる
+  ENDLESS: { road: 26, hpPerLoop: 0.5, dmgPerLoop: 0.16, countPerLoop: 0.04, bossHpPerLoop: 0.35 },   // 1つの国(門→中ボス→ボス)ごとに敵が強くなる
 
   // ---- 重さ
   MAX_ENEMIES: 70, MAX_PARTICLES: 360, MAX_NUMBERS: 26,
@@ -105,10 +106,10 @@ export const CONFIG = {
 
 // 敵・ボスの HP とダメージに掛ける倍率(章とむずかしさから)
 export function scaleFor(chNo, diff) {
-  const d = CONFIG.DIFF[diff] || CONFIG.DIFF[1];
+  const d = CONFIG.DIFF[diff] || CONFIG.DIFF[1], L = CONFIG.CH_LATE;
   return {
-    hp: (1 + (chNo - 1) * CONFIG.CH_HP_UP) * d.hp,
-    dmg: (1 + (chNo - 1) * CONFIG.CH_DMG_UP) * d.dmg,
+    hp: (1 + (Math.min(chNo, L.from) - 1) * CONFIG.CH_HP_UP + Math.max(0, chNo - L.from) * L.hp) * d.hp,
+    dmg: (1 + (Math.min(chNo, L.from) - 1) * CONFIG.CH_DMG_UP + Math.max(0, chNo - L.from) * L.dmg) * d.dmg,
     count: d.count,
   };
 }

@@ -61,7 +61,7 @@ defBoss('iwaOtoko', {
       }
     },
     // 落石
-    function* () { for (let i = 0; i < 6; i++) B.rock(rnd(-4.2, 4.2), rnd(-5, 1.5), 1.0 + i * 0.22); B.rock(B.leaderX(), -0.2, 1.3); yield 2.7; },
+    function* () { for (let i = 0; i < 6; i++) B.rock(rnd(-4.2, 4.2), rnd(-5, 1.5), 1.0 + i * 0.22); B.rock(B.leaderX(), -0.2, 1.3); yield 1.6; B.warn(); B.circle(B.leaderX(), -0.3, 1.6, 1.0, 17, { follow: 0.36 }); yield 1.5; },
     // イワコロを 転がす(たて だと よけやすい)
     function* (b) {
       const xs = [B.leaderX(), rnd(-4, -1), rnd(1, 4)];

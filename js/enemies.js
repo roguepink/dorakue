@@ -147,7 +147,7 @@ defEnemy('kinokon', {
     advance(e, dt); if (e.puff > 0) e.puff -= dt; e.puffCd -= dt;
     if (e.z > -12.5 && e.z < 1 && e.puffCd <= 0) {
       e.puffCd = 2.6; e.puff = 1.1;
-      Zones.add({ shape: 'circle', x: e.x, z: e.z, r: 2.3, t: 1.1, dmg: e.dmg, ground: true, quiet: true, onFire: (z) => { Fx.ringOut(z.x, z.z, 0.5, 2.7, 0.4, '#e070ff'); Fx.burst(z.x, 0.7, z.z, '#d070ff', 14, 4, 0.6, 0.6); Sfx.play('puff'); } });
+      Zones.add({ shape: 'circle', x: e.x, z: e.z, r: 1.9, t: 1.15, dmg: e.dmg, ground: true, quiet: true, onFire: (z) => { Fx.ringOut(z.x, z.z, 0.5, 2.2, 0.4, '#e070ff'); Fx.burst(z.x, 0.7, z.z, '#d070ff', 14, 4, 0.6, 0.6); Sfx.play('puff'); } });
     }
   },
   draw(e, b, r, g, bl) { const k = e.puff > 0 ? 1 + 0.35 * Math.sin((1.1 - e.puff) / 1.1 * Math.PI) : 1 + 0.04 * Math.sin(e.t * 4); b.add(e.x, 0, e.z, e.s * k, e.s * (2 - k), e.s * k, 0, 0, 0, r, g, bl); },
@@ -336,6 +336,7 @@ export const Enemies = {
       const e = list[i]; if (e.dead) continue;
       e.t += dt; if (e.flash > 0) e.flash -= dt;
       if (e.burnT > 0) { e.burnT -= dt; e.burnAcc += e.burnDps * dt; if (e.burnAcc >= 4) { const d = Math.floor(e.burnAcc); e.burnAcc -= d; e.hp -= d; Fx.num(e.x, e.y + e.r + 0.5, e.z, d, 'burn'); if (Math.random() < 0.5) Fx.spark(e.x + rnd(-0.3, 0.3), e.y + 0.6, e.z, '#ff8a3a', 0.4, 0.3, 2); if (e.hp <= 0) { if (e.startDeath) e.startDeath(e); else { this.kill(e); continue; } } } }
+      G.src = e.big ? (e.mid ? 'mid' : 'boss') : e.type;
       if (e.big) { if (e.capAcc > 0) e.capAcc = Math.max(0, e.capAcc - e.maxHp * (e.mid ? CONFIG.BOSS_CAP.mid : CONFIG.BOSS_CAP.boss) * (e.weak ? 2 : 1) * dt); e.upd(e, frost ? dt * 0.3 : dt); continue; }
       if (e.kb > 0) { e.z -= e.kb * dt * 4; e.kb = damp(e.kb, 0, 8, dt); if (e.kb < 0.1) e.kb = 0; }
       if (frost || e.frozenT > 0) { e.frozenT -= dt; e.z += G.scroll * dt; }

@@ -58,6 +58,8 @@ defBoss('kingPurun', {
   attacks: [
     function* (b) { yield* hop(b, 2, 2.3, 18); },
     function* (b) { B.fan(b, 5, 1.0, 7.5); yield 0.8; B.fan(b, 4, 0.75, 7.5); yield 0.7; },
+    // ねらって とびちる しずく(まるが 2つ おいかけてくる。うごきつづけて よける)
+    function* () { for (let i = 0; i < 2; i++) { B.warn(); B.circle(B.leaderX(), -0.3, 1.5, 1.05, 14, { follow: 0.36 }); yield 0.75; } yield 0.6; },
     function* (b) { B.summon(b, 'purun', 6); B.moveTo(b, rnd(-2.5, 2.5), 3); yield 1.8; },   // 横一列の子分(よこ が らく)
   ],
   // 大わざ「だいジャンプ」: 3回 追いかけて のしかかる → 目を回して 王かんが弱点に

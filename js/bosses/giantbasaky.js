@@ -59,6 +59,8 @@ defBoss('giantBasaky', {
   attacks: [
     function* (b) { B.fan(b, 7, 1.3, 8); yield 0.7; B.fan(b, 6, 1.1, 8); yield 0.8; },
     function* (b) { yield* dive(b, 2, 20); },
+    // ちょうおんぱ(たての ひかりで ねらう。うごきつづけて よける)
+    function* () { for (let i = 0; i < 2; i++) { B.warn(); B.snipe(1.0, 15, { color: '#b08aff', sfx: 'magic' }); yield 0.7; } yield 0.7; },
     function* (b) { B.wall(b, rnd(-3.2, 3.2), 2.7, 8); yield 1.3; B.wall(b, rnd(-3.2, 3.2), 2.7, 8); yield 1.1; },   // はばたきの風(すきまへ。たて が らく)
     function* (b) { B.summon(b, 'basaky', 4); B.moveTo(b, rnd(-2.5, 2.5), 4); yield 1.6; },
   ],

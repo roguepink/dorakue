@@ -23,9 +23,9 @@ export default {
   },
   // みち①②③ で出る敵の おもみ(大きいほど よく出る)と、数の多さ
   mix: [{ purun: 6, basaky: 1.2 }, { purun: 5, basaky: 2, kozuchi: 1.5 }, { purun: 4.5, basaky: 2.5, kozuchi: 2.5, iwakoro: 0.8 }],
-  density: [0.95, 1.05, 1.2],
+  density: [1.0, 1.15, 1.3],
   // 章のしかけ: 転がる丸太(道の半分をふさぐ。あいている方へ)
-  hazards: [{ kind: 'log', roads: [2, 3], gap: [8, 12], hint: 'tate', make: () => [[pick([-1, 1]) * 2.5, { hw: 2.4 }]] }],
+  hazards: [{ kind: 'log', roads: [2, 3], gap: [7, 10], hint: 'tate', make: () => [[pick([-1, 1]) * 2.5, { hw: 2.4 }]] }],
   // 時間で1回ずつ起きること(road = みちの番号、t = その道に入ってからの秒)
   events: [
     { road: 1, t: 9, spawn: ['purun', 'row'] },

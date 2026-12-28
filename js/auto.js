@@ -66,6 +66,7 @@ export const Auto = {
     // 章のしかけ(丸太・墓石・溶岩・橋 …)が「いま よけるべき はんい」
     const dangers = []; this.wantForm = null;
     for (const h of G.hazards) { if (h.t < react || !h.def.danger) continue; const d = h.def.danger(h, S, depth); if (d) { dangers.push(d); if (d.form) this.wantForm = d.form; } }
+    if (this.wantForm && Party.form !== this.wantForm) this.formT = Math.min(this.formT, 0.2 + (1 - this.rate) * 1.2);      // しかけに合わせて 早めに たいれつを かえる
     let best = Party.x, bc = 1e9;
     for (let x = -lim; x <= lim + 0.01; x += 0.5) {
       let c = Math.abs(x - Party.x) * 0.3 + Math.random() * noise;

@@ -55,11 +55,12 @@ function faller(geo, c) {
 // 地面の あぶない所(溶岩の川・毒の沼)。上に立っていると ダメージ
 function pool(c) {
   return {
-    init(h, o) { h.hw = o.hw || 1.6; h.hd = o.hd || 7; h.dmg = o.dmg || c.dmg; h.tick = 0; },
+    init(h, o) { h.hw = o.hw || 1.6; h.hd = o.hd || 7; h.dmg = o.dmg || c.dmg; h.tick = 0; h.life = o.life || 0; h.last = {}; },      // life: この秒で消える(ボスの技用)
     update(h, dt) {
       h.z += G.scroll * dt;
-      for (const m of Party.members) if (m.alive && Math.abs(m.z - h.z) < h.hd && Math.abs(m.x - h.x) < h.hw - 0.05) { if (Party.hit(m, dmgOf(h.dmg))) Sfx.play(c.sfx); }
-      return h.z - h.hd < 9;
+      // 同じ人には 1.1秒に1回まで(立ちつづけても すぐには たおれない)
+      for (const m of Party.members) if (m.alive && Math.abs(m.z - h.z) < h.hd && Math.abs(m.x - h.x) < h.hw - 0.05 && !(h.t < (h.last[m.id] || 0))) { if (Party.hit(m, dmgOf(h.dmg))) { h.last[m.id] = h.t + 1.1; Sfx.play(c.sfx); } }
+      return h.z - h.hd < 9 && !(h.life && h.t > h.life);
     },
     draw(h) {
       const f = floor(), p = 0.85 + 0.15 * Math.sin(h.t * 5), A = c.a, B2 = c.b, E = c.edge;
@@ -69,7 +70,7 @@ function pool(c) {
       if (c.glow) for (let z = h.z - h.hd + 1; z < h.z + h.hd; z += 3.2) if (z > -60 && z < 6) Fx.g(h.x, 0.5, z, h.hw * 3, c.glow, 0.55 * p);
       if (Math.random() < 0.25) Fx.spark(h.x + rnd(-h.hw, h.hw) * 0.8, 0.15, h.z + rnd(-h.hd, h.hd), c.spark, rnd(0.25, 0.5), 0.5, 2.2);
     },
-    danger(h, S, depth) { return soon(h.z - h.hd, h.z + h.hd, S, depth, 2.3) ? { bad: [[h.x - h.hw, h.x + h.hw]], form: h.hw > 1.2 ? 'tate' : null } : null; },
+    danger(h, S, depth) { return soon(h.z - h.hd, h.z + h.hd, S, depth, 3.4) ? { bad: [[h.x - h.hw, h.x + h.hw]], form: h.hw > 1.2 ? 'tate' : null, soft: true } : null; },
   };
 }
 // 道が とぎれて 細い橋だけ残る。橋から はみ出すと 落ちて ダメージ(たて で わたる)
@@ -185,7 +186,7 @@ export const HAZARDS = {
     danger() { return null; },
   },
   // 毒の沼(8章)
-  swamp: pool({ dmg: 9, sfx: 'puff', a: [0.34, 0.14, 0.5], b: [0.62, 0.3, 0.85], edge: [0.12, 0.06, 0.18], glow: [0.4, 0.15, 0.6], spark: '#b0ff6a' }),
+  swamp: pool({ dmg: 8, sfx: 'puff', a: [0.34, 0.14, 0.5], b: [0.62, 0.3, 0.85], edge: [0.12, 0.06, 0.18], glow: [0.4, 0.15, 0.6], spark: '#b0ff6a' }),
   // 大砲の玉(9章): 城から 弧をえがいて飛んでくる。大きい
   cannon: faller(() => merge([P(ico(1, 1), '#3a3a44', { shade: 0.6 }), P(cyl(0.2, 0.2, 0.3, 6), '#8a6a3a', { p: [0, 0.95, 0] })]), { r: 1.9, dmg: 20, color: '#ffb04a', ring: '#ff8a3a', sfx: 'explode', shake: 0.8, arc: 26, h0: 12, fall: 0.9, spin: true, glow: [0.5, 0.2, 0.05] }),
   // 矢の雨(9章): たての帯に 矢が降る。あいている列へ
@@ -210,13 +211,13 @@ export const Hazards = {
     const def = HAZARDS[kind]; if (!def) { console.warn('しかけの名前が ちがいます:', kind); return null; }
     if (def.make && !batches[kind]) batches[kind] = new Batch(def.make(), lambert(), def.max || 12, { colors: false });
     const h = { kind, def, x, z: o.z != null ? o.z : -56, hit: new Set(), t: 0 };
-    def.init(h, o);
+    const src = G.src; if (!G.boss) G.src = kind; def.init(h, o); G.src = src;
     G.hazards.push(h);
     return h;
   },
   update(dt) {
     const list = G.hazards;
-    for (let i = list.length - 1; i >= 0; i--) { const h = list[i]; h.t += dt; if (!h.def.update(h, dt)) list.splice(i, 1); }
+    for (let i = list.length - 1; i >= 0; i--) { const h = list[i]; h.t += dt; G.src = h.kind; if (!h.def.update(h, dt)) list.splice(i, 1); }
   },
   draw() {
     for (const k in batches) batches[k].begin();

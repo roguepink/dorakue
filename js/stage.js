@@ -35,6 +35,17 @@ const HINTS = {
   coffin: 'たおれた なかまは ひつぎに。やどや や もんで ふっかつ',
   weak: 'ひかる じゃくてんを ねらえ! ダメージ 2ばい',
   kusabi: 'くさび は せんとうが まもる(ダメージ -30%)',
+  // 4〜10章
+  grave: 'はかいしが せりあがる! あいだを ぬけよう',
+  kinoko: 'キノコンに ちかづくと ほうしが でる',
+  lava: 'ようがんの かわ! みぎ か ひだり へ よけよう',
+  yoroi: 'ヨロイムシは まえが かたい。よこ に ひろがろう',
+  ice: 'こおりの ゆかは すべる。はやめに うごこう',
+  madou: 'マドウシは とおくから うつ。さきに たおそう',
+  bridge: 'ほそい はし! たて に なって わたろう',
+  gust: 'とっぷう! かぜに さからって うごこう',
+  swamp: 'どくの ぬま は ふまずに よけよう',
+  arrows: 'やの あめ! あかくない れつ へ',
 };
 
 // わかれ道の行き先
@@ -52,7 +63,14 @@ let npc = null;       // 道の途中で待っている仲間
 export const Stage = {
   idx: 0, phase: 'road1', pt: 0, st: 0, spawnT: 0, hazT: 0, evDone: null, roadNo: 1, wait: 0, eventKind: null, ended: false,
 
-  start() { this.clearNpc(); this.hintT = -9; this.idx = 0; this.ended = false; this.eventKind = null; this.enter(SEQ[0]); },
+  start() {
+    this.clearNpc(); this.hintT = -9; this.idx = 0; this.ended = false; this.eventKind = null;
+    // うらのせかい: 敵の HP・こうげき・数が上がる(速さと色は enemies.js、霧は world.js、MP は main.js)
+    if (G.ura) { const U = CONFIG.URA; G.scale.hp *= U.hp; G.scale.dmg *= U.dmg; G.scale.count *= U.count; }
+    // どこまでも: 国を1つ こえるたびに ボスも強くなる(ふつうの敵の強さは main.js の endlessNext が G.scale に入れる)
+    G.bossMul = G.endless ? 1 + CONFIG.ENDLESS.bossHpPerLoop * G.endlessLoop : 1;
+    this.enter(SEQ[0]);
+  },
   // 確かめ用: とちゅうの場面へ とぶ(#play&ch=2&at=boss)。name = road1 / gate / road2 / mid / chest / fork / event / grow / road3 / gate2 / boss
   jump(name) { const i = SEQ.indexOf(name); if (i >= 0) { this.idx = i; this.enter(name); } },
   clearNpc() { if (npc) { Engine.scene.remove(npc.model.group); npc = null; } },
@@ -102,6 +120,9 @@ export const Stage = {
     else if (type === 'hanetori') { S(Math.random() < 0.5 ? -4.5 : 4.5, Z + 6); }
     else if (type === 'iwakoro') { const lanes = shuffle([-3.6, -1.2, 1.2, 3.6]), n = ri(1, 2); for (let i = 0; i < n; i++) S(lanes[i], Z - i * 6); this.hint('tate'); }
     else if (type === 'mimikka') { S(rnd(-3.5, 3.5), Z); }
+    else if (type === 'kinokon') { const n = Math.round(ri(2, 3) * c), xs = shuffle([-4, -2.4, -0.8, 0.8, 2.4, 4]); for (let i = 0; i < n; i++) S(xs[i % 6] + rnd(-0.3, 0.3), Z - (i % 3) * 3.2); }      // 動かない。あいだを ぬける
+    else if (type === 'yoroimushi') { const n = Math.round(ri(2, 3) * c), x0 = rnd(-3.2, 3.2 - (n - 1) * 1.5); for (let i = 0; i < n; i++) S(x0 + i * 1.5, Z - (i % 2) * 1.4); this.hint('yoroi'); }      // 正面が固い → よこ に広がって横から
+    else if (type === 'madoushi') { const n = c > 1.25 ? 2 : ri(1, 2), xs = shuffle([-3.4, -1.2, 1.2, 3.4]); for (let i = 0; i < n; i++) S(xs[i], Z + 4 - i * 3); this.hint('madou'); }
     else S(rnd(-X, X), Z);
   },
 
@@ -109,13 +130,14 @@ export const Stage = {
     if (this.ended) return;
     const ch = G.ch, p = this.phase;
     this.pt += dt;
+    if (G.endless) G.endlessDist = Math.floor(G.dist);      // どこまでも: 進んだ距離(m)
     G.scrollMul += ((G.boss && !G.boss.dead ? CONFIG.BOSS_SCROLL : 1) - G.scrollMul) * Math.min(1, dt * 2);
     if (G.mp >= 8 && G.time > 15) this.hint('spell');
     if (G.ult >= CONFIG.ULT_MAX) this.hint('ult');
     if (npc) this.updateNpc(dt);
 
     if (p.startsWith('road')) {
-      const r = this.roadNo, T = CONFIG.ROAD_TIME, t = this.pt;
+      const r = this.roadNo, T = G.endless ? CONFIG.ENDLESS.road : CONFIG.ROAD_TIME, t = this.pt;
       if (t < T - 5) {
         // ふつうの敵(章の mix の おもみで選ぶ)
         this.spawnT -= dt;
@@ -126,7 +148,7 @@ export const Stage = {
       // 章ごとの出来事(時間で1回ずつ)
       if (ch.events) ch.events.forEach((e, i) => { if (e.road === r && t >= e.t && !this.evDone.has(i)) { this.evDone.add(i); this.doEvent(e); } });
       // 仲間の加入
-      if (ch.join && ch.join.road === r && t >= ch.join.t && !this.evDone.has('join')) { this.evDone.add('join'); if (!Party.has(ch.join.hero)) this.spawnNpc(ch.join.hero); }
+      if (ch.join && !G.endless && ch.join.road === r && t >= ch.join.t && !this.evDone.has('join')) { this.evDone.add('join'); if (!Party.has(ch.join.hero) && Party.members.length < 6) this.spawnNpc(ch.join.hero); }
       if (t >= T && !npc) this.next();
     } else if (p === 'gate' || p === 'gate2' || p === 'grow') {
       if (!Gates.row) { this.wait += dt; if (this.wait > 0.6) this.next(); }
@@ -186,6 +208,11 @@ export const Stage = {
     else {
       // たおした: 宝と G が ふき出す → けっか
       for (let i = 0; i < 16; i++) Pickups.drop('gold', b.x + rnd(-2, 2), b.z + rnd(-2, 2), 3);
+      if (G.endless) {      // どこまでも: 終わらない。少し元気になって 次の国へ(main.js の endlessNext が 景色と強さを入れかえる)
+        Party.healAll(0.3); Sfx.play('heal'); this.phase = 'end'; this.idx = SEQ.length - 1; this.pt = 0;
+        after(1.8, () => { if (G.endless && G.mode === 'play' && Party.alive().length) { this.ended = true; if (G.hook.win) G.hook.win(); } });
+        return;
+      }
       Sound.bgm('clear', false); Sfx.play('clear');
       this.phase = 'end'; this.idx = SEQ.length - 1; this.pt = 0;
       after(2.8, () => { this.ended = true; if (G.hook.win) G.hook.win(); });

@@ -74,7 +74,7 @@ export const EBullets = {
   fire(o) {
     if (G.ebullets.length > 90) return null;
     const b = Object.assign({ y: 0.7, vx: 0, vz: CONFIG.ENEMY_BULLET_SPEED, r: 0.42, dmg: CONFIG.ENEMY_BULLET_DMG * G.scale.dmg, color: '#ff5a8a', life: 12, t: 0 }, o);
-    b.c = rgb(b.color);
+    b.c = rgb(b.color); b.src = G.src;
     G.ebullets.push(b);
     return b;
   },
@@ -99,7 +99,7 @@ export const EBullets = {
         for (const m of Party.members) {
           if (!m.alive) continue;
           const dx = m.x - b.x, dz = m.z - b.z, rr = b.r + hr;
-          if (dx * dx + dz * dz < rr * rr) { Party.hit(m, b.dmg); dead = true; break; }
+          if (dx * dx + dz * dz < rr * rr) { G.src = 'たま:' + b.src; Party.hit(m, b.dmg); dead = true; break; }
         }
       }
       if (dead) { list[i] = list[list.length - 1]; list.pop(); }
@@ -119,7 +119,7 @@ export const Zones = {
   //   o = { shape:'circle', x, z, r } か { shape:'rect', x, z, hw, hd }、t 秒、dmg、ground: 地面といっしょに流れる、onFire(zone)、sfx
   add(o) {
     const z = Object.assign({ shape: 'circle', r: 1.5, t: 0.8, dmg: 10 * G.scale.dmg, ground: false }, o);
-    z.dur = z.t;
+    z.dur = z.t; if (!z.src) z.src = G.src;
     G.zones.push(z);
     return z;
   },
@@ -132,6 +132,7 @@ export const Zones = {
       z.t -= dt;
       if (z.follow && z.t > z.follow) { const l = Party.leader(); if (l) { z.x += (l.x - z.x) * Math.min(1, dt * 6); } }
       if (z.t <= 0) {
+        G.src = 'よこく:' + z.src;
         if (z.dmg > 0) { if (z.shape === 'circle') Party.hitCircle(z.x, z.z, z.r, z.dmg); else Party.hitRect(z.x - z.hw, z.x + z.hw, z.z - z.hd, z.z + z.hd, z.dmg); }
         if (!z.quiet) {
           if (z.shape === 'circle') { Fx.ringOut(z.x, z.z, z.r * 0.3, z.r * 1.25, 0.3, '#ff8a4a'); Fx.burst(z.x, 0.3, z.z, '#ffb070', 8, 4, 0.5, 0.4); }

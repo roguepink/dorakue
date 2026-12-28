@@ -84,7 +84,7 @@ export const Party = {
     }
     if (FORMS[this.form].guard && m === this.leader()) dmg *= 1 - FORMS[this.form].guard;
     dmg = Math.max(1, Math.round(dmg));
-    m.hp -= dmg; m.inv = CONFIG.HIT_INV; m.flash = 0.25; G.hits++;
+    m.hp -= dmg; m.inv = CONFIG.HIT_INV; m.flash = 0.25; G.hits++; G.hitBy[G.src] = (G.hitBy[G.src] || 0) + 1;      // hitBy: 何に やられたか(確かめ用)
     Fx.num(m.x, 1.9, m.z, '-' + dmg, 'hurt'); Fx.burst(m.x, 0.9, m.z, '#ff5a5a', 6, 3, 0.35, 0.3);
     Engine.shake(0.5); Sfx.play('hurt');
     if (m.hp <= 0) this._down(m);
