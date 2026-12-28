@@ -27,7 +27,7 @@ import { Enemies, EB } from './enemy.js';
 import { Sfx } from '../sfx.js';
 import { rnd, clamp, damp, smooth } from '../util.js';
 
-const RED = [1, 0.25, 0.2], BLUE = [0.45, 0.8, 1], GREEN = [0.4, 1, 0.6], SAFE = [0.1, 1, 0.35], GOLD = [1, 0.85, 0.3], FOAM = [0.85, 0.97, 1];
+const RED = [1, 0.03, 0.04], BLUE = [0.45, 0.8, 1], GREEN = [0.12, 1, 0.35], SAFE = [0.03, 1, 0.2], GOLD = [1, 0.85, 0.3], FOAM = [0.85, 0.97, 1];
 const SKIN = { water: [0.54, 0.85, 1], fire: [1, 0.48, 0.12], ghost: [0.72, 0.5, 1], rock: [0.78, 0.72, 0.9], wind: [0.65, 1, 0.7], ice: [0.62, 0.9, 1], dark: [0.62, 0.35, 0.95], steel: [0.85, 0.88, 1], bolt: [1, 0.9, 0.35] };      // かべの色
 const strikes = [];       // いま 光っている かみなり
 const haz = [];           // 前ぶれつきの こうげき(水のかべ・なみの輪・のしかかり・回りこみ)
@@ -207,7 +207,7 @@ export const BOSS_DEFS = {
     anim(b, dt) { b.model.ball.rotation.x += dt * (b.leap ? 14 : 5); b.model.ball.rotation.z = Math.sin(b.life) * 0.3; },
     attacks: [
       function* (b) { A.say(b, 'ころがり タックル!'); yield* hop(b, 1); },
-      function* (b) { A.say(b, 'いわが ふる! まるから でろ'); A.meteor(b, 4, 2.0, 1.7); yield 3.4; },
+      function* (b) { A.say(b, 'いわが ふる! まるから でろ'); A.meteor(b, 3, 2.0, 2.0, 0.6); yield 3.4; },
       function* (b) { A.say(b, 'いわの かべ! あいた ところへ'); A.lanes(b, S.px < -2 ? 1 + (Math.random() * 2 | 0) : S.px > 2 ? (Math.random() * 2 | 0) : (Math.random() < 0.5 ? 0 : 2), 2.3); yield 2.9; },
       function* (b) { A.fan(b, 3, 5); yield 1.8; },
     ],
@@ -340,7 +340,7 @@ export const BOSS_DEFS = {
     ],
   },
   iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', move: 'walk', hp: 32000, scale: 1.7, r: 4.6, cy: 4.4, baseY: -0.6, coreR: 1.8, shotMul: 0.3, slamR: 3, col: '#9ae6ff', score: 17000, z: -27, sway: 5, skin: 'ice', splash: '#e8f8ff',
+    name: 'アイスゴーレム', src: 'iceGolem', move: 'walk', hp: 32000, scale: 1.7, r: 4.6, cy: 4.4, baseY: -0.6, coreR: 1.8, shotMul: 0.3, slamR: 3, col: '#9ae6ff', lit: [1.7, 1.6, 1.5], score: 17000, z: -27, sway: 5, skin: 'ice', splash: '#e8f8ff',
     intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
     guard: { n: 4, hp: 170, r: 3.4, open: 9, s: 1.0, col: '#bff2ff' },
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
@@ -460,7 +460,7 @@ export const BOSS_DEFS = {
   },
   // ---- 10面 まおうのしろ: しにがみコヅチ → まおうゾルガ(3けいたい。今までの 面の わざも 出る)
   shinigamiKozuchi: {
-    name: 'しにがみコヅチ', src: 'shinigamiKozuchi', mid: true, hp: 18500, scale: 2.0, r: 3.8, cy: 3.2, baseY: 0, hopH: 3.4, shotMul: 1, slamR: 3.0, col: '#d08aff', lit: [1.7, 1.6, 1.8], score: 8000, z: -24, skin: 'dark',
+    name: 'しにがみコヅチ', src: 'shinigamiKozuchi', mid: true, hp: 15500, scale: 2.0, r: 3.8, cy: 3.2, baseY: 0, hopH: 3.4, shotMul: 1, slamR: 3.0, col: '#d08aff', lit: [1.7, 1.6, 1.8], score: 8000, z: -24, skin: 'dark',
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.al.rotation.x = -c * 2.3 + Math.sin(b.life * 3) * 0.2; m.ar.rotation.x = -c * 2.3 - Math.sin(b.life * 3) * 0.2; },
     attacks: [
       function* (b) { A.say(b, 'こづちが ふる! まるから でろ'); A.meteor(b, 5, 1.9, 1.7, 0.4); yield 3.4; },
@@ -708,8 +708,8 @@ export const Boss = {
       if (h.kind === 'h') {
         const y0 = Math.max(0.1, h.c - h.hw), y1 = Math.min(h.c + h.hw, 13), z = (h.z0 || 0) * (1 - k);
         if (!h.silent) { slabB.add(0, (y0 + y1) / 2, z, 36, y1 - y0, 1.8, 0, 0, 0, sk[0], sk[1], sk[2]); Fx.l(-18, y0, 18, y0, z + 1, 0.35, FOAM, 0.5); Fx.l(-18, y1, 18, y1, z + 1, 0.35, FOAM, 0.5); Fx.l(-18, (y0 + y1) / 2, 18, (y0 + y1) / 2, z + 1, 0.2, FOAM, 0.5); }
-        Fx.box(-9.5, y0, 9.5, y1, 0, 0.26, RED, a * bl);
-        for (let y = y0 + 0.6; y < y1 - 0.3; y += 0.9) Fx.l(-9.5, y, 9.5, y, 0, 0.5, RED, a * 0.28);
+        Fx.box(-9.5, y0, 9.5, y1, 0, 0.36, RED, a * bl);
+        for (let y = y0 + 0.6; y < y1 - 0.3; y += 0.9) Fx.l(-9.5, y, 9.5, y, 0, 0.5, RED, a * 0.45);
         if (y1 < S.yMax - 1.0) for (let x = -5; x <= 5; x += 5) chev(x, y1 + 0.7 + up, 0, 1, a);
         if (y0 > C.Y0 + 1.0) for (let x = -5; x <= 5; x += 5) chev(x, y0 - 0.7 - up, 0, -1, a);
       } else if (h.kind === 'v') {
@@ -721,24 +721,24 @@ export const Boss = {
         if (h.roll) { ballB.add(h.c, h.roll, z, h.roll, h.roll, h.roll, 0, t * 5, 0, sk[0], sk[1], sk[2]); Fx.shadow.add(h.c, 0.08, z, h.roll * 2.6, 1, h.roll * 2.6); }
         if (!h.silent) { slabB.add(h.c, 8, z, x1 - x0, 16, 1.8, 0, 0, 0, sk[0], sk[1], sk[2]); Fx.l(x0, 0, x0, 16, z + 1, 0.35, FOAM, 0.5); Fx.l(x1, 0, x1, 16, z + 1, 0.35, FOAM, 0.5); }
         const bx0 = Math.max(x0, -9.5), bx1 = Math.min(x1, 9.5);
-        Fx.box(bx0, 0.2, bx1, top, 0, 0.26, RED, a * bl); if (h.y1 && h.y1 < S.yMax - 1) for (let x = -4; x <= 4; x += 4) if (Math.abs(x - h.c) < h.hw + 2) chev(x, top + 0.6 + up, 0, 1, a);
-        for (let x = bx0 + 0.6; x < bx1 - 0.3; x += 0.9) Fx.l(x, 0.2, x, top, 0, 0.5, RED, a * 0.28);
+        Fx.box(bx0, 0.2, bx1, top, 0, 0.36, RED, a * bl); if (h.y1 && h.y1 < S.yMax - 1) for (let x = -4; x <= 4; x += 4) if (Math.abs(x - h.c) < h.hw + 2) chev(x, top + 0.6 + up, 0, 1, a);
+        for (let x = bx0 + 0.6; x < bx1 - 0.3; x += 0.9) Fx.l(x, 0.2, x, top, 0, 0.5, RED, a * 0.45);
         if (h.wind || h.soft) { if (h.wind) for (let y = 2.5; y <= 8.5; y += 3) chev(h.wind > 0 ? x0 - 0.9 - up : x1 + 0.9 + up, y, -h.wind, 0, a); continue; }
         if (x0 > -C.X + 1.0) for (let y = 2.5; y <= 8.5; y += 3) chev(x0 - 0.7 - up, y, -1, 0, a);
         if (x1 < C.X - 1.0) for (let y = 2.5; y <= 8.5; y += 3) chev(x1 + 0.7 + up, y, 1, 0, a);
       } else if (h.kind === 'd') {      // ななめの 一撃
         const z = h.z0 * (1 - k), cs = Math.cos(h.an), sn = Math.sin(h.an), q = h.hw;
         slabB.add(h.cx, h.cy, z, 40, q * 2, 1.2, 0, 0, h.an, sk[0], sk[1], sk[2]);
-        for (const e of [-1, 1]) { const ox = -sn * q * e, oy = cs * q * e; Fx.l(h.cx + ox - cs * 14, h.cy + oy - sn * 14, h.cx + ox + cs * 14, h.cy + oy + sn * 14, 0, 0.26, RED, a * bl); for (const u of [-4, 4]) chev(h.cx + cs * u - sn * e * (q + 0.9 + up), h.cy + sn * u + cs * e * (q + 0.9 + up), -sn * e, cs * e, a); }
-        for (let u = -0.66; u <= 0.7; u += 0.66) Fx.l(h.cx - sn * q * u - cs * 14, h.cy + cs * q * u - sn * 14, h.cx - sn * q * u + cs * 14, h.cy + cs * q * u + sn * 14, 0, 0.6, RED, a * 0.28);
+        for (const e of [-1, 1]) { const ox = -sn * q * e, oy = cs * q * e; Fx.l(h.cx + ox - cs * 14, h.cy + oy - sn * 14, h.cx + ox + cs * 14, h.cy + oy + sn * 14, 0, 0.36, RED, a * bl); for (const u of [-4, 4]) chev(h.cx + cs * u - sn * e * (q + 0.9 + up), h.cy + sn * u + cs * e * (q + 0.9 + up), -sn * e, cs * e, a); }
+        for (let u = -0.66; u <= 0.7; u += 0.66) Fx.l(h.cx - sn * q * u - cs * 14, h.cy + cs * q * u - sn * 14, h.cx - sn * q * u + cs * 14, h.cy + cs * q * u + sn * 14, 0, 0.6, RED, a * 0.45);
       } else if (h.kind === 'rects') {
         const z = h.z0 * (1 - k);
         for (const q of h.rects) {
           slabB.add((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, z, q[1] - q[0], q[3] - q[2], 1.6, 0, 0, 0, sk[0], sk[1], sk[2]);
           if (h.skin === 'ghost') for (let x = q[0] + 1.2; x < q[1]; x += 2.6) for (let y = q[2] + 1.4; y < q[3]; y += 2.8) Fx.g(x + Math.sin(t * 3 + y) * 0.2, y, z + 1, 2.0, [0.6, 0.75, 1], 0.32);      // ひとだま
           if (h !== first) continue;
-          for (let y = Math.max(0.6, q[2] + 0.4); y < q[3]; y += 1.5) Fx.l(q[0], y, q[1], y, 0, 0.5, RED, a * 0.26);
-          Fx.box(q[0], q[2], q[1], q[3], 0, 0.2, RED, a * bl * 0.8);
+          for (let y = Math.max(0.6, q[2] + 0.4); y < q[3]; y += 1.5) Fx.l(q[0], y, q[1], y, 0, 0.5, RED, a * 0.42);
+          Fx.box(q[0], q[2], q[1], q[3], 0, 0.3, RED, a * bl);
         }
         if (h === first) safeBox(h.safe, a * 1.1);
       } else if (h.kind === 'hole') {

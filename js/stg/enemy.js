@@ -112,7 +112,7 @@ export const BEH = {
 let tint = {};           // 面ごとの 敵の色あい(theme.tint。もとの色に かける)
 const list = [], bullets = [], batches = {}, hulls = {}, groups = {};
 let bulletB = null, gid = 1;
-const SHADOW_R = 2.4, RED = [1, 0.25, 0.2], EYE = [1, 0.95, 0.45], SHC = [0.6, 0.9, 1];
+const SHADOW_R = 2.4, RED = [1, 0.03, 0.04], EYE = [1, 0.95, 0.45], SHC = [0.6, 0.9, 1];
 
 export const Enemies = {
   list, DEFS,

@@ -208,7 +208,7 @@ const heartGeo = () => merge([P(sph(0.3, 7, 6), '#ff5a8a', { p: [-0.22, 0.14, 0]
 
 const obs = [], rings = [], picks = [];
 const ob = {}; let bladeB = null, ringB = null, orbB = null, heartB = null, gemB = null;
-const RED = [1, 0.25, 0.2], YEL = [1, 0.85, 0.3], GRN = [0.4, 1, 0.6], RINGC = { ring: rgb('#ffe06a'), a: rgb('#ff6a5a'), b: rgb('#5ac8ff'), heal: rgb('#ff8ab8') };
+const RED = [1, 0.03, 0.04], YEL = [1, 0.85, 0.3], GRN = [0.12, 1, 0.35], RINGC = { ring: rgb('#ffe06a'), a: rgb('#ff6a5a'), b: rgb('#5ac8ff'), heal: rgb('#ff8ab8') };
 
 export const Objs = {
   obs, rings, picks,

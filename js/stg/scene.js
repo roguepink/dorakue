@@ -83,7 +83,7 @@ const KINDS = {
   ispike: { geo: () => PROPS.icespike(['#7cc4ec', '#c8f0ff']), max: 70 }, iwall: { geo: () => PROPS.icewall(['#4a94cc', '#6ab4e4']), max: 40 }, snow: { geo: () => PROPS.snowmound(['#d8ecfa']), max: 50 }, icic: { geo: () => { const g = PROPS.icespike(['#8ad0f4', '#d0f4ff']); g.rotateX(Math.PI); return g; }, max: 60, wet: true }, spine2: { geo: () => PROPS.pine(['#b8dcec', '#5a6a8a']), max: 60 }, icry: { geo: () => cryGeo('#7ae8ff', '#c8a8ff'), max: 40, mat: 'lit' },
   aurora: { geo: auroraGeo, max: 12, mat: 'add', op: 0.34, ry: (s) => s * 0.25, wet: true },
   // てんくう
-  cmound: { geo: () => cloudGeo('#f8dce6', '#eebcd2'), max: 90, mat: 'lit', wet: true }, dmound: { geo: () => cloudGeo('#8280b4', '#6c6a9c'), max: 90, mat: 'lit', wet: true }, cwisp: { geo: () => cloudGeo('#ffeef2', '#fbd8e2'), max: 40, mat: 'lit', wet: true },
+  cmound: { geo: () => cloudGeo('#e8b8cc', '#d49cc0'), max: 90, mat: 'lit', wet: true }, dmound: { geo: () => cloudGeo('#8280b4', '#6c6a9c'), max: 90, mat: 'lit', wet: true }, cwisp: { geo: () => cloudGeo('#f4ccd8', '#e6b4cc'), max: 40, mat: 'lit', wet: true },
   isleB: { geo: skyIsleGeo, max: 26, wet: true, ry: () => rnd(-0.6, 0.6) }, rainbow: { geo: rainbowGeo, max: 3, mat: 'add', op: 0.42, x0: true, wet: true }, temple: { geo: () => merge([P(cyl(3.6, 3.0, 1.2, 9), '#6cc85c', { p: [0, 0, 0], shade: 0.9 }), P(cone(3.0, 4.2, 7), '#a88468', { p: [0, -2.6, 0], r: [Math.PI, 0, 0], shade: 0.6 }), ...[0, 1, 2, 3, 4, 5].map((i) => P(cyl(0.26, 0.3, 3.4, 6), '#fff4e8', { p: [Math.cos(i * 1.047) * 2.2, 2.2, Math.sin(i * 1.047) * 2.2], shade: 0.85 })), P(cone(3.0, 1.7, 8), '#ff9a7a', { p: [0, 4.8, 0], shade: 0.85 })]), max: 14, wet: true },
   // やみのもり
   dtree: { geo: () => PROPS.darktree(['#2e7a78', '#5a4a80']), max: 80 }, dtree2: { geo: () => PROPS.darktree(['#4a5aa0', '#4a3a70']), max: 60 }, eyes: { geo: () => eyesGeo('#ffe04a'), max: 60, mat: 'lit', ry: () => 0 }, eyesR: { geo: () => eyesGeo('#ff6a8a'), max: 40, mat: 'lit', ry: () => 0 }, vmush: { geo: () => merge([P(cyl(0.16, 0.24, 1.1, 6), '#e8d8ff', { p: [0, 0.55, 0], shade: 1 }), P(sph(0.75, 9, 6), '#c06aff', { p: [0, 1.15, 0], s: [1, 0.6, 1], shade: 0.95 }), P(sph(0.16, 5, 4), '#ffffff', { p: [0.3, 1.5, 0.4], shade: 1 })]), max: 70, mat: 'lit' }, webS: { geo: () => { const a = []; for (let i = 0; i < 6; i++) { const t = i * Math.PI / 6; a.push(P(box(6, 0.07, 0.07), '#b8a8e0', { r: [0, 0, t], shade: 1 })); } for (const r of [1, 1.9, 2.8]) for (let i = 0; i < 12; i++) { const t = (i + 0.5) * Math.PI / 6; a.push(P(box(r * 0.52, 0.07, 0.07), '#b8a8e0', { p: [Math.cos(t) * r * 0.966, Math.sin(t) * r * 0.966, 0], r: [0, 0, t + 1.5708], shade: 1 })); } return merge(a); }, max: 30, mat: 'lit', ry: () => rnd(-0.4, 0.4) },
@@ -178,7 +178,7 @@ const ZONES = {
   skysea: { strip: null, air: ['#ffffff', 0.2, 0.5], mood: { gy: -13 }, props: [
     ['cmound', 26, 2, 70, 4, 9, [-14, -10]], ['cwisp', 6, 13, 50, 1.4, 3.4, [-3, 9]], ['isleB', 3, 17, 50, 0.9, 2.0, [-6, 6]], ['temple', 1.4, 18, 44, 1.0, 1.8, [-5, 4]],
   ] },
-  skyisle: { strip: null, air: ['#ffe8f0', 0.4, 0.5], mood: { gy: -13, fog: '#f0b8c8', sky: '#fff0f4' }, props: [
+  skyisle: { strip: null, air: ['#ffe8f0', 0.4, 0.5], mood: { gy: -13, fog: '#d890b4', sky: '#f8e4ee' }, props: [
     ['cmound', 22, 2, 70, 4, 9, [-14, -10]], ['isleB', 9, 12, 40, 0.9, 2.2, [-7, 8]], ['temple', 4, 13, 36, 1.0, 1.9, [-6, 5]], ['rainbow', 0.9, 0, 0, 1, 1.25, [-2, 0]],
   ] },
   thunder: { strip: null, air: ['#fff6a0', -3.0, 0.35], mood: { gy: -13, fog: '#5c5c94', near: 45, far: 160, hemi: 1.3, hemiC: '#d0d0ff', sun: 0.6, sky: '#7a7ab4', ground: '#8888c0' }, props: [
@@ -362,7 +362,7 @@ export const Scene = {
       const mat = d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : d.mat === 'add' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: d.op || 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })) : d.fog === false ? bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false })) : lam();
       groups[k] = { batch: new Batch(d.geo(), mat, d.max, { colors: false }), items: [] }; acc[k] = 0; }
     if (Z.shell && !shells[Z.shell]) {
-      const d = SHELLS[Z.shell], c = (T.shell && T.shell[Z.shell]) || { base: '#4a4860', dark: '#34324a', light: '#5e5c78' }, m = shellMesh(d), tex = canvasTex(256, 256, (d.pointed ? drawChurch : drawRock)(c), { repeat: true });
+      const d = SHELLS[Z.shell], c = (T.shell && T.shell[Z.shell]) || { base: '#4a4860', dark: '#34324a', light: '#5e5c78' }, m = shellMesh(d), tex = canvasTex(512, 512, (g) => { g.scale(2, 2); (d.pointed ? drawChurch : drawRock)(c)(g, 256, 256); }, { repeat: true });
       m.material.map = tex; Engine.scene.add(m); shells[Z.shell] = { m, tex, w: d.w, h: d.h, tile: d.tile, d0: Infinity, d1: Infinity };
     }
   },
@@ -449,8 +449,8 @@ export const Scene = {
   draw(t) {
     for (const k in strips) this.placeStrip(strips[k], (strips[k].flow || 0) * t);
     for (const k in shells) this.placeStrip(shells[k], 0);
-    const fast = clamp(S.speed - 1, 0, 0.7), k = 0.16 + fast * 1.1, len = 6 + fast * 26;
-    for (const w of wind) { Fx.streak.add(w.x, w.y, w.z + len / 2, 0.16, 1, len, 0, 0, w.a, k, k, k); Fx.streak.add(w.x, w.y, w.z + len / 2, 0.16, 1, len, 0, 0, w.a + 1.571, k, k, k); }
+    const fast = clamp(S.speed - 1, 0, 0.7), k = 0.1 + fast * 0.75, len = 6 + fast * 26;
+    for (const w of wind) { Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a, k, k, k); Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a + 1.571, k, k, k); }
     if (ZONES[zone].air) for (const m of motes) if (m.c && m.z < 0) Fx.g(m.x + Math.sin(t * 1.3 + m.p) * 0.8, m.y, m.z, m.s * (0.8 + 0.4 * Math.sin(t * 4 + m.p)), rgb(m.c), 0.8);
     for (const k in groups) {
       const g = groups[k], b = g.batch, its = g.items; b.begin();

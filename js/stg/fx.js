@@ -16,7 +16,7 @@ export const WHITE = [1, 1, 1];
 
 // ---- 光の かさなりの 上限: 画面を ます目に分け、1ますに 足してよい明るさを LIT まで にする。
 //   先に描いた物(敵・弾・ボスの弱点)が 先に つかい、あとの物(自分たちの光・つぶ)は のこりだけ。→ ボスの体と 敵の弾が 白くとばない
-const LIT = 0.85, GN = 24, lit = new Float32Array(GN * GN), CELL = 0.075;
+const GLOW = 0.72, LIT = 0.85, GN = 24, lit = new Float32Array(GN * GN), CELL = 0.075;
 const parts = [], waves = [];
 let numEls = [], numI = 0, flashEl = null;
 const MAXP = 320;
@@ -65,18 +65,20 @@ export const Fx = {
       c.globalCompositeOperation = 'destination-out'; c.fillStyle = g2; c.fillRect(0, 0, 16, 64);
     });
     const add = (map, extra) => bendy(new THREE.MeshBasicMaterial(Object.assign({ map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }, extra || {})));
+    // 線・輪・印: 足し算で光らせると 重なって 白くとぶ。明るさ(c * k)を「濃さ」にして ふつうに重ねる
+    const opq = (map, extra) => { const m = bendy(new THREE.MeshBasicMaterial(Object.assign({ map, transparent: true, depthWrite: false, fog: false }, extra || {}))), f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { f(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'float mm = max( max( vColor.r, vColor.g ), max( vColor.b, 0.001 ) ); diffuseColor.rgb *= vColor.rgb / mm; diffuseColor.a *= min( 1.0, mm );'); }; m.customProgramCacheKey = () => 'stg-opq'; return m; };
     const quad = new THREE.PlaneGeometry(1, 1);
     const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
     this.shadow = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: softT, transparent: true, depthWrite: false })), 150, { colors: false, order: 1 });
     this.gdisc = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: discT, transparent: true, opacity: 0.6, depthWrite: false, fog: false })), 24, { order: 2 });
     this.gring = new Batch(flat, add(ringT), 40, { order: 3 });
     this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 300, { order: 5 });
-    this.ring = new Batch(quad, add(ringT, { side: THREE.DoubleSide }), 220, { order: 6 });
-    this.line = new Batch(quad, add(lineT, { side: THREE.DoubleSide }), 280, { order: 6 });
+    this.ring = new Batch(quad, opq(ringT, { side: THREE.DoubleSide }), 220, { order: 6 });
+    this.line = new Batch(quad, opq(lineT, { side: THREE.DoubleSide }), 280, { order: 6 });
     this.glow = new Batch(quad, add(glowT), 900, { order: 7 });
-    this.hline = new Batch(quad, add(lineT, { depthTest: false, side: THREE.DoubleSide }), 90, { order: 20 });
-    this.hring = new Batch(quad, add(ringT, { depthTest: false }), 90, { order: 21 });
-    this.hmark = new Batch(quad, add(markT, { depthTest: false }), 24, { order: 22 });
+    this.hline = new Batch(quad, opq(lineT, { depthTest: false, side: THREE.DoubleSide }), 90, { order: 20 });
+    this.hring = new Batch(quad, opq(ringT, { depthTest: false }), 90, { order: 21 });
+    this.hmark = new Batch(quad, opq(markT, { depthTest: false }), 24, { order: 22 });
     this.hglow = new Batch(quad, add(glowT, { depthTest: false }), 60, { order: 23 });
     this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.ring, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
     const host = document.getElementById('floats');
@@ -106,12 +108,12 @@ export const Fx = {
     const p = View.toScreen(x, y, z); if (!p.ok) return;
     this.numAt(p.x, p.y, text, cls);
   },
-  numAt(sx, sy, text, cls = '') {
+  numAt(sx, sy, text, cls = '') {      // cls 'chain sm' = ボス戦の間の 小さい「×5!」
     const el = numEls[numI]; numI = (numI + 1) % numEls.length;
     if (!el || !el.animate) return;
     el.textContent = text; el.className = 'num ' + cls;
     el.style.left = Math.max(Engine.w * 0.2, Math.min(Engine.w * 0.8, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
-    const big = cls === 'big' || cls === 'lock', chain = cls === 'chain';
+    const big = cls === 'big' || cls === 'lock', chain = cls.startsWith('chain');
     if (chain) {      // 同時ロックオンの数(画面のまん中に 大きく)
       el.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-8deg)', opacity: 0.6 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)', opacity: 1, offset: 0.16 }, { transform: 'translate(-50%,-50%) scale(1.08) rotate(-8deg)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-90%) scale(1.2) rotate(-8deg)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
       return;
@@ -147,8 +149,8 @@ export const Fx = {
     if (a > 1.6) { const n = k * w * 0.5; if (u > 0) lit[i - 1] += n; if (u < GN - 1) lit[i + 1] += n; if (v > 0) lit[i - GN] += n; if (v < GN - 1) lit[i + GN] += n; }
     return k;
   },
-  g(x, y, z, size, c, k = 1) { k = this.room(x, y, z, size, k); if (k < 0.03) return; this.glow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
-  hg(x, y, z, size, c, k = 1) { this.hglow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
+  g(x, y, z, size, c, k = 1) { k = this.room(x, y, z, size, k); if (k < 0.03) return; k *= GLOW; this.glow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
+  hg(x, y, z, size, c, k = 1) { k *= 0.75; this.hglow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
   // 隊のいる面に平行な輪(sx, sy = 横・たての大きさ)
   r(x, y, z, sx, sy, c, k = 1, rz = 0) { this.ring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
   hr(x, y, z, sx, sy, c, k = 1, rz = 0) { this.hring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },

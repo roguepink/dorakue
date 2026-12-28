@@ -18,9 +18,9 @@ export const C = {
   ],
   // たいれつ: dmg こうげきの強さ / rx,ry ねらい(ロックオン)の広さ
   FORMS: {
-    tate: { name: 'たて', dmg: 1.25, rx: 2.3, ry: 2.3 },
-    yoko: { name: 'よこ', dmg: 1.0, rx: 5.0, ry: 2.1 },
-    wa: { name: 'わ', dmg: 0.6, rx: 2.8, ry: 2.8 },
+    tate: { name: 'たて', dmg: 1.25, lock: 1.35, rx: 2.3, ry: 2.3 },
+    yoko: { name: 'よこ', dmg: 1.0, lock: 1.0, rx: 5.0, ry: 2.1 },
+    wa: { name: 'わ', dmg: 0.6, lock: 0.7, rx: 2.8, ry: 2.8 },
   },
   FORM_ORDER: ['tate', 'yoko', 'wa'],
   // 仲間の弾(自動。弱め = 雑魚は たおせるが、かたい敵・むれ・ボスは ロックオンで)(rate 1秒の数 / dmg / speed / r 当たりの大きさ / pierce つらぬく数)
