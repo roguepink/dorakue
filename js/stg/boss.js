@@ -132,7 +132,7 @@ export function zigzag(x, k, z, y0 = 0, y1 = 17) { let px = x, py = y1; for (let
 const off = (a) => (Math.random() < 0.5 ? -1 : 1) * a;
 export const BOSS_DEFS = {
   ooPurun: {
-    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 9000, scale: 3.0, r: 5.4, cy: 5.0, baseY: 0.2, hopH: 2.6, shotMul: 1, slamR: 2.8, col: '#6ad0ff', score: 3000, z: -22,
+    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 9000, scale: 3.2, r: 5.4, cy: 5.0, baseY: 0.2, hopH: 2.6, shotMul: 1, slamR: 2.8, col: '#6ad0ff', score: 3000, z: -22,
     attacks: [
       function* (b) { A.fan(b, 3, 4.6); yield 1.8; },
       function* (b) { A.say(b, 'のしかかり!'); yield* hop(b, 1); },
@@ -167,7 +167,7 @@ export const BOSS_DEFS = {
   },
   // ---- 2面 もり: 羽の音のむれ → 大コウモリ(羽で 胸の宝石を かくす)
   mureOsa: {
-    name: 'バサキーのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.4, r: 3.9, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
+    name: 'バサキーのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
     anim(b) { wing(b.model, Math.sin(b.life * 10) * 0.6); b.model.body.rotation.z = Math.sin(b.life * 2) * 0.08; },
     attacks: [
       function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b); yield 3.6; },
@@ -177,7 +177,7 @@ export const BOSS_DEFS = {
     ],
   },
   giantBasaky: {
-    name: 'ジャイアントバサキー', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.0, r: 5.0, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
+    name: 'ジャイアントバサキー', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
     intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
     weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
     anim(b, dt) {
@@ -374,7 +374,7 @@ export const BOSS_DEFS = {
     ],
   },
   hellBird: {
-    name: 'ヘルバード', src: 'hellBird', move: 'fly', hp: 34000, scale: 2.9, r: 5.0, cy: 0.5, baseY: 6.4, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -23, sway: 3.5, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
+    name: 'ヘルバード', src: 'hellBird', move: 'fly', hp: 34000, scale: 3.15, r: 5.0, cy: 0.5, baseY: 6.4, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -23, sway: 3.5, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
     intro: 'くもの したから くるぞ!', tip: 'きゅうこうかの あと <b>むねの いし</b>が ひらく!', kakuseiText: 'かぜが つよく なった!',
     weak: (b) => [b.x, b.y + 0.1, b.z + 2.0 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b) { const f = Math.sin(b.life * (b.phase > 1 ? 9 : 7)) * (b.openT > 0 && !b.dive ? 0.25 : 0.55); wing(b.model, f); if (Math.random() < 0.3) Fx.spark(b.x + rnd(-6, 6), b.y + rnd(-2, 2), b.z, '#c0a0ff', 1.6, 0.6, rnd(-2, 2), rnd(-5, 0), 10); },
@@ -470,7 +470,7 @@ export const BOSS_DEFS = {
     ],
   },
   zolga: {
-    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, hp: 56000, scale: 2.35, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [1.8, 1.7, 1.9], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
+    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, hp: 56000, scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
     intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
     guard: { form: true, n: 4, hp: 130, r: 4.4, open: 10, s: 1.0, col: '#ff9ae0' },
     weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,
@@ -489,7 +489,7 @@ export const BOSS_DEFS = {
           function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.6); yield 3.4; },
           function* (b) { A.say(b, 'こおりの まど! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 2.7; },
         ] },
-      { at: 0.36, grow: 1.35, tint: '#ffd8f0', glow: [0.1, 0.0, 0.07], on: (b) => makeGuard(b), text: 'さいごの すがた! まわりの いしを こわせ!',
+      { at: 0.36, grow: 1.28, tint: '#ffd8f0', glow: [0.1, 0.0, 0.07], on: (b) => makeGuard(b), text: 'さいごの すがた! まわりの いしを こわせ!',
         attacks: [
           function* (b) { A.say(b, 'ばってんぎり! うえ した よこへ'); A.slash(b, 0.8, 1.9, 1.15, { follow: 0.8 }); A.slash(b, -0.8, 1.9, 1.15, { follow: 0.8 }); yield 2.6; A.fan(b, 5, 8); yield 1.6; },
           function* (b) { A.say(b, 'どくの きり! うえで よけろ'); A.mist(b, 4.4, 6.0); yield 1.7; A.snipe(b, 1.4, 1.7); yield 1.9; A.bolts(b, 2, 1.6, 0.6); yield 2.8; },
@@ -517,7 +517,7 @@ export const Boss = {
   cur: null, haz,
   onDown: null, onHurt: null, onKakusei: null,
 
-  init() { const flat = (e) => bendy(new THREE.MeshLambertMaterial({ flatShading: true, emissive: e })); gemB = new Batch(new THREE.OctahedronGeometry(1, 0), flat('#505060'), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), flat('#303040'), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, depthWrite: false, fog: false })), 16, { order: 4 }); },
+  init() { const flat = (e) => bendy(new THREE.MeshLambertMaterial({ flatShading: true, emissive: e })); gemB = new Batch(new THREE.OctahedronGeometry(1, 0), flat('#505060'), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), flat('#303040'), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.27, depthWrite: false, fog: false })), 16, { order: 4 }); },
   reset() { if (this.cur) this.dispose(); S.hush = false; S.aimZ = 0; haz.length = 0; S.gust = 0; S.mistTo = S.mist = -3; },
   dropClones(b) { if (!b.clones) return; for (const c of b.clones) { c.tg.dead = true; Engine.scene.remove(c.m.group); c.m.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } b.clones = null; },
   dispose() { const b = this.cur; if (!b) return; this.dropClones(b); dropGuard(b); S.mistTo = -3; S.gust = 0; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; S.hush = false; S.aimZ = 0; },
@@ -751,7 +751,7 @@ export const Boss = {
         const z = h.z0 * (1 - k);
         for (const q of h.rects) {
           slabB.add((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, z, q[1] - q[0], q[3] - q[2], 1.6, 0, 0, 0, sk[0], sk[1], sk[2]);
-          if (h.skin === 'ghost') for (let x = q[0] + 1.2; x < q[1]; x += 2.6) for (let y = q[2] + 1.4; y < q[3]; y += 2.8) Fx.g(x + Math.sin(t * 3 + y) * 0.2, y, z + 1, 2.0, [0.6, 0.75, 1], 0.32);      // ひとだま
+          if (h.skin === 'ghost') for (let x = q[0] + 1.2; x < q[1]; x += 2.6) for (let y = q[2] + 1.4; y < q[3]; y += 2.8) Fx.g(x + Math.sin(t * 3 + y) * 0.2, y, z + 1, 2.0, [0.6, 0.75, 1], 0.2);      // ひとだま
           if (h !== first) continue;
           for (let y = Math.max(0.6, q[2] + 0.4); y < q[3]; y += 1.5) Fx.l(q[0], y, q[1], y, 0, 0.5, RED, a * 0.42);
           Fx.box(q[0], q[2], q[1], q[3], 0, 0.3, RED, a * bl);
