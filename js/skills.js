@@ -45,7 +45,7 @@ export const FUSIONS = {
   taiyou: { name: 'たいようのわ', mats: ['hikari', 'honoo'], desc: 'まわる たまが たいように。ちかづく てきを やく', icon: ['ring', '#ffb03a'] },
   seinaru: { name: 'せいなるたて', mats: ['tate', 'iyashi'], desc: 'ひかりの かべ。ふせぐ たびに かいふく', icon: ['square', '#fff6b0'] },
   daibaku: { name: 'だいばくはつ', mats: ['bakuretsu', 'tsuyoi'], desc: 'ばくはつが つぎつぎ つながる', icon: ['circle', '#ff7a2a'] },
-  purunking: { name: 'プルンキング', mats: ['purun', 'inochi'], desc: 'おともの プルンが おうさまサイズに', icon: ['circle', '#4affb0'] },
+  purunking: { name: 'でかプルン', mats: ['purun', 'inochi'], desc: 'おともの プルンが とても おおきく なる', icon: ['circle', '#4affb0'] },
   takara: { name: 'たからのあらし', mats: ['otakara', 'jishaku'], desc: 'てきが G を まきちらす。G の ぶん こうげき+', icon: ['star', '#ffd24a'] },
 };
 const FUSE_LV = 3;
@@ -159,7 +159,7 @@ export const Skills = {
       orbA += dt * (sun ? 2.4 : 3.4); orbTick -= dt;
       if (orbTick <= 0) { orbTick = 0.25; for (let i = 0; i < n; i++) { const a = orbA + i / n * 6.283; Enemies.hitCircle(l.x + Math.cos(a) * rad, l.z + Math.sin(a) * rad, sun ? 1.5 : 0.75, (sun ? 9 + 3 * M.orbit : 4 + 1.5 * M.orbit) * atk, { burn: sun ? 2 : 0 }); } }
     }
-    // ともだちプルン(合体: プルンキング)
+    // ともだちプルン(合体: でかプルン)
     if (M.pet > 0) {
       if (!pet) pet = { x: l.x + 1.2, z: l.z + 0.8, y: 0, st: 0, cd: 1, t: 0, tg: null };
       const king = !!G.fusions.purunking; pet.t += dt;
