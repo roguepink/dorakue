@@ -409,8 +409,8 @@ function boot() {
   click('pResume', () => Game.pause(false));
   const again = () => { if (run) Game.startRun(run.kind); else Game.start(0); };
   const go2 = (id, fn) => click(id, () => fade(fn));      // 画面が 切りかわる ボタン(短い暗転)
-  go2('pRetry', () => { Sound.resume(); again(); });
-  go2('pMura', () => { Sound.resume(); Game.mura(); });
+  click('pRetry', () => { Sound.resume(); fade(again); });      // 音の再開は 押した その時に(iPhone は あとからだと 鳴らないことがある)
+  click('pMura', () => { Sound.resume(); fade(() => Game.mura()); });
   click('pBgm', () => { const s = Save.data.settings; s.bgm = !s.bgm; applySettings(); saveSave(); refreshPause(); });
   click('pSfx', () => { const s = Save.data.settings; s.sfx = !s.sfx; applySettings(); saveSave(); refreshPause(); });
   click('pSens', () => { const d = Save.data.stg; d.sens = (d.sens + 1) % 3; applySettings(); saveSave(); refreshPause(); });
