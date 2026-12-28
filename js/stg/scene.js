@@ -494,15 +494,16 @@ export const Scene = {
     if (LV.petal) for (let i = 0; i < 14; i++) { const q = bits[i], c = rgb(LV.petal[i % 2]), a = t * 2.2 + q.p, s = 0.42 * q.s; if (q.z < -3) Fx.drop.add(q.x, q.y, q.z, s, s * (0.35 + 0.5 * Math.abs(Math.sin(a))), 1, 0, 0, a * 0.7, c[0], c[1], c[2]); }
     if (LV.snow) for (const q of bits) if (q.z < -3) { const s = 0.3 * q.s; Fx.drop.add(q.x, q.y, q.z, s, s, 1, 0, 0, 0, 0.95, 0.98, 1); }
     if (LV.twink && strips.river.m.visible) { const c = rgb(LV.twink), st = 9; for (let i = 0; i < 16; i++) { const d = Math.floor(S.dist / st) * st + i * st, z = -(d - S.dist), h = Math.sin(d * 12.9898) * 43758.5453, u = h - Math.floor(h), k = Math.max(0, Math.sin(t * 3 + u * 40)) ** 4; if (z < -4 && k > 0.05) Fx.star.add((u * 2 - 1) * 8, 0.35, z, 1.3 * k, 0.8 * k, 1, 0, 0, 0, c[0], c[1], c[2]); } }
+    liftY = damp(liftY, S.phase === 'boss' || S.phase === 'mid' ? 30 : 0, 1.6, 1 / 60);
     for (const k in groups) {
       const sw = SWAY[k], fl = FLAME[k], fo = FLOATY[k], bl = k === 'eyes' || k === 'eyesR';
-      const g = groups[k], b = g.batch, its = g.items; b.begin(); const up = k === 'gchand' ? (liftY = damp(liftY, S.phase === 'boss' || S.phase === 'mid' ? 30 : 0, 1.6, 1 / 60)) : 0;      // シャンデリアは ボス戦の間 上へ 引っこむ(名前とゲージに かぶらない)
+      const g = groups[k], b = g.batch, its = g.items; b.begin(); const up = k === 'gchand' ? liftY : 0;      // シャンデリアは ボス戦の間 上へ 引っこむ(名前とゲージに かぶらない)
       for (let i = its.length - 1; i >= 0; i--) {
         const it = its[i], z = -(it.d - S.dist);
         if (z > 24) { its[i] = its[its.length - 1]; its.pop(); continue; }
         // 奥で ぱっと 出ないように、地面から だんだん 大きく
         const u = clamp((z + 173) / 26, 0, 1), s = it.s * u * (2 - u); if (s < 0.02) continue;
-        const rz = sw ? Math.sin(t * sw[1] + it.x * 0.35 + it.d * 0.06) * sw[0] : 0, y = it.y + up + (fo ? Math.sin(t * 0.8 + it.d) * fo * it.s * 0.5 : 0);
+        const rz = sw ? Math.sin(t * sw[1] + it.x * 0.35 + it.d * 0.06) * sw[0] : 0, y = it.y + up + (it.y > 9 && !fo && !up && Math.abs(it.x) < 11 ? liftY * 0.6 : 0) + (fo ? Math.sin(t * 0.8 + it.d) * fo * it.s * 0.5 : 0);
         const q = g.add ? u * clamp((-z - 16) / 34, 0, 1) : 1; if (q <= 0) continue;      // 光の すじ・にじ・オーロラは 近づくと うすく 消える
         b.add(it.x, y, z, g.add ? it.s : s, bl && (t + it.d * 0.37) % 4.2 < 0.15 ? s * 0.12 : g.add ? it.s : s, g.add ? it.s : s, it.ry, 0, rz, q, q, q);
         if (fl && z > -95 && z < 2) { const f = 1 + 0.16 * Math.sin(t * 17 + it.d) + 0.1 * Math.sin(t * 29 + it.x), c = rgb(fl[0]); const fx = it.x + (fl[3] || 0) * s; Fx.g(fx, y + fl[1] * s + 0.1 * f, z + 0.3, fl[2] * s * f, c, 0.62); Fx.g(fx, y + (fl[1] + 0.35 * f) * s, z + 0.3, fl[2] * s * 0.5, c, 0.5); }
