@@ -9,6 +9,7 @@ import { Ult, ULT_NAMES } from './ultimate.js';
 import { Sfx } from './sfx.js';
 import { Sound } from './audio.js';
 import { Save } from './save.js';
+import { SKILLS, FUSIONS } from './skills.js';
 
 const $ = (id) => document.getElementById(id);
 const show = (el, on) => el.classList.toggle('hidden', !on);
@@ -30,28 +31,43 @@ export const UI = {
     tap($('btnPause'), () => this.on.pauseOpen && this.on.pauseOpen());
     tap($('pResume'), () => this.on.resume()); tap($('pRetry'), () => this.on.retry()); tap($('pMura'), () => this.on.mura());
     tap($('tStart'), () => this.on.start()); tap($('tClassic'), () => { location.href = 'classic/'; });
-    tap($('rNext'), () => this.on.next()); tap($('rMura'), () => this.on.mura());
-    tap($('oRetry'), () => this.on.retry()); tap($('oMura'), () => this.on.mura());
+    tap($('rNext'), () => this.on.next()); tap($('rRetry'), () => this.on.retry()); tap($('rMura'), () => this.on.mura());
+    tap($('oRetry'), () => this.on.retry()); tap($('oMura'), () => this.on.mura()); tap($('oShare'), () => this.on.share && this.on.share());
     tap($('cardsReroll'), () => this.reroll());
-    for (const [id, key] of [['pBgm', 'bgm'], ['pSfx', 'sfx'], ['pShake', 'shake'], ['mBgm', 'bgm'], ['mSfx', 'sfx']]) tap($(id), () => { Save.data.settings[key] = !Save.data.settings[key]; Save.save(); this.settings(); if (this.on.settings) this.on.settings(); Sfx.play('btn'); });
+    for (const [id, key] of [['pBgm', 'bgm'], ['pSfx', 'sfx'], ['pShake', 'shake']]) tap($(id), () => { Save.data.settings[key] = !Save.data.settings[key]; Save.save(); this.settings(); if (this.on.settings) this.on.settings(); Sfx.play('btn'); });
     this.settings();
   },
   settings() {
     const s = Save.data.settings, t = (b) => (b ? 'あり' : 'なし');
-    $('pBgm').textContent = $('mBgm').textContent = 'おんがく: ' + t(s.bgm);
-    $('pSfx').textContent = $('mSfx').textContent = 'こうかおん: ' + t(s.sfx);
-    $('pShake').textContent = 'がめんの ゆれ: ' + t(s.shake);
+    $('pBgm').textContent = 'おんがく: ' + t(s.bgm);
+    $('pSfx').textContent = 'こうかおん: ' + t(s.sfx);
+    $('pShake').textContent = 'ゆれ: ' + t(s.shake);
     Sound.applySettings();
   },
 
   // どの画面を出すか: 'title' / 'mura' / 'play' / 'result' / 'over'
   screen(name) {
+    show($('loading'), false);
+    if (name === 'title') $('tStart').textContent = Save.data.stats.plays > 0 || Save.data.cleared > 0 ? '▶ つづきから' : '▶ はじめる';
     show($('title'), name === 'title'); show($('mura'), name === 'mura'); show($('hud'), name === 'play');
     show($('result'), name === 'result'); show($('over'), name === 'over');
     show($('pause'), false); show($('cards'), false); show($('gateLabels'), name === 'play'); show($('floats'), name === 'play' || name === 'result');
     if (name !== 'play') { cur = null; G.modal = null; G.spellOpen = false; show($('spellMenu'), false); }
   },
-  pause(on) { show($('pause'), on); },
+  // 中断の窓。いまの ちから(3択・合体・門でもらった物)が見える
+  pause(on) {
+    if (on) {
+      const sk = Object.keys(G.skills).filter((id) => SKILLS[id] && G.skills[id] > 0).map((id) => '<span>' + esc(SKILLS[id].name) + '<b>Lv' + G.skills[id] + '</b></span>');
+      const fu = Object.keys(G.fusions).filter((id) => FUSIONS[id]).map((id) => '<span class="f">' + esc(FUSIONS[id].name) + '</span>');
+      const gm = G.gateMods || {}, ex = ['<span>ぶき<b>★' + G.weaponStar + '</b></span>'];
+      if (gm.atk) ex.push('<span>もんの こうげき<b>' + (gm.atk > 0 ? '+' : '') + Math.round(gm.atk * 100) + '%</b></span>');
+      if (gm.rate) ex.push('<span>もんの れんしゃ<b>' + (gm.rate > 0 ? '+' : '') + Math.round(gm.rate * 100) + '%</b></span>');
+      if (gm.multi) ex.push('<span>たま<b>+' + gm.multi + '</b></span>');
+      const where = G.endless ? 'どこまでも ' + Math.round(G.endlessDist || G.dist) + 'm' : (G.ura ? 'うら ' : '') + G.chNo + 'しょう ' + (G.ch ? G.ch.name : '');
+      $('pInfo').innerHTML = esc(where) + ' / Lv ' + G.level + '<div class="pl">' + fu.concat(sk, ex).join('') + '</div>';
+    }
+    show($('pause'), on);
+  },
 
   // ---- あそんでいる間
   startStage(marks) {
@@ -86,7 +102,7 @@ export const UI = {
     put('mpt', $('mpBar').lastChild, 'text', 'MP ' + Math.floor(G.mp) + '/' + G.mpMax);
     put('lvw', $('lvBar').firstChild, 'width', Math.round(G.xp / G.xpNeed * 100) + '%');
     put('lvt', $('lvBar').lastChild, 'text', 'Lv ' + G.level);
-    put('gold', $('gold'), 'text', G.gold + 'G');
+    put('gold', $('gold'), 'text', (G.endless ? Math.round(G.endlessDist || G.dist) + 'm  ' : '') + G.gold + 'G');
     const p = (progress * 100).toFixed(1) + '%';
     put('pf', $('progFill'), 'width', p); put('pm', $('progMe'), 'left', p);
     // ボスの HP
@@ -156,19 +172,31 @@ export const UI = {
   },
 
   // ---- けっか・負け
-  //   r = { ch, name, time, kills, maxCombo, gold, level, medals:{clear,nodown,hard}, hasNext, note }
+  //   r = { ch, name, ura, time, kills, maxCombo, gold, level, medals:{clear,nodown,hard}, newMedals:{…}, hasNext, note, news:[お知らせ], finds:[新しく見つけた物の名前] }
   result(r) {
-    $('rTitle').textContent = r.ch + 'しょう クリア!'; $('rSub').textContent = r.note || '';
-    const md = [['clear', 'クリア'], ['nodown', 'だれも たおれない'], ['hard', '「むずかしい」で']];
-    $('rMedals').innerHTML = md.map(([k, t]) => '<div class="medal' + (r.medals[k] ? ' on' : '') + '"><i></i>' + t + '</div>').join('');
-    $('rStats').innerHTML = 'じかん <b>' + fmt(r.time) + '</b><br>たおした かず <b>' + r.kills + '</b> / Lv <b>' + r.level + '</b><br>さいだいコンボ <b>' + r.maxCombo + '</b><br>もちかえった G <b>' + r.gold + '</b>';
-    show($('rNext'), r.hasNext);
+    $('rTitle').textContent = (r.ura ? 'うら ' : '') + r.ch + 'しょう クリア!'; $('rSub').textContent = r.note || '';
+    const md = [['clear', 'クリア'], ['nodown', 'だれも たおれない'], ['hard', '「むずかしい」で']], nm = r.newMedals || {};
+    $('rMedals').innerHTML = md.map(([k, t]) => '<div class="medal' + (r.medals[k] ? ' on' : '') + (nm[k] ? ' new' : '') + '"><i></i>' + t + '</div>').join('');
+    $('rStats').innerHTML = 'もらった G <b>' + r.gold + '</b> / じかん <b>' + fmt(r.time) + '</b><br>たおした かず <b>' + r.kills + '</b> / さいだいコンボ <b>' + r.maxCombo + '</b>';
+    $('rNews').innerHTML = news(r.news, r.finds);
+    show($('rNext'), r.hasNext); $('rNext').textContent = 'つぎの しょうへ ▶';
     this.screen('result');
   },
+  //   r = { ch, name, ura, progress, kills, gold, tip, finds, endless, dist, best, isBest }
   over(r) {
+    $('oTitle').textContent = r.endless ? 'どこまでも' : 'ぜんめつ…';
+    const od = $('oDist'); show(od, !!r.endless);
+    if (r.endless) od.innerHTML = r.dist + '<small>m</small><span>' + (r.isBest ? 'さいこう きろく!' : 'さいこう ' + r.best + 'm') + '</span>';
     $('oSub').textContent = r.tip || '';
-    $('oStats').innerHTML = r.ch + 'しょう「' + esc(r.name) + '」の <b>' + Math.round(r.progress * 100) + '%</b> まで すすんだ<br>たおした かず <b>' + r.kills + '</b> / もちかえった G <b>' + r.gold + '</b>';
+    $('oStats').innerHTML = (r.endless ? '' : (r.ura ? 'うら ' : '') + r.ch + 'しょう「' + esc(r.name) + '」の <b>' + Math.round(r.progress * 100) + '%</b> まで すすんだ<br>') + 'たおした かず <b>' + r.kills + '</b> / もらった G <b>' + r.gold + '</b>';
+    $('oNews').innerHTML = news(null, r.finds);
+    show($('oShare'), !!r.endless);
     this.screen('over');
   },
 };
+function news(list, finds) {
+  let h = (list || []).map((t) => '<p>' + esc(t) + '</p>').join('');
+  if (finds && finds.length) h += '<p class="find">あたらしく みつけた: ' + esc(finds.slice(0, 5).join('・')) + (finds.length > 5 ? ' ほか ' + (finds.length - 5) : '') + '</p>';
+  return h;
+}
 function fmt(t) { const s = Math.round(t); return Math.floor(s / 60) + 'ふん ' + (s % 60) + 'びょう'; }

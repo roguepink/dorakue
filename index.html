@@ -62,36 +62,48 @@
   </div>
 </div>
 
-<!-- 中断 -->
+<!-- 中断(いまの ちから が見える) -->
 <div id="pause" class="overlay hidden">
   <div class="win box">
     <h2>ちゅうだん</h2>
-    <button id="pResume" class="mbtn" type="button">つづける</button>
-    <button id="pRetry" class="mbtn" type="button">この しょうを さいしょから</button>
-    <button id="pMura" class="mbtn" type="button">むらへ もどる</button>
+    <div id="pInfo"></div>
+    <button id="pResume" class="mbtn big" type="button">▶ つづける</button>
+    <div class="row2"><button id="pRetry" class="mbtn" type="button">さいしょから</button><button id="pMura" class="mbtn" type="button">むらへ</button></div>
     <div class="toggles"><button id="pBgm" class="sbtn" type="button"></button><button id="pSfx" class="sbtn" type="button"></button><button id="pShake" class="sbtn" type="button"></button></div>
-    <p class="keys">PC: ← → うごく / C たいれつ / X じゅもん / スペース ひっさつ</p>
+    <p class="keys">キーボード: ← → うごく / C たいれつ / X じゅもん / スペース ひっさつ</p>
   </div>
 </div>
 
-<!-- タイトル -->
+<!-- タイトル(絵は img/title.jpg。ゆっくり動く) -->
 <div id="title" class="overlay hidden">
-  <div class="logo"><small>〜 まえへ すすむ 3D ぼうけん 〜</small><h1>ゆうしゃの<br>たいれつ</h1></div>
+  <div id="tArt"><div class="art"></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="logo"><h1><span class="l1">ゆうしゃの</span><span class="l2">たいれつ</span></h1><small>まえへ まえへ! 3D ぼうけん</small></div>
   <div class="title-btns">
     <button id="tStart" class="mbtn big" type="button">▶ はじめる</button>
-    <button id="tClassic" class="sbtn" type="button">むかしの 2D ばんで あそぶ</button>
+    <button id="tClassic" class="lbtn" type="button">むかしの版で あそぶ</button>
   </div>
-  <p class="credit">むりょう・こうこく なし・とうろく なし<br>つくった ひと: NOBU</p>
+  <p class="credit">むりょう・こうこく なし・とうろく なし ・ NOBU</p>
 </div>
 
-<!-- むら(かりの 章えらび。かじや・へんせい・ずかん は つぎに つくる) -->
+<!-- むら(うしろは 3D: 夕方の村と たき火を かこむ隊。js/murascene.js) -->
 <div id="mura" class="overlay hidden">
-  <div class="win box wide">
-    <h2>ぼうけんに でる</h2>
-    <div id="diffRow"></div>
-    <div id="chList"></div>
-    <div class="toggles"><button id="mBgm" class="sbtn" type="button"></button><button id="mSfx" class="sbtn" type="button"></button></div>
-    <button id="mBack" class="sbtn" type="button">タイトルへ</button>
+  <div id="muraTop"><b>むら</b><span id="mGold">0G</span></div>
+  <div id="muraMenu">
+    <button id="mGo" class="mbtn big" type="button">ぼうけんに でる</button>
+    <div class="mrow">
+      <button class="mcell" type="button" data-p="kajiya"><i class="mi-kajiya"></i>かじや</button>
+      <button class="mcell" type="button" data-p="hensei"><i class="mi-hensei"></i>へんせい</button>
+      <button class="mcell" type="button" data-p="zukan"><i class="mi-zukan"></i>ずかん</button>
+      <button class="mcell" type="button" data-p="kiroku"><i class="mi-kiroku"></i>きろく</button>
+      <button class="mcell" type="button" data-p="settei"><i class="mi-settei"></i>せってい</button>
+    </div>
+  </div>
+  <div id="muraPanel" class="hidden">
+    <div class="win box wide">
+      <h2 id="mpTitle"></h2>
+      <div id="mpBody"></div>
+      <button id="mpBack" class="mbtn" type="button">もどる</button>
+    </div>
   </div>
 </div>
 
@@ -102,21 +114,27 @@
     <p id="rSub"></p>
     <div id="rMedals"></div>
     <div id="rStats"></div>
+    <div id="rNews" class="news"></div>
     <button id="rNext" class="mbtn big" type="button">つぎの しょうへ ▶</button>
-    <button id="rMura" class="mbtn" type="button">むらへ もどる</button>
+    <div class="row2"><button id="rRetry" class="mbtn" type="button">もういちど</button><button id="rMura" class="mbtn" type="button">むらへ</button></div>
   </div>
 </div>
 
-<!-- 負けた -->
+<!-- 負けた(「どこまでも」は ここに きょりが出る) -->
 <div id="over" class="overlay hidden">
   <div class="win box">
-    <h2>ぜんめつ…</h2>
+    <h2 id="oTitle">ぜんめつ…</h2>
+    <div id="oDist" class="hidden"></div>
     <p id="oSub"></p>
     <div id="oStats"></div>
+    <div id="oNews" class="news"></div>
     <button id="oRetry" class="mbtn big" type="button">もういちど</button>
-    <button id="oMura" class="mbtn" type="button">むらへ もどる</button>
+    <div class="row2"><button id="oShare" class="mbtn hidden" type="button">けっかを おくる</button><button id="oMura" class="mbtn" type="button">むらへ</button></div>
   </div>
 </div>
+
+<!-- よみこみ中(js/main.js が始まったら消える) -->
+<div id="loading" class="overlay"><p>よみこみちゅう…</p></div>
 
 <!-- 3D が動かないときの代わりの画面(字と絵は 下の古い書き方のスクリプトが入れる) -->
 <div id="fallback" class="overlay hidden">
@@ -134,7 +152,7 @@
 // 代わりの画面(古い iPhone でも動くよう var と function だけで書く)。3D が作れない・読みこめない ときに出す。ここから むかしの 2D 版へ行ける
 window.__showFallback = function (reason) {
   var fb = document.getElementById('fallback'); if (!fb) return;
-  var ids = ['title', 'mura', 'hud', 'pause', 'result', 'over', 'cards'];
+  var ids = ['title', 'mura', 'hud', 'pause', 'result', 'over', 'cards', 'loading'];
   for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el) el.className += ' hidden'; }
   fb.className = fb.className.replace(/\bhidden\b/g, '');
   window.__fbReason = reason || '';
@@ -165,15 +183,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 <script>
   // はじめの画面(Google Play 風: インストール / このまま遊ぶ)。install.js が出す。#play / #auto / #noinstall では出ない
-  // ※ 説明と写真は まだ むかしの版のまま(3D 版の写真を撮ってから 入れかえる)
   window.INSTALL_GATE = {
     id: 'dorakue', name: 'ゆうしゃの たいれつ', icon: 'icon-192.png', color: '#3a6cf0',
-    tagline: '勇者の隊列が 前へ走る 3D アクション',
+    tagline: '前へ 前へ! 勇者の隊列が走る 3D ぼうけん',
     badges: ['無料', '広告なし', '登録なし', 'スマホは縦向き'],
     dev: 'NOBU',
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'],
-    desc: '勇者の隊列が、奥へ奥へと走ります。指1本で左右によけて、門を選び、レベルアップの3択で育て、じゅもんと ひっさつで ボスをたおします。章を進むごとに 戦士・魔法使い・僧侶が仲間になります。',
-    points: ['「たいれつ」を たて・よこ・くさび に切りかえて戦う', '仲間が倒れると「ひつぎ」になって後ろをついてくる', '力を2つそろえると「がったいわざ」に化ける'],
+    desc: '勇者の隊列が、奥へ奥へと走ります。指1本で左右によけて、門を選び、レベルアップの3択で育て、じゅもんと ひっさつで ボスをたおします。1章は 3〜5分。進むごとに 戦士・魔法使い・僧侶が仲間になり、むらの かじや で少しずつ強くなれます。',
+    points: ['「たいれつ」を たて・よこ・くさび に切りかえて戦う', '仲間が倒れると「ひつぎ」になって後ろをついてくる', '力を2つそろえると「がったいわざ」に化ける', '電波がなくても遊べる(ホーム画面に入れたあと)'],
     playLabel: '▶ このまま遊ぶ'
   };
 </script>

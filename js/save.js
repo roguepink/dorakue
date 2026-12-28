@@ -13,11 +13,15 @@ function fresh() {
     party: null,                // へんせい(null = 仲間になった順に 6人まで)
     weapon: 'ken',              // アレンの最初のぶき
     zukan: { enemy: {}, skill: {}, fusion: {}, spell: {}, hero: {} },
-    stats: { kills: 0, maxCombo: 0, plays: 0 },
+    stats: { kills: 0, maxCombo: 0, plays: 0, clears: 0 },
     loseStreak: {},             // { '3': 2 } = 3章で2回つづけて負けた(たすけ に使う)
-    settings: { bgm: true, sfx: true, shake: true, help: true },
+    settings: { bgm: true, sfx: true, shake: true, help: true, big: false, quality: 'normal' },   // big = 字を大きく / quality = 'low'(かるい) か 'normal'(ふつう)
     hints: {},                  // 1回だけ出す案内を、もう見たか
-    ura: false,                 // うらのせかい(10章クリアで解放)
+    ura: false,                 // 章えらびで「うら」を えらんでいるか(10章クリアで解放)
+    uraCleared: 0,              // うらのせかい で クリアした一番先の章
+    uraMedals: {},              // うらのせかい のメダル(おもて とは別)
+    endlessBest: 0,             // 「どこまでも」の最高きょり(メートル)
+    news: {},                   // 1回だけ出す お知らせを、もう見たか(例: { ura: 1 })
   };
 }
 

@@ -5,7 +5,7 @@ import { clamp, damp, smooth } from './util.js';
 
 export const Engine = {
   renderer: null, scene: null, camera: null, hemi: null, sun: null, torch: null,
-  w: 375, h: 667, fov: 70, pitch: 0.3, fps: 60, calls: 0, tris: 0,
+  w: 375, h: 667, x0: 0, quality: 'normal', fontMul: 1, fov: 70, pitch: 0.3, fps: 60, calls: 0, tris: 0,
   timeScale: 1, hitStopT: 0, slowT: 0, slowTo: 1,
   shakeAmt: 0, shakeOn: true,
   camX: 0, pull: 0, pullTo: 0, pullT: 0, push: 0, tilt: 0,
@@ -44,14 +44,23 @@ export const Engine = {
     return true;
   },
 
+  // がしつ('low' = かるい / 'normal' = ふつう)と 字の大きさ(1 = ふつう)。せってい から呼ぶ
+  setOptions(quality, fontMul) { this.quality = quality === 'low' ? 'low' : 'normal'; this.fontMul = fontMul || 1; this.resize(); },
+
   resize() {
-    const w = innerWidth, h = innerHeight;
-    this.w = w; this.h = h;
+    const W = innerWidth, h = innerHeight;
+    // 横長(PC・横向き)のときは、まん中に 縦長の画面を置く(スマホと同じ見え方で遊べる)
+    let w = W, x = 0;
+    if (W > h * 0.7) { w = Math.round(h * 0.6); x = Math.round((W - w) / 2); }
+    this.w = w; this.h = h; this.x0 = x;
+    const de = document.documentElement;
+    de.style.setProperty('--sx', x + 'px'); de.style.setProperty('--sw', w + 'px');
+    de.classList.toggle('wide', x > 0);
     // 字の大きさの元(375×667 を 16px として、画面に合わせる)
-    const s = clamp(Math.min(w / 375, h / 667), 0.72, 1.5);
-    document.documentElement.style.fontSize = (16 * s).toFixed(2) + 'px';
+    const s = clamp(Math.min(w / 375, h / 667), 0.6, 1.5);
+    de.style.fontSize = (16 * s * (this.fontMul || 1)).toFixed(2) + 'px';
     if (!this.renderer) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality === 'low' ? 1 : 2));
     this.renderer.setSize(w, h, false);
     const cam = this.camera, C = CONFIG.CAMERA;
     cam.aspect = w / h;
@@ -106,10 +115,15 @@ export const Engine = {
     cam.rotation.z += this.tilt;
   },
 
-  render(dtReal) {
-    this.renderer.render(this.scene, this.camera);
+  // scene・camera を書くと、その場面を描く(むら の場面など)
+  render(dtReal, scene, camera) {
+    this.renderer.render(scene || this.scene, camera || this.camera);
     const i = this.renderer.info.render;
     this.calls = i.calls; this.tris = i.triangles;
+    this.tick(dtReal);
+  },
+  // 1秒あたりのコマ数を数える(描かないコマでも呼ぶ)
+  tick(dtReal) {
     this._fpsT += dtReal; this._fpsN++;
     if (this._fpsT >= 0.5) { this.fps = Math.round(this._fpsN / this._fpsT); this._fpsT = 0; this._fpsN = 0; }
   },
