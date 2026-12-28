@@ -56,7 +56,7 @@ export const BOSS_DEFS = {
     ],
   },
   kingPurun: {
-    name: 'キングプルン', src: 'kingPurun', hp: 26000, scale: 2.7, r: 5.4, cy: 4.75, baseY: -2.2, hopH: 1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.3, col: '#6ad0ff', score: 10000,
+    name: 'キングプルン', src: 'kingPurun', hp: 32000, scale: 2.7, r: 5.4, cy: 4.75, baseY: -2.2, hopH: 1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.3, col: '#6ad0ff', score: 10000,
     weak: (b) => [b.cx, b.cy2, b.z + 0.6],
     attacks: [
       function* (b) { A.fan(b, 5, 6); yield 1.1; A.fan(b, 4, 4.5); yield 1.2; },
@@ -68,7 +68,7 @@ export const BOSS_DEFS = {
     ],
     // 体力が半分で かくせい: 王かんが とびまわる(弱点の場所が変わる)・新しいこうげき
     kakusei: {
-      at: 0.5, tint: '#ffb0c8',
+      at: 0.5, tint: '#ff5a66', glow: [0.5, 0.04, 0.1],
       attacks: [
         function* (b) { A.say(b, 'じゅうじの かべ!'); A.wall(b, 'h', S.py, 1.5, 2.1); A.wall(b, 'v', S.px, 1.7, 2.1); yield 2.7; },
         function* (b) { for (let i = 0; i < 3; i++) { A.ring(b, 9, 2.4, { dx: rnd(-2.5, 2.5), dy: rnd(-1.5, 1.5), tt: S.D.tt * 0.9 }); yield 1.25; } yield 1.0; },
@@ -184,8 +184,8 @@ export const Boss = {
       g.rotation.z = b.state === 'dying' ? Math.sin(b.t * 40) * 0.08 : 0;
       b.model.body.scale.set(2 - sq, sq, 2 - sq);
       if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.4, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
-      const f = b.flash > 0 ? 0.16 : (b.kt > 0 ? 0.3 + 0.3 * Math.sin(t * 30) : 0);
-      b.mat.emissive.setRGB(f, f * (b.phase === 2 ? 0.5 : 1), f * (b.phase === 2 ? 0.6 : 1));
+      const f = b.flash > 0 ? 0.16 : (b.kt > 0 ? 0.3 + 0.3 * Math.sin(t * 30) : 0), gl = b.phase === 2 && def.kakusei.glow ? def.kakusei.glow : [0, 0, 0];
+      b.mat.emissive.setRGB(f + gl[0], f * 0.6 + gl[1], f * 0.6 + gl[2]);
       if (b.phase === 2 && def.kakusei.tint) b.mat.color.set(def.kakusei.tint);
       Fx.shadow.add(b.x, 0.08, b.z, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.08), 1, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.08));
       if (b.core && b.state === 'fight') { Fx.g(b.core.x, b.core.y, b.core.z + 1, 5 + Math.sin(t * 9) * 1.2, [1, 0.85, 0.3], 0.8); Fx.hr(b.core.x, b.core.y, b.core.z + 1, 3.6, 3.6, [1, 0.9, 0.4], 0.5 + 0.3 * Math.sin(t * 9), t); }

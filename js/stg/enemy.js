@@ -124,7 +124,7 @@ export const Enemies = {
       BEH[e.beh](e, dt);
       // 隊のいる面を通る瞬間に、ぶつかったか見る
       if (pz < 0 && e.z >= 0 && !e.hit) { e.hit = true; if (Math.hypot(e.x - S.px, e.y - S.py) < e.r * 0.8 + C.HIT_R && this.onContact) this.onContact(e); }
-      if (e.z > 13 && !(e.beh === 'behind' && e.st === 0)) e.gone = true;
+      if (e.z > 8.5 && !(e.beh === 'behind' && e.st === 0)) e.gone = true;
     }
     EB.update(dt);
   },
@@ -178,7 +178,7 @@ export const EB = {
         if (d < b.r + C.HIT_R) { if (this.onHit && this.onHit(b) !== false) { bullets.splice(i, 1); continue; } }
         else if (d < b.r + 1.5 && this.onGraze) this.onGraze(b);
       }
-      if (b.z > 8) bullets.splice(i, 1);
+      if (b.z > 3) bullets.splice(i, 1);
     }
   },
   draw(t) {

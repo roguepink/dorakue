@@ -75,7 +75,7 @@ const Game = {
     bend.value.set(0, 0); Scene.reset(); Stage.load(stage); Stage.reset(0);
     endT = -1; endKind = null; bossWait = null;
     for (const id of ['result', 'over', 'pause', 'cards']) show(id, false);
-    Hud.show(false); show('title', true); refreshTitle();
+    Hud.show(false); Hud.fork(null, null); Hud.drawFork(); show('title', true); refreshTitle();
     Sound.bgm('title');
   },
 
@@ -203,7 +203,13 @@ function wire() {
       else Hud.banner('にげられた…', '');
       S.phase = 'fly'; Sound.bgm(stage.bgm || 'field');
       // 3つから1つ(時間が止まる)
-      setTimeout(() => { if (S.phase !== 'fly' || endKind) return; S.modal = 'choice'; cardT = 0; Sfx.play('levelup'); Hud.cards((r) => { S.modal = null; Pl.inv = Math.max(Pl.inv, 1.5); Sfx.play('card'); Hud.banner(r.name, 'を てにいれた!'); last = performance.now(); }); }, S.auto ? 300 : 1100);
+      const open = () => {
+        if (S.phase !== 'fly' || endKind) return;
+        if (S.modal === 'pause') { setTimeout(open, 300); return; }        // ちゅうだん中は 待つ
+        S.modal = 'choice'; cardT = 0; Sfx.play('levelup');
+        Hud.cards((r) => { S.modal = null; Pl.inv = Math.max(Pl.inv, 1.5); Sfx.play('card'); Hud.banner(r.name, 'を てにいれた!'); last = performance.now(); });
+      };
+      setTimeout(open, S.auto ? 300 : 1100);
       return;
     }
     addScore(b.def.score + S.hp * 1000);

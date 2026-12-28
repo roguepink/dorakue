@@ -106,7 +106,7 @@ export const Fx = {
     const el = numEls[numI]; numI = (numI + 1) % numEls.length;
     if (!el || !el.animate) return;
     el.textContent = text; el.className = 'num ' + cls;
-    el.style.left = Math.max(30, Math.min(Engine.w - 30, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
+    el.style.left = Math.max(Engine.w * 0.2, Math.min(Engine.w * 0.8, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
     const big = cls === 'big' || cls === 'lock';
     el.animate([
       { transform: 'translate(-50%,-50%) scale(' + (big ? 1.9 : 1.4) + ')', opacity: 1 },
