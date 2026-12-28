@@ -10,7 +10,7 @@ export default {
   theme: { eb: { rim: '#ffffff', glow: 0.3, aim: '#ff4ac8' },
     bg: 'img/bg/ch05.jpg', horizon: 0.22, fog: '#66302a', near: 65, far: 180, top: '#5a2420', grad: ['#4a1c1e', '#8a3a28', '#ffa05a'], hemi: 1.5, hemiC: '#ffd0b0', hemiG: '#8a4a38', sun: 1.4, sunC: '#ffc890',
     ground: { base: '#5a3c38', dark: '#46302c', light: '#74504a', crack: '#ff8a2a' }, road: { base: '#85665c', dark: '#664a42', light: '#b0887a', edge: '#4e322c' }, river: { edge: '#ffe07a', a: '#f07a1a', b: '#d9540e', foam: '#fff0a0', crust: '#a8381a', flow: 0.12, glow: '#6a2000' },
-    shell: { crater: { base: '#5a3632', dark: '#452825', light: '#744842', crack: '#b8602a', cn: 6 } },
+    shell: { crater: { base: '#5a3632', dark: '#452825', light: '#744842', crack: '#8a4a2a', cn: 5 } },
     zone0: 'ash', zones: ['ash', 'lava', 'crater'], tint: { purun: [1.5, 0.75, 0.5], basaky: [1.4, 0.8, 0.6], iwakoro: [1.25, 0.8, 0.65], kozuchi: [1.3, 0.95, 0.75] },
   },
   curve: [

@@ -98,7 +98,7 @@ export default {
     { t: 115, rings: [[0, 5], [-2.6, 4.4], [2.8, 5.6], [-1, 5]], gap: 2.0 },
     { t: 124, obst: ['rosewin', 0], o: { y: 6 } }, { t: 124, rings: [[0, 6]] },
     { t: 122.6, tip: 'まるい <b>まど</b>から そとへ!' },
-    { t: 124.4, zone: 'moor' },
+    { t: 125.8, zone: 'moor' },
     { t: 125.5, speed: 1 },
     { t: 126, pick: 'orb', x: 0, y: 5 },
     { t: 126.5, fn: (W) => { W.behind(5); W.ghosts(4, { y: 6 }); } },

@@ -57,6 +57,20 @@ function slabGeo(r, w, h0, h1, depth, col, rim, pointed) {
   if (rim) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; if (pointed && Math.sin(a) < -0.2) continue; const ex = pointed ? 1 + Math.max(0, Math.sin(a)) * 0.45 : 1; parts.push(P(ico(r * 0.2, 0), rim, { p: [Math.cos(a) * r * 1.13, Math.sin(a) * r * 1.13 * ex, depth / 2], s: [1.2, 1.2, 0.9], shade: 0.85 })); }
   return parts;
 }
+// 教会の 正面: とがった屋根の形・石の だん・左右の とう・まるい窓の 花びら
+const roseGeo = () => {
+  const sh = new THREE.Shape(); sh.moveTo(-14.5, -14); sh.lineTo(14.5, -14); sh.lineTo(14.5, 9); sh.lineTo(0, 24); sh.lineTo(-14.5, 9); sh.lineTo(-14.5, -14);
+  const p = new THREE.Path(); p.absarc(0, 0, 3.5, 0, Math.PI * 2, true); sh.holes.push(p);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 1.8, bevelEnabled: false, curveSegments: 9 }); g.translate(0, 0, -0.9);
+  const W = '#8a80ac', L = '#a79dc8', D = '#6a6090', out = [P(g, W, { shade: 0.75 })];
+  for (const y of [-6.2, 7.8]) out.push(P(box(27, 0.5, 0.5), L, { p: [0, y, 1.1] }));
+  for (const s of [-1, 1]) { out.push(P(box(3.4, 30, 3.2), L, { p: [s * 14.5, 0, 0], shade: 0.7 }), P(cone(2.7, 7, 4), '#4a4478', { p: [s * 14.5, 18.4, 0], r: [0, 0.785, 0] }), P(box(0.9, 21, 0.6), L, { p: [s * 7.4, 16.8, 1.1], r: [0, 0, s * 0.803] }));
+    for (const y of [-8, 3]) out.push(P(box(1.3, 4.4, 0.3), '#ffd98a', { p: [s * 14.5, y, 1.65], shade: 1 })); for (let i = 0; i < 7; i++) out.push(P(box(2.0, 0.8, 0.24), i % 2 ? L : D, { p: [s * (8.6 + (i % 3) * 1.5), -11 + i * 2.7 + (i > 2 ? 0.8 : 0), 0.95] })); }
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832; out.push(P(box(1.7, 0.75, 0.9), i % 2 ? '#e8c870' : '#c9a552', { p: [Math.cos(a) * 3.9, Math.sin(a) * 3.9, 0.9], r: [0, 0, a + 1.571], shade: 0.9 })); }
+  for (let i = 0; i < 10; i++) { const a = i * 0.6283; out.push(P(sph(0.92, 8, 6), ['#ff6a7a', '#ffd04a', '#5ad0ff', '#8affa0', '#d08aff'][i % 5], { p: [Math.cos(a) * 5.5, Math.sin(a) * 5.5, 0.85], s: [1, 1, 0.35], shade: 0.95 })); }
+  out.push(P(new THREE.TorusGeometry(6.8, 0.34, 4, 22), '#e8c870', { p: [0, 0, 0.95], shade: 0.8 }));
+  return merge(out);
+};
 const slabRocks = (r, c, n = 14, z = 1.4) => Array.from({ length: n }, (_, i) => { const a = i * 2.4, d = r * 1.7 + (i % 5) * 3.4; return P(ico(1.5 + (i % 3) * 0.7, 0), c, { p: [Math.cos(a) * d, Math.sin(a) * d, z], s: [1.2, 1, 0.6], shade: 0.7 }); });
 // たおれた大木の うろ(中が からの 太い丸太。長さ 10 を つないで トンネルに)
 const hollowGeo = () => {
@@ -164,7 +178,7 @@ const OBST = {
     fx: (o, z, tt) => { if (tt < 2.6 && tt > 0.9) { Fx.warnDisc(o.x, z, 2.4, RED, 0.8); if (Math.random() < 0.35) Fx.spark(o.x + Math.random() * 3 - 1.5, 0.4, z + 0.5, '#c8a8ff', 1.1, 0.5, Math.random() * 4 - 2, 5 + Math.random() * 5, 0); } } },
   facade: { zMax: 2, geo: () => merge([...slabGeo(4.6, 17, 4.2, 20, 2.4, '#8a80ac', '#e8c870', true), P(new THREE.ConeGeometry(12, 11, 4), '#5a4a88', { p: [0, 25, 0], r: [0, Math.PI / 4, 0], s: [1.45, 1, 0.3] }), P(new THREE.TorusGeometry(2.5, 0.5, 6, 14), '#e8c870', { p: [0, 12.6, 1.3], shade: 1 }), ...[0, 1, 2, 3, 4, 5].map((i) => P(ico(0.9, 0), ['#ff6a7a', '#ffd04a', '#5ad0ff', '#8affa0', '#d08aff', '#ff9ad0'][i], { p: [Math.cos(i * 1.047) * 1.35, 12.6 + Math.sin(i * 1.047) * 1.35, 1.2], s: [1, 1, 0.4], shade: 1 })), P(box(2.6, 30, 3), '#7a70a0', { p: [-15.5, 10, 0.4], shade: 0.7 }), P(box(2.6, 30, 3), '#7a70a0', { p: [15.5, 10, 0.4], shade: 0.7 })]), max: 2, s: 1, pass: true, low: true,
     rects: () => [[-40, -4.3, 0, 30], [4.3, 40, 0, 30], [-40, 40, 10.2, 30]], pose: () => ({ x: 0, y: 4.2 }) },
-  rosewin: { zMax: 2, geo: () => merge([...slabGeo(3.5, 15, 14, 20, 1.8, '#8a80ac', '#e8c870'), ...Array.from({ length: 10 }, (_, i) => P(ico(1.0, 0), ['#ff6a7a', '#ffd04a', '#5ad0ff', '#8affa0', '#d08aff'][i % 5], { p: [Math.cos(i * 0.628) * 5.3, Math.sin(i * 0.628) * 5.3, 0.9], s: [1, 1, 0.4], shade: 1 }))]), max: 2, s: 1, pass: true, low: true, r: 3.35, hole: holeOf, pose: holePose },
+  rosewin: { zMax: 2, geo: roseGeo, max: 2, s: 1, pass: true, low: true, r: 3.35, hole: holeOf, pose: holePose },
   pillar: { zMax: 7, geo: pillarGeo, max: 12, s: 1, rects: (o) => [[o.x - 1.15, o.x + 1.15, 0, 18]] },
   beam: { zMax: 3, geo: halfPillarGeo, max: 6, s: 1, pass: true, wideShadow: 2.4, rects: (o) => [[-14, 14, o.y - 1.05, o.y + 1.05]], pose: (o) => ({ x: 0, y: o.y, rz: 0.04 }) },
   bell: { zMax: 4, geo: bellGeo, max: 6, s: 1.25,      // 左右に ゆれる大きな鐘
