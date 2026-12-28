@@ -6,6 +6,12 @@ export const G = {
   modal: null,         // null / 'levelup' / 'fork' / 'choice' / 'pause'(時間が止まる)
   spellOpen: false,    // じゅもんの一覧を開いている(時間がゆっくり)
   auto: false, autoRate: 0.6,
+  ura: false,          // うらのせかい(始める前に 画面の係が入れる。resetRun では消さない)
+  endless: false,      // どこまでも(同じく 始める前に入れる)
+  endlessDist: 0,      // どこまでも で進んだ距離(メートルの整数)
+  endlessLoop: 0,      // どこまでも で こえた国の数
+  slip: 0,             // すべる床の上にいる(0〜1)
+  wind: 0,             // 突風(左右に流される速さ)
   chNo: 1, ch: null, diff: 1, scale: { hp: 1, dmg: 1, count: 1 },
   time: 0,             // この章の時間(秒)
   dist: 0,             // 進んだ距離
@@ -41,6 +47,7 @@ export function resetRun() {
   G.weapon = 'ken'; G.weaponStar = 1;
   G.buffs = { atkT: 0, barrier: 0, barrierT: 0, spellPow: 1, curse: false };
   G.freezeT = 0; G.shieldCd = 0; G.result = null;
+  G.endlessDist = 0; G.endlessLoop = 0; G.slip = 0; G.wind = 0;
 }
 
 // 時間つきの出来事(じゅもんの見た目・加入の演出など)。fn(dt) が false を返したら終わり

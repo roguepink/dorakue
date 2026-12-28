@@ -42,7 +42,11 @@ export const CONFIG = {
     hanetori: { hp: 18, speed: 1.5, dmg: 8, xp: 2, gold: 2, r: 0.55 },
     iwakoro: { hp: 70, speed: 9.5, dmg: 17, xp: 4, gold: 3, r: 0.9 },
     mimikka: { hp: 110, speed: 5.5, dmg: 14, xp: 10, gold: 25, r: 0.7 },
+    kinokon: { hp: 34, speed: 0, dmg: 11, xp: 3, gold: 2, r: 0.6 },          // 動かない。近づくと ほうしの輪
+    yoroimushi: { hp: 46, speed: 2.0, dmg: 13, xp: 4, gold: 3, r: 0.68 },   // 正面からは固い(SHELL 倍)
+    madoushi: { hp: 28, speed: 1.2, dmg: 12, xp: 5, gold: 4, r: 0.55 },     // 遠くで止まって 大きい玉を撃つ
   },
+  SHELL: 0.3,                // ヨロイムシを正面から撃ったときのダメージの倍率(横から・つらぬき・じゅもん は そのまま)
   ENEMY_BULLET_SPEED: 7.5,   // 敵の弾は ゆっくり・大きめ
   ENEMY_BULLET_DMG: 9,
   ELITE: { hp: 5, dmg: 1.3, scale: 1.55, xp: 6, gold: 8 },
@@ -79,10 +83,21 @@ export const CONFIG = {
   GATE: { atk: 0.2, rate: 0.15, mp: 10, heal: 0.4, redAtk: 0.1, redRate: 0.1, growStart: 5, growMax: 40, growPerHit: 0.55, curseHp: 1.3 },
 
   // ---- ボス・中ボスの HP(1章の値。章の倍率が掛かる前の「その章での値」をそのまま書く)
-  BOSS_HP: { ooPurun: 900, kingPurun: 4400, mureOsa: 1500, giantBasaky: 5800, iwakoroDai: 1700, iwaOtoko: 8600 },
+  BOSS_HP: {
+    ooPurun: 900, kingPurun: 4400, mureOsa: 1500, giantBasaky: 5800, iwakoroDai: 1700, iwaOtoko: 8600,
+    yurei3: 3000, ghostLord: 12500, hinotori: 3800, drago: 16500, yukiOtoko: 4800, iceGolem: 21000,
+    kaminariGumo: 5600, hellBird: 25000, yamiMadoushi: 6400, blackDrago: 29000, tetsuMonban: 7200, yamiKishi: 33000,
+    shinigamiKozuchi: 8200, zolga: 26000,
+  },
+  // ボスに 一気に大きなダメージを入れても 一瞬で終わらないように: 1秒あたり 最大HP の この割合 をこえた分は over 倍だけ通る(じゃくてん の間は 2倍まで通る)
+  BOSS_CAP: { boss: 0.03, mid: 0.06, over: 0.35 },
   BOSS_LONG: { boss: 40, mid: 20, per: 0.04 },   // ボス戦が長びいたら(この秒をこえたら)1秒ごとに 与えるダメージ +4%(だれない ように)
   BOSS_Z: -15,                // ボスが立つ奥行き
   WEAK_TIME: 3, WEAK_MUL: 2,  // 弱点の時間とダメージの倍率
+
+  // ---- うらのせかい(10章クリア後)・どこまでも
+  URA: { hp: 1.7, dmg: 1.3, count: 1.2, speed: 1.15, mp: 20, bossHp: 1.5 },
+  ENDLESS: { road: 26, hpPerLoop: 0.5, dmgPerLoop: 0.16, countPerLoop: 0.04, bossHp: 0.55, bossHpPerLoop: 0.3 },   // 1つの国(門→中ボス→ボス)ごとに敵が強くなる
 
   // ---- 重さ
   MAX_ENEMIES: 70, MAX_PARTICLES: 360, MAX_NUMBERS: 26,

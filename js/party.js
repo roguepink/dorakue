@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { G } from './state.js';
 import { Engine } from './engine.js';
-import { HERO_DEFS, ATTACK, buildHero, buildCoffin, animHero } from './heroes.js';
+import { HERO_DEFS, ATTACK, HERO_DRAW, buildHero, buildCoffin, animHero } from './heroes.js';
 import { FORMS, FORM_ORDER, slot, halfWidth } from './formation.js';
 import { Fx } from './fx.js';
 import { Sfx } from './sfx.js';
@@ -16,7 +16,7 @@ export const Party = {
   setup(ids) {
     for (const m of this.members) { Engine.scene.remove(m.model.group); Engine.scene.remove(m.coffin); }
     this.members = [];
-    this.x = this.targetX = 0; this.vx = 0; this.form = 'tate'; this.formInv = 0; this.hpBonus = 1; this.attackOn = true;
+    this.x = this.targetX = 0; this.vx = 0; this.slideV = 0; this.form = 'tate'; this.formInv = 0; this.hpBonus = 1; this.attackOn = true;
     ids.forEach((id) => this.add(id, 0, 0));
   },
   add(id, x, z) {
@@ -116,7 +116,10 @@ export const Party = {
   update(dt, move) {
     const order = this.order(), nAlive = this.alive().length;
     const lim = CONFIG.MOVE_LIMIT - halfWidth(this.form, nAlive);
-    this.targetX = clamp(this.targetX + move, -lim, lim);
+    // すべる床(6章): 動きが流れる(止まっても すべり続ける・動かすと行きすぎる) / 突風(7章): 左右に流される
+    if (G.slip > 0.01 && dt > 0) this.slideV = damp(this.slideV || 0, clamp(move / dt, -14, 14) * 0.75, 1.8, dt); else this.slideV = damp(this.slideV || 0, 0, 7, dt);
+    this.targetX = clamp(this.targetX + move * (1 - 0.45 * G.slip) + (this.slideV * G.slip + G.wind) * dt, -lim, lim);
+    G.slip = Math.max(0, G.slip - dt * 2.5); G.wind = damp(G.wind, 0, 5, dt);
     const px = this.x, maxStep = CONFIG.MOVE_SPEED * G.mods.move * dt;
     this.x += clamp(this.targetX - this.x, -maxStep, maxStep);
     this.vx = dt > 0 ? (this.x - px) / dt : 0;
@@ -147,6 +150,8 @@ export const Party = {
       g.rotation.z = clamp(-this.vx * 0.012, -0.2, 0.2);
       g.visible = !(m.inv > 0 && m.flash <= 0 && blink && m.inv < CONFIG.HIT_INV);
       animHero(m.model, this.runT + m.z * 0.3, m.swing);
+      if (HERO_DRAW[m.id]) HERO_DRAW[m.id](m, this.runT);
+      if (G.slip > 0.3 && Math.random() < 0.3) Fx.spark(m.x + (Math.random() - 0.5) * 0.5, 0.1, m.z + 0.3, '#dff6ff', 0.3, 0.25, 0.5);
       Fx.shadow.add(m.x, 0.03, m.z, 1.15, 1, 1.15);
       if (G.buffs.barrier > 0) Fx.g(m.x, 0.9, m.z, 2.2, [0.25, 0.5, 0.7], 0.6 + 0.2 * Math.sin(this.runT * 8));
       if (G.buffs.atkT > 0) Fx.g(m.x, 0.3, m.z, 1.8, [0.7, 0.35, 0.1], 0.7);

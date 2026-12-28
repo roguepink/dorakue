@@ -10,7 +10,8 @@ import { Party } from './party.js';
 import { FORMS } from './formation.js';
 import { Fx } from './fx.js';
 import { Sfx } from './sfx.js';
-import { rnd } from './util.js';
+import { Pickups } from './pickups.js';
+import { rnd, clamp } from './util.js';
 
 const SKIN = '#ffd9b0', EYE = '#2a2030';
 
@@ -30,14 +31,33 @@ function coreParts(o) {
   else if (h === 'horn') { a.push(P(sph(0.33, 8, 5), o.c3, { p: [0, 1.12, 0.02], s: [1, 0.8, 1] }), P(cone(0.08, 0.34, 5), '#f4ead0', { p: [-0.3, 1.32, 0], r: [0, 0, 0.7] }), P(cone(0.08, 0.34, 5), '#f4ead0', { p: [0.3, 1.32, 0], r: [0, 0, -0.7] }), P(box(0.08, 0.2, 0.06), o.c3, { p: [0, 1.0, -0.3] })); }
   else if (h === 'witch') { a.push(P(cyl(0.5, 0.5, 0.05, 10), o.c3, { p: [0, 1.24, 0] }), P(cone(0.3, 0.7, 8), o.c3, { p: [0, 1.6, 0.06], r: [0.25, 0, 0] }), P(cyl(0.31, 0.31, 0.08, 8), '#ffd24a', { p: [0, 1.3, 0] }), P(sph(0.3, 7, 5), o.c4 || '#f7c9e0', { p: [0, 0.98, 0.1], s: [1.05, 1, 0.9] })); }
   else if (h === 'mitre') { a.push(P(box(0.42, 0.5, 0.36), o.c3, { p: [0, 1.48, 0], s: [1, 1, 1] }), P(box(0.44, 0.1, 0.38), '#ffd24a', { p: [0, 1.28, 0] }), P(box(0.1, 0.3, 0.02), '#ffd24a', { p: [0, 1.52, -0.19] }), P(box(0.26, 0.09, 0.02), '#ffd24a', { p: [0, 1.56, -0.19] })); }
-  else if (h === 'hood') { a.push(P(cone(0.36, 0.6, 7), o.c3, { p: [0, 1.3, 0.06], r: [0.25, 0, 0] }), P(sph(0.33, 8, 5), o.c3, { p: [0, 1.06, 0.08], s: [1, 0.95, 1] })); }
-  else if (h === 'bandana') { a.push(P(sph(0.315, 8, 5), o.c3, { p: [0, 1.1, 0.02], s: [1, 0.75, 1] }), P(box(0.1, 0.34, 0.05), o.c3, { p: [0.12, 0.95, 0.32], r: [0.4, 0, 0.2] })); }
-  else if (h === 'ribbon') { a.push(P(sph(0.33, 8, 5), o.c3, { p: [0, 1.1, 0.05], s: [1, 0.85, 1] }), P(cone(0.15, 0.3, 4), o.c2, { p: [-0.2, 1.42, 0], r: [0, 0, 1.2] }), P(cone(0.15, 0.3, 4), o.c2, { p: [0.2, 1.42, 0], r: [0, 0, -1.2] }), P(sph(0.16, 6, 4), o.c3, { p: [0, 0.9, 0.34] })); }
-  else if (h === 'dragon') { a.push(P(sph(0.33, 8, 5), o.c3, { p: [0, 1.12, 0.02], s: [1, 0.8, 1] }), P(box(0.05, 0.3, 0.5), o.c2, { p: [0, 1.36, 0.02] }), P(sph(0.17, 6, 5), '#ff7a3a', { p: [0.36, 0.95, 0.05] }), P(cone(0.07, 0.16, 4), '#ffb03a', { p: [0.36, 1.12, 0.05] }), P(box(0.3, 0.03, 0.2), '#ff9a4a', { p: [0.4, 1.0, 0.2], r: [0.5, 0, 0] })); }
+  else if (h === 'hood') {
+    // リーフ: みどりの ずきん + 赤い はね + 金の まえがみ
+    a.push(P(cone(0.36, 0.62, 7), o.c3, { p: [0, 1.32, 0.1], r: [0.35, 0, 0] }), P(sph(0.335, 8, 5), o.c3, { p: [0, 1.07, 0.08], s: [1, 0.95, 1] }),
+      P(box(0.34, 0.09, 0.06), '#ffe08a', { p: [0, 1.2, -0.27], r: [0.2, 0, 0] }), P(cone(0.06, 0.42, 4), '#ff5a4a', { p: [0.27, 1.42, 0.02], r: [0, 0, -0.5] }), P(ico(0.07, 0), '#ffd24a', { p: [0, 0.76, -0.2], shade: 1 }));
+  } else if (h === 'bandana') {
+    // ジン: オレンジの バンダナ(うしろに たれる)+ くちもとの ぬの
+    a.push(P(sph(0.318, 8, 5), o.c3, { p: [0, 1.11, 0.02], s: [1, 0.72, 1] }), P(box(0.09, 0.36, 0.05), o.c3, { p: [0.1, 0.95, 0.33], r: [0.45, 0, 0.2] }), P(box(0.08, 0.28, 0.05), o.c3, { p: [-0.06, 0.98, 0.34], r: [0.6, 0, -0.25] }),
+      P(box(0.42, 0.13, 0.3), '#3a3a4a', { p: [0, 0.9, -0.13] }), P(ico(0.05, 0), '#ffe06a', { p: [0.24, 1.13, -0.2], shade: 1 }));
+  } else if (h === 'ribbon') {
+    // ルル: おだんごの かみ + 大きい リボン + うしろで ゆれる かみ
+    a.push(P(sph(0.33, 8, 5), o.c3, { p: [0, 1.1, 0.05], s: [1, 0.85, 1] }), P(sph(0.15, 6, 5), o.c3, { p: [-0.26, 1.34, 0.08] }), P(sph(0.15, 6, 5), o.c3, { p: [0.26, 1.34, 0.08] }),
+      P(cone(0.14, 0.3, 4), '#ff4a8a', { p: [-0.16, 1.42, -0.08], r: [0, 0, 1.25] }), P(cone(0.14, 0.3, 4), '#ff4a8a', { p: [0.16, 1.42, -0.08], r: [0, 0, -1.25] }), P(ico(0.07, 0), '#ffe06a', { p: [0, 1.42, -0.1], shade: 1 }),
+      P(cone(0.13, 0.5, 5), o.c3, { p: [0, 0.82, 0.36], r: [Math.PI - 0.3, 0, 0] }));
+  } else if (h === 'dragon') {
+    // ドラコ: りゅうの かぶと + 右の かたに 子りゅう(あたま・つの・はね・しっぽ)
+    a.push(P(sph(0.335, 8, 5), o.c3, { p: [0, 1.12, 0.02], s: [1, 0.8, 1] }), P(box(0.06, 0.3, 0.52), o.c2, { p: [0, 1.36, 0.02] }), P(cone(0.07, 0.3, 4), '#f4ead0', { p: [-0.26, 1.36, 0.06], r: [0.3, 0, 0.5] }), P(cone(0.07, 0.3, 4), '#f4ead0', { p: [0.26, 1.36, 0.06], r: [0.3, 0, -0.5] }),
+      P(sph(0.17, 7, 5), '#ff8a3a', { p: [0.42, 0.98, 0.06], s: [1, 0.95, 1.1] }), P(sph(0.12, 6, 5), '#ffa04a', { p: [0.42, 0.95, -0.12], s: [0.9, 0.8, 1.2] }), P(sph(0.14, 6, 4), '#ff8a3a', { p: [0.43, 0.8, 0.14] }),
+      P(sph(0.035, 4, 3), EYE, { p: [0.35, 1.03, -0.07] }), P(sph(0.035, 4, 3), EYE, { p: [0.49, 1.03, -0.07] }), P(cone(0.04, 0.14, 4), '#fff0c0', { p: [0.35, 1.15, 0.1] }), P(cone(0.04, 0.14, 4), '#fff0c0', { p: [0.49, 1.15, 0.1] }),
+      P(box(0.26, 0.03, 0.2), '#ffc04a', { p: [0.6, 0.98, 0.2], r: [0.3, 0, -0.6] }), P(box(0.26, 0.03, 0.2), '#ffc04a', { p: [0.28, 0.98, 0.24], r: [0.3, 0, 0.6] }), P(cone(0.05, 0.3, 4), '#ff8a3a', { p: [0.44, 0.72, 0.32], r: [-1.9, 0, 0] }));
+  }
   // せなか
   if (o.back === 'cape') a.push(P(box(0.46, 0.56, 0.05), o.c4, { p: [0, 0.5, 0.25], r: [0.25, 0, 0] }));
   if (o.back === 'shield') a.push(P(cyl(0.3, 0.3, 0.07, 8), o.c4, { p: [0, 0.56, 0.3], r: [Math.PI / 2, 0, 0] }), P(cyl(0.1, 0.1, 0.09, 6), '#ffd24a', { p: [0, 0.56, 0.31], r: [Math.PI / 2, 0, 0] }));
-  if (o.back === 'quiver') a.push(P(cyl(0.08, 0.08, 0.5, 6), '#7a4a2a', { p: [0.1, 0.6, 0.27], r: [0, 0, 0.4] }));
+  if (o.back === 'quiver') a.push(P(cyl(0.09, 0.09, 0.52, 6), '#7a4a2a', { p: [0.1, 0.6, 0.27], r: [0, 0, 0.4] }), P(box(0.03, 0.2, 0.03), '#ffe08a', { p: [-0.04, 0.92, 0.27], r: [0, 0, 0.4] }), P(box(0.03, 0.2, 0.03), '#ff5a4a', { p: [0.02, 0.94, 0.3], r: [0, 0, 0.3] }), P(box(0.4, 0.5, 0.04), '#3a7a2a', { p: [0, 0.48, 0.22], r: [0.22, 0, 0] }));
+  if (o.back === 'pouch') a.push(P(box(0.2, 0.2, 0.16), '#8a5a2a', { p: [-0.26, 0.4, 0.12] }), P(box(0.21, 0.06, 0.17), '#ffd24a', { p: [-0.26, 0.47, 0.12] }), P(box(0.5, 0.06, 0.06), '#f0a03a', { p: [0, 0.62, -0.19], r: [0, 0, 0.5] }));
+  if (o.back === 'sash') a.push(P(cyl(0.38, 0.4, 0.07, 8), '#ffe06a', { p: [0, 0.17, 0] }), P(box(0.07, 0.4, 0.04), '#ff4a8a', { p: [0.2, 0.44, 0.2], r: [0.3, 0, -0.3] }), P(box(0.07, 0.4, 0.04), '#ff4a8a', { p: [-0.2, 0.44, 0.2], r: [0.3, 0, 0.3] }));
+  if (o.back === 'dcape') a.push(P(box(0.5, 0.5, 0.05), '#5a1a14', { p: [0, 0.5, 0.27], r: [0.25, 0, 0] }), P(box(0.5, 0.06, 0.06), '#ffb03a', { p: [0, 0.74, 0.22] }));
   return merge(a);
 }
 const armGeo = (c) => merge([P(cyl(0.075, 0.07, 0.3, 6), c, { p: [0, -0.15, 0] }), P(sph(0.085, 6, 4), SKIN, { p: [0, -0.32, 0] })]);
@@ -51,7 +71,9 @@ const WEAPONS = {
   staff: (c) => merge([P(cyl(0.03, 0.03, 0.95, 5), '#7a4a2a', { p: [0, 0.3, 0] }), P(ico(0.13, 0), c || '#ff6ad5', { p: [0, 0.85, 0], shade: 1 })]),
   mace: () => merge([P(cyl(0.03, 0.03, 0.9, 5), '#f4ead0', { p: [0, 0.3, 0] }), P(cyl(0.14, 0.14, 0.04, 8), '#ffd24a', { p: [0, 0.82, 0], r: [Math.PI / 2, 0, 0] }), P(ico(0.07, 0), '#7ae0ff', { p: [0, 0.82, 0], shade: 1 })]),
   dagger: () => merge([P(box(0.05, 0.3, 0.02), '#e8f0ff', { p: [0, 0.2, 0] }), P(box(0.14, 0.04, 0.05), '#444', { p: [0, 0.05, 0] })]),
-  fan: () => merge([P(cone(0.26, 0.05, 8), '#ff7ab0', { p: [0, 0.22, 0], r: [Math.PI / 2, 0, 0] })]),
+  fan: () => merge([-0.7, -0.35, 0, 0.35, 0.7].map((a, i) => P(box(0.09, 0.34, 0.015), i % 2 ? '#ffe06a' : '#ff7ab0', { p: [Math.sin(a) * 0.17, 0.05 + Math.cos(a) * 0.17, 0], r: [0, 0, -a], shade: 0.95 })).concat([P(ico(0.04, 0), '#ffd24a', { p: [0, 0.04, 0] })])),
+  longbow: () => merge([P(box(0.045, 0.42, 0.045), '#3a8a3a', { p: [0, 0.24, -0.1], r: [0.5, 0, 0] }), P(box(0.045, 0.42, 0.045), '#3a8a3a', { p: [0, -0.24, -0.1], r: [-0.5, 0, 0] }), P(box(0.06, 0.14, 0.06), '#ffd24a', { p: [0, 0, -0.2] }), P(box(0.015, 0.84, 0.015), '#fff', { p: [0, 0, 0.02] }), P(box(0.02, 0.02, 0.36), '#ffe08a', { p: [0, 0, -0.1] })]),
+  spear: () => merge([P(cyl(0.03, 0.03, 1.25, 5), '#5a3a20', { p: [0, 0.4, 0] }), P(cone(0.08, 0.3, 4), '#ffe0a0', { p: [0, 1.17, 0], shade: 1 }), P(box(0.24, 0.16, 0.02), '#e0403a', { p: [0.13, 0.9, 0] })]),
 };
 
 // ---- 仲間の一覧(名前・役・色・加入する章・体の作り)。数字(HP・こうげき)は config.js
@@ -60,11 +82,11 @@ export const HERO_DEFS = {
   garudo: { name: 'ガルド', role: 'せんし', chip: '#c0c8d8', joinCh: 2, big: 1.14, look: { body: 'armor', hat: 'horn', back: 'shield', c1: '#aab4c8', c2: '#7a8498', c3: '#8a94a8', c4: '#b0483a', arm: '#aab4c8', leg: '#5a6478' }, weapons: ['axe'] },
   mina: { name: 'ミーナ', role: 'まほうつかい', chip: '#b06af0', joinCh: 3, big: 0.95, look: { body: 'robe', hat: 'witch', c1: '#8a4ad8', c2: '#ffd24a', c3: '#5a2aa8', c4: '#ffb0d0', arm: '#8a4ad8', leg: '#3a2060' }, weapons: ['staff'] },
   clif: { name: 'クリフ', role: 'そうりょ', chip: '#5ad8a0', joinCh: 4, look: { body: 'robe', hat: 'mitre', c1: '#f4f4ff', c2: '#3ab880', c3: '#3ab880', arm: '#f4f4ff', leg: '#4a6a5a' }, weapons: ['mace'] },
-  // ここから下の4人は、5〜8章クリアで むら で選べるようになる(体と攻撃は かんたんな物を入れてある。次の係が作りこむ)
-  leaf: { name: 'リーフ', role: 'ゆみつかい', chip: '#7ac84a', joinCh: 5, look: { body: 'tunic', hat: 'hood', back: 'quiver', c1: '#5a9a3a', c2: '#7a4a2a', c3: '#3a7a2a', arm: '#5a9a3a', leg: '#4a3a20' }, weapons: ['yumi'] },
-  jin: { name: 'ジン', role: 'とうぞく', chip: '#f0a03a', joinCh: 6, big: 0.95, look: { body: 'tunic', hat: 'bandana', c1: '#4a4a5a', c2: '#f0a03a', c3: '#f0a03a', arm: '#4a4a5a', leg: '#2a2a3a' }, weapons: ['dagger'] },
-  lulu: { name: 'ルル', role: 'おどりこ', chip: '#ff7ab0', joinCh: 7, big: 0.95, look: { body: 'robe', hat: 'ribbon', c1: '#ff9ac0', c2: '#ffe06a', c3: '#ffb03a', arm: '#ffd9b0', leg: '#d05a8a' }, weapons: ['fan'] },
-  drako: { name: 'ドラコ', role: 'りゅうつかい', chip: '#f0603a', joinCh: 8, look: { body: 'armor', hat: 'dragon', c1: '#b0402a', c2: '#ffb03a', c3: '#7a2a1a', arm: '#b0402a', leg: '#4a2a1a' }, weapons: ['mace'] },
+  // ここから下の4人は、5〜8章クリアで むら で選べるようになる
+  leaf: { name: 'リーフ', role: 'ゆみつかい', chip: '#7ac84a', joinCh: 5, look: { body: 'tunic', hat: 'hood', back: 'quiver', c1: '#5a9a3a', c2: '#7a4a2a', c3: '#3a7a2a', arm: '#5a9a3a', leg: '#4a3a20' }, weapons: ['longbow'] },
+  jin: { name: 'ジン', role: 'とうぞく', chip: '#f0a03a', joinCh: 6, big: 0.95, look: { body: 'tunic', hat: 'bandana', back: 'pouch', c1: '#4a4a5a', c2: '#f0a03a', c3: '#f0a03a', arm: '#4a4a5a', leg: '#2a2a3a' }, weapons: ['dagger'], weaponL: 'dagger' },
+  lulu: { name: 'ルル', role: 'おどりこ', chip: '#ff7ab0', joinCh: 7, big: 0.95, look: { body: 'robe', hat: 'ribbon', back: 'sash', c1: '#ff9ac0', c2: '#ffe06a', c3: '#ffb03a', arm: '#ffd9b0', leg: '#d05a8a' }, weapons: ['fan'], weaponL: 'fan' },
+  drako: { name: 'ドラコ', role: 'りゅうつかい', chip: '#f0603a', joinCh: 8, big: 1.05, look: { body: 'armor', hat: 'dragon', back: 'dcape', c1: '#b0402a', c2: '#ffb03a', c3: '#7a2a1a', arm: '#b0402a', leg: '#4a2a1a' }, weapons: ['spear'] },
 };
 export const HERO_ORDER = ['allen', 'garudo', 'mina', 'clif', 'leaf', 'jin', 'lulu', 'drako'];
 
@@ -89,6 +111,7 @@ export function buildHero(id) {
     armR.add(m); weapons[w] = m; m.visible = false;
   }
   weapons[def.weapons[0]].visible = true;
+  if (def.weaponL) { const g = gc.weapons[def.weaponL] || (gc.weapons[def.weaponL] = WEAPONS[def.weaponL]()); const m = new THREE.Mesh(g, mat); m.position.set(0, -0.32, 0); m.rotation.x = -1.2; armL.add(m); }      // 左手にも持つ人(手は2本。右と左に1つずつ)
   group.add(core, armL, armR, legL, legR);
   group.scale.setScalar(1.3 * (def.big || 1));
   return { group, core, armL, armR, legL, legR, weapons };
@@ -183,33 +206,64 @@ export const ATTACK = {
     Shots.fire({ kind: 'orb', x: m.x, z: m.z - 0.6, y: 1.3, vx: dx / l * 20, vz: dz / l * 20, dmg: baseDmg(m), hw: 0.45, hd: 0.45, pierce: 1, life: 2.2, color: '#c8ffe0', el: true });
     Sfx.play('magic');
   },
+  // リーフ: いちばん遠くの敵を ねらいうち(空の敵に 1.6倍)。4発めは 光る「つらぬきの や」(一直線に全部つらぬく)
   leaf(m, dt) {
     m.cd -= dt * rate(); if (m.cd > 0) return;
-    // いちばん遠くの敵を ねらいうち(空の敵に強い)
-    let t = null; for (const e of G.enemies) if (!e.dead && e.z < m.z - 2 && e.z > -50 && (!t || e.z < t.z)) t = e;
+    let t = null; for (const e of G.enemies) if (!e.dead && !e.hidden && e.z < m.z - 2 && e.z > -52 && (!t || (e.fly && !t.fly) || (e.fly === t.fly && e.z < t.z))) t = e;
     if (!t) { m.cd = 0.2; return; }
-    m.cd = 1.6; m.swing = 1;
-    const dx = t.x - m.x, dz = t.z - m.z, l = Math.hypot(dx, dz) || 1;
-    Shots.fire({ kind: 'arrow', x: m.x, z: m.z - 0.8, vx: dx / l * 55, vz: dz / l * 55, dmg: baseDmg(m) * (t.fly ? 1.6 : 1), hw: 0.35, hd: 1, pierce: 1, life: 1.2, color: '#b0ff7a', el: true });
-    Sfx.play('arrow');
+    m.cd = 1.6; m.swing = 1; m.shotN = (m.shotN || 0) + 1;
+    const big = m.shotN % 4 === 0, dx = t.x - m.x, dz = t.z - m.z, l = Math.hypot(dx, dz) || 1, d = baseDmg(m) * (t.fly ? 1.6 : 1);
+    Shots.fire({ kind: 'arrow', x: m.x, z: m.z - 0.8, vx: dx / l * 58, vz: dz / l * 58, dmg: d * (big ? 1.7 : 1), hw: big ? 0.6 : 0.36, hd: 1, pierce: big ? 99 : 1 + G.mods.pierce, life: 1.2, color: big ? '#f0ffb0' : '#b0ff7a', el: true });
+    m.aim = { x: t.x, z: t.z, t: big ? 0.28 : 0.16, big };
+    if (big) { Fx.ringOut(m.x, m.z, 0.3, 1.6, 0.25, '#d0ff9a'); Sfx.play('crit'); } else Sfx.play('arrow');
   },
+  // ジン: 両手の短剣を かわるがわる 速く投げる。ときどき おたからを 見つける(G が ふえる・ミミッカを見やぶる)
   jin(m, dt) {
     m.cd -= dt * rate(); if (m.cd > 0) return;
-    m.cd = 0.28; m.swing = 1;
-    Shots.fire({ kind: 'arrow', x: m.x + rnd(-0.3, 0.3), z: m.z - 0.6, vx: rnd(-3, 3) * form().width, vz: -34, dmg: baseDmg(m), hw: 0.28, hd: 0.5, pierce: 0, life: 0.8, color: '#ffe0a0', el: true });
+    m.cd = 0.28; m.shotN = (m.shotN || 0) + 1; const side = m.shotN % 2 ? 1 : -1;
+    if (side > 0) m.swing = 1; else m.swingL = 1;
+    const t = Enemies.nearest(m.x, m.z - 5, 13), vx = t ? clamp((t.x - m.x) * 2.6, -9, 9) : side * rnd(0.5, 3) * form().width;
+    Shots.fire({ kind: 'arrow', x: m.x + side * 0.3, z: m.z - 0.6, vx, vz: -36, dmg: baseDmg(m), hw: 0.3, hd: 0.5, pierce: G.mods.pierce, life: 0.8, color: '#ffe0a0', el: true });
+    if (m.shotN % 5 === 0) Sfx.play('arrow');
+    if (m.shotN % 26 === 0 && t) { Pickups.drop('gold', t.x, t.z, 2 + G.chNo); Fx.num(t.x, 1.6, t.z, 'おたから!', 'gold'); }
   },
+  // ルル: まわりを回る2枚の刃 + おどりながら 扇を投げる。いるだけで 全員のこうげきが 10% 速い(skills.js)
   lulu(m, dt) {
-    // まわりを回る2枚の刃
-    m.orb = (m.orb || 0) + dt * 5; m.cd -= dt * rate();
-    if (m.cd > 0) return; m.cd = 0.3;
-    for (let i = 0; i < 2; i++) { const a = m.orb + i * Math.PI; Enemies.hitCircle(m.x + Math.cos(a) * 1.6, m.z + Math.sin(a) * 1.6, 0.8, baseDmg(m), {}); }
+    m.orb = (m.orb || 0) + dt * 5.2; m.cd -= dt * rate(); m.tick = (m.tick || 0) - dt; m.danceCd = (m.danceCd == null ? 5 : m.danceCd) - dt;
+    if (m.tick <= 0) { m.tick = 0.28; for (let i = 0; i < 2; i++) { const a = m.orb + i * Math.PI; Enemies.hitCircle(m.x + Math.cos(a) * 2.0, m.z + Math.sin(a) * 2.0, 1.0, baseDmg(m) * 1.2, { kb: 1 }); } }
+    if (m.danceCd <= 0) { m.danceCd = 7; m.spin = 0.55; for (const p of Party.alive()) Fx.rise(p.x, p.z, '#ff9ad0', 3, 0.4); }
+    if (m.cd > 0) return;
+    const t = Enemies.nearest(m.x, m.z - 4, 22); if (!t) { m.cd = 0.2; return; }
+    m.cd = 0.8; m.shotN = (m.shotN || 0) + 1; if (m.shotN % 2) m.swing = 1; else m.swingL = 1;
+    Shots.fire({ kind: 'boom', x: m.x, z: m.z - 0.6, vx: clamp((t.x - m.x) * 1.2, -8, 8), vz: -19, dmg: baseDmg(m) * 1.5, hw: 0.6, hd: 0.6, pierce: 99, life: 1.7, home: 4, back: true, owner: m, color: '#ff8ac8', el: true, rehit: 0.5 });
+    Sfx.play('boom');
   },
+  // ドラコ: 肩の子竜が 近くの敵へ ほのおの ブレス(まっすぐ のびる はんいこうげき・もえる)
   drako(m, dt) {
-    m.cd -= dt * rate(); if (m.cd > 0) return;
-    const t = Enemies.nearest(m.x, m.z - 2, 9); if (!t) { m.cd = 0.2; return; }
-    m.cd = 1.0; m.swing = 1;
-    // 子竜の ほのおの ブレス(近くの はんい)
-    Enemies.hitCircle(t.x, t.z, 2.2, baseDmg(m) * 1.4, { burn: 1 });
-    Fx.burst(t.x, 0.6, t.z, '#ff8a3a', 10, 4, 0.6, 0.4); Sfx.play('fire');
+    m.cd -= dt * rate(); if (m.fireT > 0) m.fireT -= dt; if (m.cd > 0) return;
+    const t = Enemies.nearest(m.x, m.z - 3, 10.5); if (!t) { m.cd = 0.2; return; }
+    m.cd = 1.0; m.swing = 1; m.fireT = 0.42; m.fx = t.x; m.fz = t.z;
+    const d = baseDmg(m) * 1.25, sx = m.x + 0.5, sz = m.z - 0.3;
+    for (const k of [0.45, 0.75, 1.05]) Enemies.hitCircle(sx + (t.x - sx) * k, sz + (t.z - sz) * k, 1.0 + k * 0.9, d * (k > 1 ? 1 : 0.5), { burn: 1, quiet: k < 1 });
+    Sfx.play('fire');
+  },
+};
+
+// ---- 仲間ごとの「見える効果」(Party.draw から毎コマ呼ばれる。止まっている間も出る)
+const C_LEAF = [0.7, 1, 0.45], C_FAN = [1, 0.5, 0.75], C_FIRE = [1, 0.5, 0.12], C_FIRE2 = [1, 0.9, 0.4];
+export const HERO_DRAW = {
+  leaf(m) { const a = m.aim; if (a && a.t > 0) { a.t -= 0.016; Fx.seg(m.x, 0.9, m.z - 0.6, a.x, a.z, a.big ? 0.5 : 0.16, C_LEAF, a.big ? 1.2 : 0.6); if (a.big) Fx.g(m.x, 1, m.z - 0.7, 1.6, C_LEAF, 1); } },
+  jin(m) { m.model.armL.rotation.x = m.swingL > 0 ? -2.6 + (1 - m.swingL) * 2.9 : m.model.armL.rotation.x; if (m.swingL > 0) m.swingL -= 0.09; },
+  lulu(m, t) {
+    const o = m.orb || 0;
+    for (let i = 0; i < 2; i++) { const a = o + i * Math.PI, x = m.x + Math.cos(a) * 2.0, z = m.z + Math.sin(a) * 2.0; Fx.cres.add(x, 0.75, z, 1.9, 1, 1.1, -a + Math.PI, 0, 0, 1.2, 0.5, 0.85); Fx.g(x, 0.75, z, 0.9, C_FAN, 0.8); }
+    m.model.armL.rotation.x = m.swingL > 0 ? -2.6 + (1 - m.swingL) * 2.9 : -1.9 + Math.sin(t * 6) * 0.5; if (m.swingL > 0) m.swingL -= 0.09;
+    m.model.armL.rotation.z = -0.5; m.model.core.rotation.z = Math.sin(t * 6) * 0.08;
+  },
+  drako(m, t) {
+    Fx.g(m.x + 0.56, 1.3, m.z - 0.2, 0.5 + 0.1 * Math.sin(t * 9), C_FIRE, 0.5);      // 子竜の 口もとの 火
+    if (!(m.fireT > 0)) return;
+    const k = 1 - m.fireT / 0.42, sx = m.x + 0.56, sz = m.z - 0.3;
+    for (let i = 1; i <= 7; i++) { const u = i / 7 * Math.min(1, k * 2.2 + 0.25) * 1.08, w = (0.5 + u * 1.9) * (1 - k * 0.5); Fx.g(sx + (m.fx - sx) * u + Math.sin(t * 40 + i) * 0.15, 1.25 - u * 0.55, sz + (m.fz - sz) * u, w, i % 2 ? C_FIRE : C_FIRE2, 1 - k * 0.6); }
   },
 };

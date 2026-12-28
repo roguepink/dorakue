@@ -138,6 +138,78 @@ defEnemy('mimikka', {
   },
 });
 
+defEnemy('kinokon', {
+  name: 'キノコン', color: '#e070c0', max: 16,
+  geo: () => merge([P(cyl(0.3, 0.38, 0.6, 7), '#f4ead8', { p: [0, 0.3, 0] }), P(sph(0.7, 9, 5), '#e0508a', { p: [0, 0.62, 0], s: [1, 0.62, 1] }), P(ico(0.13, 0), '#fff6e0', { p: [0.3, 0.98, 0.25], shade: 1 }), P(ico(0.11, 0), '#fff6e0', { p: [-0.36, 0.92, 0.05], shade: 1 }), P(ico(0.1, 0), '#fff6e0', { p: [0.02, 1.04, -0.3], shade: 1 }), ...eyes(0.13, 0.4, 0.3, 0.75)]),
+  init(e) { e.puffCd = 0; e.puff = 0; },
+  update(e, dt) {
+    // 動かない(地面といっしょに流れる)。隊が近づくと ほうしの輪(地面に予告)
+    advance(e, dt); if (e.puff > 0) e.puff -= dt; e.puffCd -= dt;
+    if (e.z > -12.5 && e.z < 1 && e.puffCd <= 0) {
+      e.puffCd = 2.6; e.puff = 1.1;
+      Zones.add({ shape: 'circle', x: e.x, z: e.z, r: 2.3, t: 1.1, dmg: e.dmg, ground: true, quiet: true, onFire: (z) => { Fx.ringOut(z.x, z.z, 0.5, 2.7, 0.4, '#e070ff'); Fx.burst(z.x, 0.7, z.z, '#d070ff', 14, 4, 0.6, 0.6); Sfx.play('puff'); } });
+    }
+  },
+  draw(e, b, r, g, bl) { const k = e.puff > 0 ? 1 + 0.35 * Math.sin((1.1 - e.puff) / 1.1 * Math.PI) : 1 + 0.04 * Math.sin(e.t * 4); b.add(e.x, 0, e.z, e.s * k, e.s * (2 - k), e.s * k, 0, 0, 0, r, g, bl); },
+});
+
+defEnemy('yoroimushi', {
+  name: 'ヨロイムシ', color: '#8ab0d8', max: 16,
+  geo: () => merge([
+    P(sph(0.66, 9, 6), '#4a6a9a', { p: [0, 0.5, -0.1], s: [1, 0.72, 1.25], shade: 0.6 }), P(box(0.1, 0.5, 1.5), '#ffd24a', { p: [0, 0.78, -0.1], shade: 0.9 }),
+    P(box(1.25, 0.72, 0.16), '#c8d4e8', { p: [0, 0.45, 0.72], shade: 0.7 }), P(box(1.05, 0.16, 0.2), '#8a9ab8', { p: [0, 0.84, 0.74] }),
+    P(cone(0.13, 0.6, 5), '#e8f0ff', { p: [0, 0.75, 0.95], r: [1.1, 0, 0] }), P(sph(0.09, 5, 4), '#ffe04a', { p: [-0.22, 0.5, 0.82], shade: 1 }), P(sph(0.09, 5, 4), '#ffe04a', { p: [0.22, 0.5, 0.82], shade: 1 }),
+    ...[-1, 1].flatMap((s) => [-0.5, 0, 0.5].map((z) => P(box(0.4, 0.09, 0.1), '#2a3a5a', { p: [s * 0.72, 0.15, z - 0.1], r: [0, 0, s * -0.5] }))),
+  ]),
+  init(e) { e.shell = true; e.ph = rnd(0, 6); },
+  update(e, dt) { advance(e, dt); seek(e, dt, 0.9); },
+  draw(e, b, r, g, bl) { b.add(e.x, Math.abs(Math.sin(e.t * 14 + e.ph)) * 0.05, e.z, e.s, e.s, e.s, 0, 0, Math.sin(e.t * 14 + e.ph) * 0.06, r, g, bl); },
+});
+
+defEnemy('madoushi', {
+  name: 'マドウシ', color: '#c08aff', max: 12,
+  geo: () => merge([
+    P(cone(0.5, 1.1, 8), '#5a3a9a', { p: [0, 0.55, 0] }), P(cyl(0.52, 0.52, 0.08, 8), '#ffd24a', { p: [0, 0.06, 0] }), P(sph(0.3, 8, 6), '#2a2040', { p: [0, 1.15, 0] }),
+    P(sph(0.07, 5, 4), '#ffe04a', { p: [-0.11, 1.17, 0.26], shade: 1 }), P(sph(0.07, 5, 4), '#ffe04a', { p: [0.11, 1.17, 0.26], shade: 1 }),
+    P(cyl(0.46, 0.46, 0.05, 9), '#3a2670', { p: [0, 1.36, 0] }), P(cone(0.3, 0.75, 7), '#3a2670', { p: [0, 1.74, -0.05], r: [-0.2, 0, 0] }),
+    P(cyl(0.035, 0.035, 1.5, 5), '#7a4a2a', { p: [0.55, 0.85, 0.1] }), P(ico(0.17, 0), '#ff6ad5', { p: [0.55, 1.72, 0.1], shade: 1 }),
+  ]),
+  init(e) { e.hold = 9; e.shotCd = rnd(1.2, 2.2); e.charge = 0; e.stopZ = rnd(-30, -24); },
+  update(e, dt) {
+    // 遠くで止まって、杖の先に光をためてから 大きい玉を撃つ。しばらくすると 歩いてくる
+    if (e.z < e.stopZ || e.hold <= 0) advance(e, dt, e.hold <= 0 ? 2.5 : 1);
+    else {
+      e.hold -= dt; e.shotCd -= dt;
+      if (e.charge > 0) {
+        e.charge -= dt;
+        if (e.charge <= 0) { const l = Party.leader(); if (l) { EBullets.aim(e.x + 0.55, e.z + 0.4, l.x, l.z, 6.2, { r: 0.72, y: 1.1, color: '#c05aff', dmg: e.dmg * 1.25 }); Sfx.play('shoot'); } e.shotCd = 3.1; }
+      } else if (e.shotCd <= 0) e.charge = 0.85;
+    }
+    e.y = 0.15 + Math.sin(e.t * 3) * 0.1;
+  },
+  contact: false,
+  draw(e, b, r, g, bl) {
+    b.add(e.x, e.y, e.z, e.s, e.s, e.s, 0, 0, Math.sin(e.t * 2) * 0.05, r, g, bl);
+    if (e.charge > 0) { const k = 1 - e.charge / 0.85; Fx.g(e.x + 0.55 * e.s, e.y + 1.72 * e.s, e.z + 0.1, 0.6 + 2.2 * k, [0.8, 0.35, 1], 1); Fx.g(e.x + 0.55 * e.s, e.y + 1.72 * e.s, e.z + 0.1, 0.8 * k, [1, 1, 1], 1); }
+  },
+});
+
+// ずかん用: 魔物の名前・色・ひとこと(iro = 章ごとの色ちがいの名前、ura = うらのせかい での名前と色)
+export const ENEMY_INFO = {
+  purun: { name: 'プルン', color: '#5ac8ff', text: 'ぷるぷる はねて むれで くる。よこ の たいれつが きく', iro: ['もりプルン', 'いしプルン', 'おばけプルン', 'ほのおプルン', 'こおりプルン', 'くもプルン', 'やみプルン', 'てつプルン', 'まおうプルン'], ura: { name: 'くさったプルン', color: '#9aa84a' } },
+  basaky: { name: 'バサキー', color: '#8a5ad8', text: 'そらから きゅうこうか。かげを みて よけよう', iro: ['どうくつバサキー', 'ほのおバサキー', 'ゆきバサキー', 'かぜバサキー', 'やみバサキー'], ura: { name: 'はいバサキー', color: '#8a8490' } },
+  kozuchi: { name: 'コヅチ', color: '#8ab850', text: 'とびかかって こづちを ふりおろす。あかい まるから にげよう', iro: ['はかもりコヅチ', 'ようがんコヅチ', 'ゆきコヅチ', 'しろのコヅチ'], ura: { name: 'のろいコヅチ', color: '#a04a6a' } },
+  yurei: { name: 'ユウレイ', color: '#e0f0ff', text: 'すーっと きえて たまを 3つ うつ。みえる ときに たおそう', iro: ['ひのたまユウレイ', 'ゆきユウレイ', 'やみユウレイ'], ura: { name: 'おんりょう', color: '#c06a6a' } },
+  hanetori: { name: 'ハネトリ', color: '#ffb03a', text: 'ななめに よこぎって はねを おとす', iro: ['ひのこハネトリ', 'こおりハネトリ', 'かみなりハネトリ'], ura: { name: 'はいいろハネトリ', color: '#9a9088' } },
+  mimikka: { name: 'ミミッカ', color: '#ffb04a', text: 'たからばこの ふりを している。たおすと いい たから', ura: { name: 'わなミミッカ', color: '#a05a8a' } },
+  iwakoro: { name: 'イワコロ', color: '#8a8478', text: 'まっすぐ ころがって くる。たて に ならぶと よけやすい', iro: ['ようがんイワコロ', 'こおりイワコロ', 'てつイワコロ'], ura: { name: 'もえがらイワコロ', color: '#6a4a44' } },
+  kinokon: { name: 'キノコン', color: '#e0508a', text: 'うごかない。ちかづくと ほうしの わを だす', iro: ['どくキノコン', 'こおりキノコン'], ura: { name: 'くされキノコン', color: '#7a8a3a' } },
+  yoroimushi: { name: 'ヨロイムシ', color: '#4a6a9a', text: 'まえからは かたい。よこから か つらぬく こうげきで', iro: ['ようがんヨロイムシ', 'こおりヨロイムシ', 'てつヨロイムシ'], ura: { name: 'さびヨロイムシ', color: '#9a5a3a' } },
+  madoushi: { name: 'マドウシ', color: '#5a3a9a', text: 'とおくから おおきな たまを うつ。さきに たおしたい', iro: ['ほのおマドウシ', 'こおりマドウシ', 'やみマドウシ'], ura: { name: 'うらマドウシ', color: '#8a2a4a' } },
+};
+// うらのせかい での色(もとの色に掛ける)
+const URA_TINT = { purun: [0.95, 1.05, 0.4], basaky: [0.75, 0.75, 0.75], kozuchi: [1.25, 0.6, 0.8], yurei: [1.1, 0.6, 0.6], hanetori: [0.7, 0.72, 0.8], mimikka: [0.9, 0.6, 0.9], iwakoro: [0.9, 0.6, 0.55], kinokon: [0.7, 1.0, 0.45], yoroimushi: [1.5, 0.8, 0.5], madoushi: [1.4, 0.5, 0.6] };
+
 const batches = {};
 
 export const Enemies = {
@@ -155,13 +227,14 @@ export const Enemies = {
     const st = def.stat, el = o.elite ? CONFIG.ELITE : null;
     const hp = st.hp * G.scale.hp * (o.hpMul || 1) * (el ? el.hp : 1) * (G.buffs.curse ? CONFIG.GATE.curseHp : 1);
     const s = (o.scale || 1) * (el ? el.scale : 1);
-    const tint = o.tint || (G.ch && G.ch.tint && G.ch.tint[type]) || null;
-    const e = { uid: uid++, type, def, x, y: 0, z, t: 0, hp, maxHp: hp, r: st.r * s, s, speed: st.speed * (o.speedMul || 1), dmg: st.dmg * G.scale.dmg * (el ? el.dmg : 1),
+    const tint = o.tint || (G.ura && URA_TINT[type]) || (G.ch && G.ch.tint && G.ch.tint[type]) || null;
+    const usp = G.ura ? (st.speed > 0 ? CONFIG.URA.speed : 2 - CONFIG.URA.speed) : 1;
+    const e = { uid: uid++, type, def, x, y: 0, z, t: 0, hp, maxHp: hp, r: st.r * s, s, speed: st.speed * (o.speedMul || 1) * usp, dmg: st.dmg * G.scale.dmg * (el ? el.dmg : 1),
       xp: st.xp * (el ? el.xp : 1), gold: st.gold * (el ? el.gold : 1), fly: !!def.fly, elite: !!o.elite, tint, flash: 0, burnT: 0, burnAcc: 0, slowT: 0, frozenT: 0, kb: 0, dead: false, hidden: false, hitDone: false, drop: o.drop || null };
     if (def.init) def.init(e, o);
     if (o.set) Object.assign(e, o.set);
     G.enemies.push(e);
-    Save.see('enemy', type);
+    Save.see('enemy', type); if (G.ura) Save.see('enemy', 'ura_' + type);
     return e;
   },
   // ボスなど、自分で動いて自分で描く大物を足す(e.upd / e.drw を持つ)
@@ -200,7 +273,14 @@ export const Enemies = {
     if (e.weak) amount *= CONFIG.WEAK_MUL;
     if (o.crit) amount *= CONFIG.CRIT_MUL;
     if (e.armor) amount *= e.armor;
+    // ヨロイムシ: 正面からは固い(横から・つらぬき・じゅもん・はんいこうげき は そのまま通る)
+    if (e.shell && o.fromX != null && Math.abs(o.fromX - e.x) < 0.5 && !(M.pierce > 0)) { amount *= CONFIG.SHELL; if (e.t - (e.shellT || -9) > 0.9) { e.shellT = e.t; Fx.num(e.x, e.y + 1.7, e.z, 'かたい!', 'hurt'); } }
     if (e.big && e.state === 'fight') { const L = CONFIG.BOSS_LONG, over = e.it - (e.mid ? L.mid : L.boss); if (over > 0) amount *= 1 + over * L.per; }
+    // ボス: 1秒あたりに通るダメージに ゆるい上限(育ちすぎた隊でも 一瞬で終わらない。ひっさつ は別)
+    if (e.big && e.state === 'fight' && !o.ult) {
+      const C = CONFIG.BOSS_CAP, cap = e.maxHp * (e.mid ? C.mid : C.boss) * (e.weak ? 2 : 1), room = Math.max(0, cap * 1.5 - (e.capAcc || 0)), full = Math.min(amount, room);
+      e.capAcc = (e.capAcc || 0) + full; amount = full + (amount - full) * C.over;
+    }
     amount = Math.max(1, Math.round(amount));
     G.dmgDone += Math.min(amount, Math.max(0, e.hp)); e.hp -= amount; e.flash = 0.09;
     if (!o.quiet) Fx.num(e.x + rnd(-0.3, 0.3), e.y + (e.numY || e.r + 0.7), e.z, amount, o.crit ? 'crit' : (e.weak ? 'big' : ''));
@@ -256,7 +336,7 @@ export const Enemies = {
       const e = list[i]; if (e.dead) continue;
       e.t += dt; if (e.flash > 0) e.flash -= dt;
       if (e.burnT > 0) { e.burnT -= dt; e.burnAcc += e.burnDps * dt; if (e.burnAcc >= 4) { const d = Math.floor(e.burnAcc); e.burnAcc -= d; e.hp -= d; Fx.num(e.x, e.y + e.r + 0.5, e.z, d, 'burn'); if (Math.random() < 0.5) Fx.spark(e.x + rnd(-0.3, 0.3), e.y + 0.6, e.z, '#ff8a3a', 0.4, 0.3, 2); if (e.hp <= 0) { if (e.startDeath) e.startDeath(e); else { this.kill(e); continue; } } } }
-      if (e.big) { e.upd(e, frost ? dt * 0.3 : dt); continue; }
+      if (e.big) { if (e.capAcc > 0) e.capAcc = Math.max(0, e.capAcc - e.maxHp * (e.mid ? CONFIG.BOSS_CAP.mid : CONFIG.BOSS_CAP.boss) * (e.weak ? 2 : 1) * dt); e.upd(e, frost ? dt * 0.3 : dt); continue; }
       if (e.kb > 0) { e.z -= e.kb * dt * 4; e.kb = damp(e.kb, 0, 8, dt); if (e.kb < 0.1) e.kb = 0; }
       if (frost || e.frozenT > 0) { e.frozenT -= dt; e.z += G.scroll * dt; }
       else {

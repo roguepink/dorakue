@@ -63,6 +63,9 @@ export const Auto = {
     const react = 0.22 + (1 - this.rate) * 0.55;      // 気づくまでの おくれ(人は すぐには 動けない)
     let bestG = null;
     if (row && row.z > -45) { for (const g of row.gates) if (!bestG || g.score > bestG.score || (g.score === bestG.score && Math.abs(g.x - Party.x) < Math.abs(bestG.x - Party.x))) bestG = g; }
+    // 章のしかけ(丸太・墓石・溶岩・橋 …)が「いま よけるべき はんい」
+    const dangers = []; this.wantForm = null;
+    for (const h of G.hazards) { if (h.t < react || !h.def.danger) continue; const d = h.def.danger(h, S, depth); if (d) { dangers.push(d); if (d.form) this.wantForm = d.form; } }
     let best = Party.x, bc = 1e9;
     for (let x = -lim; x <= lim + 0.01; x += 0.5) {
       let c = Math.abs(x - Party.x) * 0.3 + Math.random() * noise;
@@ -78,11 +81,7 @@ export const Auto = {
         if (zz + rz < -0.5 || zz - rz > depth + 0.5) continue;
         if (Math.abs(x - z.x) < rx + pad) c += 15;
       }
-      for (const h of G.hazards) {
-        if (h.t < react) continue;
-        if (h.kind === 'log') { const t = -h.z / (S + h.speed); if (t < 2.4 && t > -0.3 && Math.abs(x - h.x) < h.hw + pad + 0.3) c += 18; }
-        else if (h.kind === 'tree') { if (h.z > -26 && h.z < depth + 1 && Math.abs(x - h.x) < h.hw + pad + 0.3) c += 18; }
-      }
+      for (const d of dangers) { const pd = d.soft ? hw + 0.25 : pad + 0.3; for (const iv of d.bad) if (x > iv[0] - pd && x < iv[1] + pd) c += 18; }
       for (const e of G.enemies) {
         if (e.dead) continue;
         const d = Math.abs(x - e.x);
@@ -109,8 +108,9 @@ export const Auto = {
       this.formT = 1.1 + (1 - this.rate) * 2;
       const n = Party.alive().length;
       let f = n > 1 ? 'kusabi' : 'tate';
-      if (boss) f = hp < 0.45 && n > 1 ? 'kusabi' : 'tate';
-      else if (Gates.growing || roll) f = 'tate';
+      if (this.wantForm && this.rate > 0.45) f = this.wantForm;
+      else if (boss) f = hp < 0.45 && n > 1 ? 'kusabi' : 'tate';
+      else if (Gates.growing || roll || this.wantForm === 'tate') f = 'tate';
       else if (front >= 4 && maxX - minX > 3.6) f = 'yoko';
       else if (n === 1 && front >= 3) f = 'yoko';
       if (f !== Party.form && Party.formInv <= 0) Party.setForm(f);
