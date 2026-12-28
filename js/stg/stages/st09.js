@@ -8,7 +8,7 @@ export default {
   lv: [0.2, 0.7, 1.0, 1.4],
   spots: [{ t: 8, name: 'やの あめ', desc: 'れつの すきまを さがそう' }, { t: 58, name: 'はねばし', desc: 'あがりきる まえに とびこえる' }, { t: 100, name: 'しまる もん', desc: 'うえ した うえ と ぬける' }],
   theme: {
-    bg: 'img/bg/ch09.jpg', horizon: 0.4, fog: '#46547e', near: 75, far: 215, top: '#1a2444', grad: ['#1c2850', '#3c5080', '#6a80a8'], hemi: 1.6, hemiC: '#d0dcff', hemiG: '#5a5a80', sun: 1.2, sunC: '#ffe0c0',
+    bg: 'img/bg/ch09.jpg', horizon: 0.4, fog: '#3c4a70', near: 75, far: 215, top: '#1a2444', grad: ['#1c2850', '#3c5080', '#6a80a8'], hemi: 1.6, hemiC: '#d0dcff', hemiG: '#5a5a80', sun: 1.2, sunC: '#ffe0c0',
     ground: { base: '#4c6470', dark: '#3e5464', light: '#5e7880' }, road: { base: '#8c8ca8', dark: '#74748e', light: '#a8a8c0', edge: '#62627e' }, river: { edge: '#8a9ac8', a: '#3a4c80', b: '#324272', foam: '#c8d8ff' },
     zone0: 'outroad', zones: ['outroad', 'stbridge', 'cgate'], tint: { purun: [1.2, 1.2, 1.4], kozuchi: [1.5, 0.95, 0.9], basaky: [1.1, 1.0, 1.4], yoroi: [1.3, 1.2, 1.5], madoushi: [1.5, 0.9, 1.0], hanetori: [1.2, 1.0, 1.0] },
   },

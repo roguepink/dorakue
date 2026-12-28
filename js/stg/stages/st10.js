@@ -10,7 +10,7 @@ export default {
   theme: { eb: { rim: '#ffffff', glow: 0.35, aim: '#ff5ad0' },
     bg: 'img/bg/ch10.jpg', horizon: 0.3, fog: '#6a2a3c', near: 65, far: 195, top: '#2a0c18', grad: ['#3a1020', '#9a2c2c', '#ff9a5a'], hemi: 1.65, hemiC: '#ffe0e0', hemiG: '#8a4a6a', sun: 1.25, sunC: '#ffd0b0',
     ground: { base: '#5c4258', dark: '#4c3448', light: '#70546c', crack: '#c0503a' }, road: { base: '#a03450', dark: '#8a2844', light: '#e0a84a', edge: '#e8b84a', neat: 1 }, river: { edge: '#5a2a2a', a: '#ff7a2a', b: '#e85a1a', foam: '#ffe07a', crust: '#6a2a2a', flow: 0.3, glow: '#5a1a00' },
-    shell: { church: { base: '#5c4272', dark: '#4a335e', light: '#76588e', crack: '#c89a4a', cn: 3, dots: ['#ffb07a', '#ff7a8a'], beam: '#c89a4a' }, hall: { base: '#54386c', dark: '#432a58', light: '#6e4e88', crack: '#d89a5a', cn: 4, dn: 16, dots: ['#b8809a', '#a86a9a', '#b89a8a'] } },
+    shell: { church: { base: '#5c4272', dark: '#4a335e', light: '#76588e', crack: '#c89a4a', cn: 3, dots: ['#ffb07a', '#ff7a8a'], beam: '#9a7050' }, hall: { base: '#54386c', dark: '#432a58', light: '#6e4e88', crack: '#d89a5a', cn: 4, dn: 16, dots: ['#b8809a', '#a86a9a', '#b89a8a'] } },
     zone0: 'evilroad', zones: ['evilroad', 'corridor', 'magma10', 'throne'], tint: { purun: [1.6, 0.9, 1.3], kozuchi: [1.5, 1.0, 1.2], basaky: [1.4, 1.0, 1.4], yurei: [1.3, 1.1, 1.3], yoroi: [1.4, 1.1, 1.4], madoushi: [1.5, 1.0, 1.3], iwakoro: [1.4, 1.1, 1.3], hanetori: [1.4, 1.0, 1.1], kinokon: [1.3, 1.0, 1.4] },
   },
   curve: [

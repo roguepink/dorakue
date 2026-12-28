@@ -28,7 +28,7 @@ const gtrunkGeo = () => merge([
 const fernGeo = () => merge([0, 1, 2, 3, 4, 5].map((i) => { const t = i * 1.05; return P(cone(0.24, 1.7, 4), i % 2 ? '#4aa04a' : '#6cc05a', { p: [Math.cos(t) * 0.55, 0.65, Math.sin(t) * 0.55], r: [Math.sin(t) * 0.75, 0, -Math.cos(t) * 0.75], shade: 0.8 }); }));
 const vineGeo = () => merge([P(cyl(0.09, 0.06, 7, 4), '#3f7a34', { p: [0, -3.5, 0] }), ...[-1.4, -2.9, -4.4, -6].map((y, i) => P(ico(0.34, 0), '#5cb04a', { p: [(i % 2 ? 0.25 : -0.25), y, 0], s: [1.2, 0.7, 0.8] }))]);
 const shaftGeo = () => merge([P(box(1.6, 34, 0.1), '#fff2a8', { p: [0, 14, 0], r: [0, 0, 0.42], shade: 1 })]);
-const glowmushGeo = (cap, dot) => merge([P(cyl(0.2, 0.32, 1.5, 5), '#e8f4ff', { p: [0, 0.75, 0], shade: 0.7 }), P(sph(0.95, 8, 4), cap, { p: [0, 1.5, 0], s: [1, 0.62, 1], shade: 0.75 }), P(cyl(0.9, 0.5, 0.16, 8), '#ffffff', { p: [0, 1.42, 0], shade: 1 }), ...[[0.4, 1.95, 0.4], [-0.45, 1.9, 0.3], [0.05, 2.06, -0.1]].map((p) => P(box(0.2, 0.09, 0.2), dot, { p, r: [0.4, 0.7, 0], shade: 1 }))]);
+const glowmushGeo = (cap, dot) => merge([P(cyl(0.2, 0.32, 1.5, 5), '#aebcd8', { p: [0, 0.75, 0], shade: 0.6 }), P(sph(0.95, 8, 4), cap, { p: [0, 1.5, 0], s: [1, 0.62, 1], shade: 0.75 }), P(cyl(0.9, 0.5, 0.16, 8), '#c4d0e6', { p: [0, 1.42, 0], shade: 1 }), ...[[0.4, 1.95, 0.4], [-0.45, 1.9, 0.3], [0.05, 2.06, -0.1]].map((p) => P(box(0.2, 0.09, 0.2), dot, { p, r: [0.4, 0.7, 0], shade: 1 }))]);
 // 3面 どうくつ: かべ岩・つらら・石じゅん・水晶
 const cwallGeo = (c, d) => merge([P(ico(3.4, 0), c, { p: [0, 2.6, 0], s: [1, 1.5, 1.2], shade: 0.55 }), P(ico(2.2, 0), d, { p: [1.6, 1.2, 2.2], shade: 0.55 }), P(ico(1.6, 0), d, { p: [-1.6, 5.6, 1.0], shade: 0.7 })]);
 const stagGeo = (c, d) => merge([P(cone(0.85, 4.2, 6), c, { p: [0, 2.1, 0], shade: 0.6 }), P(cone(0.5, 2.2, 5), d, { p: [0.9, 1.1, 0.3], shade: 0.6 }), P(cone(0.42, 1.5, 5), d, { p: [-0.8, 0.75, 0.2], shade: 0.6 })]);
@@ -49,7 +49,7 @@ const rainbowGeo = () => merge(['#ff5a5a', '#ffb04a', '#fff06a', '#6aff8a', '#5a
 // 空の雲(やわらかい 白。自分で 光るので 岩に 見えない)
 const softCloud = (a, b) => merge([[0, 0, 0, 1.25, 0.72], [1.25, -0.12, 0.25, 0.85, 0.7], [-1.3, -0.14, 0.1, 0.8, 0.7], [0.45, 0.55, -0.1, 0.8, 0.85], [-0.55, 0.42, 0.1, 0.66, 0.85], [2.0, -0.26, 0, 0.5, 0.7], [-2.0, -0.28, 0, 0.46, 0.7]].map((q, i) => P(sph(q[3], 8, 6), i < 5 ? a : b, { p: [q[0], q[1], q[2]], s: [1.15, q[4], 1], shade: 0.84 })));
 // 6面 こおり: オーロラの まく(上ほど うすい)
-const auroraGeo = () => { const g = new THREE.PlaneGeometry(46, 16, 22, 5), p = g.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color('#3affa0'), b = new THREE.Color('#5a9aff'), d = new THREE.Color('#d06aff'), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) / 16 + 0.5; p.setZ(i, Math.sin(x * 0.28) * 4); p.setY(i, p.getY(i) + Math.sin(x * 0.17) * 2.5); if (y < 0.5) c.lerpColors(a, b, y * 2); else c.lerpColors(b, d, y * 2 - 1); const k = Math.sin(Math.min(1, y * 1.6 + 0.12) * 3.14) * (0.6 + 0.4 * Math.sin(x * 1.7)) * Math.max(0, 1 - Math.pow(Math.abs(x) / 23, 3)); col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
+const auroraGeo = () => { const g = new THREE.PlaneGeometry(46, 16, 22, 5), p = g.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color('#3affa0'), b = new THREE.Color('#5a9aff'), d = new THREE.Color('#d06aff'), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) / 16 + 0.5; p.setZ(i, Math.sin(x * 0.28) * 4); p.setY(i, p.getY(i) + Math.sin(x * 0.17) * 2.5); if (y < 0.5) c.lerpColors(a, b, y * 2); else c.lerpColors(b, d, y * 2 - 1); const k = Math.sin(Math.min(1, y * 1.45) * 3.14) * (0.6 + 0.4 * Math.sin(x * 1.7)) * Math.pow(Math.max(0, 1 - Math.pow(x / 23, 2)), 1.6); col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
 
 // mat: 'lit' = 自分で光る(暗い所でも 同じ明るさ) / 'add' = 光のすじ。x0 = まん中に置く。ry = 向きを決める。wet = 川の上でもよい
 const KINDS = {
@@ -104,27 +104,27 @@ const ZONES = {
   meadow: { strip: 'road', props: [
     ['tree', 16, 9, 40, 1.5, 2.8], ['tree2', 9, 16, 70, 2.2, 3.6], ['bigtree', 2.2, 20, 60, 1.0, 1.5], ['bush', 12, 4.5, 26, 1.0, 1.9],
     ['flower', 18, 2.5, 14, 1.2, 2.0], ['flower2', 12, 2.5, 16, 1.2, 1.9], ['rock', 6, 5, 24, 0.9, 2.0], ['fence', 5, 3.9, 3.95, 1.2, 1.2],
-    ['cloud', 5, 12, 60, 2.5, 5, [11, 26]],
+    ['cloud', 2.4, 20, 64, 1.6, 3.2, [11, 26]],
   ] },
   village: { strip: 'road', props: [
     ['house', 9, 10, 34, 1.2, 1.7], ['house2', 7, 11, 44, 1.2, 1.8], ['hay', 6, 6, 20, 1.0, 1.6], ['fence', 12, 3.9, 3.95, 1.2, 1.2], ['windmill', 1.6, 22, 44, 1.6, 2.2],
-    ['tree', 8, 9, 50, 1.5, 2.6], ['bush', 8, 5, 24, 1.0, 1.8], ['flower', 14, 2.5, 12, 1.2, 2.0], ['cloud', 5, 12, 60, 2.5, 5, [11, 26]],
+    ['tree', 8, 9, 50, 1.5, 2.6], ['bush', 8, 5, 24, 1.0, 1.8], ['flower', 14, 2.5, 12, 1.2, 2.0], ['cloud', 2.4, 20, 64, 1.6, 3.2, [11, 26]],
   ] },
   river: { strip: 'river', props: [
     ['reed', 30, 9.6, 12.5, 1.0, 1.7], ['lily', 8, 3, 8.5, 0.9, 1.5], ['rock', 9, 10, 20, 1.2, 2.6], ['tree', 14, 13, 44, 1.8, 3.0], ['bigtree', 3.5, 16, 40, 1.0, 1.4],
-    ['bush', 12, 11, 26, 1.2, 2.0], ['flower2', 10, 11, 18, 1.2, 1.9], ['cloud', 4, 14, 60, 2.5, 5, [12, 26]],
+    ['bush', 12, 11, 26, 1.2, 2.0], ['flower2', 10, 11, 18, 1.2, 1.9], ['cloud', 2.4, 20, 64, 1.6, 3.2, [12, 26]],
   ] },
   tunnel: { strip: 'river', props: [      // 川の 木のトンネル(はやい所)
     ['arch', 3.2, 0, 0, 1.55, 1.55], ['reed', 34, 9.6, 12.5, 1.0, 1.8], ['lily', 10, 3, 8.5, 0.9, 1.5], ['rock', 8, 10.5, 18, 1.2, 2.4], ['pine', 14, 15, 40, 1.6, 2.6], ['bush', 14, 11, 24, 1.2, 2.0],
   ] },
   rapids: { strip: 'river', props: [      // ボスを追いかける 大きな川(岩と 松)
-    ['reed', 30, 9.6, 12.5, 1.0, 1.8], ['lily', 6, 3, 8.5, 0.9, 1.5], ['rock', 14, 10.5, 22, 1.4, 3.0], ['pine', 16, 14, 46, 1.8, 3.0], ['tree', 8, 13, 44, 1.8, 3.0], ['bush', 10, 11, 26, 1.2, 2.0], ['cloud', 4, 14, 60, 2.5, 5, [12, 26]],
+    ['reed', 30, 9.6, 12.5, 1.0, 1.8], ['lily', 6, 3, 8.5, 0.9, 1.5], ['rock', 14, 10.5, 22, 1.4, 3.0], ['pine', 16, 14, 46, 1.8, 3.0], ['tree', 8, 13, 44, 1.8, 3.0], ['bush', 10, 11, 26, 1.2, 2.0], ['cloud', 2.4, 20, 64, 1.6, 3.2, [12, 26]],
   ] },
   // ---- 2面 もり
   grove: { strip: 'road', air: ['#fff6b0', 0.3, 0.5], props: [
     ['gtrunk', 9, 9.5, 46, 0.8, 1.3], ['bigtree', 4, 13, 44, 1.2, 1.7], ['fern', 22, 4.6, 24, 0.9, 1.7], ['bush', 9, 5, 24, 1.1, 2.0], ['mush', 9, 4.4, 14, 1.0, 1.9], ['stump', 4, 5, 14, 1.2, 1.8], ['flower2', 12, 2.6, 12, 1.2, 1.9], ['vine', 5, 5, 16, 0.9, 1.4, [14, 18]], ['shaft', 2.4, 6, 30, 1.0, 1.3],
   ] },
-  deep: { strip: 'road', air: ['#d8ffb0', 0.3, 0.5], mood: { fog: '#7cc090', far: 165, hemi: 1.4, sun: 1.2, sky: '#c8f0d0' }, props: [
+  deep: { strip: 'road', air: ['#d8ffb0', 0.3, 0.5], mood: { fog: '#64a070', far: 165, hemi: 1.4, sun: 1.2, sky: '#c8f0d0' }, props: [
     ['gtrunk', 16, 9, 40, 0.9, 1.5], ['fern', 28, 4.4, 24, 1.0, 1.9], ['bush', 9, 5, 22, 1.2, 2.1], ['mush', 8, 4.4, 12, 1.2, 2.2], ['stump', 4, 5, 14, 1.2, 1.9], ['vine', 12, 4, 15, 1.0, 1.6, [13, 17]], ['shaft', 2.2, 7, 30, 1.0, 1.3],
   ] },
   kinoko: { strip: 'road', air: ['#8af0ff', 1.2, 0.7], mood: { fog: '#2c5a78', near: 55, far: 165, hemi: 1.15, hemiC: '#b8d8ff', sun: 0.6, sky: '#4a78a0', ground: '#7aa0c0' }, props: [
@@ -141,30 +141,30 @@ const ZONES = {
     ['cwall', 12, 13.5, 17, 1.0, 1.6], ['stag', 10, 10.4, 15, 0.9, 1.6], ['stal', 20, 3, 15, 0.9, 1.8, [15.5, 17.5]], ['crock', 12, 10.2, 14, 1.2, 2.2], ['cryA', 9, 10.4, 15, 1.0, 1.8], ['cryB', 4, 10.6, 15, 1.0, 1.6],
   ] },
   hall: { strip: 'road', shell: 'hall', air: ['#c8e8ff', 0.8, 0.7], mood: { fog: '#3a3a86', near: 70, far: 190, hemi: 1.6, hemiC: '#d8dcff', sun: 1.1 }, props: [
-    ['cryA', 16, 6, 28, 1.6, 4.6], ['cryB', 14, 7, 28, 1.6, 5.2], ['cryDn', 14, 3, 24, 1.6, 3.6, [24, 27]], ['cwall', 7, 21, 28, 1.6, 2.4], ['crock', 8, 5, 20, 1.2, 2.2],
+    ['cryA', 16, 9, 30, 1.4, 4.2], ['cryB', 14, 10, 30, 1.4, 4.6], ['cryDn', 14, 3, 24, 1.6, 3.6, [24, 27]], ['cwall', 7, 21, 28, 1.6, 2.4], ['crock', 8, 5, 20, 1.2, 2.2],
   ] },
   lake: { strip: 'river', shell: 'hall', air: ['#a8e0ff', 0.6, 0.6], mood: { fog: '#2c3c78', near: 70, far: 190, hemi: 1.5, hemiC: '#d0dcff', sun: 1.1 }, props: [
     ['cryA', 12, 11, 28, 1.6, 3.8], ['cryB', 7, 12, 28, 1.6, 3.8], ['cryDn', 9, 5, 24, 1.4, 3.0, [24, 27]], ['stag', 12, 10.6, 26, 1.2, 2.4], ['cwall', 8, 20, 27, 1.6, 2.6], ['crock', 10, 10.4, 20, 1.4, 2.6],
   ] },
   // ---- 4面 はかば
   graves: { strip: 'road', air: ['#a8ffd8', 0.5, 0.55], props: [
-    ['grave', 26, 5, 34, 1.3, 2.4], ['deadtree', 9, 8, 44, 1.6, 3.0], ['lantern', 5, 4.4, 4.5, 1.5, 1.6], ['ifence', 14, 4.0, 4.05, 1.2, 1.2], ['dbush', 9, 5, 26, 1.2, 2.2], ['dcloud', 4, 14, 60, 2.5, 5, [13, 26]],
+    ['grave', 26, 5, 34, 1.3, 2.4], ['deadtree', 9, 8, 44, 1.6, 3.0], ['lantern', 5, 4.4, 4.5, 1.5, 1.6], ['ifence', 14, 4.0, 4.05, 1.2, 1.2], ['dbush', 9, 5, 26, 1.2, 2.2], ['dcloud', 2.4, 20, 64, 1.6, 3.2, [13, 26]],
   ] },
-  parade: { strip: 'road', air: ['#ffc8f0', 0.8, 0.7], mood: { fog: '#5a4a98', hemi: 1.5, sky: '#d8c8ff' }, props: [
-    ['lantern', 16, 4.4, 4.6, 1.7, 1.9], ['grave', 18, 6, 34, 1.3, 2.6], ['deadtree', 12, 9, 40, 1.8, 3.2], ['ifence', 18, 5.6, 5.7, 1.2, 1.2], ['dbush', 8, 7, 26, 1.2, 2.2], ['dcloud', 4, 14, 60, 2.5, 5, [13, 26]],
+  parade: { strip: 'road', air: ['#ffc8f0', 0.8, 0.7], mood: { fog: '#46508c', hemi: 1.5, sky: '#d8c8ff' }, props: [
+    ['lantern', 16, 4.4, 4.6, 1.7, 1.9], ['grave', 18, 6, 34, 1.3, 2.6], ['deadtree', 12, 9, 40, 1.8, 3.2], ['ifence', 18, 5.6, 5.7, 1.2, 1.2], ['dbush', 8, 7, 26, 1.2, 2.2], ['dcloud', 2.4, 20, 64, 1.6, 3.2, [13, 26]],
   ] },
   church: { strip: 'road', shell: 'church', air: ['#ffe8b0', 0.4, 0.5], mood: { fog: '#4a3c70', near: 60, far: 170, hemi: 1.5, hemiC: '#ffe8d8', sun: 0.9, ground: '#ff9ae0' }, props: [
     ['pew', 14, 7.4, 8.4, 1.0, 1.1], ['candle', 10, 4.7, 4.8, 1.3, 1.4],
   ] },
-  moor: { strip: 'river', air: ['#a8ffd8', 0.7, 0.6], mood: { fog: '#46408c' }, props: [
-    ['grave', 14, 10.6, 34, 1.4, 2.6], ['deadtree', 14, 11, 44, 1.8, 3.4], ['dbush', 12, 10.6, 26, 1.3, 2.4], ['lantern', 5, 10.2, 10.6, 1.6, 1.8], ['dcloud', 5, 14, 60, 2.5, 5, [12, 26]],
+  moor: { strip: 'river', air: ['#a8ffd8', 0.7, 0.6], mood: { fog: '#38507e' }, props: [
+    ['grave', 14, 10.6, 34, 1.4, 2.6], ['deadtree', 14, 11, 44, 1.8, 3.4], ['dbush', 12, 10.6, 26, 1.3, 2.4], ['lantern', 5, 10.2, 10.6, 1.6, 1.8], ['dcloud', 2.4, 20, 64, 1.6, 3.2, [12, 26]],
   ] },
   // ---- 5面 かざん
   ash: { strip: 'road', air: ['#ffb05a', 2.0, 0.5], props: [
-    ['lrock', 18, 5, 34, 1.2, 2.8], ['spire', 7, 11, 44, 0.8, 1.5], ['vent', 9, 5, 24, 1.3, 2.4], ['btree', 7, 7, 30, 1.4, 2.4], ['volc', 0.9, 34, 60, 1.4, 2.2], ['smoke', 4, 14, 60, 2.5, 5, [13, 26]],
+    ['lrock', 18, 5, 34, 1.2, 2.8], ['spire', 7, 11, 44, 0.8, 1.5], ['vent', 9, 5, 24, 1.3, 2.4], ['btree', 7, 7, 30, 1.4, 2.4], ['volc', 0.9, 34, 60, 1.4, 2.2], ['smoke', 2.4, 20, 64, 1.6, 3.2, [13, 26]],
   ] },
-  lava: { strip: 'river', air: ['#ffc04a', 3.0, 0.6], mood: { fog: '#b04a2c', hemi: 1.6 }, props: [
-    ['lrock', 24, 10.2, 34, 1.4, 3.2], ['spire', 12, 12, 40, 0.9, 1.6], ['vent', 9, 10.4, 20, 1.4, 2.4], ['volc', 0.9, 34, 60, 1.4, 2.2], ['smoke', 4, 14, 60, 2.5, 5, [13, 26]],
+  lava: { strip: 'river', air: ['#ffc04a', 3.0, 0.6], mood: { fog: '#7e3622', hemi: 1.6 }, props: [
+    ['lrock', 24, 10.2, 34, 1.4, 3.2], ['spire', 12, 12, 40, 0.9, 1.6], ['vent', 9, 10.4, 20, 1.4, 2.4], ['volc', 0.9, 34, 60, 1.4, 2.2], ['smoke', 2.4, 20, 64, 1.6, 3.2, [13, 26]],
   ] },
   // ---- 6面 こおり
   icecave: { strip: 'road', shell: 'cave', air: ['#e8fbff', -0.6, 0.45], props: [
@@ -173,7 +173,7 @@ const ZONES = {
   iceslide: { strip: 'river', shell: 'cave', air: ['#e8fbff', -0.6, 0.45], props: [
     ['iwall', 8, 14, 18, 0.9, 1.4], ['ispike', 14, 10.2, 16, 1.0, 2.2], ['icic', 20, 3, 15, 1.0, 2.4, [15, 17]], ['snow', 10, 10.2, 14, 1.2, 2.2], ['icry', 8, 10.4, 14, 1.0, 1.8],
   ] },
-  aurora: { strip: 'road', air: ['#ffffff', -1.6, 0.42], mood: { fog: '#1c2c5e', near: 80, far: 190, hemi: 1.35, hemiC: '#b8d8ff', sun: 0.75, night: 1 }, props: [
+  aurora: { strip: 'road', air: ['#ffffff', -1.6, 0.42], mood: { fog: '#284578', near: 55, far: 180, hemi: 1.25, hemiC: '#a8ccff', sun: 0.65, night: 1, ground: '#a8c0e4' }, props: [
     ['aurora', 1.8, 14, 60, 1.0, 1.7, [16, 24]], ['spine2', 18, 8, 46, 1.4, 3.0], ['snow', 14, 4.6, 30, 1.2, 2.6], ['ispike', 10, 6, 34, 1.2, 2.6], ['icry', 5, 5.4, 20, 1.0, 1.8],
   ] },
   // ---- 7面 てんくう(gy = 地面の 高さ。下は 雲の海)
@@ -188,13 +188,13 @@ const ZONES = {
   ] },
   // ---- 8面 やみのもり
   darkwood: { strip: 'road', air: ['#c0a0ff', 0.6, 0.55], props: [
-    ['dtree', 22, 7.6, 34, 1.2, 2.3], ['dtree2', 14, 10, 40, 1.4, 2.8], ['eyes', 12, 9, 24, 1.6, 2.8, [1, 5]], ['vmush', 16, 4.6, 16, 0.9, 1.9], ['fern', 14, 4.6, 14, 0.9, 1.6],
+    ['dtree', 22, 10, 36, 1.2, 2.3], ['dtree2', 14, 12, 42, 1.4, 2.8], ['eyes', 12, 9, 24, 1.6, 2.8, [1, 5]], ['vmush', 16, 4.6, 16, 0.9, 1.9], ['fern', 14, 4.6, 14, 0.9, 1.6],
   ] },
   swamp: { strip: 'river', air: ['#a0ffb0', 1.0, 0.6], mood: { fog: '#2c4a4c', near: 45, far: 150 }, props: [
     ['dtree', 18, 11, 34, 1.3, 2.4], ['eyesR', 10, 10.5, 24, 1.4, 2.4, [0, 4]], ['vmush', 16, 10.2, 18, 1.1, 2.3], ['webS', 7, 10.5, 16, 1.0, 1.8, [4, 9]],
   ] },
   eyewood: { strip: 'road', air: ['#ffe04a', 0.3, 0.4], mood: { fog: '#141026', near: 26, far: 105, hemi: 0.95, sun: 0.35, sky: '#4a4468', ground: '#8078a0' }, props: [
-    ['dtree2', 18, 7.6, 30, 1.4, 2.6], ['eyes', 34, 8.5, 26, 2.0, 4.2, [1, 9]], ['eyesR', 20, 8.5, 26, 2.0, 3.8, [1, 9]], ['vmush', 8, 4.6, 14, 0.9, 1.6],
+    ['dtree2', 18, 10.5, 32, 1.4, 2.6], ['eyes', 34, 8.5, 26, 2.0, 4.2, [1, 9]], ['eyesR', 20, 8.5, 26, 2.0, 3.8, [1, 9]], ['vmush', 8, 4.6, 14, 0.9, 1.6],
   ] },
   // ---- 9面 しろのまえ
   outroad: { strip: 'road', air: ['#c8d8ff', -4.0, 0.3], props: [
@@ -225,6 +225,8 @@ const ZONES = {
 };
 // ---- うごく物: SWAY = 風で ゆれる(大きさ, はやさ) / FLAME = ゆれる火(色, 高さ, 大きさ) / LIVE = 場所ごとの 鳥・雲のかげ・花びら・きらめき・けむり
 const SWAY = { reed: [0.11, 2.1], flower: [0.13, 2.4], flower2: [0.13, 2.2], fern: [0.06, 1.9], bush: [0.035, 1.7], hay: [0.012, 1.5], tree: [0.022, 1.2], tree2: [0.026, 1.1], pine: [0.02, 1.1], bigtree: [0.014, 0.9], vine: [0.09, 1.1], dbush: [0.05, 1.6], deadtree: [0.016, 0.9], dtree: [0.018, 0.9], dtree2: [0.016, 0.8], dpine: [0.022, 1.3], gmushA: [0.03, 1.2], gmushB: [0.03, 1.1], gmushC: [0.05, 1.5], vmush: [0.04, 1.3], mush: [0.03, 1.4], banner: [0.05, 2.6], rbanner: [0.06, 1.9], gchand: [0.05, 1.0], webS: [0.05, 1.5], lantern: [0.03, 1.4], btree: [0.014, 0.9] };
+// カメラの前を ふさぐほど 大きい物: 近づいたら 外へ ひらく
+const TALL = new Set(['tree', 'tree2', 'bigtree', 'pine', 'gtrunk', 'vine', 'dtree', 'dtree2', 'dpine', 'deadtree', 'btree', 'spine2', 'cryA', 'cryB', 'cryDn', 'icry', 'stal', 'icic', 'stag', 'ispike', 'spire', 'lrock', 'gmushA', 'gmushB', 'isleB', 'temple', 'webS', 'eyes', 'eyesR', 'cwisp', 'cloud', 'dcloud', 'smoke']);
 const FLOATY = { isleB: 0.7, temple: 0.6, cwisp: 0.5, cloud: 0.35, dcloud: 0.35, lily: 0.06 };
 const FLAME = { torch: ['#ffb04a', 2.15, 1.5], torchR: ['#ff7a4a', 2.15, 1.5], candle: ['#7affd0', 3.5, 1.3], brazier: ['#ffa040', 1.9, 2.0], lantern: ['#b0ffd0', 1.62, 1.3, 0.42] };
 const LIVE = {
@@ -258,7 +260,8 @@ const drawWater = (T) => (c, w, h) => {
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   if (T.crust) { blob(c, w, h, 34, [T.crust], 5, 13, 0.85); }
   c.fillStyle = T.foam;
-  for (let i = 0; i < 46; i++) { c.globalAlpha = (T.soft ? 0.12 : 0.25) + Math.random() * (T.soft ? 0.2 : 0.45); const x = w * (0.08 + Math.random() * 0.84), y = Math.random() * h; c.fillRect(x, y, 2 + Math.random() * 3, 10 + Math.random() * 26); }
+  c.strokeStyle = T.foam; c.lineCap = 'round';
+  for (let i = 0; i < 40; i++) { c.globalAlpha = (T.soft ? 0.1 : 0.16) + Math.random() * (T.soft ? 0.16 : 0.3); const x = w * (0.08 + Math.random() * 0.84), y = Math.random() * h, l = 8 + Math.random() * 20, b = (Math.random() - 0.5) * 5; c.lineWidth = 1 + Math.random() * 1.6; for (const dy of [0, y + l > h ? -h : h]) { c.beginPath(); c.moveTo(x, y + dy); c.quadraticCurveTo(x + b, y + dy + l / 2, x, y + dy + l); c.stroke(); } }
   c.globalAlpha = 1;
 };
 // 天井: 岩(ひび・つぶの光つき)と 教会(れんが・色ガラスの窓・はり)
@@ -266,7 +269,8 @@ const drawRock = (T) => (c, w, h) => {
   c.fillStyle = T.base; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * h, s = 10 + Math.random() * 30; for (const dx of [0, x > w / 2 ? -w : w]) for (const dy of [0, y > h / 2 ? -h : h]) { c.globalAlpha = 0.55; c.fillStyle = T.light; c.beginPath(); c.ellipse(x + dx, y + dy, s, s * 0.7, 0, 0, 6.283); c.fill(); c.globalAlpha = 0.75; c.fillStyle = i % 3 ? T.base : T.dark; c.beginPath(); c.ellipse(x + dx + 2, y + dy + s * 0.16, s * 0.93, s * 0.62, 0, 0, 6.283); c.fill(); } }
   c.globalAlpha = 1; if (T.crack) cracks(c, w, h, T.cn || 9, T.crack, 3.2);
-  if (T.dots) for (let i = 0; i < (T.dn || 40); i++) { c.fillStyle = T.dots[i % T.dots.length]; const x = Math.random() * w, y = Math.random() * h, s = 2 + Math.random() * 4; c.beginPath(); c.moveTo(x, y - s * 2); c.lineTo(x + s, y); c.lineTo(x, y + s * 2); c.lineTo(x - s, y); c.fill(); }
+  if (T.dots) for (let i = 0; i < (T.dn || 40); i++) { c.fillStyle = T.dots[i % T.dots.length]; const x = Math.random() * w, y = Math.random() * h, s = 2 + Math.random() * 4; const q = s * 1.25; for (const dx of [0, x > w / 2 ? -w : w]) for (const dy of [0, y > h / 2 ? -h : h]) for (const [m, al] of [[1, 0.16], [0.62, 0.3], [0.3, 0.95]]) { c.globalAlpha = al; c.beginPath(); c.ellipse(x + dx, y + dy, q * m, q * 1.5 * m, 0, 0, 6.283); c.fill(); } }      // まるく ぼけた 光の つぶ
+  c.globalAlpha = 1;
 };
 const drawChurch = (T) => (c, w, h) => {
   c.fillStyle = T.base; c.fillRect(0, 0, w, h);
@@ -286,12 +290,12 @@ const drawChurch = (T) => (c, w, h) => {
 
 // 面の色の もと(theme に書かれていない物は これ)
 const BASE = {
-  bg: '', horizon: 0.415, fog: '#bfe4c4', near: 75, far: 185, top: '#2f7fd6', grad: ['#3f8fe8', '#8cc8ff', '#dff2ff'],
+  bg: '', horizon: 0.415, fog: '#a9d4a4', near: 75, far: 185, top: '#2f7fd6', grad: ['#3f8fe8', '#8cc8ff', '#dff2ff'],
   night: 0, gy: -0.03, hemi: 1.55, hemiC: '#ffffff', hemiG: '#8ab86a', sun: 1.7, sunC: '#fff2cc', sky: '#ffffff', zone0: 'meadow', zones: [],
   ground: { base: '#62b84c', dark: '#4fa040', light: '#7ccc5c' }, road: { base: '#d2b075', dark: '#b08e58', light: '#ecdcae', edge: '#8fbf5a' },
   river: { edge: '#8ad0c0', a: '#3a9ae0', b: '#2a84d8', foam: '#dff6ff' }, shell: null,
 };
-let capM = null, nightM = null, mistM = null;      // 星空(べつの空を かさねる)・どくの きり
+let floorS = null, hazeM = null, topC = new THREE.Color(), capM = null, nightM = null, mistM = null;      // 星空(べつの空を かさねる)・どくの きり
 let T = BASE, sky = null, ground = null, gen = 0;
 const wind = [], motes = [], flock = [], bits = [], shades = [];      // flock = 遠くの鳥・bits = 花びら/雪・shades = 雲のかげ
 let smokeT = 0, boltT = 4;     //          // 速さの線(風)・ただよう光
@@ -299,13 +303,25 @@ const strips = {}, shells = {}, groups = {}, acc = {}, tmpC = new THREE.Color();
 const mood = {};          // いまの 光・霧(なめらかに 目標へ)
 let zone = 'meadow', skyPan = 0, skyReady = false;
 
-function stripMesh(w, y) {
-  const g = new THREE.PlaneGeometry(1, 1, 1, 26); g.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, bendy(new THREE.MeshLambertMaterial({ map: canvasTex(4, 4, (c) => { c.fillStyle = '#888'; c.fillRect(0, 0, 4, 4); }) })));
-  m.frustumCulled = false; m.position.y = y;
-  return { m, tex: null, w, tile: 14, d0: Infinity, d1: Infinity };
+const SCOL = [-0.5, -0.43, -0.15, 0.15, 0.43, 0.5], SROW = 38, FADE = [0, 1.5, 3.5, 6, 9, 12];
+function stripMesh(w, y, order, soft) {
+  // 列 = 横の点(両はしは soft の時 すきとおる = 岸が やわらかい)/ 行 = 奥行き(両はしの 12m は こまかく。そこで 細く・うすくなる)
+  const X = SCOL, nx = X.length, nr = SROW, n = nx * nr, idx = [], uv = new Float32Array(n * 2);
+  for (let j = 0; j < nr; j++) for (let i = 0; i < nx; i++) { uv[(j * nx + i) * 2] = X[i] + 0.5; if (j < nr - 1 && i < nx - 1) { const a = j * nx + i, d = a + nx; idx.push(a, a + 1, d, a + 1, d + 1, d); } }
+  const g = new THREE.BufferGeometry(), nor = new Float32Array(n * 3); for (let i = 0; i < n; i++) nor[i * 3 + 1] = 1;
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, bendy(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, vertexColors: true, transparent: true, depthWrite: false, map: canvasTex(4, 4, (c) => { c.fillStyle = '#888'; c.fillRect(0, 0, 4, 4); }) })));
+  m.frustumCulled = false; m.position.y = y; m.renderOrder = order;
+  return { m, tex: null, w, tile: 14, d0: Infinity, d1: Infinity, soft, strip: true, key: '' };
 }
 // トンネルの内がわ: 半円(教会は とがったアーチ)の うすい筒。まん中が原点・幅 ±1・高さ 1・長さ 1
+function shellFace(def, c) {      // 入口の かべ(筒の 切り口を かくす)
+  const src = shellMesh(def).geometry.attributes.position, NU = 14, pos = [], col = [], idx = [], A = new THREE.Color(c.beam || c.light), B = new THREE.Color(c.base), D = new THREE.Color(c.dark);
+  for (let i = 0; i <= NU; i++) { const x = src.getX(i), y = src.getY(i), m = Math.max(Math.abs(x), y * 0.9, 0.001); for (const [k, cc] of [[0, A], [0.07, A], [0.071, B], [1, D]]) { const X = k < 0.5 ? x * (1 + k) : x / m * 2.6, Y = k < 0.5 ? y * (1 + k) : Math.max(0, y / m * 2.0); pos.push(X, k < 0.5 && y < 0.01 ? 0 : Y, 0); col.push(cc.r, cc.g, cc.b); } }
+  for (let i = 0; i < NU; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j, b = a + 4; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, bendy(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))); m.frustumCulled = false; m.visible = false; return m;
+}
 function shellMesh(def) {
   const NU = 14, NV = 22, pos = [], uv = [], idx = [];
   for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
@@ -347,7 +363,11 @@ export const Scene = {
     const gg = new THREE.PlaneGeometry(680, 440, 1, 30); gg.rotateX(-Math.PI / 2);
     ground = new THREE.Mesh(gg, bendy(new THREE.MeshLambertMaterial({ map: canvasTex(4, 4, () => {}) })));
     ground.position.set(0, -0.03, -170); ground.frustumCulled = false; E.scene.add(ground);
-    strips.road = stripMesh(7.4, 0.0); strips.river = stripMesh(19, 0.02); strips.river.tile = 26; strips.river.flow = 0.35;
+    strips.road = stripMesh(7.4, 0.0, -5, false); strips.river = stripMesh(20, 0.02, -4, true);
+    floorS = stripMesh(26, -0.01, -6, false); E.scene.add(floorS.m); floorS.tile = 9;      // 教会・お城の ろうかの ゆか
+    // 地平線の かすみ: 地面の遠く(霧の色)と 空の絵の さかいを ぼかす
+    hazeM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(4, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.35, 'rgba(255,255,255,.12)'); g.addColorStop(0.62, 'rgba(255,255,255,.42)'); g.addColorStop(0.86, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,1)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, fog: false }));
+    hazeM.scale.set(760, 40, 1); hazeM.renderOrder = -8; hazeM.frustumCulled = false; E.scene.add(hazeM); strips.river.tile = 26; strips.river.flow = 0.35;
     E.scene.add(strips.road.m, strips.river.m);
     for (let i = 0; i < 26; i++) wind.push({ x: 0, y: 0, z: 99, a: 0 });
     for (let i = 0; i < 26; i++) motes.push({ x: 0, y: 0, z: 99, p: rnd(0, 6.28) });
@@ -360,7 +380,7 @@ export const Scene = {
   // 面の 空・霧・光・地面・道・川・天井 を 入れかえる(前の面の物は ぜんぶ消す)
   setTheme(theme = {}) {
     T = Object.assign({}, BASE, theme); const E = Engine, my = ++gen;
-    E.scene.background.set(T.top); E.hemi.groundColor.set(T.hemiG); E.sun.color.set(T.sunC);
+    E.scene.background.set(T.top); topC.set(T.top); E.hemi.groundColor.set(T.hemiG); E.sun.color.set(T.sunC);
     const swap = (mat, tex) => { if (mat.map) mat.map.dispose(); mat.map = tex; };
     // 空(まず色のグラデーション。絵が読めたら貼りかえる)
     skyReady = false; swap(sky.material, canvasTex(8, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, T.grad[0]); g.addColorStop(0.45, T.grad[1]); g.addColorStop(0.6, T.grad[2]); g.addColorStop(0.64, T.fog); g.addColorStop(1, T.fog); c.fillStyle = g; c.fillRect(0, 0, w, h); }));
@@ -368,13 +388,15 @@ export const Scene = {
     if (T.bg) new THREE.TextureLoader().load(T.bg, (tex) => {
       if (my !== gen) { tex.dispose(); return; }      // 読んでいる間に 面が変わった
       tex.colorSpace = THREE.SRGBColorSpace; swap(sky.material, tex); skyReady = true;
+      try { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d'); x.drawImage(tex.image, 0, 0, tex.image.width, 5, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; topC.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); } catch (e) { /* 色が 読めない時は 面の表の色 */ }
       sky.scale.set(300 * tex.image.width / tex.image.height, 300, 1);
     }, undefined, () => { /* 絵が無くても グラデーションで動く */ });
     const gt = canvasTex(128, 128, drawGround(T.ground), { repeat: true }); gt.repeat.set(34, 22); swap(ground.material, gt);
     const rt = canvasTex(64, 128, drawRoad(T.road), { repeat: true }), wt = canvasTex(128, 128, drawWater(T.river), { repeat: true });
     swap(strips.road.m.material, rt); strips.road.tex = rt; swap(strips.river.m.material, wt); strips.river.tex = wt;
+    { const c = (T.shell && T.shell.church) || { base: '#5c5080', dark: '#4a4070', light: '#7a6ca0' }, ft = canvasTex(256, 128, (g, w, h) => { g.fillStyle = c.dark; g.fillRect(0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = 0; x < 12; x++) { g.fillStyle = (x + y) % 2 ? c.base : c.light; g.globalAlpha = 0.55 + Math.random() * 0.25; g.fillRect(x * w / 12 + 1, y * h / 4 + 1, w / 12 - 2, h / 4 - 2); } g.globalAlpha = 1; }, { repeat: true }); swap(floorS.m.material, ft); floorS.tex = ft; }
     strips.river.m.material.emissive.set(T.river.glow || '#000000'); strips.river.flow = T.river.flow || 0.35;      // 溶岩は 自分で光る
-    for (const k in shells) { const s = shells[k]; E.scene.remove(s.m); s.m.geometry.dispose(); s.m.material.map.dispose(); s.m.material.dispose(); delete shells[k]; }
+    for (const k in shells) { const s = shells[k]; E.scene.remove(s.m, s.face); s.face.geometry.dispose(); s.face.material.dispose(); s.m.geometry.dispose(); s.m.material.map.dispose(); s.m.material.dispose(); delete shells[k]; }
     for (const z of T.zones.concat([T.zone0])) this.need(z);
     for (const k of MKEYS) mood[k] = T[k];
     for (const k of CKEYS) mood[k] = new THREE.Color(k === 'ground' ? '#ffffff' : T[k]);
@@ -388,7 +410,7 @@ export const Scene = {
       groups[k] = { batch: new Batch(d.geo(), mat, d.max, { colors: d.mat === 'add' }), items: [], add: d.mat === 'add' }; acc[k] = 0; }
     if (Z.shell && !shells[Z.shell]) {
       const d = SHELLS[Z.shell], c = (T.shell && T.shell[Z.shell]) || { base: '#4a4860', dark: '#34324a', light: '#5e5c78' }, m = shellMesh(d), tex = canvasTex(512, 512, (g) => { g.scale(2, 2); (d.pointed ? drawChurch : drawRock)(c)(g, 256, 256); }, { repeat: true });
-      m.material.map = tex; Engine.scene.add(m); shells[Z.shell] = { m, tex, w: d.w, h: d.h, tile: d.tile, d0: Infinity, d1: Infinity };
+      m.material.map = tex; const face = shellFace(d, c); Engine.scene.add(m, face); shells[Z.shell] = { m, face, tex, w: d.w, h: d.h, tile: d.tile, d0: Infinity, d1: Infinity };
     }
   },
 
@@ -411,7 +433,7 @@ export const Scene = {
     if (z === zone) return;
     const a = ZONES[zone], b = ZONES[z];
     if (a.strip !== b.strip) { if (a.strip) strips[a.strip].d1 = at; if (b.strip) { strips[b.strip].d0 = at; strips[b.strip].d1 = Infinity; } }
-    if ((a.shell || '') !== (b.shell || '')) { if (a.shell) shells[a.shell].d1 = at; if (b.shell) { shells[b.shell].d0 = at; shells[b.shell].d1 = Infinity; } }
+    if ((a.shell || '') !== (b.shell || '')) { if (a.shell) shells[a.shell].d1 = at; if (b.shell) { shells[b.shell].d0 = at; shells[b.shell].d1 = Infinity; } for (const k in groups) { const g = groups[k]; g.items = g.items.filter((q) => q.d <= at - 1); } }
     zone = z;
   },
   bk: 0, bolt: 0,
@@ -425,7 +447,7 @@ export const Scene = {
     E.scene.fog.color.copy(mood.fog); E.scene.fog.near = mood.near; E.scene.fog.far = mood.far; E.hemi.color.copy(mood.hemiC); E.hemi.intensity = mood.hemi; E.sun.intensity = mood.sun;
     // 面の はじまりは 朝のように 少し あかるく あたたかい・ボスの前は 少し 暗く むらさきに(空と かすみを いっしょに かえる)
     const sk = clamp(1 - (S.t || 0) / 10, 0, 1), bk = this.bk, r = (1 + 0.14 * sk) * (1 - 0.2 * bk) + this.bolt, g = (1 + 0.05 * sk) * (1 - 0.27 * bk) + this.bolt, b = (1 - 0.06 * sk) * (1 - 0.1 * bk) + this.bolt;
-    const sc = sky.material.color, fc = E.scene.fog.color; sc.copy(mood.sky); sc.r *= r; sc.g *= g; sc.b *= b; fc.r *= r; fc.g *= g; fc.b *= b; ground.material.color.copy(mood.ground);
+    const sc = sky.material.color, fc = E.scene.fog.color; sc.copy(mood.sky); sc.r *= r; sc.g *= g; sc.b *= b; E.scene.background.copy(topC).multiply(sc); fc.r *= r; fc.g *= g; fc.b *= b; ground.material.color.copy(mood.ground);
   },
 
   // dd だけ進んだ分の わきの物を、距離 at の所に生やす
@@ -458,6 +480,7 @@ export const Scene = {
     skyPan = clamp(skyPan - bend.value.x * 9000 * dt, -70, 70);
     skyPan = damp(skyPan, 0, 0.15, dt);
     sky.position.set(camX + skyPan, camY + (skyReady ? 300 * (0.5 - T.horizon) : 30) + bend.value.y * 9000, -330);
+    hazeM.position.set(camX, camY + 40 * 0.36 + bend.value.y * 9000, -327);
     nightM.visible = mood.night > 0.01; if (nightM.visible) { nightM.material.opacity = mood.night; nightM.position.set(camX + skyPan, camY + 53 + bend.value.y * 9000, -329); }
     mistM.visible = S.mist > -2; if (mistM.visible) { mistM.position.y = S.mist + 0.15 * Math.sin(S.time * 2); const mp = mistM.material.map; mp.offset.y = (S.dist / 20) % 1; mp.offset.x = (S.time * 0.03) % 1; mistM.material.opacity = clamp((S.mist + 2) * 0.4, 0, 0.8); }
     // 速さの線: カメラのまわりを 奥から手前へ流れる。はやい所ほど 長く・こく
@@ -470,21 +493,36 @@ export const Scene = {
     if (A) for (const m of motes) { m.z += S.v * dt; m.y += A[1] * dt; if (m.z > 6) { m.z = m.z > 90 ? -rnd(8, 120) : -rnd(90, 130); m.x = camX + rnd(-15, 15); m.y = rnd(0.5, 13); m.c = A[0]; m.s = A[2]; } }
   },
 
+  // 帯の形: 本当の はし(道 → 川 の つぎ目)だけ、12m かけて 細く・うすく
+  shapeStrip(s, len, e0, e1) {
+    const key = (e0 ? 1 : 0) + ',' + (e1 ? 1 : 0) + ',' + (e0 || e1 ? len.toFixed(2) : ''); if (key === s.key) return; s.key = key;
+    const g = s.m.geometry, p = g.attributes.position.array, u = g.attributes.uv.array, c = g.attributes.color.array, nx = SCOL.length, F = FADE.length, mid = SROW - F * 2, f = Math.min(1, len / 26);
+    for (let j = 0; j < SROW; j++) {
+      const a = j < F ? FADE[j] * f : j >= SROW - F ? len - FADE[SROW - 1 - j] * f : 12 * f + (len - 24 * f) * (j - F + 1) / (mid + 1), d = Math.min(e0 ? a : 99, e1 ? len - a : 99), k = clamp(d / 12, 0, 1), q = k * k * (3 - 2 * k), z = 0.5 - a / len;
+      const w = s.soft ? 0.42 + 0.58 * q + 0.05 * Math.sin(a * 1.9) * (1 - q) : 1, al = clamp(d / 8, 0, 1);
+      for (let i = 0; i < nx; i++) { const o = j * nx + i; p[o * 3] = SCOL[i] * w; p[o * 3 + 2] = z; u[o * 2 + 1] = 0.5 - z; c[o * 4 + 3] = s.soft && (i === 0 || i === nx - 1) ? 0 : al; }
+    }
+    g.attributes.position.needsUpdate = g.attributes.uv.needsUpdate = g.attributes.color.needsUpdate = true;
+  },
   // 道・川の帯・天井を、見える分だけ 置く
   placeStrip(s, flow) {
-    const zN = clamp(-(s.d0 - S.dist), -300, 40), zF = clamp(-(s.d1 - S.dist), -300, 40), len = zN - zF;
-    if (!(len > 0.5)) { s.m.visible = false; return; }
+    const ov = s.strip && s !== floorS ? 6 : 0, zN = clamp(-(s.d0 - ov - S.dist), -300, 40), zF = clamp(-(s.d1 + ov - S.dist), -300, 40), len = zN - zF;
+    if (!(len > 0.5)) { s.m.visible = false; if (s.face) s.face.visible = false; return; }
     s.m.visible = true;
-    s.m.scale.set(s.w, s.h || 1, len); s.m.position.z = (zN + zF) / 2;
+    s.m.scale.set(s.w, s.h || 1, len); s.m.position.z = (zN + zF) / 2; if (s.strip) this.shapeStrip(s, len, zN < 39.9, zF > -299);
+    if (s.face) { s.face.visible = zN < 39.9 && zN > -290; if (s.face.visible) { s.face.scale.set(s.w, s.h, 1); s.face.position.set(0, -0.4, zN + 0.05); } }
     s.tex.repeat.set(1, len / s.tile);
     s.tex.offset.y = (((S.dist - zN) / s.tile + flow) % 1 + 1) % 1;
   },
 
   draw(t) {
     for (const k in strips) this.placeStrip(strips[k], (strips[k].flow || 0) * t);
+    if (shells.church) { floorS.d0 = shells.church.d0; floorS.d1 = shells.church.d1; this.placeStrip(floorS, 0); } else floorS.m.visible = false;
+    hazeM.material.color.copy(Engine.scene.fog.color);
     capM.visible = false; for (const k in shells) { const s = shells[k]; this.placeStrip(s, 0); if (s.m.visible && s.d1 - S.dist > 290) { capM.visible = true; capM.material.color.copy(Engine.scene.fog.color); capM.scale.set(s.w * 2.4, s.h * 2.4, 1); capM.position.set(0, s.h * 0.4, -286); } }
-    const fast = clamp(S.speed - 1, 0, 0.7), k = 0.1 + fast * 0.75, len = 6 + fast * 26;
-    for (const w of wind) { Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a, k, k, k); Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a + 1.571, k, k, k); }
+    const fast = clamp(S.speed - 1, 0, 0.7), k = 0.1 + fast * 0.75, len = 4 + fast * 15;
+    for (const w of wind) { if (w.z > -10 - len || (fast < 0.05 && w.y > 9)) continue;      // カメラの そばと、空の上では 出さない(きずに 見えるため)
+      Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a, k, k, k); Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a + 1.571, k, k, k); }
     // calm = 飾りを 半分に・隊のまわりは 光を 出さず 地面を 暗く(玉座の間と まおう戦)
     const calm = ZONES[zone].calm; if (calm) { Fx.sh(S.px, -3, 15); Fx.sh(S.px, -1, 8); }
     if (ZONES[zone].air) for (let i = 0; i < motes.length; i++) { const m = motes[i]; if (calm && (i % 2 || (m.z > -34 && Math.abs(m.x - S.px) < 5))) continue; if (m.c && m.z < 0) Fx.g(m.x + Math.sin(t * 1.3 + m.p) * 0.8, m.y, m.z, m.s * (0.8 + 0.4 * Math.sin(t * 4 + m.p)), rgb(m.c), 0.8); }
@@ -503,9 +541,9 @@ export const Scene = {
         if (z > 24) { its[i] = its[its.length - 1]; its.pop(); continue; }
         // 奥で ぱっと 出ないように、地面から だんだん 大きく
         const u = clamp((z + 173) / 26, 0, 1), s = it.s * u * (2 - u); if (s < 0.02) continue;
-        const rz = sw ? Math.sin(t * sw[1] + it.x * 0.35 + it.d * 0.06) * sw[0] : 0, y = it.y + up + (it.y > 9 && !fo && !up && Math.abs(it.x) < 11 ? liftY * 0.6 : 0) + (fo ? Math.sin(t * 0.8 + it.d) * fo * it.s * 0.5 : 0);
+        const rz = sw ? Math.sin(t * sw[1] + it.x * 0.35 + it.d * 0.06) * sw[0] : 0, yo = z > -8 && TALL.has(k) && it.x ? Math.sign(it.x) * (z + 8) * (z + 8) * 0.05 : 0, y = it.y + up + (it.y > 9 && !fo && !up && Math.abs(it.x) < 11 ? liftY * 0.6 : 0) + (fo ? Math.sin(t * 0.8 + it.d) * fo * it.s * 0.5 : 0);
         const q = g.add ? u * clamp((-z - 16) / 34, 0, 1) : 1; if (q <= 0) continue;      // 光の すじ・にじ・オーロラは 近づくと うすく 消える
-        b.add(it.x, y, z, g.add ? it.s : s, bl && (t + it.d * 0.37) % 4.2 < 0.15 ? s * 0.12 : g.add ? it.s : s, g.add ? it.s : s, it.ry, 0, rz, q, q, q);
+        b.add(it.x + yo, y, z, g.add ? it.s : s, bl && (t + it.d * 0.37) % 4.2 < 0.15 ? s * 0.12 : g.add ? it.s : s, g.add ? it.s : s, it.ry, 0, rz, q, q, q);
         if (fl && z > -95 && z < 2) { const f = 1 + 0.16 * Math.sin(t * 17 + it.d) + 0.1 * Math.sin(t * 29 + it.x), c = rgb(fl[0]); const fx = it.x + (fl[3] || 0) * s; Fx.g(fx, y + fl[1] * s + 0.1 * f, z + 0.3, fl[2] * s * f, c, 0.62); Fx.g(fx, y + (fl[1] + 0.35 * f) * s, z + 0.3, fl[2] * s * 0.5, c, 0.5); }
       }
       b.end();

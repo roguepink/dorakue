@@ -9,7 +9,7 @@ export default {
   spots: [{ t: 12, name: 'つららの みち', desc: 'うえは つらら したは いしの とげ' }, { t: 46, name: 'ちかの きゅうりゅう', desc: 'まっくらな かわを すべりおりる' }, { t: 94, name: 'すいしょうの おおひろま', desc: 'あおと むらさきの ひかりの もり' }],
   theme: {
     bg: 'img/bg/ch03.jpg', horizon: 0.27, fog: '#35365a', near: 55, far: 165, top: '#1c1e36', grad: ['#1c1e36', '#2c3054', '#4a4f80'], hemi: 1.55, hemiC: '#ccd0ff', hemiG: '#6a6488', sun: 1.15, sunC: '#ffe8c8',
-    ground: { base: '#56526e', dark: '#454160', light: '#6c6886' }, road: { base: '#8a86a0', dark: '#6e6a86', light: '#b0acc4', edge: '#5e5a78' }, river: { edge: '#8ae0ff', a: '#2f6ac0', b: '#2450a0', foam: '#dff4ff', flow: 0.9 },
+    ground: { base: '#56526e', dark: '#454160', light: '#6c6886' }, road: { base: '#8a86a0', dark: '#6e6a86', light: '#b0acc4', edge: '#5e5a78' }, river: { edge: '#8ae0ff', a: '#3a62a0', b: '#2c4a84', foam: '#dff4ff', flow: 0.9 },
     shell: { cave: { base: '#4a4766', dark: '#383552', light: '#625e80', crack: '#2e2b46', dots: ['#6ad8ff', '#c89aff'] }, hall: { base: '#403e74', dark: '#302e5c', light: '#565494', crack: '#7ab8ff', cn: 5, dots: ['#8ae8ff', '#e0b0ff', '#ffffff'] } },
     zone0: 'cavein', zones: ['cavein', 'rapid', 'hall', 'lake'], rimW: 0.06, tint: { purun: [1.3, 1.25, 1.4], basaky: [1.5, 1.4, 1.7], mogurin: [1.3, 1.3, 1.3] },
   },

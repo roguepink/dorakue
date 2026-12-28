@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three/build/three.module.js';
 import { Batch } from '../engine.js';
 import { Enemies as RunEnemies } from '../enemies.js';
 import { C } from './cfg.js';
-import { S, bendy, lam } from './core.js';
+import { S, bendy, lam, View } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
 import { Sfx } from '../sfx.js';
 import { P, merge, box, sph, cyl, cone, ico } from '../geo.js';
@@ -355,26 +355,28 @@ export const Enemies = {
     const px = S.px, py = S.py;
     for (const e of list) {
       if (e.part || e.dead) continue;
-      if (e.def.sub) { const q = e.def.sub; for (let i = 0; i < (q.n || 1); i++) { const m = q.pose(e, i, t); if (m) { const f = (m[9] || 1) * (e.flash > 0 ? 1.6 : 1); subs[e.type].add(m[0], m[1], m[2], m[3], m[4], m[5], m[6] || 0, m[7] || 0, m[8] || 0, f, f, f); } } }
+      if (e.def.sub && e.z < 5) { const q = e.def.sub; for (let i = 0; i < (q.n || 1); i++) { const m = q.pose(e, i, t); if (m) { const f = (m[9] || 1) * (e.flash > 0 ? 1.6 : 1); subs[e.type].add(m[0], m[1], m[2], m[3], m[4], m[5], m[6] || 0, m[7] || 0, m[8] || 0, f, f, f); } } }
       if (e.y < -3 || e.hide) continue;
+      // カメラ(z = 14.5)の すぐ前まで 来た敵は、横へ それながら 小さく(画面が 1色に ならないように。見た目だけ)
+      const nz = clamp((9.5 - e.z) / 7, 0, 1); if (nz <= 0) continue; const X = e.x + (e.z > 0 ? (e.x < View.x ? -1 : 1) * e.z * 0.55 : 0);
       const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
       // こうげきの前の ため(ふくらんで 光る)→ うった 反動(ちぢむ)。当たると のけぞる。出てくる時は ぽんと 大きく
-      const cw = charge(e), rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1;
+      const cw = charge(e) * nz, rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = nz * (e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1);
       let sx = e.s * ap * (1 + 0.2 * cw + 0.16 * rc2 + 0.1 * kk), sy = e.s * ap * (1 + 0.2 * cw - 0.2 * rc2 - 0.07 * kk), rz = (e.rz || 0) + (cw > 0 ? Math.sin(t * 46) * 0.07 * cw : 0), rx = (e.rx || 0) - 0.32 * kk;
       if (d.flap) { sx *= 0.65 + 0.4 * Math.abs(Math.sin(e.t * d.flap + e.ph)); rz = Math.sin(e.t * 5 + e.ph) * 0.15; }
       if (e.sq != null) { const q = 1 + 0.25 * (e.sq - 0.5); sy *= q; sx *= 2 - q; }
       if (e.grow != null) { sy *= Math.max(0.05, e.grow); }
       const tn = tint[e.type]; if (cw > 0.15) Fx.g(e.x, e.y, e.z + e.r * 0.8, e.r * (2.6 - 1.3 * cw), BC.aim, 0.5 * cw);      // 光が あつまる
       if (e.vis != null && e.vis < 1) { const v = 0.35 + 0.65 * e.vis; sx *= v; sy *= v; }
-      if (e.vis == null || e.vis > 0.3) { if (tn) b.add(e.x, e.y, e.z, sx, sy, e.s, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(e.x, e.y, e.z, sx, sy, e.s, e.ry, rx, rz, f, f, f); }
+      if (e.vis == null || e.vis > 0.3) { if (tn) b.add(X, e.y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(X, e.y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f, f, f); }
       // ふち: 遠いほど 太く(小さく見える時も 色で分かる)。印がついた敵は だいだい色
       const far = clamp(-e.z / 120, 0, 1), hk = 1.08 + rimW + far * (0.1 + rimW * 1.6), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
-      hulls[e.type].add(e.x, e.y, e.z, sx * hk, sy * hk, e.s * hk, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
-      if (e.z > -130) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), d.colC, 0.32);
+      hulls[e.type].add(X, e.y, e.z, sx * hk, sy * hk, e.s * hk * nz, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
+      if (e.z > -130 && e.z < 1) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), d.colC, 0.32);
       // 光る目(正面を向いている時)
-      if (d.eye && Math.abs(e.ry) < 0.4 && e.z > -110 && e.grow == null) { const ex = d.eye[0] * sx, ey = (d.eye[1] - d.off) * sy, ez = d.eye[2] * e.s + 0.15, es = 0.34 * e.s * (0.8 + 0.2 * Math.sin(t * 9 + e.ph)); Fx.g(e.x - ex, e.y + ey, e.z + ez, es, EYE, 1); Fx.g(e.x + ex, e.y + ey, e.z + ez, es, EYE, 1); }
+      if (d.eye && Math.abs(e.ry) < 0.4 && e.z < 1 && e.z > -110 && e.grow == null) { const ex = d.eye[0] * sx, ey = (d.eye[1] - d.off) * sy, ez = d.eye[2] * e.s + 0.15, es = 0.34 * e.s * (0.8 + 0.2 * Math.sin(t * 9 + e.ph)); Fx.g(e.x - ex, e.y + ey, e.z + ez, es, EYE, 1); Fx.g(e.x + ex, e.y + ey, e.z + ez, es, EYE, 1); }
       // たて(正面の弾を はじく): 青白い輪
-      if (e.shield && !d.sub) { const k = e.tink > 0 ? 1.6 : 0.75; Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 2.5, e.r * 2.5, SHC, k, t * 1.5); Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 1.5, e.r * 1.5, SHC, k * 0.6, -t * 2); }
+      if (e.shield && !d.sub && e.z < 1) { const k = e.tink > 0 ? 1.6 : 0.75; Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 2.5, e.r * 2.5, SHC, k, t * 1.5); Fx.r(e.x, e.y, e.z + e.r * 0.9, e.r * 1.5, e.r * 1.5, SHC, k * 0.6, -t * 2); }
       if (e.y < 16 && e.z < 2) {
         Fx.sh(e.x, e.z, e.r * SHADOW_R, e.y);
         // 高さの線(空の敵が どの高さ・どの奥行きにいるか)

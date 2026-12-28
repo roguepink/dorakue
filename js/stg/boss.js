@@ -163,7 +163,7 @@ export const BOSS_DEFS = {
     ],
   },
   kingPurun: {
-    name: 'プルンおやぶん', src: 'kingPurun', tight: 0.2, oi: [4.6, 2], hp: 22000, scale: 3.15, r: 6.0, cy: 5.4, baseY: -2.5, hopH: 1.4, coreR: 2.3, shotMul: 0.35, slamR: 3.3, col: '#ffa08a', lit: [1.65, 1.6, 1.6], score: 10000, z: -23, sway: 3.5,
+    name: 'プルンおやぶん', src: 'kingPurun', tight: 0.2, oi: [4.6, 2], hp: 22000, scale: 2.7, r: 6.0, cy: 5.4, baseY: -2.5, hopH: 1.4, coreR: 2.3, shotMul: 0.35, slamR: 3.3, col: '#ffa08a', lit: [1.65, 1.6, 1.6], score: 10000, z: -23, sway: 3.5,
     intro: 'にげるぞ! おいかけろ!', tip: 'あたまの <b>きんの はな</b>に ねらいを かさねよう', kakuseiText: 'きんの はなが とびまわる!',
     weak: (b) => [b.cx, b.cy2, b.z + 0.6],
     attacks: [
@@ -235,7 +235,7 @@ export const BOSS_DEFS = {
     ],
   },
   iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', tight: 0.15, oi: [5.4, 2], slow: 0.88, move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [3.0, 2.5, 2.3], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
+    name: 'イワオトコ', src: 'iwaOtoko', tight: 0.15, oi: [5.4, 2], slow: 0.88, move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [2.0, 1.75, 1.65], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -546,7 +546,7 @@ export const Boss = {
   cur: null, haz,
   onDown: null, onHurt: null, onKakusei: null,
 
-  init() { const flat = (e) => bendy(new THREE.MeshLambertMaterial({ flatShading: true, emissive: e })); gemB = new Batch(new THREE.OctahedronGeometry(1, 0), flat('#505060'), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), flat('#303040'), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.27, depthWrite: false, fog: false })), 16, { order: 4 }); },
+  init() { const flat = (e) => bendy(new THREE.MeshLambertMaterial({ flatShading: true, emissive: e })); gemB = new Batch(new THREE.OctahedronGeometry(1, 0), flat('#505060'), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), flat('#303040'), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false, fog: false })), 16, { order: 4 }); },
   reset() { if (this.cur) this.dispose(); S.hush = false; S.aimZ = 0; haz.length = 0; S.gust = 0; S.mistTo = S.mist = -3; },
   dropClones(b) { if (!b.clones) return; for (const c of b.clones) { c.tg.dead = true; Engine.scene.remove(c.m.group); c.m.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } b.clones = null; },
   dispose() { sayOff(); const b = this.cur; if (!b) return; this.dropClones(b); dropGuard(b); S.mistTo = -3; S.gust = 0; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; S.hush = false; S.aimZ = 0; },
@@ -623,7 +623,7 @@ export const Boss = {
         if (t < T1) { const q = smooth(t / T1); b.x = damp(b.x, d.h.c, 5, dt); b.y = d.y0 + 2.5 * q; b.z = d.z0 - 4 * q; d.y1 = b.y; d.z1 = b.z; }
         else if (t < T1 + 0.95) { const q = (t - T1) / 0.62; b.x = damp(b.x, d.h.c, 12, dt); b.z = d.z1 + (0 - d.z1) * q; b.y = d.y1 + (S.py - def.cy - d.y1) * Math.min(1, q) + Math.max(0, q - 1) * 6; if (Math.random() < dt * 60) Fx.g(b.x + rnd(-2, 2), b.y + def.cy, b.z - 3, 4, SKIN[def.skin || 'water'], 0.7); }
         else if (t < T1 + 1.15) { b.z = 26; b.y = def.baseY + 12; ryTo = Math.PI; b.ry = Math.PI; }
-        else { const q = Math.min(1, (t - T1 - 1.15) / 0.9); b.z = 26 + (b.zT - 26) * smooth(q); b.x = b.x * (1 - dt * 2); b.y = def.baseY + 9 * Math.sin((1 - q) * 1.57) + 1; ryTo = q < 0.75 ? Math.PI : 0; if (q >= 1) b.dive = null; }
+        else { const q = Math.min(1, (t - T1 - 1.15) / 0.9); b.z = 26 + (b.zT - 26) * smooth(q); b.x = b.x * (1 - dt * 2); b.y = def.baseY + 6.5 * Math.sin((1 - q) * 1.57) + 1; ryTo = q < 0.75 ? Math.PI : 0; if (q >= 1) b.dive = null; }
       } else if (lp && lp.t > 0) {
         const k = 1 - lp.t / lp.T, q = smooth(Math.max(0, (k - 0.45) / 0.55));
         b.x = damp(b.x, lp.x, 3, dt); b.y = def.baseY + Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * 9 * (1 - q) + (lp.y - def.cy) * q; b.z = b.zT + (2 - b.zT) * q * q;
@@ -710,7 +710,7 @@ export const Boss = {
         else if (h.kind === 'v' && Math.abs(S.px - h.c) < h.hw + C.HIT_R * 0.5 && (h.y1 == null || S.py < h.y1)) this.hit(h.src || 'wall');
         else if (h.kind === 'rects') { for (const q of h.rects) if (S.px > q[0] - 0.2 && S.px < q[1] + 0.2 && S.py > q[2] - 0.2 && S.py < q[3] + 0.2) { this.hit('rects'); break; } }
         else if (h.kind === 'hole') { if (Math.hypot(S.px - h.x, S.py - h.y) > h.r) this.hit('hole'); else if (S.onHole) S.onHole(h); }
-        else if (h.kind === 'slam') { if (Math.hypot(S.px - h.x, S.py - h.y) < h.r + C.HIT_R * 0.5) this.hit(h.arm ? 'punch' : h.ball ? 'meteor' : 'slam'); Engine.shake(h.ball ? 0.35 : 0.9); Sfx.play('slam'); Fx.g(h.x, h.y, 0, h.r * 5, WHITE, 0.8); }
+        else if (h.kind === 'slam') { if (Math.hypot(S.px - h.x, S.py - h.y) < h.r + C.HIT_R * 0.5) this.hit(h.arm ? 'punch' : h.ball ? 'meteor' : 'slam'); Engine.shake(h.ball ? 0.35 : 0.9); Sfx.play('slam'); Fx.pop(h.x, h.y, 0.4, h.r * 1.6, h.r * 4.4, 0.35, '#fff0c0', 1); Fx.shards(h.x, h.y, 0.5, '#d8d0c0', 6, 9, 0.5, 0.5); }
         if (h.kind !== 'slam' && h.kind !== 'mark' && !h.silent) Sfx.play(h.skin === 'fire' ? 'explode' : h.skin === 'rock' ? 'slam' : h.skin === 'water' || !h.skin ? 'splash' : 'whoosh');
         if (b) b.lunge = 0.25; if (h.bolt) { Engine.shake(0.5); Sfx.play('thunder'); h.t0 = 0.28; strikes.push(h); }
         else if (h.silent) { Engine.shake(0.6); Sfx.play('whoosh'); }
@@ -724,7 +724,7 @@ export const Boss = {
     slabB.begin(); gemB.begin(); ballB.begin();
     const b = this.cur;
     if (b) {
-      const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1), sq = b.sq || 1;
+      const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1) * clamp((11 - b.z) / 8, 0.001, 1), sq = b.sq || 1;      // カメラの すぐ前では 小さく(つばさや 体で 画面が ふさがらない)
       const kv = KAMAE[def.src] || REST, kq = b.kq || 0, lu = b.lunge > 0 ? Math.sin(b.lunge / 0.25 * Math.PI) : 0, br = Math.sin(b.life * 2.1), sh = kv[5] * kq * Math.sin(t * 52);
       g.position.set(b.x + sh, b.y + kv[2] * kq + (def.move === 'float' ? 0.16 * br : 0), b.z + lu * 0.9); g.scale.set(sc * (1 - 0.008 * br + kv[3] * kq), sc * (1 + 0.018 * br + (def.move ? kv[4] * kq : 0)), sc * (1 + kv[3] * kq)); g.rotation.y = b.ry + (b.lk || 0) + kv[6] * kq * (S.px < b.x ? 1 : -1);
       g.rotation.x = kv[0] * kq - Math.sign(kv[0] || -1) * 0.07 * lu; if (b.model.head) b.model.head.rotation.y = (b.lk || 0) * 2.6;
@@ -734,7 +734,7 @@ export const Boss = {
       if (b.clones) for (const c of b.clones) { if (c.out) continue; const a = b.life * 0.9 + (c.k > 0 ? 2.094 : 4.188); c.x = b.cloneSwap * 6.5 * Math.cos(a); c.y = b.y + Math.sin(a * 1.7) * 0.8; c.m.group.position.set(c.x, c.y, b.z - 1.5); c.m.group.scale.setScalar(sc * 0.94); if (def.anim) { c.m.al.position.set(-1.55, 2.5, 0.3); c.m.ar.position.set(1.55, 2.5, 0.3); } c.tg.x = c.x; c.tg.y = c.y + def.cy; c.tg.z = b.z - 1.5; }
       if (b.breathT > 0 && b.model.head) {      // 火のいき: 口から 当たる れつへ
         const hx = b.x, hy = b.y + b.model.head.position.y * sc, hz = b.z + 3 * sc; let nx = null; for (const h of haz) if (h.kind === 'v' && h.soft && (!nx || h.t < nx.t)) nx = h;
-        if (nx && nx.t < 0.7) for (let i = 0; i < 9; i++) { const q = (i / 9 + t * 2.4) % 1; Fx.g(hx + (nx.c - hx) * q + rnd(-0.4, 0.4), hy + (3.5 - hy) * q + rnd(-0.6, 0.6), hz * (1 - q), 2 + q * 5, def.skin !== 'fire' ? SKIN[def.skin] || BLUE : q < 0.4 ? [1, 0.85, 0.4] : [1, 0.45, 0.1], 0.55 * (1 - q * 0.5)); }
+        if (nx && nx.t < 0.7) for (let i = 0; i < 9; i++) { const q = (i / 9 + t * 2.4) % 1; Fx.g(hx + (nx.c - hx) * q + rnd(-0.4, 0.4), hy + (3.5 - hy) * q + rnd(-0.6, 0.6), hz * (1 - q), 1.6 + q * 3.2, def.skin !== 'fire' ? SKIN[def.skin] || BLUE : q < 0.4 ? [1, 0.85, 0.4] : [1, 0.45, 0.1], 0.36 * (1 - q * 0.5)); }
         Fx.g(hx, hy, hz, 5 + Math.sin(t * 20), def.skin !== 'fire' ? SKIN[def.skin] || BLUE : [1, 0.6, 0.2], 0.8);
       }
       if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.74 - 0.2 * b.orbit, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
@@ -770,7 +770,7 @@ export const Boss = {
         const y0 = Math.max(0.1, h.c - h.hw), y1 = Math.min(h.c + h.hw, 13), z = (h.z0 || 0) * (1 - k);
         if (!h.silent) { slabB.add(0, (y0 + y1) / 2, z, 36, y1 - y0, 1.8, 0, 0, 0, sk[0], sk[1], sk[2]); Fx.l(-18, y0, 18, y0, z + 1, 0.35, FOAM, 0.5); Fx.l(-18, y1, 18, y1, z + 1, 0.35, FOAM, 0.5); Fx.l(-18, (y0 + y1) / 2, 18, (y0 + y1) / 2, z + 1, 0.2, FOAM, 0.5); }
         Fx.box(-9.5, y0, 9.5, y1, 0, 0.36, RED, a * bl);
-        for (let y = y0 + 0.6; y < y1 - 0.3; y += 0.9) Fx.l(-9.5, y, 9.5, y, 0, 0.5, RED, a * 0.45);
+        for (let y = y0 + 0.6; y < y1 - 0.3; y += 1.8) Fx.l(-9.5, y, 9.5, y, 0, 0.16, RED, a * 0.45);
         if (y1 < S.yMax - 1.0) for (let x = -5; x <= 5; x += 5) chev(x, y1 + 0.7 + up, 0, 1, a);
         if (y0 > C.Y0 + 1.0) for (let x = -5; x <= 5; x += 5) chev(x, y0 - 0.7 - up, 0, -1, a);
       } else if (h.kind === 'v') {
@@ -783,7 +783,7 @@ export const Boss = {
         if (!h.silent) { slabB.add(h.c, 8, z, x1 - x0, 16, 1.8, 0, 0, 0, sk[0], sk[1], sk[2]); Fx.l(x0, 0, x0, 16, z + 1, 0.35, FOAM, 0.5); Fx.l(x1, 0, x1, 16, z + 1, 0.35, FOAM, 0.5); }
         const bx0 = Math.max(x0, -9.5), bx1 = Math.min(x1, 9.5);
         Fx.box(bx0, 0.2, bx1, top, 0, 0.36, RED, a * bl); if (h.y1 && h.y1 < S.yMax - 1) for (let x = -4; x <= 4; x += 4) if (Math.abs(x - h.c) < h.hw + 2) chev(x, top + 0.6 + up, 0, 1, a);
-        for (let x = bx0 + 0.6; x < bx1 - 0.3; x += 0.9) Fx.l(x, 0.2, x, top, 0, 0.5, RED, a * 0.45);
+        for (let x = bx0 + 0.6; x < bx1 - 0.3; x += 1.8) Fx.l(x, 0.2, x, top, 0, 0.16, RED, a * 0.45);
         if (h.wind || h.soft) { if (h.wind) for (let y = 2.5; y <= 8.5; y += 3) chev(h.wind > 0 ? x0 - 0.9 - up : x1 + 0.9 + up, y, -h.wind, 0, a); continue; }
         if (x0 > -C.X + 1.0) for (let y = 2.5; y <= 8.5; y += 3) chev(x0 - 0.7 - up, y, -1, 0, a);
         if (x1 < C.X - 1.0) for (let y = 2.5; y <= 8.5; y += 3) chev(x1 + 0.7 + up, y, 1, 0, a);
@@ -798,7 +798,7 @@ export const Boss = {
           slabB.add((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, z, q[1] - q[0], q[3] - q[2], 1.6, 0, 0, 0, sk[0], sk[1], sk[2]);
           if (h.skin === 'ghost') for (let x = q[0] + 1.2; x < q[1]; x += 2.6) for (let y = q[2] + 1.4; y < q[3]; y += 2.8) Fx.g(x + Math.sin(t * 3 + y) * 0.2, y, z + 1, 2.0, [0.6, 0.75, 1], 0.2);      // ひとだま
           if (h !== first) continue;
-          for (let y = Math.max(0.6, q[2] + 0.4); y < q[3]; y += 1.5) Fx.l(q[0], y, q[1], y, 0, 0.5, RED, a * 0.42);
+          for (let y = Math.max(0.6, q[2] + 0.4); y < q[3]; y += 2.2) Fx.l(q[0], y, q[1], y, 0, 0.16, RED, a * 0.45);
           Fx.box(q[0], q[2], q[1], q[3], 0, 0.3, RED, a * bl);
         }
         if (h === first) safeBox(h.safe, a * 1.1);

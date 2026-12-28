@@ -7,7 +7,7 @@ export default {
   hard: 1.1,
   spots: [{ t: 12, name: 'せりあがる ぼせき', desc: 'じめんから にゅっと でてくる おはか' }, { t: 38, name: 'おばけの ぎょうれつ', desc: 'ちょうちんの みちを おばけが すすむ' }, { t: 96, name: 'こわれた きょうかい', desc: 'いろガラスの まどから つきが みえる' }],
   theme: {
-    bg: 'img/bg/ch04.jpg', horizon: 0.31, fog: '#4c4284', near: 60, far: 175, top: '#2a2456', grad: ['#241e4c', '#3e3478', '#6a5aa8'], hemi: 1.5, hemiC: '#d4c8ff', hemiG: '#5a6a80', sun: 1.1, sunC: '#d8e0ff',
+    bg: 'img/bg/ch04.jpg', horizon: 0.31, fog: '#3e4c82', near: 60, far: 175, top: '#2a2456', grad: ['#241e4c', '#3e3478', '#6a5aa8'], hemi: 1.5, hemiC: '#d4c8ff', hemiG: '#5a6a80', sun: 1.1, sunC: '#d8e0ff',
     ground: { base: '#4a6460', dark: '#3a504e', light: '#5e7c70' }, road: { base: '#8480a0', dark: '#666284', light: '#aca6c4', edge: '#5a5278' }, river: { edge: '#a8ffe0', a: '#5a68b8', b: '#4a50a0', foam: '#e0f8ff', soft: true, flow: 0.15 },
     shell: { church: { base: '#5c5080', dark: '#4a4070', light: '#7a6ca0', beam: '#8a78a8' } },
     zone0: 'graves', zones: ['graves', 'parade', 'church', 'moor'], tint: { purun: [1.25, 1.2, 1.45], basaky: [0.95, 0.8, 1.2], kozuchi: [0.9, 1.0, 1.3] },
