@@ -251,9 +251,10 @@ export const Boss = {
       } else if (h.kind === 'hole') {
         // なみの輪: 奥から 大きな輪が 来る。まん中の みどりの輪の中だけ 安全
         const z = h.z0 * (1 - k), d = h.r * 2;
-        for (let i = 0; i < 5; i++) { const s = d + 0.4 + i * i * 1.3 + i * 2.2; Fx.r(h.x, h.y, z, s, s, i === 0 ? FOAM : BLUE, (i === 0 ? 1.2 : 0.9) - i * 0.12, t * (i % 2 ? 1 : -1)); }
-        Fx.hr(h.x, h.y, 0, d, d, GREEN, a * 1.2); Fx.hr(h.x, h.y, 0, d * (1 + h.t / h.T * 1.2), d * (1 + h.t / h.T * 1.2), GREEN, 0.5); Fx.hg(h.x, h.y, 0, 1.4, GREEN, a);
-        Fx.r(h.x, h.y, 0, d + 2.6, d + 2.6, RED, a * bl * 0.8); Fx.r(h.x, h.y, 0, d + 6.5, d + 6.5, RED, a * bl * 0.6); Fx.r(h.x, h.y, 0, d + 11, d + 11, RED, a * bl * 0.45);
+        const fade = 1 - 0.7 * k;      // 近づくほど うすく(画面を ふさがない。よける目じるしは 手前の みどりの輪)
+        Fx.r(h.x, h.y, z, d + 0.4, d + 0.4, FOAM, 1.0 * fade, t); Fx.r(h.x, h.y, z, d + 5.5, d + 5.5, BLUE, 0.5 * fade, -t);
+        Fx.hr(h.x, h.y, 0, d, d, GREEN, a * 1.2); Fx.hr(h.x, h.y, 0, d * (1 + h.t / h.T * 1.2), d * (1 + h.t / h.T * 1.2), GREEN, 0.45); Fx.hg(h.x, h.y, 0, 1.4, GREEN, a);
+        Fx.r(h.x, h.y, 0, d + 3.2, d + 3.2, RED, a * bl * 0.7);
       } else if (h.kind === 'slam') {
         const s = h.r * 2; Fx.hr(h.x, h.y, 0, s, s, RED, a * bl); Fx.hr(h.x, h.y, 0, s * (1 + h.t / h.T * 1.6), s * (1 + h.t / h.T * 1.6), RED, 0.6);
         Fx.l(h.x - h.r * 0.7, h.y - h.r * 0.7, h.x + h.r * 0.7, h.y + h.r * 0.7, 0, 0.2, RED, a * 0.7); Fx.l(h.x - h.r * 0.7, h.y + h.r * 0.7, h.x + h.r * 0.7, h.y - h.r * 0.7, 0, 0.2, RED, a * 0.7);

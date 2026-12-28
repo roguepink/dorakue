@@ -113,7 +113,7 @@ export const Fx = {
       return;
     }
     el.animate([
-      { transform: 'translate(-50%,-50%) scale(' + (big ? 1.9 : 1.4) + ')', opacity: 1 },
+      { transform: 'translate(-50%,-50%) scale(' + (big ? 1.5 : 1.3) + ')', opacity: 1 },
       { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: 0.3 },
       { transform: 'translate(-50%,-200%) scale(0.9)', opacity: 0 },
     ], { duration: big ? 950 : 650, easing: 'ease-out', fill: 'forwards' });

@@ -225,8 +225,9 @@ export const EB = {
       if (b.z < 0) {
         const tt = -b.z / b.vz;
         if (tt < 1.2) {
-          const lx = b.x + b.vx * tt, ly = Math.max(b.r, b.y + b.vy * tt), rr = b.r + C.HIT_R, hit = Math.hypot(lx - px, ly - py) < rr + 0.35, s = rr * 2 * (1 + tt * 1.7), k = 1 - tt * 0.7;
-          Fx.r(lx, ly, 0, s, s, hit ? RED : c, k * (hit ? 1.4 : 0.6));
+          const lx = b.x + b.vx * tt, ly = Math.max(b.r, b.y + b.vy * tt), rr = b.r + C.HIT_R, dd = Math.hypot(lx - px, ly - py), hit = dd < rr + 0.35, s = rr * 2 * (1 + tt * (hit ? 1.7 : 0.7)), k = 1 - tt * 0.7;
+          // 当たらない弾の輪は 小さく うすく(近くに来る物だけ)。画面を 輪で うめない
+          if (hit) Fx.r(lx, ly, 0, s, s, RED, k * 1.4); else if (dd < 5 && tt < 0.8) Fx.r(lx, ly, 0, s, s, c, k * 0.4);
           if (hit) Fx.r(lx, ly, 0, rr * 2, rr * 2, RED, 1);
           if (hit) Fx.g(lx, ly, 0, rr * 3, RED, 0.5 + 0.3 * Math.sin(t * 24));
         }
