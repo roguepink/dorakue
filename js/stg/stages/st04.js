@@ -2,8 +2,8 @@
 //   中ボス ユウレイ3きょうだい → ボス ゴーストロード(消えて 出る・分身。王かんが 光るのが 本物)。書き方は st01.js の頭を見る。
 export default {
   no: 4, name: 'はかば', bgm: 'dungeon', length: 150,
-  rank: [300000, 235000, 175000],
-  k: { hp: 1.3, shoot: 1.2, tt: 0.91 },
+  rank: [310000, 250000, 175000],
+  k: { hp: 1.3, shoot: 1.5, tt: 0.85, care: 3 },
   spots: [{ t: 12, name: 'せりあがる ぼせき', desc: 'じめんから にゅっと でてくる おはか' }, { t: 38, name: 'おばけの ぎょうれつ', desc: 'ちょうちんの みちを おばけが すすむ' }, { t: 96, name: 'こわれた きょうかい', desc: 'いろガラスの まどから つきが みえる' }],
   theme: {
     bg: 'img/bg/ch04.jpg', horizon: 0.31, fog: '#4c4284', near: 60, far: 175, top: '#2a2456', grad: ['#241e4c', '#3e3478', '#6a5aa8'], hemi: 1.5, hemiC: '#d4c8ff', hemiG: '#5a6a80', sun: 1.1, sunC: '#d8e0ff',
@@ -39,7 +39,7 @@ export default {
     { t: 37, fn: (W) => W.parade(10, { y: 5 }) },
     { t: 42.5, fn: (W) => { W.parade(8, { y: 3.2, ph: 0 }); W.parade(8, { y: 7.4, ph: 3.14 }); } },
     { t: 48.5, fn: (W) => W.parade(12, { y: 5.4, vz: 19 }) },
-    { t: 47, pick: 'heart', x: 0, y: 5 },
+    { t: 47, pick: 'orb', x: 0, y: 5 },
     { t: 46, obst: ['tomb', -4.6] }, { t: 46, obst: ['tomb', 4.6] }, { t: 51, obst: ['tomb', -4.6] }, { t: 51, obst: ['tomb', 4.6] },
     { t: 54, zone: 'graves' },
     { t: 54, fn: (W) => W.hover(4, { y: 6, e: { fan: 2 } }) },

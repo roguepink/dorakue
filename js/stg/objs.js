@@ -175,7 +175,9 @@ export const Objs = {
   },
   // kind: 'ring' ふつう / 'a' 'b' わかれ道 / 'heal' ハートがもどる
   addRing(x, y, lead, kind = 'ring', r = 1.9) { const it = { x, y, d: S.dist + lead * S.v, kind, r, passed: false }; rings.push(it); if (kind === 'ring') S.ringsAll++; return it; },
-  addPick(kind, x, y, z) { if (picks.length < 28) picks.push({ kind, x, y, z, t: 0 }); },
+  addPick(kind, x, y, z, fix) {
+    if (kind === 'heart' && !fix && Math.random() > 1 / S.K.care) kind = 'orb';      // 奥の面は ハートが 出にくい(面の表に 書いた物は かならず出る)
+    if (picks.length < 28) picks.push({ kind, x, y, z, t: 0 }); },
   // 風車の羽の向き(今から tt 秒後)
   bladeAngle(o, tt) { return o.a0 + o.spin * (S.time + tt); },
   // 点(x,y)が tt 秒後の この物に当たるか(r = 点の半径)

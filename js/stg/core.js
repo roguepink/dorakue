@@ -9,7 +9,7 @@ import { clamp, damp } from '../util.js';
 export const S = {
   phase: 'title',        // title / fly / mid / boss / clear / dead
   modal: null,           // null / 'pause' / 'choice'
-  auto: false, rate: 0.6, diff: 1, D: C.DIFF[1], K: { hp: 1, shoot: 1, tt: 1 },
+  auto: false, rate: 0.6, diff: 1, D: C.DIFF[1], K: { hp: 1, shoot: 1, tt: 1, care: 1 },
   t: 0,                  // 面の時間(秒。中ボスの間は止まる)
   time: 0,               // 遊んだ時間(秒)
   dist: 0,               // 飛んだ距離

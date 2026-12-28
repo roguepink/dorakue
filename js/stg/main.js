@@ -222,7 +222,7 @@ function wire() {
   // かじやの「こうげき」「ロックオンの ひかり」: 敵に当たる時に 強さを かける
   const dmg0 = Enemies.damage; Enemies.damage = function (e, dmg, src, info) { return dmg0.call(this, e, dmg * pow.atk * (src === 'lock' ? pow.lockDmg : 1), src, info); };
   Enemies.onDamage = (e, dmg, src, info) => {
-    if (src === 'shot') { ultGain(C.ULT.hit); if (info && info.id === 'clif' && ++S.shards >= C.CLIF_SHARDS) { S.shards = 0; heal(1, Pl.x, Pl.y); } }
+    if (src === 'shot') { ultGain(C.ULT.hit); if (info && info.id === 'clif' && ++S.shards >= C.CLIF_SHARDS * S.K.care) { S.shards = 0; heal(1, Pl.x, Pl.y); } }
   };
   Enemies.onKill = (e, src, info, wipe) => {
     S.kills++; S.combo++; S.comboT = C.COMBO_T; if (S.combo > S.maxCombo) S.maxCombo = S.combo;

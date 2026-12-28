@@ -70,7 +70,7 @@ export const Stage = {
     // 「着く時間」で書いてある物(よける物・輪・ひろう物・景色)は、LEAD 秒早く 奥に出す
     //   rep: n, every: 秒 と書くと 同じ物を n 回(x の動きは xs: [..] で1つずつ変えられる)
     Enemies.setTint(d.theme && d.theme.tint);
-    S.K = Object.assign({ hp: 1, shoot: 1, tt: 1 }, d.k);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ)
+    S.K = Object.assign({ hp: 1, shoot: 1, tt: 1, care: 1 }, d.k);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ・care ハートの 戻りにくさ)
     evs = [];
     for (const e of d.events) for (let i = 0; i < (e.rep || 1); i++) {
       const q = Object.assign({}, e, { t: e.t + i * (e.every || 0) });
@@ -97,7 +97,7 @@ export const Stage = {
       if (e.obst) Objs.addObst(e.obst[0], e.obst[1] || 0, lead, e.o);
       if (e.rings) e.rings.forEach((r, i) => Objs.addRing(r[0], r[1], lead + i * (e.gap || 0.9), e.kind || 'ring', e.r));
       if (e.fork) { const a = Objs.addRing(-4, 5.2, lead, 'a', 2.5), b = Objs.addRing(4, 5.2, lead, 'b', 2.5); if (hooks.fork) hooks.fork(a, b); }
-      if (e.pick) Objs.addPick(e.pick, e.x || 0, e.y || 5, -lead * S.v);
+      if (e.pick) Objs.addPick(e.pick, e.x || 0, e.y || 5, -lead * S.v, true);
       if (e.fn) e.fn(W, S);
       if (e.banner && hooks.banner) hooks.banner(e.banner, e.sub || '');
       if (e.tip && hooks.tip) hooks.tip(e.tip);

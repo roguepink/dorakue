@@ -175,7 +175,7 @@ export const BOSS_DEFS = {
     ],
   },
   iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 34500, scale: 1.75, r: 4.6, cy: 4.6, baseY: -0.8, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c8c0e0', lit: [2.1, 1.8, 1.7], score: 12000, z: -27, sway: 5, skin: 'rock', splash: '#d8d0f0',
+    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 40000, scale: 1.75, r: 4.6, cy: 4.6, baseY: -0.8, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c8c0e0', lit: [2.1, 1.8, 1.7], score: 12000, z: -27, sway: 5, skin: 'rock', splash: '#d8d0f0',
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -222,7 +222,7 @@ export const BOSS_DEFS = {
     ],
   },
   ghostLord: {
-    name: 'ゴーストロード', src: 'ghostLord', move: 'float', enter: 'fade', hp: 36500, scale: 2.15, r: 4.0, cy: 4.6, baseY: -0.4, coreR: 1.9, shotMul: 0.35, slamR: 3, col: '#c8a8ff', score: 13000, z: -26, sway: 5, skin: 'ghost', ghost: true, sx: 4.5, sy: 0.9,
+    name: 'ゴーストロード', src: 'ghostLord', move: 'float', enter: 'fade', hp: 41000, scale: 2.15, r: 4.0, cy: 4.6, baseY: -0.4, coreR: 1.9, shotMul: 0.35, slamR: 3, col: '#c8a8ff', score: 13000, z: -26, sway: 5, skin: 'ghost', ghost: true, sx: 4.5, sy: 0.9,
     intro: 'おばけの おうさまだ!', tip: '<b>おうかん</b>の ほうせきを ねらおう', kakuseiText: 'ぶんしん! おうかんが ひかる のが ほんもの',
     weak: (b) => [b.x, b.y + 4.0 * b.def.scale, b.z + 1.2 * b.def.scale], open: (b) => b.vis > 0.5,
     anim(b, dt) {

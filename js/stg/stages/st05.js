@@ -2,8 +2,8 @@
 //   中ボス ひのとり → ボス かざんりゅう ドラゴ(第2形態は 口が 弱点)。書き方は st01.js の頭を見る。
 export default {
   no: 5, name: 'かざん', bgm: 'fire', length: 150,
-  rank: [300000, 235000, 175000],
-  k: { hp: 1.4, shoot: 1.3, tt: 0.88 },
+  rank: [312000, 240000, 170000],
+  k: { hp: 1.4, shoot: 1.65, tt: 0.83, care: 3 },
   spots: [{ t: 12, name: 'ようがんの はしら', desc: 'じめんから ひの はしらが ふきだす' }, { t: 32, name: 'ひのたまの あめ', desc: 'かざんから ひのたまが ふってくる' }, { t: 98, name: 'かこうへ ダイブ', desc: 'もえる やまの なかへ とびこむ' }],
   theme: {
     bg: 'img/bg/ch05.jpg', horizon: 0.22, fog: '#8a3c2a', near: 65, far: 180, top: '#5a2420', grad: ['#4a1c1e', '#8a3a28', '#ffa05a'], hemi: 1.5, hemiC: '#ffd0b0', hemiG: '#8a4a38', sun: 1.4, sunC: '#ffc890',
@@ -34,7 +34,7 @@ export default {
     { t: 31, fn: (W) => W.rain(6) }, { t: 34, fn: (W) => W.rain(7) }, { t: 37, fn: (W) => W.rain(8) },
     { t: 32.5, fn: (W) => W.vee(5, { y: 5 }) },
     { t: 36, fn: (W) => W.swarm(8, { y: 6 }) },
-    { t: 38.5, pick: 'heart', x: 0, y: 5 },
+    { t: 38.5, pick: 'orb', x: 0, y: 5 },
     // 溶岩の川: とび出す プルン・黒い岩
     { t: 43, zone: 'lava' },
     { t: 41, tip: 'ようがんから <b>とびだす</b>! まとめて ロックオン' },
@@ -76,7 +76,7 @@ export default {
     { t: 107.6, obst: ['firehole', -2.6], o: { y: 4.4 } }, { t: 109.4, obst: ['firehole', 2.6], o: { y: 6 } }, { t: 111, obst: ['lrock', -1.6], o: { s: 1.2 } }, { t: 112, obst: ['lrock', 3], o: { s: 1.2 } }, { t: 113.2, obst: ['lpillar', 0.4] }, { t: 114.4, obst: ['lpillar', -3.2] }, { t: 114.4, obst: ['lpillar', 3.4] }, { t: 116.4, obst: ['firehole', 0], o: { y: 5 } },
     { t: 103.4, rings: [[0, 6.2]] }, { t: 107.6, rings: [[-2.6, 4.4], [2.6, 6]], gap: 1.8 }, { t: 116.4, rings: [[0, 5]] },
     { t: 104.2, pick: 'orb', x: 3, y: 5 },
-    { t: 118, pick: 'heart', x: 0, y: 5 },
+    { t: 118, pick: 'orb', x: 0, y: 5 },
     { t: 118.5, speed: 1.15 },
     { t: 118, fn: (W) => W.popup(6, { gap: 2.8 }) },
     { t: 121.5, fn: (W) => { W.hover(5, { y: 6, e: { fan: 2 } }); } },

@@ -3,7 +3,7 @@
 const wind = (n, a, f) => Array.from({ length: n }, (_, i) => +(a * Math.sin(i * f) * Math.min(1, i / 6)).toFixed(2));      // うろの くねり
 export default {
   no: 2, name: 'もり', bgm: 'field', length: 150,
-  rank: [300000, 235000, 175000],
+  rank: [318000, 250000, 180000],
   k: { hp: 1.1, shoot: 1.05, tt: 0.97 },
   spots: [{ t: 40, name: 'たおれる たいぼく', desc: 'めきめき! おおきな きが たおれてくる' }, { t: 52, name: 'たいぼくの うろ', desc: 'きの なかの ながい トンネル' }, { t: 96, name: 'ひかる キノコの たに', desc: 'いえより おおきな キノコが ひかる' }],
   theme: {
