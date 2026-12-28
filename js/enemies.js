@@ -200,6 +200,7 @@ export const Enemies = {
     if (e.weak) amount *= CONFIG.WEAK_MUL;
     if (o.crit) amount *= CONFIG.CRIT_MUL;
     if (e.armor) amount *= e.armor;
+    if (e.big && e.state === 'fight') { const L = CONFIG.BOSS_LONG, over = e.it - (e.mid ? L.mid : L.boss); if (over > 0) amount *= 1 + over * L.per; }
     amount = Math.max(1, Math.round(amount));
     G.dmgDone += Math.min(amount, Math.max(0, e.hp)); e.hp -= amount; e.flash = 0.09;
     if (!o.quiet) Fx.num(e.x + rnd(-0.3, 0.3), e.y + (e.numY || e.r + 0.7), e.z, amount, o.crit ? 'crit' : (e.weak ? 'big' : ''));

@@ -29,7 +29,7 @@ export const Mura = {
       const ok = this.canPlay(n), made = !!CHAPTERS[n], md = d.medals[n] || {};
       const stars = (md.clear ? '●' : '') + (md.nodown ? '●' : '') + (md.hard ? '●' : '');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'chbtn' + (ok ? '' : ' lock');
-      b.innerHTML = n + '. ' + CHAPTER_NAMES[n] + '<small>' + (ok ? (stars ? '<span class="md">' + stars + '</span>' : 'まだ クリアしていない') : made ? 'まえの しょうを クリアしよう' : 'じゅんびちゅう') + '</small>';
+      b.innerHTML = n + '. ' + CHAPTER_NAMES[n] + '<small>' + (ok ? (stars ? '<span class="md">' + stars + '</span>' : 'まだ クリアしていない') : made ? 'まえを クリアで ひらく' : 'じゅんびちゅう') + '</small>';
       b.addEventListener('click', () => { if (ok) { if (this.onChapter) this.onChapter(n); } else Sfx.play('ng'); });
       list.appendChild(b);
     }

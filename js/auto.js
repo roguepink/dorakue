@@ -8,7 +8,7 @@ import { Gates } from './gates.js';
 import { Spells } from './spells.js';
 import { Ult } from './ultimate.js';
 import { UI } from './ui.js';
-import { clamp } from './util.js';
+import { clamp, hashValue } from './util.js';
 
 const PRI = { bunshin: 10, tsuyoi: 9, hayate: 9, tsuranuki: 8, star: 8, bakuretsu: 7, ikazuchi: 7, honoo: 7, mina: 7, kaishin: 6, hikari: 6, inochi: 6, tate: 6, garudo: 6, clif: 6, iyashi: 5, koori: 5, purun: 5, kotori: 4, toushi: 4, izumi: 4, subayasa: 3, jishaku: 3, otakara: 2 };
 
@@ -39,6 +39,7 @@ export const Auto = {
       return best;
     }
     if (c.kind === 'fork') {
+      const f = hashValue('fork'); if (f) { const i = cards.findIndex((k) => k.id === f); if (i >= 0) return i; }
       const want = dead || hp < 0.5 ? ['yadoya', 'hokora', 'kunren', 'izumi', 'omise', 'kyouteki'] : ['kunren', 'kyouteki', 'omise', 'hokora', 'izumi', 'yadoya'];
       for (const w of want) { const i = cards.findIndex((k) => k.id === w); if (i >= 0) return i; }
       return 0;

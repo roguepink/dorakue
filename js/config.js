@@ -11,7 +11,7 @@ export const CONFIG = {
   DESPAWN_Z: 9,          // ここを過ぎた敵は消える
 
   // ---- カメラ(隊のうしろ・少し上)
-  CAMERA: { y: 6.4, back: 11.0, partyScreenY: 0.335, needHalf: 5.6, fovMin: 46, fovMax: 80, follow: 0.55 },
+  CAMERA: { y: 6.4, back: 11.0, partyScreenY: 0.335, needHalf: 5.6, fovMin: 56, fovMax: 80, follow: 0.55 },
 
   // ---- 仲間(hp・こうげき・こうげきの間)
   HEROES: {
@@ -79,7 +79,8 @@ export const CONFIG = {
   GATE: { atk: 0.2, rate: 0.15, mp: 10, heal: 0.4, redAtk: 0.1, redRate: 0.1, growStart: 5, growMax: 40, growPerHit: 0.55, curseHp: 1.3 },
 
   // ---- ボス・中ボスの HP(1章の値。章の倍率が掛かる前の「その章での値」をそのまま書く)
-  BOSS_HP: { ooPurun: 900, kingPurun: 4400, mureOsa: 1800, giantBasaky: 6400, iwakoroDai: 1700, iwaOtoko: 8600 },
+  BOSS_HP: { ooPurun: 900, kingPurun: 4400, mureOsa: 1500, giantBasaky: 5800, iwakoroDai: 1700, iwaOtoko: 8600 },
+  BOSS_LONG: { boss: 40, mid: 20, per: 0.04 },   // ボス戦が長びいたら(この秒をこえたら)1秒ごとに 与えるダメージ +4%(だれない ように)
   BOSS_Z: -15,                // ボスが立つ奥行き
   WEAK_TIME: 3, WEAK_MUL: 2,  // 弱点の時間とダメージの倍率
 

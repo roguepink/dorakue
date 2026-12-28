@@ -16,7 +16,7 @@ import { Bosses } from './bosses/index.js';
 import { HERO_DEFS, buildHero, animHero } from './heroes.js';
 import { UI } from './ui.js';
 import { Save } from './save.js';
-import { pick, rnd, ri, clamp, shuffle, wpick } from './util.js';
+import { pick, rnd, ri, clamp, shuffle, wpick, hashValue } from './util.js';
 
 const SEQ = ['road1', 'gate', 'road2', 'mid', 'chest', 'fork', 'event', 'grow', 'road3', 'gate2', 'boss', 'end'];
 const PT = CONFIG.PHASE_TIME;
@@ -52,7 +52,7 @@ let npc = null;       // 道の途中で待っている仲間
 export const Stage = {
   idx: 0, phase: 'road1', pt: 0, st: 0, spawnT: 0, hazT: 0, evDone: null, roadNo: 1, wait: 0, eventKind: null, ended: false,
 
-  start() { this.clearNpc(); this.idx = 0; this.ended = false; this.eventKind = null; this.enter(SEQ[0]); },
+  start() { this.clearNpc(); this.hintT = -9; this.idx = 0; this.ended = false; this.eventKind = null; this.enter(SEQ[0]); },
   // 確かめ用: とちゅうの場面へ とぶ(#play&ch=2&at=boss)。name = road1 / gate / road2 / mid / chest / fork / event / grow / road3 / gate2 / boss
   jump(name) { const i = SEQ.indexOf(name); if (i >= 0) { this.idx = i; this.enter(name); } },
   clearNpc() { if (npc) { Engine.scene.remove(npc.model.group); npc = null; } },
@@ -63,6 +63,8 @@ export const Stage = {
 
   hint(id) {
     if (Save.data.hints[id] || G.hintSeen[id]) return;
+    if (G.time - (this.hintT || -9) < 4.5 && G.time >= (this.hintT || 0)) return;      // 前の案内が まだ出ている(つぎの機会に出す)
+    this.hintT = G.time;
     G.hintSeen[id] = true; Save.data.hints[id] = 1; Save._dirty = true;
     UI.toast(HINTS[id], 3600);
   },
@@ -205,6 +207,7 @@ export const Stage = {
   // ---- わかれ道
   openFork() {
     const keys = shuffle(Object.keys(FORKS).filter((k) => !(G.ch.noFork || []).includes(k))).slice(0, 3);
+    const want = hashValue('fork'); if (want && FORKS[want] && !keys.includes(want)) keys[0] = want;      // 確かめ用: &fork=omise
     UI.cards({
       kind: 'fork', title: 'わかれみち', sub: 'どこへ いく?',
       cards: keys.map((k) => Object.assign({ id: k, lvText: '' }, FORKS[k])),
