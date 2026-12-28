@@ -128,6 +128,7 @@ const Game = {
     else if (!live) mv = [0, 0];
     if (In.flick && live && !S.auto) { Pl.roll(In.flick); } In.flick = 0;
     moved += Math.abs(mv[0]) + Math.abs(mv[1]);
+    if (tut === 2 && In.released && Pl.marks.length) In.letGo = true;
 
     if (S.phase !== 'title') Stage.update(dt); else { bend.value.x = damp(bend.value.x, Math.sin(S.time * 0.3) * 0.0008, 1, dt); }
     Pl.update(dt, dtReal, mv);
@@ -139,11 +140,11 @@ const Game = {
     if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
     // 3つから1つ(自動のときは 少し待って 1つめを えらぶ)
     if (S.modal === 'choice' && S.auto) { cardT += dtReal; if (cardT > 0.7) { const b = $('cardsList').firstElementChild; if (b) b.click(); } }
-    // 最初の案内
+    // 最初の案内(ロックオンの説明は 自分で 指をはなして 放つまで のこす)
     if (tut) {
       tutT += dt;
-      if (tut === 1 && (moved > 9 || tutT > 6)) { tut = 2; tutT = 0; Hud.tip('<b>ねらい</b>を てきに かさねると ロックオン!<br>ゆびを <b>はなす</b>と はっしゃ', 0); }
-      else if (tut === 2 && (S.maxLock >= 1 || tutT > 12)) { tut = 3; tutT = 0; Hud.tip('すばやく <b>よこに はらう</b>と くるりん!<br>たまを はじきかえす', 0); }
+      if (tut === 1 && ((moved > 9 && tutT > 1.8) || tutT > 6)) { tut = 2; tutT = 0; In.letGo = false; Hud.tip('<b>ねらい</b>を てきに かさねると ロックオン!<br>ゆびを <b>はなす</b>と はっしゃ', 0); }
+      else if (tut === 2 && ((S.maxLock >= 1 && In.letGo && tutT > 3.5) || tutT > 12)) { tut = 3; tutT = 0; Hud.tip('すばやく <b>よこに はらう</b>と くるりん!<br>たまを はじきかえす', 0); }
       else if (tut === 3 && (Pl.rollT > 0 || tutT > 7)) { tut = 0; Hud.tip('その ちょうし!', 1.6); }
     }
     if (endT >= 0) { endT -= dtReal; if (endT < 0) Game.finish(); }
@@ -161,7 +162,7 @@ const Game = {
   finish() {
     const win = endKind === 'win', d = Save.data.stg, key = stage.no + '-' + S.diff, st = window.__stats;
     // 当たらなかった ごほうび(1回も当たらないと いちばん多い)
-    const bonus = win ? Math.max(0, C.SCORE.nomiss - C.SCORE.miss * S.hits) : 0; S.score += bonus;
+    const bonus = win ? Math.max(0, C.SCORE.nomiss - C.SCORE.miss * S.hits) : 0; S.score = Math.round((S.score + bonus) / 10) * 10;
     const R = stage.rank || [60000, 40000, 22000];
     const rank = !win ? '-' : (S.score >= R[0] && S.hits <= 2) ? 'S' : S.score >= R[1] ? 'A' : S.score >= R[2] ? 'B' : 'C';
     const res = { result: win ? 'win' : 'lose', stage: stage.no, diff: S.diff, rate: S.auto ? Auto.rate : null, time: +S.time.toFixed(1), t: +S.t.toFixed(1), phase: S.phase, score: Math.round(S.score), rank, bonus, hits: S.hits, hitBy: S.hitBy,

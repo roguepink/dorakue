@@ -9,7 +9,7 @@ import { HERO_DEFS } from '../heroes.js';
 const MIRROR = 'yuusha3d_stg_v1';
 export const LAST = 10;                                    // さいごの面
 export const HEROES = ['allen', 'garudo', 'mina', 'clif', 'leaf', 'jin', 'lulu', 'drako'];
-export const JOIN = { 5: 'leaf', 6: 'jin', 7: 'lulu', 8: 'drako' };      // この面を クリアすると 仲間になる
+export const JOIN = { 3: 'leaf', 5: 'jin', 7: 'lulu', 8: 'drako' };      // この面を クリアすると 仲間になる
 const unlockAll = hashFlag('unlock');                     // 確かめ用: ぜんぶ開ける
 
 function fresh() {
@@ -63,7 +63,7 @@ export const Stg = {
   wipe() { Save.data.stg = fresh(); this.save(); },
 
   // ---- 仲間
-  hasHero(id) { const i = HEROES.indexOf(id); return !!HERO_DEFS[id] && i >= 0 && (i < 4 || unlockAll || this.d.cleared >= i + 1); },
+  hasHero(id) { const i = HEROES.indexOf(id); return !!HERO_DEFS[id] && i >= 0 && (i < 4 || unlockAll || Object.keys(JOIN).some((n) => JOIN[n] === id && this.d.cleared >= +n)); },
   owned() { return HEROES.filter((id) => this.hasHero(id)); },
   // アレンが先頭・同じ人なし・いつも4人
   fixParty(p) {

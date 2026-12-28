@@ -61,6 +61,7 @@ h1, h2, p { margin: 0; }
 @keyframes bannerIn { 0% { opacity: 0; transform: scale(1.6); } 12% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-1rem); } }
 #tip { position: absolute; left: 50%; top: calc(6.4rem + env(safe-area-inset-top)); transform: translateX(-50%); padding: 0.45rem 0.8rem; font-size: 0.88rem; max-width: 92%; width: max-content; text-align: center; line-height: 1.45; box-sizing: border-box; }
 #tip b { color: #ffe06a; }
+#bossBar:not(.hidden) ~ #tip { top: calc(7.5rem + env(safe-area-inset-top)); }   /* ボスの体力の棒に かぶらない */
 
 /* ---- 下のボタン3つ(左 たいれつ / まん中 ひっさつ / 右 くるりん) */
 .rbtn { pointer-events: auto; position: absolute; width: 4.7rem; height: 4.2rem; border-radius: 1rem; background: linear-gradient(180deg, rgba(26, 28, 64, 0.88), rgba(8, 8, 26, 0.88)); border: 0.13rem solid #e2c46a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.5); overflow: hidden; }

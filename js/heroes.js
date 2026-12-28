@@ -78,7 +78,7 @@ const WEAPONS = {
 
 // ---- 仲間の一覧(名前・役・色・加入する章・体の作り)。数字(HP・こうげき)は config.js
 export const HERO_DEFS = {
-  allen: { name: 'アレン', role: 'ゆうしゃ', chip: '#3a7bf0', joinCh: 1, look: { body: 'tunic', hat: 'hair', back: 'cape', c1: '#3a6cf0', c2: '#ffd24a', c3: '#8a5a2a', c4: '#e0403a', arm: '#3a6cf0', leg: '#2a3a70' }, weapons: ['ken', 'yumi', 'boom'] },
+  allen: { name: 'アレン', role: 'ゆうしゃ', chip: '#3a7bf0', joinCh: 1, look: { body: 'tunic', hat: 'hair', back: 'cape', c1: '#3a6cf0', c2: '#ffd24a', c3: '#f5b731', c4: '#e0403a', arm: '#3a6cf0', leg: '#2a3a70' }, weapons: ['ken', 'yumi', 'boom'] },
   garudo: { name: 'ガルド', role: 'せんし', chip: '#c0c8d8', joinCh: 2, big: 1.14, look: { body: 'armor', hat: 'horn', back: 'shield', c1: '#aab4c8', c2: '#7a8498', c3: '#8a94a8', c4: '#b0483a', arm: '#aab4c8', leg: '#5a6478' }, weapons: ['axe'] },
   mina: { name: 'ミーナ', role: 'まほうつかい', chip: '#b06af0', joinCh: 3, big: 0.95, look: { body: 'robe', hat: 'witch', c1: '#8a4ad8', c2: '#ffd24a', c3: '#5a2aa8', c4: '#ffb0d0', arm: '#8a4ad8', leg: '#3a2060' }, weapons: ['staff'] },
   clif: { name: 'クリフ', role: 'そうりょ', chip: '#5ad8a0', joinCh: 4, look: { body: 'robe', hat: 'mitre', c1: '#f4f4ff', c2: '#3ab880', c3: '#3ab880', arm: '#f4f4ff', leg: '#4a6a5a' }, weapons: ['mace'] },
