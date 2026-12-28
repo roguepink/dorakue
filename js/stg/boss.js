@@ -484,7 +484,7 @@ export const BOSS_DEFS = {
     ],
   },
   zolga: {
-    name: 'まおうゾルガ', src: 'zolga', tight: 0, oi: [15, 2], move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 66000, hpD: [0.75, 1, 0.75], scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
+    name: 'まおうゾルガ', src: 'zolga', tight: 0, oi: [15, 2], move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 61000, hpD: [0.75, 1, 0.75], scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
     intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
     guard: { form: true, n: 4, hp: 130, r: 4.4, open: 10, s: 1.0, col: '#ff9ae0' },
     weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,

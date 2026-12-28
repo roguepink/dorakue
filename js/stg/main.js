@@ -301,7 +301,7 @@ function wire() {
   Pl.onDead = () => { if (endKind) return; S.phase = 'dead'; endKind = 'lose'; endT = 1.5; Engine.slow(0.3, 1.5); Sound.bgm(null); Sfx.play('over'); };
   Boss.onHit = (src) => { Pl.hurt(src); };
   Boss.onHurt = (b, d, src) => { addScore(d * 2); if (src === 'shot') ultGain(C.ULT.hit * 0.6); };
-  Boss.onKakusei = (b) => { if (b.def.gift) for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax && (S.diff === 0 || (S.diff === 1 && b.phase === 2)) ? 'heart' : 'orb', -3.4 + i * 3.4, 4.8, -46 - i * 8); Hud.banner('かくせい!', ((b.def.forms || [])[b.phase - 2] || {}).text || b.def.kakuseiText || '', true, !!b.def.forms); if (b.def.forms) { Engine.hitStop(0.25); View.pullBack(1, 2); } Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.5, 500); };
+  Boss.onKakusei = (b) => { if (b.def.gift) for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax && S.diff < 2 ? 'heart' : 'orb', -3.4 + i * 3.4, 4.8, -46 - i * 8); Hud.banner('かくせい!', ((b.def.forms || [])[b.phase - 2] || {}).text || b.def.kakuseiText || '', true, !!b.def.forms); if (b.def.forms) { Engine.hitStop(0.25); View.pullBack(1, 2); } Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.5, 500); };
   Boss.onDown = (b, killed) => {
     if (b.def.mid) {
       if (killed) { addScore(b.def.score); S.combo += 5; Fx.num(0, 6, -20, 'げきは! +' + b.def.score, 'big'); for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax ? 'heart' : 'orb', -3 + i * 3, 4.5, -40 - i * 6); }
