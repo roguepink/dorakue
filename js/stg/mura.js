@@ -126,7 +126,7 @@ export const Mura = {
       rows += '<tr' + (m.rank ? '' : ' class="no"') + '><td><i class="kbg" style="background-image:url(' + bgOf(n) + ')"></i></td><th>' + n + '. ' + STAGE_NAMES[n] + '<small>' + (m.score ? fmt(m.score) + 'てん' : 'まだ') + '</small></th><td><i class="kr r' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i></td><td>' + medals(m) + '</td></tr>';
     }
     let h = '<div class="ksum"><div><small>ランクS</small><b>' + sN + '</b> / ' + LAST + '</div><div><small>メダル</small><b>' + md + '</b> / ' + LAST * 3 + '</div></div>' +
-      '<p class="note kleg"><span>' + ic('star', 'on') + 'ひだりから</span><span>クリア・ノーダメージ・ランクS</span></p><table class="ktab"><tbody>' + rows + '</tbody></table>';
+      '<p class="note kleg"><span>' + ic('star', 'on') + 'クリア・ノーダメージ・ランクS</span></p><table class="ktab"><tbody>' + rows + '</tbody></table>';
     for (const [id, name] of MODES) { const b = Math.max(0, ...Object.values(d.modes[id]).map((x) => x.score || 0)); if (b) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(b) + '</b></div>'; }
     for (const [name, v] of [['いちばんの コンボ', d.stats.maxCombo], ['どうじ ロックオン', d.stats.maxLock], ['たおした かず', d.stats.kills], ['とんだ かず', d.plays]]) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(v) + '</b></div>';
     return h;
