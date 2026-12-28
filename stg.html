@@ -10,8 +10,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="robots" content="noindex">
-<meta name="description" content="勇者の隊が 空を飛ぶ 3D シューティング(ためしばん・1めん)。無料・広告なし・登録なし。">
-<title>ゆうしゃの たいれつ そらのたび(ためしばん)</title>
+<meta name="description" content="勇者の隊が 空を飛ぶ 3D シューティング。無料・広告なし・登録なし。">
+<title>ゆうしゃの たいれつ</title>
 <link rel="stylesheet" href="css/stg.css">
 </head>
 <body>
@@ -52,21 +52,41 @@
   <div class="win box">
     <h2>ちゅうだん</h2>
     <button id="pResume" class="mbtn big" type="button">▶ つづける</button>
-    <div class="row2"><button id="pRetry" class="mbtn" type="button">さいしょから</button><button id="pTitle" class="mbtn" type="button">タイトルへ</button></div>
+    <div class="row2"><button id="pRetry" class="mbtn" type="button">さいしょから</button><button id="pMura" class="mbtn" type="button">むらへ</button></div>
     <div class="toggles"><button id="pBgm" class="sbtn" type="button"></button><button id="pSfx" class="sbtn" type="button"></button><button id="pSens" class="sbtn" type="button"></button></div>
     <p class="keys">キーボード: やじるし/WASD うごく ・ C たいれつ ・ X くるりん ・ スペース ひっさつ</p>
   </div>
 </div>
 
-<!-- タイトル -->
+<!-- タイトル(絵は img/title.jpg。ゆっくり動く) -->
 <div id="title" class="overlay hidden">
-  <div class="logo"><h1><span class="l1">ゆうしゃの たいれつ</span><span class="l2">そらのたび</span></h1><small>3D シューティング ・ ためしばん(1めん)</small></div>
-  <div class="title-btns">
-    <div id="tDiff" class="seg"><button type="button" data-d="0">やさしい</button><button type="button" data-d="1">ふつう</button><button type="button" data-d="2">むずかしい</button></div>
-    <button id="tStart" class="mbtn big" type="button">▶ はじめる</button>
-    <p id="tBest"></p>
-  </div>
+  <div id="tArt"><div class="art"></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="logo"><h1><span class="l1">ゆうしゃの</span><span class="l2">たいれつ</span></h1><small>そらを とぶ 3D シューティング</small></div>
+  <div class="title-btns"><button id="tStart" class="mbtn big" type="button">はじめる</button></div>
   <p class="credit">むりょう・こうこく なし・とうろく なし ・ NOBU</p>
+</div>
+
+<!-- むら(うしろは 3D: 夕方の村と たき火を かこむ隊。中身は js/stg/mura.js) -->
+<div id="mura" class="overlay hidden">
+  <div id="muraTop"><b>むら</b><span id="mGold">0 G</span></div>
+  <div id="muraMenu">
+    <p id="muraTip" class="hidden"></p>
+    <button id="mGo" class="mbtn big" type="button">ぼうけんに でる</button>
+    <div class="mrow">
+      <button class="mcell" type="button" data-p="kajiya"><i class="mi-kajiya"></i>かじや</button>
+      <button class="mcell" type="button" data-p="hensei"><i class="mi-hensei"></i>へんせい</button>
+      <button class="mcell" type="button" data-p="zukan"><i class="mi-zukan"></i>ずかん</button>
+      <button class="mcell" type="button" data-p="kiroku"><i class="mi-kiroku"></i>きろく</button>
+      <button class="mcell" type="button" data-p="settei"><i class="mi-settei"></i>せってい</button>
+    </div>
+  </div>
+  <div id="muraPanel" class="hidden">
+    <div class="win box wide">
+      <h2><span id="mpTitle"></span><span id="mpGold"></span></h2>
+      <div id="mpBody"></div>
+      <button id="mpBack" class="mbtn" type="button">もどる</button>
+    </div>
+  </div>
 </div>
 
 <!-- けっか -->
@@ -76,19 +96,21 @@
     <div id="rRank"></div>
     <div id="rMedals"></div>
     <div id="rStats"></div>
-    <button id="rRetry" class="mbtn big" type="button">もういちど</button>
-    <button id="rTitleBtn" class="mbtn" type="button">タイトルへ</button>
+    <div id="rNews" class="news"></div>
+    <button id="rNext" class="mbtn big" type="button">つぎの めんへ</button>
+    <div class="row2 row3"><button id="rRetry" class="mbtn" type="button">もういちど</button><button id="rMura" class="mbtn" type="button">むらへ</button><button id="rShare" class="mbtn" type="button">おくる</button></div>
   </div>
 </div>
 
 <!-- 負けた -->
 <div id="over" class="overlay hidden">
   <div class="win box">
-    <h2>やられた…</h2>
+    <h2 id="oTitle">やられた…</h2>
     <p id="oSub"></p>
     <div id="oStats"></div>
+    <div id="oNews" class="news"></div>
     <button id="oCont" class="mbtn big" type="button">つづきから(あと1かい)</button>
-    <div class="row2"><button id="oRetry" class="mbtn" type="button">さいしょから</button><button id="oTitle" class="mbtn" type="button">タイトルへ</button></div>
+    <div class="row2 row3"><button id="oRetry" class="mbtn" type="button">さいしょから</button><button id="oMura" class="mbtn" type="button">むらへ</button><button id="oShare" class="mbtn" type="button">おくる</button></div>
   </div>
 </div>
 
@@ -111,7 +133,7 @@
 // 代わりの画面(古い iPhone でも動くよう var と function だけで書く)。3D が作れない・読みこめない ときに出す(index.html と同じ作り)
 window.__showFallback = function (reason) {
   var fb = document.getElementById('fallback'); if (!fb) return;
-  var ids = ['title', 'hud', 'pause', 'result', 'over', 'cards', 'loading'];
+  var ids = ['title', 'mura', 'hud', 'pause', 'result', 'over', 'cards', 'loading'];
   for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el) el.className += ' hidden'; }
   fb.className = fb.className.replace(/\bhidden\b/g, '');
   window.__fbReason = reason || '';
@@ -140,10 +162,10 @@ window.addEventListener('error', function (e) { var m = (e && e.message) || ''; 
   // はじめの画面(Google Play 風: インストール / このまま遊ぶ)。install.js が出す。#play / #auto / #noinstall では出ない
   window.INSTALL_GATE = {
     id: 'dorakue', name: 'ゆうしゃの たいれつ', icon: 'icon-192.png', color: '#3a6cf0',
-    tagline: '空を飛ぶ 3D シューティング(ためしばん)',
+    tagline: '空を飛ぶ 3D シューティング',
     badges: ['無料', '広告なし', '登録なし', 'スマホは縦向き'],
     dev: 'NOBU',
-    desc: '勇者の隊が「かぜのマント」で空を飛びます。指をすべらせて 上下左右に動き、奥から来る敵を ねらい、弾や風車を すれすれで くぐり抜けます。ねらいを重ねて 指をはなすと、追いかける光が いっせいに飛ぶ「ロックオン」。いまは 1めんだけの ためしばん です。',
+    desc: '勇者の隊が「かぜのマント」で空を飛びます。指をすべらせて 上下左右に動き、奥から来る敵を ねらい、弾や風車を すれすれで くぐり抜けます。ねらいを重ねて 指をはなすと、追いかける光が いっせいに飛ぶ「ロックオン」。クリアして もらった G で 隊を きたえ、まおうの しろを めざします。',
     points: ['画面のどこでも 指をすべらせて動かす(こうげきは自動)', 'ねらいを重ねて ロックオン → まとめて当てると高得点', 'すばやく横にはらうと「くるりん」で弾をはじく', '「たいれつ」を たて・よこ・わ に切りかえて戦う'],
     playLabel: '▶ このまま遊ぶ'
   };

@@ -79,19 +79,29 @@ export const Hud = {
     return pool;
   },
 
+  // けっか(ふつうの面 / とおし・ラッシュ)。r.news = [['hero' か 'find', 文]…]、r.gold = もらった G、r.next = つぎの面(無ければ 0)
   result(r) {
-    $('rTitle').textContent = 'クリア!';
+    $('rTitle').textContent = r.mode ? r.head + ' せいは!' : r.head + ' クリア!';
+    show($('rRank'), !r.mode); show($('rMedals'), !r.mode);
     $('rRank').innerHTML = '<small>ランク</small><b>' + r.rank + '</b>';
     const md = [['クリア', true], ['ノーダメージ', r.hits === 0], ['ランク S', r.rank === 'S']];
     $('rMedals').innerHTML = md.map((m) => '<div class="medal' + (m[1] ? ' on' : '') + '"><i></i>' + m[0] + '</div>').join('');
-    $('rStats').innerHTML = [['てん', fmt(r.score) + (r.best ? '<span class="new">しんきろく!</span>' : '')], ['さいだい コンボ', '×' + r.maxCombo], ['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたった かず', r.hits + ' かい' + (r.bonus ? '<span class="new">+' + fmt(r.bonus) + '</span>' : '')], ['ロックオン', 'どうじ ×' + r.maxLock]]
-      .map((x) => '<span>' + x[0] + '</span><b>' + x[1] + '</b>').join('');
+    const rows = [scoreRow(r), ['さいだい コンボ', '×' + r.maxCombo]];
+    if (!r.mode) rows.push(['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたった かず', r.hits + ' かい' + (r.bonus ? '<span class="new">+' + fmt(r.bonus) + '</span>' : '')]);
+    rows.push(['ロックオン', 'どうじ ×' + r.maxLock], goldRow(r));
+    $('rStats').innerHTML = table(rows); $('rNews').innerHTML = news(r);
+    $('rNext').textContent = r.next ? 'つぎの めんへ' : 'むらへ'; show($('rMura'), !!r.next); $('rShare').textContent = 'おくる';
     show($('result'), true);
   },
   over(r, canContinue) {
-    $('oSub').textContent = canContinue ? 'とちゅうから もういちど できます' : '';
-    $('oStats').innerHTML = [['てん', fmt(r.score)], ['さいだい コンボ', '×' + r.maxCombo]].map((x) => '<span>' + x[0] + '</span><b>' + x[1] + '</b>').join('');
-    show($('oCont'), canContinue);
+    $('oTitle').textContent = r.mode ? r.head : 'やられた…';
+    $('oSub').textContent = r.mode ? (r.cleared ? r.cleared + 'めん クリア!' : 'つぎは もっと すすもう') : canContinue ? 'とちゅうから もういちど できます' : '';
+    $('oStats').innerHTML = table([scoreRow(r), ['さいだい コンボ', '×' + r.maxCombo], goldRow(r)]); $('oNews').innerHTML = news(r);
+    show($('oCont'), canContinue); show($('oShare'), !!r.mode); $('oShare').textContent = 'おくる';
     show($('over'), true);
   },
 };
+const table = (rows) => rows.map((x) => '<span>' + x[0] + '</span><b>' + x[1] + '</b>').join('');
+const scoreRow = (r) => ['てん', fmt(r.score) + (r.best ? '<span class="new">しんきろく!</span>' : '')];
+const goldRow = (r) => ['もらった G', '+' + fmt(r.gold || 0) + ' G'];
+const news = (r) => (r.news || []).map((n) => '<p class="' + n[0] + '">' + n[1] + '</p>').join('');
