@@ -116,7 +116,7 @@ const Game = {
 
   pause(on) {
     if (S.phase === 'title' || S.phase === 'mura' || endKind || S.modal === 'choice') return;
-    S.modal = on ? 'pause' : null; show('pause', on);
+    S.modal = on ? 'pause' : null; show('pause', on); Hud.ura(on);
     if (on) { Sound.suspend(); refreshPause(); } else { Sound.resume(); last = performance.now(); }
   },
 

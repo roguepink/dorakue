@@ -23,7 +23,8 @@ export const Hud = {
     forkA = $('forkA'); forkB = $('forkB');
     this.setForm(Pl.form);
   },
-  show(on) { show($('hud'), on); this.ult(null); $('banner').className = 'hidden'; bannerT = 0; S.bannerOn = false; $('hud').classList.remove('boss'); if (on) last = {}; },
+  show(on) { show($('hud'), on); this.ult(null); $('banner').className = 'hidden'; bannerT = 0; S.bannerOn = false; $('hud').classList.remove('boss', 'ura'); if (on) last = {}; },
+  ura(on) { $('hud').classList.toggle('ura', on); },      // 窓が 出ている間は しまう(窓の はしから 切れはしが 見えないように)
   setForm(f) { const b = $('btnForm'); b.className = 'rbtn f-' + f; b.querySelector('b').textContent = C.FORMS[f].name; b.querySelector('small').textContent = FORM_TOKUI[f] || 'たいれつ'; },
 
   // ひっさつの わざ名(大きい字と 出した人の顔)。id = null で 消す
@@ -69,11 +70,15 @@ export const Hud = {
   // わかれ道の札(輪の上に出す)
   fork(a, b) { this._fa = a; this._fb = b; },
   drawFork() {
+    const at = [];
     for (const [o, el] of [[this._fa, forkA], [this._fb, forkB]]) {
       if (!o || o.passed || o.z == null || o.z < -150) { show(el, false); if (o && o.passed) { if (el === forkA) this._fa = null; else this._fb = null; } continue; }
       const p = View.toScreen(o.x, o.y + o.r + 0.6, o.z);
-      show(el, p.ok); el.style.left = p.x.toFixed(0) + 'px'; el.style.top = p.y.toFixed(0) + 'px';
+      show(el, p.ok); if (p.ok) at.push({ el, x: p.x, y: p.y, w: el.offsetWidth });
     }
+    // 遠くで 2つが くっつく時は 左右へ 同じだけ 広げる
+    if (at.length === 2) { const [l, r] = at[0].x <= at[1].x ? at : [at[1], at[0]], need = (l.w + r.w) / 2 + 8 - (r.x - l.x); if (need > 0) { l.x -= need / 2; r.x += need / 2; } }
+    for (const q of at) { q.el.style.left = q.x.toFixed(0) + 'px'; q.el.style.top = q.y.toFixed(0) + 'px'; }
   },
 
   // 3つから1つ。cb(えらんだ物, その Lv)
@@ -96,7 +101,7 @@ export const Hud = {
     show($('rRank'), !r.mode); show($('rMedals'), !r.mode);
     $('rRank').innerHTML = '<small>ランク</small><b class="r' + r.rank + '">' + r.rank + '</b>' + (r.best ? '<em>しん<br>きろく!</em>' : '');
     // つぎの ランクまで: 「あと 12,300てんで S」「あたり 2かいまで」
-    const w = r.want, wt = !w ? '' : [w.score ? '<span>あと <b>' + fmt(w.score) + '</b>てん</span>' : '', w.hits >= 0 ? '<span>あたり <b>' + w.hits + '</b>かいまで</span>' : ''].filter(Boolean).join('・ '); $('rWant').innerHTML = wt ? 'つぎは <b>' + w.rank + '</b>: ' + wt : ''; show($('rWant'), !!wt);
+    const w = r.want, wt = !w ? '' : [w.score ? '<span>あと <b>' + fmt(w.score) + '</b>てん</span>' : '', w.hits >= 0 ? '<span>あたり <b>' + w.hits + '</b>かいまで</span>' : ''].filter(Boolean).join(' '); $('rWant').innerHTML = wt ? 'つぎは <b>' + w.rank + '</b>: ' + wt : ''; show($('rWant'), !!wt);
     const md = [['クリア', true], ['ノーダメージ', r.hits === 0], ['ランク S', r.rank === 'S']];
     $('rMedals').innerHTML = md.map((m) => '<div class="medal' + (m[1] ? ' on' : '') + '"><i></i>' + m[0] + '</div>').join('');
     $('rScore').innerHTML = score(r, !!r.mode); $('rGold').innerHTML = gold(r);
@@ -104,14 +109,14 @@ export const Hud = {
     if (!r.mode) rows.push(['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたり', r.hits + ' かい' + (r.bonus ? '<span class="plus">+' + fmt(r.bonus) + '</span>' : '')]);
     $('rStats').innerHTML = table(rows); $('rNews').innerHTML = news(r);
     $('rNext').textContent = r.next ? 'つぎの めんへ' : 'むらへ'; show($('rMura'), !!r.next); $('rShare').textContent = 'おくる';
-    show($('result'), true); Goku.play(r);
+    this.ura(true); show($('result'), true); Goku.play(r);
   },
   over(r, canContinue) {
     $('oTitle').textContent = r.mode ? r.head : 'やられた…';
     $('oSub').textContent = r.mode ? (r.cleared ? r.cleared + 'めん クリア!' : 'つぎは もっと すすもう') : canContinue ? 'とちゅうから もういちど できます' : '';
     $('oScore').innerHTML = score(r, true); $('oGold').innerHTML = gold(r); $('oStats').innerHTML = table([['さいだい コンボ', '×' + fmt(r.maxCombo)], ['ロックオン', 'どうじ ×' + r.maxLock]]); $('oNews').innerHTML = news(r);
     show($('oCont'), canContinue); show($('oShare'), !!r.mode); $('oShare').textContent = 'おくる';
-    show($('over'), true);
+    this.ura(true); show($('over'), true);
   },
 };
 // けっかの「ごほうび」の動き(1.4秒): 点が 数え上がる → ランクが どんと出る → メダルが 1つずつ はまる。どこかに さわれば すぐ ぜんぶ出る
