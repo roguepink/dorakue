@@ -10,6 +10,7 @@ import { S, View, lam } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
 import { Enemies, EB } from './enemy.js';
 import { Pow } from './power.js';
+import { Waza } from './waza.js';
 import { Sfx } from '../sfx.js';
 import { clamp, damp, rnd, TAU } from '../util.js';
 
@@ -110,7 +111,7 @@ export const Pl = {
     });
   },
   init() {
-    this.setParty(this.ids);
+    this.setParty(this.ids); Waza.init();
     // そらとぶ マント: うすい板を 2まい つないで はためかせる(4人ぶんを 1回で描く)
     capeB = new Batch(merge([P(box(1, 0.05, 0.5), '#ffffff', { p: [0, 0, 0.25], s: [0.8, 1, 1], shade: 0.9 }), P(box(1, 0.05, 0.5), '#e8e8e8', { p: [0, 0, 0.75], shade: 0.7 })]), lam(), 4 * 2);
   },
@@ -467,30 +468,8 @@ export const Pl = {
     Fx.hl(m.x, m.y - 5, m.x, m.y + 9, m.z, 1.5 * k, c, 0.5 * k); Fx.hl(m.x, m.y - 5, m.x, m.y + 9, m.z, 0.45 * k, WHITE, 0.6 * k);
     Fx.hr(m.x, m.y, m.z, 2.6, 2.6, c, k, t * 5); Fx.hr(m.x, m.y, m.z, 3.3, 3.3, WHITE, k * 0.6, -t * 5);
   },
-  // 1人ずつ ちがう 見た目(ふつうに重ねる 輪・線・三日月・ほし が 主。光の玉は Fx.g の 上限つき)
+  // 1人ずつ ちがう わざの絵(js/stg/waza.js)と、出した人を てらす 光
   drawStrike(u, t) {
-    const T = u.t / 0.95, k = 1 - T, q = 1 - k * k * k, x = u.x, y = u.y; this.lit(u.m, k, t);
-    const RAY = [1, 0.86, 0.35], id = u.id;
-    if (id === 'allen') {            // 大きな 光の剣を ふりぬく: 三日月が 3まい 奥へ 飛ぶ
-      for (let i = 0; i < 3; i++) { const v = clamp(T * 1.5 - i * 0.16, 0, 1); if (v <= 0 || v >= 1) continue; const s = 15 + v * 26, a = [0.5, -0.5, 0][i]; Fx.moon.add(x, y + 2, -6 - v * 58, s, s, 1, 0, 0, a, RAY[0] * (1 - v * v), RAY[1] * (1 - v * v), RAY[2] * (1 - v * v)); Fx.moon.add(x, y + 2, -5.8 - v * 58, s * 0.86, s * 0.86, 1, 0, 0, a, 1 - v, 1 - v, 1 - v); }
-      const a = 1.2 - q * 2.4; Fx.hl(x, y, x + Math.sin(a) * 13, y + Math.cos(a) * 13, 0, 1.6 * k, RAY, k); Fx.hl(x, y, x + Math.sin(a) * 13, y + Math.cos(a) * 13, 0, 0.6 * k, WHITE, k);
-    } else if (id === 'garudo') {    // 地面から 岩の柱が じゅんばんに つき出す
-      for (let i = 0; i < 9; i++) { const v = clamp(T * 2.6 - i * 0.16, 0, 1.2); if (v <= 0) continue; const h = 11 * Math.sin(Math.min(1, v) * Math.PI * 0.62) * (T > 0.7 ? (1 - T) / 0.3 : 1); for (const sd of [-1, 1]) { const px = sd * (2.5 + (i % 3) * 2.6), z = -9 - i * 7; Fx.l(px, 0, px + sd * 0.8, h, z, 2.6, [0.62, 0.42, 0.24], 1); Fx.l(px - 0.5, 0, px + sd * 0.8 - 0.5, h * 0.96, z + 0.1, 0.8, [1, 0.78, 0.42], 0.9); } }
-    } else if (id === 'mina') {      // ほのおの たつまき
-      for (let i = 0; i < 34; i++) { const h = i / 34, a = h * 13 - t * 15, r = (1.4 + h * 6.5) * (0.4 + q * 0.6), z = -26 + Math.sin(a) * r; Fx.star.add(x * 0.5 + Math.cos(a) * r, h * 15, z, 1.9 * k + 0.7, 2.6 * k + 0.9, 1, 0, 0, a, 1, 0.3 + h * 0.45, 0.06); if (i % 3 === 0) Fx.g(x * 0.5 + Math.cos(a) * r, h * 15, z, 4 * k + 1, [1, 0.35, 0.1], 0.5 * k); }
-    } else if (id === 'clif') {      // みどりの 光の わっかと 十字が まいあがる
-      for (let i = 0; i < 4; i++) { const v = (T * 1.4 + i * 0.25) % 1; Fx.hr(x, y - 2.5 + v * 7, 0, 7 - v * 3, 2.2 - v * 0.8, [0.35, 1, 0.6], (1 - v) * k * 1.4); }
-      for (let i = 0; i < 7; i++) { const v = (T * 1.1 + i * 0.143) % 1, px = x + Math.sin(i * 2.4) * 4.2, py = y - 2.5 + v * 8, w = 0.62 * (1 - v * 0.5); Fx.hl(px - w, py, px + w, py, 0, w * 0.8, [0.5, 1, 0.7], k * (1.2 - v)); Fx.hl(px, py - w, px, py + w, 0, w * 0.8, [0.5, 1, 0.7], k * (1.2 - v)); }
-    } else if (id === 'leaf') {      // 空いちめんの 矢の雨
-      for (let i = 0; i < 26; i++) { const v = (T * 1.8 + (i * 0.37) % 1) % 1, px = ((i * 5.3) % 24) - 12, z = -10 - (i * 11) % 64, py = 24 - v * 26; Fx.l(px + 2.2, py + 6, px, py, z, 0.55, [0.55, 1, 0.3], k * 1.3); Fx.l(px + 0.5, py + 1.4, px, py, z + 0.1, 0.8, WHITE, k); }
-    } else if (id === 'jin') {       // 金の しゅりけんが うずになって 飛ぶ。左右に 分身
-      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + T * 5, r = 2 + q * 8, z = -4 - q * 60 + (i % 3) * 4; Fx.star.add(x + Math.cos(a) * r, y + 1 + Math.sin(a) * r * 0.7, z, 2.6, 2.6, 1, 0, 0, t * 22, k * 1.2, 0.7 * k, 0.12 * k); }
-      for (const sd of [-1, 1]) Fx.hr(x + sd * 2.6, y, 0, 2.6 * q, 2.6 * q, [1, 0.7, 0.2], k);
-    } else if (id === 'lulu') {      // ももいろの 音の わっかが 広がり、ほしが おどる
-      for (let i = 0; i < 5; i++) { const v = clamp(T * 1.5 - i * 0.12, 0, 1); if (v > 0 && v < 1) Fx.r(x, y, -4 - i * 9, v * 34, v * 34, i % 2 ? [1, 0.85, 0.35] : [1, 0.4, 0.75], (1 - v) * 1.3, t); }
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU - t * 2, r = 3 + q * 6; Fx.star.add(x + Math.cos(a) * r, y + 1 + Math.sin(a * 2) * 2.6, -6, 1.3, 1.3, 1, 0, 0, a * 3, k * 1.2, (i % 2 ? 0.5 : 0.9) * k, (i % 2 ? 0.8 : 0.3) * k); }
-    } else if (id === 'drako') {     // りゅうの いき: 太い ほのおを 左右に ふる
-      const sw = Math.sin(T * 7) * 6; for (let i = 0; i < 26; i++) { const v = i / 26, z = -3 - v * 66 * Math.min(1, T * 3), w = 1.4 + v * 7, px = x + sw * v + Math.sin(t * 24 + i) * w * 0.25, py = y + 0.6 + Math.cos(t * 21 + i * 1.7) * w * 0.2; Fx.star.add(px, py, z, w * 1.1, w * 1.1, 1, 0, 0, t * 9 + i, 1, 0.16 + 0.55 * (1 - v), 0.03); Fx.g(px, py, z + 0.2, w * 1.3, [1, 0.4, 0.08], 0.5 * k); }
-    }
+    this.lit(u.m, 1 - u.t / 0.95, t); Waza.draw(u);
   },
 };

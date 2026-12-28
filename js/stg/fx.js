@@ -77,6 +77,7 @@ export const Fx = {
     const add = (map, extra) => bendy(new THREE.MeshBasicMaterial(Object.assign({ map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }, extra || {})));
     // 線・輪・印: 足し算で光らせると 重なって 白くとぶ。明るさ(c * k)を「濃さ」にして ふつうに重ねる
     const opq = (map, extra) => { const m = bendy(new THREE.MeshBasicMaterial(Object.assign({ map, transparent: true, depthWrite: false, fog: false }, extra || {}))), f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { f(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'float mm = max( max( vColor.r, vColor.g ), max( vColor.b, 0.001 ) ); diffuseColor.rgb *= vColor.rgb / mm; diffuseColor.a *= min( 1.0, mm );'); }; m.customProgramCacheKey = () => 'stg-opq'; return m; };
+    this.opq = opq;                                  // waza.js(ひっさつの絵)も 同じ重ね方を使う
     const quad = new THREE.PlaneGeometry(1, 1);
     const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
     this.shadow = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: softT, transparent: true, depthWrite: false })), 150, { colors: false, order: 1 });
