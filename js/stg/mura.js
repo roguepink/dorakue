@@ -9,12 +9,14 @@ import { C } from './cfg.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
 import { Stg, FORGE, FORGE_MAX, forgeCost, LAST } from './save.js';
 import { Zukan, HERO_TEXT } from './zukan.js';
+import { Sugata } from './sugata.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const dots = (n, max, cls) => '<span class="' + cls + '">' + '●'.repeat(n) + '<s>' + '●'.repeat(Math.max(0, max - n)) + '</s></span>';
 const medals = (m) => '<span class="md">' + [m.clear, m.nohit, m.s].map((v) => (v ? '●' : '<s>●</s>')).join('') + '</span>';
+const bgOf = (n) => { const b = STAGES[n] && STAGES[n].theme && STAGES[n].theme.bg; return b || 'img/bg/ch' + String(n).padStart(2, '0') + '.jpg'; };
 export const SENS_NAME = ['ゆっくり', 'ふつう', 'はやい'];
 const TITLES = { go: 'ぼうけんに でる', kajiya: 'かじや', hensei: 'へんせい', zukan: 'ずかん', kiroku: 'きろく', settei: 'せってい' };
 const MODES = [['all', 'ぜんめん とおし', '1めんから つづけて とぶ'], ['rush', 'ボスラッシュ', 'ボスだけと つづけて たたかう']];
@@ -56,7 +58,7 @@ export const Mura = {
     $('mpTitle').textContent = TITLES[panel] || '';
     $('mpGold').textContent = panel === 'kajiya' ? fmt(Stg.d.gold) + ' G' : '';
     body.innerHTML = this['p_' + panel](Stg.d);
-    body.scrollTop = top;
+    body.scrollTop = top; Sugata.fill(body);
     for (const el of body.querySelectorAll('[data-a]')) el.addEventListener('click', () => this.act(el.dataset.a, el.dataset.v));
   },
 
@@ -66,7 +68,7 @@ export const Mura = {
     const now = Stg.nextNo();
     for (let n = 1; n <= LAST; n++) {
       const ok = Stg.canPlay(n), k = Stg.key(n, d.diff), best = d.best[k], rank = d.ranks[k];
-      const sub = ok ? (best ? 'さいこう ' + fmt(best) : 'まだ クリアしていない') : STAGES[n] ? n - 1 + 'めん クリアで ひらく' : 'じゅんびちゅう';
+      const sub = ok ? (best ? fmt(best) + 'てん' : 'まだ これから') : STAGES[n] ? 'まえを クリア' : 'じゅんびちゅう';
       h += '<button type="button" class="stbtn' + (ok ? '' : ' lock') + (n === now ? ' now' : '') + '" data-a="stage" data-v="' + n + '"><em>' + n + '</em><span class="txt"><b>' + STAGE_NAMES[n] + '</b><small>' + sub + '</small></span>' + (rank ? '<i class="rk">' + rank + '</i>' : '') + '</button>';
     }
     h += '</div>';
@@ -88,7 +90,7 @@ export const Mura = {
   },
   p_hensei(d) {
     const own = Stg.owned(), rest = own.filter((x) => !d.party.includes(x));
-    const row = (id, mark, on) => { const f = HERO_DEFS[id]; return '<button type="button" class="item' + (on ? ' on' : '') + '" data-a="hero" data-v="' + id + '"><i style="background:' + f.chip + '"></i><span class="txt"><b>' + f.name + '</b><small>' + (HERO_TEXT[id] || f.role) + '</small></span><span class="mark">' + mark + '</span></button>'; };
+    const row = (id, mark, on) => { const f = HERO_DEFS[id]; return '<button type="button" class="item' + (on ? ' on' : '') + '" data-a="hero" data-v="' + id + '"><img class="pic" data-pic="hero:' + id + '" alt=""><span class="txt"><b>' + f.name + '</b><small>' + (HERO_TEXT[id] || f.role) + '</small></span><span class="mark">' + mark + '</span></button>'; };
     let h = d.party.map((id, i) => row(id, i ? i + 1 + 'ばんめ' : 'せんとう', true)).join('');
     h += rest.length ? '<p class="note">おすと 4ばんめの なかまと いれかわる</p>' + rest.map((id) => row(id, 'おやすみ', false)).join('') : '<p class="note">なかまは 3めん クリアから ふえる</p>';
     return h;
@@ -97,7 +99,9 @@ export const Mura = {
     const list = Zukan.list(tab), seen = list.filter((x) => x.seen).length;
     let h = '<div class="seg">' + Zukan.TABS.map(([k, name]) => '<button type="button" class="' + (tab === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '">' + name + '</button>').join('') + '</div>';
     h += '<p class="note">みつけた かず ' + seen + ' / ' + list.length + '</p><div class="zlist">';
-    for (const x of list) h += x.seen ? '<div class="zcell"><b>' + esc(x.name) + '</b><small>' + (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) + '</small></div>' : '<div class="zcell no"><b>???</b><small>' + esc(x.hint || 'まだ みつけていない') + '</small></div>';
+    // 絵: まもの・ボス・なかまは 3D の姿(まだの物は 影絵)、ちからは しるし、みせばは 面の空の絵
+    const pic = (x) => tab === 'power' ? '<span class="ico"><i class="' + (x.seen ? x.ico : 'q') + '" style="--c:' + (x.seen ? x.c : '#8890b0') + '"></i></span>' : tab === 'spot' ? '<i class="pic" style="background-image:' + (x.seen ? 'url(' + bgOf(+x.id.split('-')[0]) + ')' : 'none') + '"></i>' : '<img class="pic" data-pic="' + tab + ':' + x.id + '"' + (x.seen ? '' : ' data-dark="1"') + ' alt="">';
+    for (const x of list) h += '<div class="zcell' + (x.seen ? '' : ' no') + '">' + pic(x) + '<span class="txt"><b>' + (x.seen ? esc(x.name) : '???') + '</b><small>' + (x.seen ? (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) : esc(x.hint || 'まだ みつけていない')) + '</small></span></div>';
     return h + '</div>';
   },
   p_kiroku(d) {

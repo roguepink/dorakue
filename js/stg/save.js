@@ -20,7 +20,7 @@ function fresh() {
     gold: 0,
     forge: { hp: 0, atk: 0, lock: 0, ult: 0, weapon: 0 },
     party: ['allen', 'garudo', 'mina', 'clif'],
-    zukan: { enemy: {}, boss: {}, spot: {} },
+    zukan: { enemy: {}, boss: {}, spot: {}, power: {} },
     stats: { kills: 0, maxCombo: 0, maxLock: 0, clears: 0 },
     modes: { all: {}, rush: {} },                         // 'ぜんめん とおし' と 'ボスラッシュ' の さいこう(かぎは むずかしさ。{ score, n, clear })
     hints: {},                                            // 1回だけの案内・お知らせ

@@ -7,6 +7,7 @@ import { HERO_DEFS } from '../heroes.js';
 import { ENEMY_INFO } from '../enemies.js';
 import { BOSS_INFO } from '../bosses/index.js';
 import { Stg, HEROES, JOIN, LAST } from './save.js';
+import { POWERS } from './power.js';
 
 const ENEMY_TEXT = {
   purun: 'じめんを はねて くる。うえに よけよう',
@@ -52,7 +53,7 @@ export function spotsOf(n) {
 function bossStage() { const m = {}; for (const n in STAGES) for (const e of STAGES[n].events || []) { const id = e.boss || e.mid; if (id && !m[id]) m[id] = +n; } return m; }
 
 export const Zukan = {
-  TABS: [['enemy', 'まもの'], ['boss', 'ボス'], ['hero', 'なかま'], ['spot', 'みせば']],
+  TABS: [['enemy', 'まもの'], ['boss', 'ボス'], ['hero', 'なかま'], ['power', 'ちから'], ['spot', 'みせば']],
   // [{ id, name, desc, tag, seen }]
   list(kind) {
     const z = Stg.d.zukan;
@@ -63,11 +64,12 @@ export const Zukan = {
         .sort((a, b) => a.n - b.n);
     }
     if (kind === 'hero') return HEROES.filter((id) => HERO_DEFS[id]).map((id) => { const jn = Object.keys(JOIN).find((n) => JOIN[n] === id); return { id, name: HERO_DEFS[id].name, desc: HERO_TEXT[id] || '', tag: HERO_DEFS[id].role, seen: Stg.hasHero(id), hint: jn ? jn + 'めん クリアで なかまに なる' : '' }; });
+    if (kind === 'power') return POWERS.map((p) => ({ id: p.id, name: p.name, desc: p.desc[0], tag: p.max > 1 ? 'Lv' + p.max + ' まで' : '', ico: p.ico, c: p.c, seen: !!(z.power || {})[p.id], hint: 'ごほうびで えらぶと わかる' }));
     const out = [];
     for (let n = 1; n <= LAST; n++) for (const s of spotsOf(n)) out.push({ id: s.id, name: s.name, desc: s.desc, tag: n + 'めん ' + (STAGE_NAMES[n] || ''), seen: !!z.spot[s.id] });
     return out;
   },
   // 見つけた。はじめてなら true
-  see(kind, id) { const z = Stg.d.zukan[kind]; if (!z || z[id]) return false; z[id] = 1; return true; },
+  see(kind, id) { const z = Stg.d.zukan[kind] || (Stg.d.zukan[kind] = {}); if (!z || z[id]) return false; z[id] = 1; return true; },
   nameOf(kind, id) { const x = this.list(kind).find((v) => v.id === id); return x ? x.name : ''; },
 };

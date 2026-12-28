@@ -42,6 +42,7 @@
   <div id="prog"><i></i></div>
   <div id="bossBar" class="hidden"><span id="bossName"></span><div class="bar"><i></i></div></div>
   <div id="banner" class="hidden"><b></b><span></span></div>
+  <div id="ultName" class="hidden"></div>
   <div id="tip" class="win hidden"></div>
   <button id="btnForm" class="rbtn" type="button"><span class="fico"><i></i><i></i><i></i><i></i></span><b>たて</b><small>たいれつ</small></button>
   <button id="btnUlt" class="rbtn" type="button"><i class="fill"></i><b>ひっさつ</b></button>
@@ -52,7 +53,7 @@
 <div id="cards" class="overlay hidden">
   <div class="cards-in">
     <h2>ごほうび</h2>
-    <p>3つから 1つ えらぼう</p>
+    <p id="cardsSub">3つから 1つ えらぼう</p>
     <div id="cardsList"></div>
   </div>
 </div>
@@ -61,6 +62,7 @@
 <div id="pause" class="overlay hidden">
   <div class="win box">
     <h2>ちゅうだん</h2>
+    <div id="pPow"></div>
     <button id="pResume" class="mbtn big" type="button">▶ つづける</button>
     <div class="row2"><button id="pRetry" class="mbtn" type="button">さいしょから</button><button id="pMura" class="mbtn" type="button">むらへ</button></div>
     <div class="toggles"><button id="pBgm" class="sbtn" type="button"></button><button id="pSfx" class="sbtn" type="button"></button><button id="pSens" class="sbtn" type="button"></button></div>
@@ -99,11 +101,21 @@
   </div>
 </div>
 
+<!-- エンディング(10面クリア。中身は js/stg/ending.js) -->
+<div id="ending" class="overlay hidden">
+  <canvas id="endCv"></canvas><div id="endSun"></div><div id="endWhite"></div>
+  <div id="endText"></div>
+  <div id="endFin" class="hidden"><b>おしまい</b><span>あそんでくれて ありがとう</span></div>
+  <div id="endAsk" class="win box hidden"><h2>エンディング</h2><div class="row2"><button id="endSee" class="mbtn big" type="button">みる</button><button id="endNo" class="mbtn" type="button">とばす</button></div></div>
+  <button id="endSkip" class="sbtn" type="button">とばす</button>
+</div>
+
 <!-- けっか -->
 <div id="result" class="overlay hidden">
   <div class="win box">
     <h2 id="rTitle">クリア!</h2>
     <div id="rRank"></div>
+    <p id="rWant" class="hidden"></p>
     <div id="rMedals"></div>
     <div id="rStats"></div>
     <div id="rNews" class="news"></div>

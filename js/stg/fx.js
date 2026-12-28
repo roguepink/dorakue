@@ -18,7 +18,8 @@ export const WHITE = [1, 1, 1];
 //   先に描いた物(敵・弾・ボスの弱点)が 先に つかい、あとの物(自分たちの光・つぶ)は のこりだけ。→ ボスの体と 敵の弾が 白くとばない
 const GLOW = 0.72, LIT = 0.85, GN = 24, lit = new Float32Array(GN * GN), CELL = 0.075;
 const parts = [], waves = [];
-let numEls = [], numI = 0, flashEl = null;
+let numEls = [], numI = 0, flashEl = null, sumP = null;
+const held = {}, busy = [];      // いま出ている字の 場所(重ならないように)
 const MAXP = 320;
 
 export const Fx = {
@@ -51,6 +52,13 @@ export const Fx = {
       g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(0.8, 'rgba(255,255,255,0.75)'); g.addColorStop(0.92, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.fillRect(0, 0, 64, 64);
     });
+    // 三日月(剣の光)と ほし
+    const moonT = canvasTex(128, 128, (c) => {
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 76, 58, Math.PI * 1.06, Math.PI * 1.94); c.quadraticCurveTo(64, 14, 64 - Math.cos(Math.PI * 0.06) * 58, 76 - Math.sin(Math.PI * 0.06) * 58); c.fill();
+    });
+    const starT = canvasTex(64, 64, (c) => {
+      c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 13 : 29; c.lineTo(32 + Math.cos(a) * r, 33 + Math.sin(a) * r); } c.closePath(); c.fillStyle = '#fff'; c.fill();
+    });
     const lineT = canvasTex(16, 16, (c) => {
       const g = c.createLinearGradient(0, 0, 0, 16);
       g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -72,7 +80,9 @@ export const Fx = {
     this.shadow = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: softT, transparent: true, depthWrite: false })), 150, { colors: false, order: 1 });
     this.gdisc = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: discT, transparent: true, opacity: 0.6, depthWrite: false, fog: false })), 24, { order: 2 });
     this.gring = new Batch(flat, add(ringT), 40, { order: 3 });
-    this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 300, { order: 5 });
+    this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 420, { order: 5 });
+    this.moon = new Batch(quad, opq(moonT, { side: THREE.DoubleSide }), 90, { order: 6 });
+    this.star = new Batch(quad, opq(starT, { side: THREE.DoubleSide }), 110, { order: 6 });
     this.ring = new Batch(quad, opq(ringT, { side: THREE.DoubleSide }), 220, { order: 6 });
     this.line = new Batch(quad, opq(lineT, { side: THREE.DoubleSide }), 280, { order: 6 });
     this.glow = new Batch(quad, add(glowT), 900, { order: 7 });
@@ -80,13 +90,13 @@ export const Fx = {
     this.hring = new Batch(quad, opq(ringT, { depthTest: false }), 90, { order: 21 });
     this.hmark = new Batch(quad, opq(markT, { depthTest: false }), 24, { order: 22 });
     this.hglow = new Batch(quad, add(glowT, { depthTest: false }), 60, { order: 23 });
-    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.ring, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
+    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.moon, this.star, this.ring, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
     const host = document.getElementById('floats');
     for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.className = 'num'; host.appendChild(d); numEls.push(d); }
     flashEl = document.getElementById('flash');
   },
 
-  clear() { parts.length = 0; waves.length = 0; },
+  clear() { parts.length = 0; waves.length = 0; sumP = null; },
 
   // ---- ためておく効果(時間で消える)
   burst(x, y, z, hex, n = 8, speed = 6, size = 0.6, life = 0.5) {
@@ -108,21 +118,38 @@ export const Fx = {
     const p = View.toScreen(x, y, z); if (!p.ok) return;
     this.numAt(p.x, p.y, text, cls);
   },
-  numAt(sx, sy, text, cls = '') {      // cls 'chain sm' = ボス戦の間の 小さい「×5!」
-    const el = numEls[numI]; numI = (numI + 1) % numEls.length;
-    if (!el || !el.animate) return;
-    el.textContent = text; el.className = 'num ' + cls;
+  // 同じ種類の字を つづけて出さない(sec 秒の間に 2回目なら true)
+  hold(k, sec) { const now = performance.now(), was = held[k] || -1e9; if (now - was < sec * 1000) return true; held[k] = now; return false; },
+  // 倒した点: 同じ むれ(すぐ近く・すぐあと)は 1つの字に まとめて 足していく
+  pts(x, y, z, n) {
+    const p = View.toScreen(x, y, z); if (!p.ok) return; const now = performance.now();
+    if (sumP && now - sumP.t < 450 && Math.hypot(p.x - sumP.x, p.y - sumP.y) < Engine.w * 0.42) { sumP.n += n; sumP.t = now; this.numAt(sumP.x, sumP.y, '+' + sumP.n.toLocaleString('en-US'), sumP.n >= 1000 ? 'big' : 'pt', '', sumP.el); return; }
+    sumP = { x: p.x, y: p.y, n, t: now, el: null }; sumP.el = this.numAt(p.x, p.y, '+' + n, 'pt');
+  },
+  // cls 'chain sm' = ボス戦の間の 小さい「×5!」。sub = 下に小さく つける字。el = いま出ている字を 書きかえる
+  numAt(sx, sy, text, cls = '', sub = '', el0 = null) {
+    const el = el0 || numEls[numI]; if (!el0) numI = (numI + 1) % numEls.length;
+    if (!el || !el.animate) return null;
+    // 見出しの 出ている所・いま出たばかりの字とは 重ねない(下へ ずらす)
+    const now = performance.now(), H = Engine.h, u = Engine.fontMul * H / 667, ch = cls.startsWith('chain');
+    if (!el0 && !ch) {
+      if (S.bannerOn && sy > H * 0.2 && sy < H * 0.43) sy = H * 0.44;
+      for (let i = 0; i < 6; i++) { const q = busy.find((b) => b.el !== el && now - b.t < b.ms && Math.abs(b.x - sx) < 110 * u && Math.abs(b.y - sy) < 24 * u); if (!q) break; sy = q.y + 25 * u; }
+    }
+    const bi = busy.findIndex((b) => b.el === el); if (bi >= 0) busy.splice(bi, 1); busy.push({ el, x: sx, y: sy, t: now, ms: ch ? 750 : 420 });
+    el.textContent = text; if (sub) { const q = document.createElement('small'); q.textContent = sub; el.appendChild(q); } el.className = 'num ' + cls;
     el.style.left = Math.max(Engine.w * 0.2, Math.min(Engine.w * 0.8, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
-    const big = cls === 'big' || cls === 'lock', chain = cls.startsWith('chain');
+    const big = cls === 'big' || cls === 'lock' || cls === 'just', chain = cls.startsWith('chain');
     if (chain) {      // 同時ロックオンの数(画面のまん中に 大きく)
       el.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-8deg)', opacity: 0.6 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)', opacity: 1, offset: 0.16 }, { transform: 'translate(-50%,-50%) scale(1.08) rotate(-8deg)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-90%) scale(1.2) rotate(-8deg)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
-      return;
+      return el;
     }
     el.animate([
       { transform: 'translate(-50%,-50%) scale(' + (big ? 1.5 : 1.3) + ')', opacity: 1 },
       { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: 0.3 },
       { transform: 'translate(-50%,-200%) scale(0.9)', opacity: 0 },
     ], { duration: big ? 950 : 650, easing: 'ease-out', fill: 'forwards' });
+    return el;
   },
   flash(color = '#fff', alpha = 0.5, ms = 220) {
     if (!flashEl || !flashEl.animate) return;
