@@ -19,7 +19,7 @@
 
 ## 足すとき
 
-- **面**: `stages/st01.js` を写して `stages/st02.js` を作り、`main.js` の `STAGES` に入れる。景色の種類は `scene.js` の `KINDS`(形)と `ZONES`(場所)。
+- **面**: `stages/st01.js` を写して `stages/st02.js` を作り、`stages/index.js` に1行足す(`#stage=2` で その面から試せる)。景色の種類は `scene.js` の `KINDS`(形)と `ZONES`(場所)。
 - **敵**: `enemy.js` の `DEFS` に1つ(形は 走る版の `js/enemies.js` の名前を `src` に書く)。新しい動きは `BEH` に1つ。面の表からは `stage.js` の `W`(波の部品)で出す。
 - **ボス**: `boss.js` の `BOSS_DEFS` に1つ(体は 走る版 `js/bosses/*.js` の `build`)。こうげきは `function*` で書き、`A.fan / A.wall / A.hole / A.slam / A.pass / A.summon`(どれも前ぶれつき。よけ方は 横のかべ=上か下・たてのかべ=左右・なみの輪=まん中をくぐる・回りこみ=反対がわ→下)を組み合わせる。
 - **仲間**: `cfg.js` の `SHOT` に弾を書き、`player.js` の `PARTY` に名前を足す(体は `js/heroes.js` の `buildHero`)。

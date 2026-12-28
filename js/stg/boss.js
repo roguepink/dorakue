@@ -63,6 +63,7 @@ export const BOSS_DEFS = {
   },
   kingPurun: {
     name: 'キングプルン', src: 'kingPurun', hp: 27000, scale: 2.7, r: 5.4, cy: 4.75, baseY: -2.2, hopH: 1.4, coreR: 1.9, shotMul: 0.35, slamR: 3.3, col: '#6ad0ff', score: 10000, z: -27, sway: 6,
+    intro: 'にげるぞ! おいかけろ!', tip: 'きんいろの <b>おうかん</b>に ねらいを かさねよう', kakuseiText: 'おうかんが とびまわる!',
     weak: (b) => [b.cx, b.cy2, b.z + 0.6],
     attacks: [
       function* (b) { A.fan(b, 3, 5); yield 1.6; },

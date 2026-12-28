@@ -1,6 +1,6 @@
 // ゆうしゃの たいれつ 3D シューティング版 — 入口。1コマの流れ(update → draw)・点・勝ち負け・セーブ。
 //   アドレスの # : #play(すぐ始める) &auto(自動で遊ぶ) &rate=0.6(上手さ) &speed=3(早回し) &diff=0〜2 &at=mid / boss / 秒(とちゅうから) &mute &noinstall
-//   面を足すときは: stages/stNN.js を作って 下の STAGES に入れる。
+//   面を足すときは: stages/stNN.js を作って stages/index.js に入れる。&stage=N で その面から始まる。
 import { Engine } from '../engine.js';
 import { Sound } from '../audio.js';
 import { Sfx } from '../sfx.js';
@@ -17,15 +17,14 @@ import { Boss } from './boss.js';
 import { Stage } from './stage.js';
 import { Hud } from './hud.js';
 import { Auto } from './auto.js';
-import st01 from './stages/st01.js';
+import { STAGES } from './stages/index.js';
 
-const STAGES = { 1: st01 };
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const speedMul = clamp(Math.round(hashNum('speed', 1)), 1, 8);
 const SENS = [0.8, 1, 1.3], SENS_NAME = ['ゆっくり', 'ふつう', 'はやい'];
 const MIRROR = 'yuusha3d_stg_v1';
-let last = 0, booted = false, endT = -1, endKind = null, stage = st01, cardT = 0, tut = 0, tutT = 0, moved = 0, dropN = 0, drawT = 0, orbT = 0;
+let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, moved = 0, dropN = 0, drawT = 0, orbT = 0;
 
 // ---- セーブ: js/save.js の yuusha3d_v1 に stg の入れ物を足す(save.js は変えない)。走る版が上書きしても消えないよう、写しも持つ
 function loadSave() {
@@ -42,10 +41,11 @@ function ultGain(n) { if (!Pl.ulting()) { const was = S.ult; S.ult = Math.min(10
 function heal(n, x, y) { if (S.hp < S.hpMax) { S.hp = Math.min(S.hpMax, S.hp + n); Sfx.play('heal'); Fx.num(x, y + 1.2, 0, 'ハート +' + n, 'heal'); return true; } return false; }
 
 const Game = {
-  // t0 = 面のこの秒から始める。cont = つづきから(1回だけ)
-  start(t0 = 0, cont = false) {
+  // t0 = 面のこの秒から始める。cont = つづきから(1回だけ)。no = 面の番号(書かなければ 今の面)
+  start(t0 = 0, cont = false, no = 0) {
     const d = Save.data.stg;
-    stage = STAGES[1];
+    if (no && STAGES[no] && STAGES[no] !== stage) { stage = STAGES[no]; if (Scene.setTheme) Scene.setTheme(stage.theme); }
+    S.stageNo = stage.no;
     S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
     Object.assign(S, {
       phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
@@ -202,7 +202,7 @@ function wire() {
   Pl.onDead = () => { if (endKind) return; S.phase = 'dead'; endKind = 'lose'; endT = 1.5; Engine.slow(0.3, 1.5); Sound.bgm(null); Sfx.play('over'); };
   Boss.onHit = (src) => { Pl.hurt(src); };
   Boss.onHurt = (b, d, src) => { addScore(d * 2); if (src === 'shot') ultGain(C.ULT.hit * 0.6); };
-  Boss.onKakusei = (b) => { Hud.banner('かくせい!', 'おうかんが とびまわる!', true); Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.5, 500); };
+  Boss.onKakusei = (b) => { Hud.banner('かくせい!', b.def.kakuseiText || '', true); Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.5, 500); };
   Boss.onDown = (b, killed) => {
     if (b.def.mid) {
       if (killed) { addScore(b.def.score); S.combo += 5; Fx.num(0, 6, -20, 'げきは! +' + b.def.score, 'big'); for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax ? 'heart' : 'orb', -3 + i * 3, 4.5, -40 - i * 6); }
@@ -228,7 +228,7 @@ function wire() {
   Stage.hooks.check = (t) => { S.checkT = t; };
   Stage.hooks.mid = (id) => { S.phase = 'mid'; Boss.start(id); Sound.bgm('midboss'); Sfx.play('warn'); Hud.banner(Boss.cur.def.name, 'ちゅうボスが あらわれた!', true); };
   // ボス: 川の上を にげる。止まらずに 追いかけながら戦う
-  Stage.hooks.boss = (id) => { Boss.start(id); S.phase = 'boss'; S.speedTo = 1.2; Sound.bgm('boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, 'にげるぞ! おいかけろ!', true); Hud.tip('きんいろの <b>おうかん</b>に ねらいを かさねよう', 4.5); View.pullBack(1, 2.5); };
+  Stage.hooks.boss = (id) => { Boss.start(id); S.phase = 'boss'; S.speedTo = 1.2; Sound.bgm('boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, Boss.cur.def.intro || 'ボスが あらわれた!', true); Hud.tip(Boss.cur.def.tip || 'ひかる <b>じゃくてん</b>に ねらいを かさねよう', 4.5); View.pullBack(1, 2.5); };
   S.tip = (t) => { if (!S.tipSeen) S.tipSeen = {}; if (S.tipSeen[t]) return; S.tipSeen[t] = 1; if (!tut) Hud.tip(t, 3); };
   // ロックオンの 1回ぶんが 当たりおわった(v.n = 同時の数、v.kills = 倒した数): まとめて倒すと ボーナスと ちからの玉
   S.onVolley = (v) => {
@@ -244,7 +244,7 @@ function wire() {
 function refreshTitle() {
   const d = Save.data.stg, df = clamp(Math.round(hashNum('diff', d.diff)), 0, 2);
   for (const b of $('tDiff').children) b.classList.toggle('on', +b.dataset.d === df);
-  const best = d.best['1-' + df];
+  const best = d.best[stage.no + '-' + df];
   $('tBest').textContent = best ? 'さいこう ' + best.toLocaleString('en-US') + ' てん' : '';
 }
 function refreshPause() {
@@ -319,7 +319,11 @@ function boot() {
   show('loading', false);
   window.__game = { S, Game, Pl, Stage, Engine, Save, Hud, Auto, Boss, Enemies, EB, Objs, Scene };
   const at = hashValue('at');
-  if (S.auto || hashFlag('play') || at) Game.start(at === 'boss' ? 143 : at === 'mid' ? 84 : at === 'river' ? 92 : clamp(parseFloat(at) || 0, 0, 145));
+  if (S.auto || hashFlag('play') || at) {
+    // とちゅうから: boss / mid は 面の表から さがして 3秒前。river は 1面の川。数字は その秒
+    const ev = (k) => { const e = stage.events.find((x) => x[k]); return e ? Math.max(0, e.t - 3) : 0; };
+    Game.start(at === 'boss' ? ev('boss') : at === 'mid' ? ev('mid') : at === 'river' ? 92 : clamp(parseFloat(at) || 0, 0, stage.length - 5));
+  }
   else Game.title();
   last = performance.now();
   requestAnimationFrame(frame);
