@@ -260,7 +260,7 @@ export const EB = {
       const c = b.c, pu = 1 + 0.12 * Math.sin(t * 16 + b.t * 9);
       bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + 0.2, c[1] * 0.85 + 0.2, c[2] * 0.85 + 0.2);
       Fx.g(b.x, b.y, b.z, b.r * 2.6, c, 0.45); Fx.g(b.x, b.y, b.z, b.r * 1.0, WHITE, 0.8);
-      if (b.arrow) { const q = 0.05; Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.5, [1, 0.5, 0.3], 0.9); Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.18, WHITE, 1); }
+      if (b.arrow) { const q = 0.09; Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.95, [1, 0.5, 0.3], 1); Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.32, WHITE, 1); }
       if (b.fire) for (let q = 1; q < 5; q++) Fx.g(b.x - b.vx * q * 0.035, b.y - b.vy * q * 0.035, b.z - b.vz * q * 0.035, b.r * (3 - q * 0.45), c, 0.8 - q * 0.15);
       Fx.sh(b.x, b.z, b.r * 2.4, b.y);
       if (b.z > -70 && b.y > 1) Fx.l(b.x, b.y - b.r, b.x, 0.15, b.z, 0.09, c, 0.3);          // 高さの線

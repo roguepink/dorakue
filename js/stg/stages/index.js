@@ -7,6 +7,8 @@ import st05 from './st05.js';
 import st06 from './st06.js';
 import st07 from './st07.js';
 import st08 from './st08.js';
+import st09 from './st09.js';
+import st10 from './st10.js';
 
-export const STAGES = { 1: st01, 2: st02, 3: st03, 4: st04, 5: st05, 6: st06, 7: st07, 8: st08 };
+export const STAGES = { 1: st01, 2: st02, 3: st03, 4: st04, 5: st05, 6: st06, 7: st07, 8: st08, 9: st09, 10: st10 };
 export const STAGE_NAMES = ['', 'そうげん', 'もり', 'どうくつ', 'はかば', 'かざん', 'こおりのどうくつ', 'てんくう', 'やみのもり', 'しろのまえ', 'まおうのしろ'];

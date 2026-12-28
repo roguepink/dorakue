@@ -293,7 +293,7 @@ function wire() {
   Stage.hooks.check = (t) => { S.checkT = t; };
   Stage.hooks.mid = (id) => { find('boss', id); S.phase = 'mid'; Boss.start(id); Sound.bgm('midboss'); Sfx.play('warn'); Hud.banner(Boss.cur.def.name, 'ちゅうボスが あらわれた!', true); };
   // ボス: 川の上を にげる。止まらずに 追いかけながら戦う
-  Stage.hooks.boss = (id) => { find('boss', id); Boss.start(id); S.phase = 'boss'; S.speedTo = 1.2; Sound.bgm('boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, Boss.cur.def.intro || 'ボスが あらわれた!', true); Hud.tip(Boss.cur.def.tip || 'ひかる <b>じゃくてん</b>に ねらいを かさねよう', 4.5); View.pullBack(1, 2.5); };
+  Stage.hooks.boss = (id) => { find('boss', id); Boss.start(id); S.phase = 'boss'; S.speedTo = 1.2; Sound.bgm(stage.bossBgm || 'boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, Boss.cur.def.intro || 'ボスが あらわれた!', true); Hud.tip(Boss.cur.def.tip || 'ひかる <b>じゃくてん</b>に ねらいを かさねよう', 4.5); View.pullBack(1, 2.5); };
   S.tip = (t) => { if (!S.tipSeen) S.tipSeen = {}; if (S.tipSeen[t]) return; S.tipSeen[t] = 1; if (!tut) Hud.tip(t, 3); };
   // ロックオンの 1回ぶんが 当たりおわった(v.n = 同時の数、v.kills = 倒した数): まとめて倒すと ボーナスと ちからの玉
   S.onVolley = (v) => {
