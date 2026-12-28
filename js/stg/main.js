@@ -34,7 +34,7 @@ const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const speedMul = clamp(Math.round(hashNum('speed', 1)), 1, 8);
 const SENS = [0.8, 1, 1.3];
 const HITS = [2, 6, 12];      // ランク S・A・B は 当たった数も ここまで(点の線は 面の表の rank)
-let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, moved = 0, dropN = 0, drawT = 0, orbT = 0;
+let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, tipT0 = -99, moved = 0, dropN = 0, drawT = 0, orbT = 0;
 // run = 'ぜんめん とおし'・'ボスラッシュ' の いま { kind, list 面の番号, i, score, gold, cleared, carry }(ふつうの面では null)
 // got = この面で もらった ごほうびの数(1 = 中ボスのあと、2 = ボスの前)
 let got = 0, bossT = 1e9, run = null, pow = { atk: 1, lockDmg: 1, ult: 1, inv: 0 }, keep = 0, lvWas = 1, spots = [], finds = [], warm = 0;
@@ -45,7 +45,9 @@ const saveSave = () => Stg.save();
 function find(kind, id) { if (id && Zukan.see(kind, id)) finds.push([kind, id]); }
 
 function addScore(n) { S.score += n; }
-function ultGain(n) { n *= pow.ult * Pow.ultK(); if (!Pl.ulting()) { const was = S.ult; S.ult = Math.min(100, S.ult + n); if (was < 100 && S.ult >= 100) { Sfx.play('ultready'); if (!S.ultTip) { S.ultTip = 1; Hud.tip('<b>ひっさつ</b> が つかえる!', 2.2); } } } }
+// 最初の案内: 前の字を 消して 1.2秒 あけてから 次を 出す
+function tutSay(html) { const k = tut, n = S.time; Hud.tip(''); setTimeout(() => { if (tut === k && S.time >= n) Hud.tip(html, 0); }, 1200); }
+function ultGain(n) { n *= pow.ult * Pow.ultK(); if (!Pl.ulting()) { const was = S.ult; S.ult = Math.min(100, S.ult + n); if (was < 100 && S.ult >= 100) { Sfx.play('ultready'); if (!S.ultTip && !tut) { S.ultTip = 1; tipT0 = S.time; Hud.tip('<b>ひっさつ</b> が つかえる!', 2.2); } } } }
 function heal(n, x, y) { if (S.hp < S.hpMax) { S.hp = Math.min(S.hpMax, S.hp + n); Sfx.play('heal'); Fx.num(x, y + 1.2, 0, 'ハート +' + n, 'heal'); return true; } return false; }
 
 const Game = {
@@ -79,7 +81,7 @@ const Game = {
     Hud.show(true); Hud.setForm(Pl.form); Hud.tip(''); Hud.fork(null, null);
     // 最初の案内(動かしながら 3つ)。はじめの2回だけ
     tut = (t0 === 0 && stage.no === 1 && !run && d.plays < 2 && !S.auto) ? 1 : 0; tutT = 0; moved = 0;
-    if (tut) Hud.tip('ゆびを <b>すべらせて</b> うごこう', 0);
+    tipT0 = -99; if (tut) Hud.tip('ゆびを <b>すべらせて</b> うごこう', 0);
     d.plays++; saveSave();
     Sound.bgm(stage.bgm || 'field');
     window.__stats.result = null;
@@ -154,9 +156,9 @@ const Game = {
     // 最初の案内(ロックオンの説明は 自分で 指をはなして 放つまで のこす)
     if (tut) {
       tutT += dt;
-      if (tut === 1 && ((moved > 9 && tutT > 1.8) || tutT > 6)) { tut = 2; tutT = 0; In.letGo = false; Hud.tip('<b>ねらい</b>を てきに かさねると ロックオン!<br>ゆびを <b>はなす</b>と はっしゃ', 0); }
-      else if (tut === 2 && ((S.maxLock >= 1 && In.letGo && tutT > 3.5) || tutT > 12)) { tut = 3; tutT = 0; Hud.tip('すばやく <b>よこに はらう</b>と くるりん!<br>たまを はじきかえす', 0); }
-      else if (tut === 3 && (Pl.rollT > 0 || tutT > 7)) { tut = 0; Hud.tip('その ちょうし!', 1.6); }
+      if (tut === 1 && ((moved > 9 && tutT > 1.8) || tutT > 6)) { tut = 2; tutT = 0; In.letGo = false; tutSay('<b>ねらい</b>を てきに かさねると ロックオン!<br>ゆびを <b>はなす</b>と はっしゃ'); }
+      else if (tut === 2 && ((S.maxLock >= 1 && In.letGo && tutT > 3.5) || tutT > 12)) { tut = 3; tutT = 0; tutSay('すばやく <b>よこに はらう</b>と くるりん!<br>たまを はじきかえす'); }
+      else if (tut === 3 && (Pl.rollT > 0 || tutT > 7)) { tut = 0; Hud.tip(''); tipT0 = S.time; }
     }
     if (endT >= 0) { endT -= dtReal; if (endT < 0) Game.ended(); }
   },
@@ -317,13 +319,13 @@ function wire() {
     Hud.banner('やったね!', b.def.name + 'を たおした');
   };
   Stage.hooks.banner = (a, b) => Hud.banner(a, b);
-  Stage.hooks.tip = (t) => { if (!tut) Hud.tip(t, 3.6); };
+  Stage.hooks.tip = (t) => { if (!tut) { tipT0 = S.time; Hud.tip(t, 3.6); } };
   Stage.hooks.fork = (a, b) => Hud.fork(a, b);
   Stage.hooks.check = (t) => { S.checkT = t; };
   Stage.hooks.mid = (id) => { find('boss', id); S.phase = 'mid'; Boss.start(id); Sound.bgm('midboss'); Sfx.play('warn'); Hud.banner(Boss.cur.def.name, 'ちゅうボスが あらわれた!', true); };
   // ボス: 川の上を にげる。止まらずに 追いかけながら戦う
   Stage.hooks.boss = (id) => { find('boss', id); Boss.start(id); S.phase = 'boss'; S.speedTo = 1.2; Sound.bgm(stage.bossBgm || 'boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, Boss.cur.def.intro || 'ボスが あらわれた!', true); Hud.tip(Boss.cur.def.tip || 'ひかる <b>じゃくてん</b>に ねらいを かさねよう', 4.5); View.pullBack(1, 2.5); };
-  S.tip = (t) => { if (!S.tipSeen) S.tipSeen = {}; if (S.tipSeen[t]) return; S.tipSeen[t] = 1; if (!tut) Hud.tip(t, 3); };
+  S.tip = (t) => { if (!S.tipSeen) S.tipSeen = {}; if (S.tipSeen[t] || tut || S.time - tipT0 < (stage.no === 1 && S.t < 60 ? 9 : 4)) return; S.tipSeen[t] = 1; tipT0 = S.time; Hud.tip(t, 3); };      // 案内は 間を あけて 1つずつ
   // ロックオンの 1回ぶんが 当たりおわった(v.n = 同時の数、v.kills = 倒した数): まとめて倒すと ボーナスと ちからの玉
   S.onVolley = (v) => {
     S.volleys++;

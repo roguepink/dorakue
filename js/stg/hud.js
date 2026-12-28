@@ -45,7 +45,7 @@ export const Hud = {
     if (sc !== last.sc) { last.sc = sc; $('score').textContent = fmt(sc); }
     if (S.lv !== last.lv) { last.lv = S.lv; let h = 'ぶき'; for (let i = 1; i <= C.WEAPON_MAX; i++) h += '<i class="' + (i <= S.lv ? '' : 'off') + '"></i>'; $('lv').innerHTML = h; }
     // 持っている ちからの しるし(ぶきの下。点 = Lv)
-    let pk = ''; for (const k in S.pw) pk += k + S.pw[k]; if (pk !== last.pk) { last.pk = pk; $('pwRow').innerHTML = Pow.owned().map(({ p, lv }) => '<span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i>' + (p.max > 1 ? '<u>' + '<s></s>'.repeat(lv) + '</u>' : '') + '</span>').join(''); }
+    let pk = ''; for (const k in S.pw) pk += k + S.pw[k]; if (pk !== last.pk) { last.pk = pk; $('pwRow').innerHTML = Pow.owned().map(({ p, lv }) => '<span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i>' + (p.max > 1 ? '<u>' + '<s></s>'.repeat(lv) + '</u>' : '') + '</span>').join(''); $('hud').style.setProperty('--pw2', $('pwRow').childElementCount && $('pwRow').offsetHeight > $('pwRow').firstElementChild.offsetHeight * 1.6 ? '1.45rem' : '0rem'); }
     const cb = S.combo >= 2 ? S.combo : 0;
     if (cb !== last.cb) { last.cb = cb; $('combo').innerHTML = cb ? '<small>コンボ</small>×' + cb : ''; }
     const pr = Math.round(Stage.progress() * 200);

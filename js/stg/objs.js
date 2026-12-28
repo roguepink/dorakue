@@ -138,14 +138,14 @@ const OBST = {
   mwall: { zMax: 2, geo: mwallGeo, max: 10, s: 1, pass: true, dyn: (o, tt) => { const c = mwC(o, tt); return [o.x < 0 ? [-14, c, 0, 17] : [c, 14, 0, 17]]; }, pose: (o) => ({ x: mwC(o, 0), y: 0, sx: o.x < 0 ? -1 : 1 }) },
   pend: { zMax: 3, geo: pendGeo, max: 8, s: 1, pass: true, dyn: (o, tt) => { const a = pendA(o, tt), x = o.x + Math.sin(a) * 11, y = 15.5 - Math.cos(a) * 11; return [[x - 2.7, x + 2.7, y - 2.7, y + 2.7]]; }, pose: (o) => ({ x: o.x, y: 15.5, rz: pendA(o, 0) }) },
   // ---- 2面 もり: 太い幹(たての まっすぐ)/たおれてくる木/大木のうろ(トンネル)/かべの うろ/光る大キノコ(かさの下か 上を)
-  trunk: { zMax: 7, geo: trunkGeo, max: 14, s: 1, rects: (o) => [[o.x - 1.55, o.x + 1.55, 0, 16]] },
-  fallen: { zMax: 3, geo: fallenGeo, max: 6, s: 1, pass: true, wideShadow: 3,      // side = 根もとの がわ(-1 左 / 1 右)。h = たおれた時の高さ
+  trunk: { lead: 1.8, zMax: 7, geo: trunkGeo, max: 14, s: 1, rects: (o) => [[o.x - 1.55, o.x + 1.55, 0, 16]] },
+  fallen: { lead: 2.0, zMax: 3, geo: fallenGeo, max: 6, s: 1, pass: true, wideShadow: 3,      // side = 根もとの がわ(-1 左 / 1 右)。h = たおれた時の高さ
     rects: (o) => [[-14, 14, (o.h || 3) - 1.35, (o.h || 3) + 1.35]],
-    pose: (o, tt) => { const k = rise(tt, 2.3, 0.75), sd = o.x < 0 ? -1 : 1; return { x: sd * 12, y: (o.h || 3) * k, rz: sd * (0.12 + 1.45 * k) }; },
-    fx: (o, z, tt) => { if (tt < 2.3 && tt > 0.7 && Math.random() < 0.3) Fx.spark((o.x < 0 ? -1 : 1) * 12 + Math.random() * 3 - 1.5, 1, z, '#c8a060', 1.2, 0.5, Math.random() * 6 - 3, 6, 0); } },
+    pose: (o, tt) => { const k = rise(tt, 2.9, 1.15), sd = o.x < 0 ? -1 : 1; return { x: sd * 12, y: (o.h || 3) * k, rz: sd * (0.12 + 1.45 * k) }; },
+    fx: (o, z, tt) => { if (tt < 2.9 && tt > 1.1 && Math.random() < 0.3) Fx.spark((o.x < 0 ? -1 : 1) * 12 + Math.random() * 3 - 1.5, 1, z, '#c8a060', 1.2, 0.5, Math.random() * 6 - 3, 6, 0); } },
   hollow: { geo: hollowGeo, max: 20, s: 1, low: true, quiet: true, hole: (o) => ({ x: o.x, y: 5.6, r: 5.7 }), pose: (o) => ({ x: o.x, y: 5.6 }) },
   utree: { zMax: 2, geo: () => merge([...slabGeo(3.1, 13, 12, 24, 3.2, '#6e4c2c', '#a87a48'), P(ico(2.6, 0), '#6cb84a', { p: [-6, 6, 1.4], s: [1.3, 0.6, 0.6] }), P(ico(2.2, 0), '#6cb84a', { p: [7, 3, 1.4], s: [1.3, 0.6, 0.6] }), P(ico(1.6, 0), '#6ae08a', { p: [4.2, -3.8, 1.6], s: [1, 0.6, 0.6], shade: 1 }), ...[-9, -5, 5, 9].map((x) => P(cone(1.5, 9, 5), '#5c4026', { p: [x, -4, 1.8], r: [0.1, 0, x * 0.04] }))]), max: 3, s: 1, pass: true, low: true, r: 3.0, hole: holeOf, pose: holePose },
-  bigmush: { geo: bigmushGeo, max: 12, s: 1, zMax: 5, mat: 'lit', rects: (o) => { const s = o.s; return [[o.x - 0.8 * s, o.x + 0.8 * s, 0, 4.6 * s], [o.x - 3.0 * s, o.x + 3.0 * s, 4.5 * s, 6.5 * s]]; }, fx: (o, z, tt, t) => { Fx.g(o.x, 5 * o.s, z + 1, 9 * o.s, [1, 0.65, 0.2], 0.28 + 0.06 * Math.sin(t * 3 + o.d)); } },
+  bigmush: { lead: 1.8, geo: bigmushGeo, max: 12, s: 1, zMax: 5, mat: 'lit', rects: (o) => { const s = o.s; return [[o.x - 0.8 * s, o.x + 0.8 * s, 0, 4.6 * s], [o.x - 3.0 * s, o.x + 3.0 * s, 4.5 * s, 6.5 * s]]; }, fx: (o, z, tt, t) => { Fx.g(o.x, 5 * o.s, z + 1, 9 * o.s, [1, 0.65, 0.2], 0.28 + 0.06 * Math.sin(t * 3 + o.d)); } },
   // ---- 3面 どうくつ: つらら/石じゅん(先の高さ y)/落ちてくる つらら/岩の穴/水晶の柱/光の線(上下に うごく)
   stal: { lead: 1.6, zMax: 5, geo: stalO, max: 12, s: 1, rects: (o) => [[o.x - 1.15, o.x + 1.15, o.y, 20], [o.x - 0.5, o.x + 0.5, o.y - 0.2, o.y + 3]], pose: (o) => ({ x: o.x, y: o.y }) },
   stag: { lead: 1.6, zMax: 5, geo: stagO, max: 12, s: 1, rects: (o) => [[o.x - 1.2, o.x + 1.2, 0, o.y - 0.4]], pose: (o) => ({ x: o.x, y: o.y }) },
@@ -320,7 +320,7 @@ export const Objs = {
     }
     for (const o of rings) {
       const z = o.z; if (z < C.SPAWN_Z - 10 || o.got) continue;
-      const c = RINGC[o.kind], pu = 1 + 0.06 * Math.sin(t * 6 + o.d);
+      const nb = o.born == null ? 1 : clamp((S.time - o.born) * 4, 0, 1); if (nb <= 0) continue; const c = RINGC[o.kind], pu = nb * (1 + 0.06 * Math.sin(t * 6 + o.d));
       ringB.add(o.x, o.y, z, o.r * pu, o.r * pu, o.r, 0, 0, t * 0.6, c[0] * 1.2, c[1] * 1.2, c[2] * 1.2);
       Fx.g(o.x, o.y, z, o.r * 3.4, c, 0.3);
       Fx.sh(o.x, z, o.r * 2, o.y);

@@ -214,7 +214,7 @@ const ZONES = {
   magma10: { strip: 'river', shell: 'hall', air: ['#ffd06a', 5.0, 0.6], mood: { fog: '#7a2838', near: 60, far: 180 }, props: [
     ['dpill', 11, 14, 24, 1.3, 2.0], ['statue', 7, 11.5, 15, 1.6, 2.4], ['rbanner', 5, 15, 24, 1.3, 1.8, [12, 17]], ['rock', 8, 10.6, 15, 1.0, 1.9],
   ] },
-  throne: { strip: 'road', shell: 'hall', air: ['#ffb0e0', 1.2, 0.6], mood: { fog: '#4c2464', near: 70, far: 200, hemi: 1.7 }, props: [
+  throne: { strip: 'road', shell: 'hall', calm: true, air: ['#ffb0e0', 1.2, 0.5], mood: { fog: '#4c2464', near: 70, far: 200, hemi: 1.7 }, props: [
     ['dpill', 12, 14, 16, 1.6, 1.9], ['redwin', 7, 24, 26, 2.0, 2.4, [14, 16]], ['rbanner', 8, 12.5, 13.5, 1.3, 1.5, [11, 13]], ['torchR', 10, 6.4, 8, 1.6, 2.0], ['statue', 5, 9.6, 11, 1.6, 2.0], ['gchand', 2.6, 0, 0, 1.7, 2.0, [20, 22]],
   ] },
   crater: { strip: 'river', shell: 'crater', air: ['#ffd06a', 5.0, 0.7], mood: { fog: '#a83a20', near: 60, far: 180, hemi: 1.6, hemiC: '#ffd8c0', sun: 1.0 }, props: [
@@ -248,7 +248,7 @@ const drawRock = (T) => (c, w, h) => {
   c.fillStyle = T.base; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * h, s = 10 + Math.random() * 30; for (const dx of [0, x > w / 2 ? -w : w]) for (const dy of [0, y > h / 2 ? -h : h]) { c.globalAlpha = 0.55; c.fillStyle = T.light; c.beginPath(); c.ellipse(x + dx, y + dy, s, s * 0.7, 0, 0, 6.283); c.fill(); c.globalAlpha = 0.75; c.fillStyle = i % 3 ? T.base : T.dark; c.beginPath(); c.ellipse(x + dx + 2, y + dy + s * 0.16, s * 0.93, s * 0.62, 0, 0, 6.283); c.fill(); } }
   c.globalAlpha = 1; if (T.crack) cracks(c, w, h, T.cn || 9, T.crack, 3.2);
-  if (T.dots) for (let i = 0; i < 40; i++) { c.fillStyle = T.dots[i % T.dots.length]; const x = Math.random() * w, y = Math.random() * h, s = 2 + Math.random() * 4; c.beginPath(); c.moveTo(x, y - s * 2); c.lineTo(x + s, y); c.lineTo(x, y + s * 2); c.lineTo(x - s, y); c.fill(); }
+  if (T.dots) for (let i = 0; i < (T.dn || 40); i++) { c.fillStyle = T.dots[i % T.dots.length]; const x = Math.random() * w, y = Math.random() * h, s = 2 + Math.random() * 4; c.beginPath(); c.moveTo(x, y - s * 2); c.lineTo(x + s, y); c.lineTo(x, y + s * 2); c.lineTo(x - s, y); c.fill(); }
 };
 const drawChurch = (T) => (c, w, h) => {
   c.fillStyle = T.base; c.fillRect(0, 0, w, h);
@@ -451,7 +451,9 @@ export const Scene = {
     for (const k in shells) this.placeStrip(shells[k], 0);
     const fast = clamp(S.speed - 1, 0, 0.7), k = 0.1 + fast * 0.75, len = 6 + fast * 26;
     for (const w of wind) { Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a, k, k, k); Fx.streak.add(w.x, w.y, w.z + len / 2, 0.08, 1, len, 0, 0, w.a + 1.571, k, k, k); }
-    if (ZONES[zone].air) for (const m of motes) if (m.c && m.z < 0) Fx.g(m.x + Math.sin(t * 1.3 + m.p) * 0.8, m.y, m.z, m.s * (0.8 + 0.4 * Math.sin(t * 4 + m.p)), rgb(m.c), 0.8);
+    // calm = 飾りを 半分に・隊のまわりは 光を 出さず 地面を 暗く(玉座の間と まおう戦)
+    const calm = ZONES[zone].calm; if (calm) { Fx.sh(S.px, -3, 15); Fx.sh(S.px, -1, 8); }
+    if (ZONES[zone].air) for (let i = 0; i < motes.length; i++) { const m = motes[i]; if (calm && (i % 2 || (m.z > -34 && Math.abs(m.x - S.px) < 5))) continue; if (m.c && m.z < 0) Fx.g(m.x + Math.sin(t * 1.3 + m.p) * 0.8, m.y, m.z, m.s * (0.8 + 0.4 * Math.sin(t * 4 + m.p)), rgb(m.c), 0.8); }
     for (const k in groups) {
       const g = groups[k], b = g.batch, its = g.items; b.begin();
       for (let i = its.length - 1; i >= 0; i--) {

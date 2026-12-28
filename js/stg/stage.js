@@ -87,10 +87,28 @@ export const W = {
   // 10面 カゲボウ(2人1組)/ ヒマワシ
   kage(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kagebo', { beh: 'mirror', g, x: (i % 2 ? 3 : -3), y: 5, z: -150, zh: -24 - i * 2, mx: i % 2, ox: (i >> 1) * 3.4, T: (o.T || 5.5) + i * 0.5 }); },
   himawashi(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('himawashi', { beh: 'juggle', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 7.6), y: o.y || 6, z: -150, zh: -31, T: o.T || 9.5 }); },
+  // 輪の列(すぐ前に ぱっと 出る)・ほうせきの列
+  ringRow(pts, gap = 0.55, lead = 3.0) { pts.forEach((p, i) => { const r = Objs.addRing(clamp(p[0], -5.6, 5.6), clamp(p[1], 1.8, Math.max(2, S.yMax - 0.8)), lead + i * gap); r.born = S.time + i * 0.07; }); },
+  gems(pts, z = -84) { pts.forEach((p, i) => Objs.addPick('gem', p[0], clamp(p[1], 1.6, S.yMax), z - i * 9)); },
   // 火の玉の雨(空から ななめに 落ちてくる。着く所に 輪が出る)
   rain(n = 5, o = {}) { for (let i = 0; i < n; i++) { const aim = i === (n >> 1), tx = aim ? S.px : clamp(S.px + rnd(-7, 7), -C.X, C.X), ty = aim ? S.py : rnd(1.5, 8.8); EB.fire(tx + rnd(-10, 10), 34 + rnd(0, 8), -88 - i * 7, tx, ty, (o.tt || 2.1) + i * (o.gap || 0.22), { r: 1.15, c: FIRE, small: false, fire: true }); } Sfx.play('fire'); },
 };
 const FIRE = [1, 0.36, 0.05];
+
+// ---- つなぎ: 敵を 早く倒して 画面が さびしくなったら、面の表の fill: [(W) => …] を じゅんばんに 出す(弾は うたない・小さい むれや 輪)。
+//   もうすぐ 次の波が来る時・中ボスと ボスの 前(2.6秒)は 出さない = ひと息つける
+let fillT = 0, fillI = 0;
+function tsunagi(dt) {
+  if (S.phase !== 'fly' || S.modal || !def || !def.fill) { fillT = 0; return; }
+  let n = 0; for (const e of Enemies.list) if (!e.dead && !e.part && e.z < -7) n++;
+  if (n > 1) { fillT = 0; return; }
+  for (const o of Objs.obs) if (!o.passed && o.z != null && o.z > -125) { fillT = 0; return; }
+  for (const o of Objs.rings) if (!o.passed && o.z != null && o.z > -125) { fillT = 0; return; }
+  fillT += dt; if (fillT < 0.3) return;
+  for (let i = idx; i < evs.length && evs[i].at < S.t + 2.6; i++) { const e = evs[i]; if (e.route && e.route !== (S.route || 'b')) continue; if (e.mid || e.boss || (e.fn && e.at < S.t + 0.4)) return; }
+  fillT = 0; const n0 = Enemies.list.length; def.fill[fillI++ % def.fill.length](W, S);
+  for (let i = n0; i < Enemies.list.length; i++) { const e = Enemies.list[i]; e.calm = true; if (e.z < -120) { e.z += 26; e.z0 += 26; } }      // 少し 手前から
+}
 
 let evs = [], idx = 0, def = null, curveI = 0;
 const hooks = {};
@@ -115,7 +133,7 @@ export const Stage = {
     }
     evs.sort((a, b) => a.at - b.at);
   },
-  reset(t0 = 0) { idx = 0; curveI = 0; let zn = null; const nx = []; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) { if (e.t > t0 && zn) nx.push([e.zone, (e.t - t0) * C.V]); else zn = e.zone; } if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; } if (zn) Scene.reset(zn, nx); },
+  reset(t0 = 0) { idx = 0; fillT = 0; fillI = 0; curveI = 0; let zn = null; const nx = []; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) { if (e.t > t0 && zn) nx.push([e.zone, (e.t - t0) * C.V]); else zn = e.zone; } if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; } if (zn) Scene.reset(zn, nx); },
 
   update(dt) {
     while (idx < evs.length && evs[idx].at <= S.t) {
@@ -139,6 +157,7 @@ export const Stage = {
       if (e.mid && hooks.mid) hooks.mid(e.mid);
       if (e.boss && hooks.boss) hooks.boss(e.boss);
     }
+    tsunagi(dt);
     // 道のカーブ・坂(表の curve を なめらかに つなぐ)
     const cv = def.curve; let cx = 0, cy = 0;
     if (cv && cv.length && !S.flat) {

@@ -90,7 +90,7 @@ export const A = {
   // 空から 落ちてくる玉 n こ(1つは 隊のいる所)
   meteor(b, n, r, T, gap = 0.5) { for (let i = 0; i < n; i++) haz.push({ kind: 'slam', ball: true, x: i === 0 ? S.px : clamp(S.px + rnd(-6, 6), -C.X, C.X), y: i === 0 ? S.py : clamp(S.py + rnd(-3.5, 3.5), 1.6, S.yMax), r, t: T + i * gap, T: T + i * gap, follow: i === 0 ? 0.7 : 99, skin: b.def.skin }); Sfx.play('warn'); },
   // 急降下: いる れつへ まっすぐ つっこんで、頭の上から もどる
-  dive(b, T = 1.75) { b.dive = { t: 0, T, x0: b.x, y0: b.y, z0: b.z }; const h = { kind: 'v', c: S.px, hw: 2.7, t: T, T, follow: 0.6, silent: true, src: 'dive' }; b.dive.h = h; haz.push(h); Sfx.play('warn'); },
+  dive(b, T = 1.75) { b.dive = { t: 0, T, x0: b.x, y0: b.y, z0: b.z }; const h = { kind: 'v', c: S.px, hw: 2.7, t: T, T, follow: 0.6, silent: true, src: 'dive' }; if (b.def.diveW) h.hw = b.def.diveW; b.dive.h = h; haz.push(h); Sfx.play('warn'); },
   // 強い風: dir の方へ 流される。流された先の はしが あぶない
   gust(b, dir, T = 2.8, f = 4.2) { b.gust = { t: T, dir, f }; haz.push({ kind: 'v', c: dir * 7.6, hw: 2.7, t: T, T, z0: b.z + b.def.r, skin: 'wind', wind: dir }); Sfx.play('wind'); },
   // ロケットパンチ: うでが とんでくる(丸から出る)。うでが もどるまで 弱点が 開く
@@ -181,7 +181,7 @@ export const BOSS_DEFS = {
   },
   // ---- 2面 もり: 羽の音のむれ → 大コウモリ(羽で 胸の宝石を かくす)
   mureOsa: {
-    name: 'バサリンのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
+    name: 'バサリンのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, diveW: 2.3, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
     anim(b) { wing(b.model, Math.sin(b.life * 10) * 0.6); b.model.body.rotation.z = Math.sin(b.life * 2) * 0.08; },
     attacks: [
       function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b); yield 3.6; },
@@ -191,7 +191,7 @@ export const BOSS_DEFS = {
     ],
   },
   giantBasaky: {
-    name: 'ジャイアントバサリン', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
+    name: 'ジャイアントバサリン', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
     intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
     weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
     anim(b, dt) {
@@ -208,7 +208,7 @@ export const BOSS_DEFS = {
     kakusei: {
       at: 0.5, tint: '#ff9aa8', glow: [0.3, 0.02, 0.1],
       attacks: [
-        function* (b) { A.say(b, 'きゅうこうか 2れんぞく!'); A.dive(b, 1.65); yield 3.0; A.dive(b, 1.5); yield 3.5; },
+        function* (b) { A.say(b, 'きゅうこうか 2れんぞく!'); A.dive(b, 1.9); yield 3.3; A.dive(b, 1.8); yield 3.7; },
         function* (b) { A.say(b, 'おとの わ! 2れんぞく'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.3, 2.1); yield 1.5; A.hole(b, S.px + off(3.4), S.py + off(1.8), 2.3, 2.1); yield 2.6; },
         function* (b) { A.say(b, 'つよい かぜ! はんたいへ'); const d = S.px > 0 ? 1 : -1; A.gust(b, d, 2.6); yield 3.0; A.gust(b, -d, 2.6); yield 3.0; },
         function* (b) { A.fan(b, 5, 9); yield 1.2; A.shield(b, 'basaky', 6); yield 2.4; },
@@ -217,7 +217,7 @@ export const BOSS_DEFS = {
   },
   // ---- 3面 どうくつ: 大岩 → 岩の巨人(うでを とばすと 胸が 開く)
   iwakoroDai: {
-    name: 'イワコロ大', src: 'iwakoroDai', mid: true, hp: 12500, scale: 3.3, r: 5.0, cy: 0, baseY: 5.4, hopH: 2.6, shotMul: 1, slamR: 2.9, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [1.9, 1.65, 1.6], score: 4000, z: -22, skin: 'rock', splash: '#c8c0e0',
+    name: 'イワコロ大', src: 'iwakoroDai', slow: 0.88, mid: true, hp: 12500, scale: 3.3, r: 5.0, cy: 0, baseY: 5.4, hopH: 2.6, shotMul: 1, slamR: 2.9, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [1.9, 1.65, 1.6], score: 4000, z: -22, skin: 'rock', splash: '#c8c0e0',
     anim(b, dt) { b.model.ball.rotation.x += dt * (b.leap ? 14 : 5); b.model.ball.rotation.z = Math.sin(b.life) * 0.3; },
     attacks: [
       function* (b) { A.say(b, 'ころがり タックル!'); yield* hop(b, 1); },
@@ -227,7 +227,7 @@ export const BOSS_DEFS = {
     ],
   },
   iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [3.0, 2.5, 2.3], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
+    name: 'イワオトコ', src: 'iwaOtoko', slow: 0.88, move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [3.0, 2.5, 2.3], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -474,7 +474,7 @@ export const BOSS_DEFS = {
   },
   // ---- 10面 まおうのしろ: しにがみコヅチ → まおうゾルガ(3けいたい。今までの 面の わざも 出る)
   shinigamiKozuchi: {
-    name: 'しにがみコヅチ', src: 'shinigamiKozuchi', mid: true, hp: 15500, scale: 2.35, r: 4.6, cy: 4.0, baseY: 0, hopH: 2.6, shotMul: 1, slamR: 3.0, halo: [0.7, 0.4, 1], col: '#d08aff', lit: [1.7, 1.6, 1.8], score: 8000, z: -22, skin: 'dark',
+    name: 'しにがみコヅチ', src: 'shinigamiKozuchi', mid: true, hp: 10500, scale: 2.35, r: 4.6, cy: 4.0, baseY: 0, hopH: 2.6, shotMul: 1, slamR: 3.0, halo: [0.7, 0.4, 1], col: '#d08aff', lit: [1.7, 1.6, 1.8], score: 8000, z: -22, skin: 'dark',
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.al.rotation.x = -c * 2.3 + Math.sin(b.life * 3) * 0.2; m.ar.rotation.x = -c * 2.3 - Math.sin(b.life * 3) * 0.2; },
     attacks: [
       function* (b) { A.say(b, 'こづちが ふる! まるから でろ'); A.meteor(b, 5, 1.9, 1.7, 0.4); yield 3.4; },

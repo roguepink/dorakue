@@ -381,7 +381,7 @@ export const EB = {
     bullets.push(b); return b;
   },
   // 隊を ねらって撃つ。動いている先を 少し読む(lead)。def.fan = 横に ならんだ弾の数
-  aim(e, o = {}) {
+  aim(e, o = {}) { if (e.calm) return;
     if (e.z > -14 || e.z < -125 || S.phase === 'clear' || S.phase === 'dead') return;
     const tt = (o.tt || S.D.tt * S.K.tt) * (0.6 + -e.z / 110), lead = (o.lead == null ? rnd(0.2, 0.9) : o.lead) * S.D.lead;
     const tx = clamp(S.px + (S.pvx || 0) * tt * lead + (o.dx || 0), -C.X, C.X), ty = clamp(S.py + (S.pvy || 0) * tt * lead + (o.dy || 0), C.Y0, S.yMax);
