@@ -160,7 +160,7 @@ h1, h2, p { margin: 0; }
 #stList { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
 .stbtn { position: relative; display: flex; align-items: center; gap: 0.35rem; min-width: 0; min-height: 3.1rem; padding: 0.3rem 0.4rem; text-align: left; background: linear-gradient(180deg, #3a55c8, #24338a); border: 0.1rem solid #8890c8; border-radius: 0.5rem; box-sizing: border-box; }
 .stbtn em { flex: none; width: 1.35rem; font-style: normal; font-size: 1.15rem; color: #ffe06a; text-align: center; letter-spacing: -0.08em; }
-.stbtn .txt { flex: 1; min-width: 0; } .stbtn b { display: block; font-size: 0.82rem; white-space: nowrap; letter-spacing: -0.03em; } .stbtn small { display: block; font-size: 0.62rem; color: #c8d8ff; font-weight: 400; white-space: nowrap; letter-spacing: -0.02em; }
+.stbtn .txt { flex: 1; min-width: 0; } .stbtn b { display: block; font-size: 0.79rem; white-space: nowrap; letter-spacing: -0.03em; } .stbtn small { display: block; font-size: 0.6rem; color: #c8d8ff; font-weight: 400; white-space: nowrap; letter-spacing: -0.02em; }
 .stbtn.now { border-color: #ffe06a; box-shadow: 0 0 0.5rem rgba(255, 224, 106, 0.7); }
 .stbtn.lock { background: rgba(40, 40, 60, 0.85); border-color: #555a78; color: #8890b0; } .stbtn.lock em, .stbtn.lock small { color: #8890b0; }
 .stbtn.mode { background: linear-gradient(180deg, #2a9a6a, #14603c); text-align: center; } .stbtn.mode b { font-size: 0.95rem; } .stbtn.mode.lock { background: rgba(40, 40, 60, 0.85); }
@@ -211,3 +211,12 @@ button.item { text-align: left; width: 100%; } button.item.on { background: rgba
 #fallback .box { position: relative; }
 #fallback h2 { font-size: 1.1rem; line-height: 1.5; }
 #fbClassic { font-size: 1.05rem; white-space: nowrap; }
+
+/* 背の低い画面: けっかの札を つめる(ボタンが 下に かくれないように) */
+@media (max-height: 600px) {
+  #result .box { gap: 0.4rem; padding: 0.7rem 0.9rem; }
+  #result h2 { font-size: 1.05rem; line-height: 1.25; }
+  #rStats { gap: 0.1rem 0.8rem; font-size: 0.84rem; }
+  #rNext { padding: 0.65rem 0.5rem; }
+  .row3 .mbtn { padding: 0.55rem 0; }
+}
