@@ -14,7 +14,7 @@ import { rnd, clamp, smooth } from '../util.js';
 export const DEFS = {
   purun: { src: 'purun', name: 'プルン', s: 2.3, r: 1.3, off: 0.44, hp: 14, score: 100, col: '#6ad0ff', max: 40 },
   basaky: { src: 'basaky', name: 'バサキー', s: 2.7, r: 1.3, off: 0, hp: 10, score: 120, col: '#b08aff', max: 30, flap: 12 },
-  hanetori: { src: 'hanetori', name: 'ハネトリ', s: 2.4, r: 1.35, off: 0, hp: 22, score: 200, col: '#ffc04a', max: 16, flap: 9 },
+  hanetori: { src: 'hanetori', name: 'ハネトリ', s: 2.4, r: 1.35, off: 0, hp: 22, score: 200, col: '#ffc04a', max: 16, flap: 9, fan: 3 },
   iwakoro: { src: 'iwakoro', name: 'イワコロ', s: 2.0, r: 1.8, off: 0, hp: 120, score: 500, col: '#b0a898', max: 8, hard: true },
 };
 
@@ -158,10 +158,13 @@ export const EB = {
     const b = Object.assign({ x, y, z, vx: (tx - x) / tt, vy: (ty - y) / tt, vz: -z / tt, r: 0.62, c: BC.aim, small: true, t: 0 }, o);
     bullets.push(b); return b;
   },
-  // 隊を ねらって撃つ
+  // 隊を ねらって撃つ。動いている先を 少し読む(lead)。def.fan = 横に ならんだ弾の数
   aim(e, o = {}) {
     if (e.z > -22 || e.z < -125 || S.phase === 'clear' || S.phase === 'dead') return;
-    this.fire(e.x, e.y, e.z, S.px + (o.dx || 0), S.py + (o.dy || 0), (o.tt || S.D.tt) * (0.6 + -e.z / 110), o);
+    const tt = (o.tt || S.D.tt) * (0.6 + -e.z / 110), lead = (o.lead == null ? rnd(0.2, 0.9) : o.lead) * S.D.lead;
+    const tx = clamp(S.px + (S.pvx || 0) * tt * lead + (o.dx || 0), -C.X, C.X), ty = clamp(S.py + (S.pvy || 0) * tt * lead + (o.dy || 0), C.Y0, S.yMax);
+    const n = o.fan || (e.def && e.def.fan) || 1, gap = o.gap || 2.3;
+    for (let i = 0; i < n; i++) this.fire(e.x, e.y, e.z, tx + (i - (n - 1) / 2) * gap, ty, tt, o.b);
     Sfx.play('shoot'); Fx.g(e.x, e.y, e.z + 1, 3, BC.aim, 1);
   },
   clear(fx) { if (fx) for (const b of bullets) Fx.burst(b.x, b.y, b.z, '#ffffff', 3, 4, 0.6, 0.3); bullets.length = 0; },
@@ -182,8 +185,8 @@ export const EB = {
     bulletB.begin();
     for (const b of bullets) {
       const c = b.c, pu = 1 + 0.12 * Math.sin(t * 16 + b.t * 9);
-      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.6 + 0.6, c[1] * 0.6 + 0.6, c[2] * 0.6 + 0.6);
-      Fx.g(b.x, b.y, b.z, b.r * 5.5, c, 0.9);
+      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + 0.2, c[1] * 0.85 + 0.2, c[2] * 0.85 + 0.2);
+      Fx.g(b.x, b.y, b.z, b.r * 3.6, c, 0.55); Fx.g(b.x, b.y, b.z, b.r * 1.1, WHITE, 0.8);
       Fx.sh(b.x, b.z, b.r * 2.4, b.y);
       // 着く 1.1秒前から、着く場所に 輪(だんだん ちぢむ)
       if (b.z < 0) { const tt = -b.z / b.vz; if (tt < 1.1) { const s = (b.r + C.HIT_R) * 2 * (1 + tt * 2.6); Fx.r(b.x + b.vx * tt, b.y + b.vy * tt, 0, s, s, c, 1 - tt * 0.7); } }

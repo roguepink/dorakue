@@ -147,7 +147,7 @@ export const Pl = {
     const ivx = (nx - this.x) / Math.max(dtReal, 0.001), ivy = (ny - this.y) / Math.max(dtReal, 0.001);
     this.vx = damp(this.vx, ivx, 14, dtReal); this.vy = damp(this.vy, ivy, 14, dtReal);
     if (Math.abs(mv[0]) > 0.02) this.lastDir = Math.sign(mv[0]);
-    this.x = nx; this.y = ny; S.px = nx; S.py = ny;
+    this.x = nx; this.y = ny; S.px = nx; S.py = ny; S.pvx = this.vx; S.pvy = this.vy;
     if (this.inv > 0) this.inv -= dt; if (this.barrier > 0) this.barrier -= dt;
     // 川面すれすれ(低く飛ぶと 水しぶき・点)
     if (S.lowBonus && this.y < 2.0) { lowT += dt; if (lowT > 0.12) { lowT = 0; S.score += C.SCORE.low; S.lowN = (S.lowN || 0) + 1; Fx.spark(this.x + rnd(-0.8, 0.8), 0.3, rnd(0, 2), '#dff6ff', 0.9, 0.45, rnd(-3, 3), rnd(3, 7), 6); } }
@@ -220,7 +220,7 @@ export const Pl = {
       const l = lasers[i], e = l.e; l.t += dt;
       if (!e.dead && !e.gone) { l.tx = e.x; l.ty = e.y; l.tz = e.z; }
       if (l.t >= L.fly) {
-        if (!e.dead && !e.gone) { Enemies.damage(e, L.dmg * (1 + 0.15 * (l.n - 1)) * (1 + C.WEAPON_DMG * (S.lv - 1)), 'lock', { n: l.n, i: l.i }); Sfx.lockHit(l.i); Fx.burst(l.tx, l.ty, l.tz, '#ffd070', 8, 9, 1.0, 0.35); Fx.g(l.tx, l.ty, l.tz, 7, OR, 1); Engine.shake(0.12 + l.n * 0.03); }
+        if (!e.dead && !e.gone) { Enemies.damage(e, L.dmg * (1 + 0.15 * (l.n - 1)) * (1 + 0.05 * (S.lv - 1)), 'lock', { n: l.n, i: l.i }); Sfx.lockHit(l.i); Fx.burst(l.tx, l.ty, l.tz, '#ffd070', 8, 9, 1.0, 0.35); Fx.g(l.tx, l.ty, l.tz, 7, OR, 1); Engine.shake(0.12 + l.n * 0.03); }
         lasers.splice(i, 1);
       }
     }

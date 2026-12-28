@@ -9,9 +9,9 @@ export const C = {
   HEARTS: [7, 5, 4],     // むずかしさ別のハート
   // むずかしさ: 敵の弾の数・速さ(着くまでの秒)・敵の体力
   DIFF: [
-    { name: 'やさしい', shoot: 0.55, tt: 2.6, hp: 0.8 },
-    { name: 'ふつう', shoot: 1.0, tt: 2.1, hp: 1.0 },
-    { name: 'むずかしい', shoot: 1.5, tt: 1.7, hp: 1.25, revenge: true },
+    { name: 'やさしい', shoot: 0.7, tt: 2.4, hp: 0.8, lead: 0.4 },
+    { name: 'ふつう', shoot: 1.25, tt: 1.85, hp: 1.0, lead: 0.8 },
+    { name: 'むずかしい', shoot: 1.8, tt: 1.5, hp: 1.25, lead: 1.0, revenge: true },
   ],
   // たいれつ: dmg こうげきの強さ / rx,ry ねらい(ロックオン)の広さ
   FORMS: {

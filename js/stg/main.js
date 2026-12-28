@@ -112,7 +112,7 @@ const Game = {
 
     if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
     // ボス: みずうみ に着いたら 出てくる
-    if (bossWait && Scene.arenaAt - S.dist < 14) { const id = bossWait; bossWait = null; Boss.start(id, -36); S.phase = 'boss'; Sound.bgm('boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, 'じゃくてんは あたまの おうかん!', true); Hud.tip('おうかんに <b>ねらい</b>を かさねよう', 4); View.pullBack(1, 2.5); }
+    if (bossWait && Scene.arenaAt - S.dist < 14) { const id = bossWait; bossWait = null; Boss.start(id); S.phase = 'boss'; Sound.bgm('boss'); Sfx.play('bossin'); Hud.banner(Boss.cur.def.name, 'じゃくてんは あたまの おうかん!', true); Hud.tip('おうかんに <b>ねらい</b>を かさねよう', 4); View.pullBack(1, 2.5); }
     // 3つから1つ(自動のときは 少し待って 1つめを えらぶ)
     if (S.modal === 'choice' && S.auto) { cardT += dtReal; if (cardT > 0.7) { const b = $('cardsList').firstElementChild; if (b) b.click(); } }
     // 最初の案内

@@ -39,7 +39,7 @@ export const A = {
   // のしかかり: 隊のいる所へ とんでくる(着く follow 秒前まで 追いかける。くるりん か 大きく動いて よける)
   slam(b, r, T, follow = 0.45) { const h = { kind: 'slam', x: S.px, y: S.py, r, t: T, T, follow, b }; haz.push(h); b.leap = h; Sfx.play('warn'); return h; },
   summon(b, type, n, o = {}) {
-    for (let i = 0; i < n; i++) Enemies.spawn(type, Object.assign({ beh: 'bubble', x: (n === 1 ? 0 : -5.5 + 11 * i / (n - 1)), y: clamp(S.py + rnd(-1, 1), 2.5, 8), z: b.z + 4, vz: 8, g: o.g }, o));
+    for (let i = 0; i < n; i++) Enemies.spawn(type, Object.assign({ beh: 'bubble', x: (n === 1 ? 0 : -5.5 + 11 * i / (n - 1)), y: clamp(S.py + rnd(-1, 1), 2.5, 8), z: b.z + b.def.r * 0.6, vz: 6, g: o.g }, o));
     Sfx.play('puff');
   },
 };
@@ -47,7 +47,7 @@ export const A = {
 function* hop(b, n) { for (let i = 0; i < n; i++) { A.slam(b, b.def.slamR, 1.5); yield 2.3; } }
 export const BOSS_DEFS = {
   ooPurun: {
-    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 2600, scale: 0.95, r: 2.1, cy: 1.7, baseY: 0.2, hopH: 4.5, shotMul: 1, slamR: 2.6, col: '#6ad0ff', score: 3000,
+    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 10000, scale: 1.9, r: 4.0, cy: 3.3, baseY: 0.2, hopH: 3.2, shotMul: 1, slamR: 2.8, col: '#6ad0ff', score: 3000,
     attacks: [
       function* (b) { A.fan(b, 3, 3.2); yield 1.3; A.fan(b, 2, 2.4); yield 1.2; },
       function* (b) { A.say(b, 'のしかかり!'); yield* hop(b, 1); },
@@ -56,7 +56,7 @@ export const BOSS_DEFS = {
     ],
   },
   kingPurun: {
-    name: 'キングプルン', src: 'kingPurun', hp: 7200, scale: 1.45, r: 3.2, cy: 2.6, baseY: 0.1, hopH: 2.4, shotMul: 0.35, slamR: 3.3, col: '#6ad0ff', score: 10000,
+    name: 'キングプルン', src: 'kingPurun', hp: 26000, scale: 2.7, r: 5.4, cy: 4.75, baseY: -2.2, hopH: 1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.3, col: '#6ad0ff', score: 10000,
     weak: (b) => [b.cx, b.cy2, b.z + 0.6],
     attacks: [
       function* (b) { A.fan(b, 5, 6); yield 1.1; A.fan(b, 4, 4.5); yield 1.2; },
@@ -88,7 +88,7 @@ export const Boss = {
   reset() { if (this.cur) this.dispose(); haz.length = 0; },
   dispose() { const b = this.cur; if (!b) return; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; },
 
-  start(id, z = -36) {
+  start(id, z = -24) {
     const def = BOSS_DEFS[id], src = BOSSES[def.src];
     const mat = bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
     const model = src.build(mat); Engine.scene.add(model.group);
@@ -96,14 +96,14 @@ export const Boss = {
     const b = this.cur = { id, def, mat, model, x: 0, y: def.baseY, z: def.mid ? -165 : z, zT: z, hp, maxHp: hp, t: 0, state: 'in', phase: 1, wait: 1.2, script: null, ai: 0, tx: 0, flash: 0, cx: 0, cy2: 0, orbit: 0, leap: null, life: 0 };
     // 的: 体(弱点が無いボスは 体が ロックオンの的)と、弱点
     b.body = Enemies.addTarget({ part: true, def, x: 0, y: 0, z: 0, r: def.r, lockable: !def.weak, multi: true, onDamage: (d, src2, info) => this.damage(b, d * (src2 === 'shot' ? def.shotMul : 1), src2, info, false) });
-    if (def.weak) b.core = Enemies.addTarget({ part: true, def, x: 0, y: 0, z: 0, r: 1.5, lockable: true, multi: true, onDamage: (d, src2, info) => this.damage(b, d * (src2 === 'lock' ? 1.6 : 1.2), src2, info, true) });
+    if (def.weak) b.core = Enemies.addTarget({ part: true, def, x: 0, y: 0, z: 0, r: def.coreR || 1.5, lockable: true, multi: true, onDamage: (d, src2, info) => this.damage(b, d * (src2 === 'lock' ? 1.6 : 1.2), src2, info, true) });
     return b;
   },
 
   damage(b, d, src, info, weak) {
     if (b.state !== 'fight') return;
-    b.hp -= d; b.flash = 0.1; S.dmgBoss = (S.dmgBoss || 0) + d;
-    if (weak && src === 'lock') { Fx.num(b.cx, b.cy2 + 1.5, b.z, 'じゃくてん!', 'nice'); Sfx.play('weak'); }
+    b.hp -= d; if (src !== 'shot' || weak) b.flash = 0.1; S.dmgBoss = (S.dmgBoss || 0) + d;
+    if (weak && src === 'lock' && info && info.i === 0) { Fx.num(b.cx, b.cy2 + 1.5, b.z, 'じゃくてん!', 'nice'); Sfx.play('weak'); }
     if (this.onHurt) this.onHurt(b, d, src, info);
     const K = b.def.kakusei;
     if (K && b.phase === 1 && b.hp < b.maxHp * K.at) { b.phase = 2; b.script = null; b.wait = 2.2; b.kt = 2.0; haz.length = 0; EB.clear(true); if (this.onKakusei) this.onKakusei(b); }
@@ -156,7 +156,7 @@ export const Boss = {
     b.sq = sq;
     if (b.phase === 2) b.orbit = damp(b.orbit, 1, 1.5, dt);
     const oa = b.life * 1.25;
-    b.cx = b.x + Math.cos(oa) * 5.2 * b.orbit; b.cy2 = b.y + (3.4 * sq + 0.4) * sc * (1 - b.orbit) + (def.cy + Math.sin(oa) * 3.4 + 0.6) * b.orbit;
+    b.cx = b.x + Math.cos(oa) * 5.6 * b.orbit; b.cy2 = b.y + (3.4 * sq + 0.4) * sc * (1 - b.orbit) + (def.cy + 1.6 + Math.sin(oa) * 3.2) * b.orbit;
     b.body.x = b.x; b.body.y = b.y + def.cy; b.body.z = b.z;
     if (b.core) { const w = def.weak(b); b.core.x = w[0]; b.core.y = w[1]; b.core.z = w[2]; }
 
@@ -183,11 +183,11 @@ export const Boss = {
       g.position.set(b.x, b.y, b.z); g.scale.setScalar(sc);
       g.rotation.z = b.state === 'dying' ? Math.sin(b.t * 40) * 0.08 : 0;
       b.model.body.scale.set(2 - sq, sq, 2 - sq);
-      if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.4, b.orbit * 1.2); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
-      const f = b.flash > 0 ? 0.35 : (b.kt > 0 ? 0.3 + 0.3 * Math.sin(t * 30) : 0);
+      if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.4, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
+      const f = b.flash > 0 ? 0.16 : (b.kt > 0 ? 0.3 + 0.3 * Math.sin(t * 30) : 0);
       b.mat.emissive.setRGB(f, f * (b.phase === 2 ? 0.5 : 1), f * (b.phase === 2 ? 0.6 : 1));
       if (b.phase === 2 && def.kakusei.tint) b.mat.color.set(def.kakusei.tint);
-      Fx.shadow.add(b.x, 0.08, b.z, def.r * 3.4 / (1 + (b.y - def.baseY) * 0.08), 1, def.r * 3.4 / (1 + (b.y - def.baseY) * 0.08));
+      Fx.shadow.add(b.x, 0.08, b.z, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.08), 1, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.08));
       if (b.core && b.state === 'fight') { Fx.g(b.core.x, b.core.y, b.core.z + 1, 5 + Math.sin(t * 9) * 1.2, [1, 0.85, 0.3], 0.8); Fx.hr(b.core.x, b.core.y, b.core.z + 1, 3.6, 3.6, [1, 0.9, 0.4], 0.5 + 0.3 * Math.sin(t * 9), t); }
     }
     for (const h of haz) {

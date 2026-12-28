@@ -107,7 +107,7 @@ export const Scene = {
   init(theme = {}) {
     const E = Engine;
     FOG = theme.fog || FOG; skyH = theme.horizon || skyH;
-    E.scene.background = new THREE.Color(FOG);
+    E.scene.background = new THREE.Color(theme.top || '#2f7fd6');
     E.scene.fog.color.set(FOG); E.scene.fog.near = 75; E.scene.fog.far = 185;
     E.hemi.color.set('#ffffff'); E.hemi.groundColor.set('#8ab86a'); E.hemi.intensity = 1.55;
     E.sun.color.set('#fff2cc'); E.sun.intensity = 1.7; E.sun.position.set(-5, 10, 4);
@@ -118,7 +118,7 @@ export const Scene = {
     sky.renderOrder = -10; sky.frustumCulled = false; sky.scale.set(700, 260, 1);
     E.scene.add(sky);
     if (theme.bg) new THREE.TextureLoader().load(theme.bg, (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.MirroredRepeatWrapping;
       sky.material.map = tex; sky.material.needsUpdate = true; skyReady = true;
       const a = tex.image.width / tex.image.height; sky.scale.set(300 * a, 300, 1);
     }, undefined, () => { /* 絵が無くても グラデーションで動く */ });
@@ -207,9 +207,10 @@ export const Scene = {
     // 空: カメラについてくる(とても遠い物なので)。カーブ・みずうみを回る動きで 横に流れる
     skyPan = clamp(skyPan - bend.value.x * 9000 * dt, -70, 70);
     skyPan = damp(skyPan, 0, 0.15, dt);
-    sky.position.set(camX + skyPan + this.angle * 150, camY + (skyReady ? 300 * (0.5 - skyH) : 30) + bend.value.y * 9000, -330);
+    sky.material.map.offset.x = this.angle * 0.28;
+    sky.position.set(camX + skyPan, camY + (skyReady ? 300 * (0.5 - skyH) : 30) + bend.value.y * 9000, -330);
     if (arena.visible) {
-      arena.position.set(0, 0, -(this.arenaAt - S.dist) - 36);
+      arena.position.set(0, 0, -(this.arenaAt - S.dist) - 24);
       arena.rotation.y = this.angle;
       arenaWater.material.map.offset.y -= dtReal * 0.02;
     }

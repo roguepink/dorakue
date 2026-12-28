@@ -17,18 +17,18 @@ export const Auto = {
 
   // このコマの動き [x, y](世界の長さ)
   move(dt) {
-    const R = this.rate, px = Pl.x, py = Pl.y, speed = 5 + 17 * R, look = 0.5 + 1.3 * R;
+    const R = this.rate, px = Pl.x, py = Pl.y, speed = 3 + 15 * R, look = 0.3 + 1.2 * R, blind = (1 - R) * 0.55;
     // ---- あぶない物を集める
     th.length = 0;
-    for (const b of EB.list) { if (b.z >= 0 || b.vz <= 0) continue; const tt = -b.z / b.vz; if (tt < look) th.push({ k: 0, x: b.x + b.vx * tt, y: Math.max(b.r, b.y + b.vy * tt), r: b.r + C.HIT_R, tt, win: 0.16 }); }
-    for (const o of Objs.obs) { if (o.passed || o.z == null) continue; const tt = -o.z / Math.max(1, S.v); if (tt < look + 0.5) th.push({ k: 1, o, tt, win: 0.2 }); }
+    for (const b of EB.list) { if (b.z >= 0 || b.vz <= 0) continue; if (b.am == null) b.am = Math.random() < blind; if (b.am) continue; const tt = -b.z / b.vz; if (tt < look) th.push({ k: 0, x: b.x + b.vx * tt, y: Math.max(b.r, b.y + b.vy * tt), r: b.r + C.HIT_R, tt, win: 0.16 }); }
+    for (const o of Objs.obs) { if (o.passed || o.z == null) continue; if (o.am == null) o.am = Math.random() < blind * 0.5; if (o.am) continue; const tt = -o.z / Math.max(1, S.v); if (tt < look + 0.5) th.push({ k: 1, o, tt, win: 0.2 }); }
     for (const e of Enemies.list) {
       if (e.part || e.dead || e.hit || e.z < -22 * (0.4 + R) || e.z > 0) continue;
       if (e.beh === 'side' || ((e.beh === 'hover' || e.beh === 'behind') && e.st < 2)) continue;
       th.push({ k: 0, x: e.x, y: e.y, r: e.r * 0.8 + C.HIT_R + (e.beh === 'hop' ? 0.8 : 0.2), tt: Math.min(look, -e.z / 30), win: 0.5 });
     }
     for (const h of Boss.haz) {
-      if (h.t > look + 0.3) continue;
+      if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.t > look + 0.3) continue;
       if (h.kind === 'h') th.push({ k: 2, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
       else if (h.kind === 'v') th.push({ k: 3, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
       else if (h.kind === 'slam' && h.t < h.follow + 0.1) th.push({ k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.3 });
