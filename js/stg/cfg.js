@@ -29,6 +29,16 @@ export const C = {
     garudo: { rate: 1.0, dmg: 12, speed: 62, r: 1.1, pierce: 9, col: '#ffd080', w: 1.5, len: 2.2 },
     mina: { rate: 6.5, dmg: 1.9, speed: 150, r: 0.4, pierce: 0, col: '#ff7ad8', w: 0.34, len: 3.0 },
     clif: { rate: 2.0, dmg: 2.8, speed: 80, r: 0.6, pierce: 0, col: '#c8ffe0', w: 0.7, len: 1.4 },
+    // むらで入れかえる 4人: リーフ 3方向の矢(ways) / ジン しゅりけん(bounce 回 はね返って 次の敵へ) / ルル 音の輪(grow だけ 広がる・つらぬく) / ドラコ ほのおの いき(range まで。近いが 強い)
+    leaf: { rate: 2.3, dmg: 2.9, speed: 130, r: 0.45, pierce: 0, col: '#b8ff7a', w: 0.4, len: 3.6, ways: 3, spread: 15 },
+    jin: { rate: 2.6, dmg: 4.2, speed: 95, r: 0.6, pierce: 0, col: '#ffd06a', w: 0.8, len: 0.9, bounce: 2 },
+    lulu: { rate: 1.6, dmg: 3.0, speed: 60, r: 0.7, pierce: 9, col: '#ff9ad8', w: 0.6, len: 0.6, grow: 2.6 },
+    drako: { rate: 9, dmg: 2.2, speed: 58, r: 0.75, pierce: 3, col: '#ff8a3a', w: 1.0, len: 1.2, range: 36 },
+  },
+  // 仲間の とくぎ: lock 印の数 / lockTime 印が つくまで(倍) / roll くるりんの待ち(秒) / heavy ロックオンの強さ(倍) / slow 敵の弾の おそさ(倍) / burn 印の敵が 燃える(1秒の強さ, 秒)
+  TRAIT: {
+    allen: {}, garudo: { heavy: 1.15 }, mina: { lock: 2 }, clif: {},
+    leaf: { lockTime: 0.5 }, jin: { roll: -0.5 }, lulu: { slow: 1.25 }, drako: { burn: 26, burnT: 2.5 },
   },
   WEAPON_MAX: 5,
   WEAPON_DMG: 0.1,       // 武器 Lv が 1 上がるごとに 自動の弾 +10%
@@ -38,14 +48,19 @@ export const C = {
   // ロックオン
   //   time 印がつくまで / z0〜z1 印がつく奥行き / hold 印が増えないと自動で放つまで / dmg 1発 / part ボスの的への倍率 / fly 飛ぶ時間 / step 1発ずつの ずれ
   //   stop 当たった時に 時間が止まる長さ(秒。同時の数で のびる) / pts1 1つだけの時の点の倍率(2つ以上は 同時の数 倍)
-  LOCK: { max: 4, mina: 2, time: 0.1, z0: -90, z1: -7, hold: 1.5, dmg: 95, part: 0.5, fly: 0.44, step: 0.055, stop: 0.035, stopN: 0.011, pts1: 1.5 },
+  LOCK: { max: 4, mina: 2, time: 0.1, z0: -90, z1: -7, hold: 1.5, dmg: 83, part: 0.5, fly: 0.44, step: 0.055, stop: 0.035, stopN: 0.011, pts1: 1.5 },
   ULT_LOCK: 0.7,         // ロックオンで倒すと ひっさつゲージが さらに(同時の数 ×)
   DROP_N: 26,            // この数 倒すと ちからの玉(ロックオンで倒すと 2つ分に数える)
   CHAIN_ORB: 4,          // 一度に この数 ロックオンで倒すと ちからの玉
   // くるりん
   ROLL: { time: 0.5, cd: 2.0, dash: 4.2, reflect: 2.8 },
   // ひっさつ
-  ULT: { kill: 1.7, hit: 0.03, ring: 4, dmg: 320, boss: 420 },
+  //   dmg / boss = アレンの ひかりの大剣(ひとりぶん)。ADD = 隊に いると 足される物(name は 画面に出る)
+  ULT: { kill: 1.7, hit: 0.03, ring: 4, dmg: 200, boss: 260 },
+  ULT_ADD: {
+    garudo: { name: 'だいちゆらし!', dmg: 60, boss: 80 }, mina: { name: 'ほのおの あらし!', dmg: 60, boss: 80 }, clif: { name: 'みんな かいふく!', heal: 1, barrier: 3 },
+    leaf: { name: 'やの あめ!', dmg: 30, boss: 40, arrows: 12 }, jin: { name: 'ぶんしん!', dmg: 20, boss: 30, clone: 6 }, lulu: { name: 'みんな 2ばい!', dmg: 20, boss: 30, song: 6 }, drako: { name: 'りゅうの ほのお!', dmg: 70, boss: 100, burn: 3 },
+  },
   CLIF_SHARDS: 45,       // クリフの弾が この数 当たると ハート1つ
   SCORE: { ring: 300, forkring: 500, graze: 20, orb: 200, heart: 500, low: 12, chain: 160, nomiss: 30000, miss: 6000 },      // chain = まとめて倒した数 × 数 × これ(5体で 4000)   // nomiss = 1回も当たらない時の ごほうび。1回 当たるごとに miss ずつ へる
   COMBO_T: 3.0,

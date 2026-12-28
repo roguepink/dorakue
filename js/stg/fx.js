@@ -149,6 +149,8 @@ export const Fx = {
   hl(x0, y0, x1, y1, z, w, c, k = 1) { this.l(x0, y0, x1, y1, z, w, c, k, this.hline); },
   // 四角のふち
   box(x0, y0, x1, y1, z, w, c, k = 1, b = this.line) { this.l(x0, y0, x1, y0, z, w, c, k, b); this.l(x0, y1, x1, y1, z, w, c, k, b); this.l(x0, y0, x0, y1, z, w, c, k, b); this.l(x1, y0, x1, y1, z, w, c, k, b); },
+  // 地面の 赤い丸(ここから 何か 出る・落ちる)
+  warnDisc(x, z, r, c, k = 1) { this.gdisc.add(x, 0.1, z, r * 2, 1, r * 2, 0, 0, 0, c[0] * k, c[1] * k, c[2] * k); this.gring.add(x, 0.12, z, r * 2.3, 1, r * 2.3, 0, 0, 0, c[0] * k, c[1] * k, c[2] * k); },
   // 地面の影(高さ h にいる物。高いほど うすく小さく)
   sh(x, z, size, h = 0) { const k = 1 / (1 + h * 0.07); this.shadow.add(x, 0.06, z, size * k, 1, size * k); },
   draw() {

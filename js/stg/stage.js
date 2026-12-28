@@ -4,7 +4,8 @@ import { C } from './cfg.js';
 import { S, bend } from './core.js';
 import { Scene } from './scene.js';
 import { Objs } from './objs.js';
-import { Enemies } from './enemy.js';
+import { Enemies, EB } from './enemy.js';
+import { Sfx } from '../sfx.js';
 import { rnd, clamp, damp, lerp } from '../util.js';
 
 export const LEAD = -C.SPAWN_Z / C.V;      // 奥に出た物が 隊の所へ来るまでの秒(ふつうの速さで)
@@ -36,7 +37,27 @@ export const W = {
   roll(n = 1, o = {}) { for (let i = 0; i < n; i++) Enemies.spawn('iwakoro', { beh: 'roll', x: (o.x == null ? rnd(-4, 4) : o.x) + i * 6, y: 1.5, z: -150 - i * 14 }); },
   // 地面を はってくる たての敵(正面の弾を はじく。ロックオンで)
   yoroi(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('yoroi', { beh: 'crawl', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.6), y: 1.6, z: -150 - (i % 2) * 10 }); },
+  // ---- 2面から
+  // うずまき: 輪になって まわりながら来る
+  spiral(n = 6, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn(o.type || 'basaky', Object.assign({ beh: 'spiral', g, x: o.x || 0, y: o.y || 5.5, z: -150, a0: i / n * 6.283, w: o.w || 1.5, vz: o.vz, sh: i % 3 === 0 }, o.e || {})); },
+  // 天井から まい下りる(xs = ぶら下がる場所)
+  drop(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn(o.type || 'basaky', { beh: 'drop', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), y: o.top || 11.5, z: -150 - (i % 3) * 14, ox: (i - (n - 1) / 2) * 1.6 }); },
+  // キノコンが 生える(ほうしを 3つ)
+  kinoko(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kinokon', { beh: 'sprout', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 7), y: -2, z: -128 - i * 12 }); },
+  // コヅチが 走ってきて とびかかる
+  kozu(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kozuchi', { beh: 'leap', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.2), y: 1.6, z: -135 - i * 15 }); },
+  // ユウレイ: 消えたり 見えたり
+  ghosts(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('yurei', { beh: 'ghost', g, x: (o.x || 0) + (i - (n - 1) / 2) * 3.0, y: (o.y || 5) + (i % 2) * 1.8, z: -140 - (i % 3) * 8, sh: i % 2 === 0, ph: i * 0.5, vz: o.vz }); },
+  // おばけの行列
+  parade(n = 9, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('yurei', { beh: 'parade', g, i, x: o.x || 0, y: o.y || 4.5, z: -150, zf: o.zf || -150, gph: o.ph || 0, vz: o.vz, s: 3.2, r: 1.8, hp: 40 * S.D.hp * S.K.hp, sh: i % 3 === 1 }); },
+  // マドウシ: 遠くで とどまり、大きな玉
+  madou(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('madoushi', { beh: 'hover', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 8), y: (o.y || 5.5), z: -150, zh: -36, T: o.T || 7, si: 3.4, ax: 1, big: true }); },
+  // 溶岩(川)から とび出す
+  popup(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'popup', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), y: -4, z: -118 - i * 4, jump: o.jump || 8 + (i % 2) * 1.5 }); },
+  // 火の玉の雨(空から ななめに 落ちてくる。着く所に 輪が出る)
+  rain(n = 5, o = {}) { for (let i = 0; i < n; i++) { const aim = i === (n >> 1), tx = aim ? S.px : clamp(S.px + rnd(-7, 7), -C.X, C.X), ty = aim ? S.py : rnd(1.5, 8.8); EB.fire(tx + rnd(-10, 10), 34 + rnd(0, 8), -88 - i * 7, tx, ty, (o.tt || 2.1) + i * (o.gap || 0.22), { r: 1.15, c: FIRE, small: false, fire: true }); } Sfx.play('fire'); },
 };
+const FIRE = [1, 0.5, 0.1];
 
 let evs = [], idx = 0, def = null, curveI = 0;
 const hooks = {};
@@ -47,10 +68,21 @@ export const Stage = {
   load(d) {
     def = this.def = d;
     // 「着く時間」で書いてある物(よける物・輪・ひろう物・景色)は、LEAD 秒早く 奥に出す
-    evs = d.events.map((e) => Object.assign({}, e, { at: (e.obst || e.rings || e.fork || e.pick || e.zone) ? e.t - LEAD : e.t }));
+    //   rep: n, every: 秒 と書くと 同じ物を n 回(x の動きは xs: [..] で1つずつ変えられる)
+    Enemies.setTint(d.theme && d.theme.tint);
+    S.K = Object.assign({ hp: 1, shoot: 1, tt: 1 }, d.k);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ)
+    evs = [];
+    for (const e of d.events) for (let i = 0; i < (e.rep || 1); i++) {
+      const q = Object.assign({}, e, { t: e.t + i * (e.every || 0) });
+      if (e.xs && e.obst) q.obst = [e.obst[0], e.xs[i % e.xs.length]];
+      if (e.os) q.o = Object.assign({}, e.o, e.os[i % e.os.length]);
+      q.at = (q.obst || q.rings || q.fork || q.pick || q.zone) ? q.t - LEAD : q.t; evs.push(q);
+      if (q.obst) Objs.need(q.obst[0]);
+      if (q.zone) Scene.need(q.zone);
+    }
     evs.sort((a, b) => a.at - b.at);
   },
-  reset(t0 = 0) { idx = 0; curveI = 0; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) Scene.setZone(e.zone); if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; } },
+  reset(t0 = 0) { idx = 0; curveI = 0; let zn = null; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) zn = e.zone; if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; } if (zn) Scene.reset(zn); },
 
   update(dt) {
     while (idx < evs.length && evs[idx].at <= S.t) {

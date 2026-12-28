@@ -92,7 +92,7 @@ export const Boss = {
   cur: null, haz,
   onDown: null, onHurt: null, onKakusei: null,
 
-  init() { slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0x8ad8ff, transparent: true, opacity: 0.6, depthWrite: false, fog: false })), 6, { colors: false, order: 4 }); },
+  init() { slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0x8ad8ff, transparent: true, opacity: 0.42, depthWrite: false, fog: false })), 6, { colors: false, order: 4 }); },
   reset() { if (this.cur) this.dispose(); haz.length = 0; },
   dispose() { const b = this.cur; if (!b) return; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; },
 
@@ -222,7 +222,7 @@ export const Boss = {
       // 弱点(王かん): 金色の光・輪・上にのびる光のすじ(遠くからでも 分かる)
       if (b.core && b.state === 'fight' && b.z < -4) {
         const pu = Math.sin(t * 9);
-        Fx.g(b.core.x, b.core.y, b.core.z + 1, 5.5 + pu * 1.2, GOLD, 0.85); Fx.hr(b.core.x, b.core.y, b.core.z + 1, 3.8, 3.8, GOLD, 0.6 + 0.3 * pu, t);
+        Fx.g(b.core.x, b.core.y, b.core.z + 1, 4.4 + pu * 0.8, GOLD, 0.5); Fx.hr(b.core.x, b.core.y, b.core.z + 1, 3.8, 3.8, GOLD, 0.6 + 0.3 * pu, t);
         Fx.l(b.core.x, b.core.y + 1.2, b.core.x, b.core.y + 8, b.core.z, 0.7, GOLD, 0.45 + 0.15 * pu);
       }
       // うしろに いる間: 画面の下に「うしろ!」の しるし
@@ -236,14 +236,14 @@ export const Boss = {
       const k = 1 - h.t / h.T, a = 0.4 + 0.6 * k, bl = 0.75 + 0.25 * Math.sin(t * 22), up = 0.3 * Math.sin(t * 8);
       if (h.kind === 'h') {
         const y0 = Math.max(0.1, h.c - h.hw), y1 = Math.min(h.c + h.hw, 13), z = (h.z0 || 0) * (1 - k);
-        if (!h.silent) { slabB.add(0, (y0 + y1) / 2, z, 36, y1 - y0, 1.8); Fx.l(-18, y0, 18, y0, z + 1, 0.5, FOAM, 1); Fx.l(-18, y1, 18, y1, z + 1, 0.5, FOAM, 1); Fx.l(-18, (y0 + y1) / 2, 18, (y0 + y1) / 2, z + 1, 0.2, FOAM, 0.5); }
+        if (!h.silent) { slabB.add(0, (y0 + y1) / 2, z, 36, y1 - y0, 1.8); Fx.l(-18, y0, 18, y0, z + 1, 0.35, FOAM, 0.5); Fx.l(-18, y1, 18, y1, z + 1, 0.35, FOAM, 0.5); Fx.l(-18, (y0 + y1) / 2, 18, (y0 + y1) / 2, z + 1, 0.2, FOAM, 0.5); }
         Fx.box(-9.5, y0, 9.5, y1, 0, 0.26, RED, a * bl);
         for (let y = y0 + 0.6; y < y1 - 0.3; y += 0.9) Fx.l(-9.5, y, 9.5, y, 0, 0.5, RED, a * 0.28);
         if (y1 < S.yMax - 1.0) for (let x = -5; x <= 5; x += 5) chev(x, y1 + 0.7 + up, 0, 1, a);
         if (y0 > C.Y0 + 1.0) for (let x = -5; x <= 5; x += 5) chev(x, y0 - 0.7 - up, 0, -1, a);
       } else if (h.kind === 'v') {
         const x0 = h.c - h.hw, x1 = h.c + h.hw, z = (h.z0 || 0) * (1 - k);
-        if (!h.silent) { slabB.add(h.c, 8, z, x1 - x0, 16, 1.8); Fx.l(x0, 0, x0, 16, z + 1, 0.5, FOAM, 1); Fx.l(x1, 0, x1, 16, z + 1, 0.5, FOAM, 1); }
+        if (!h.silent) { slabB.add(h.c, 8, z, x1 - x0, 16, 1.8); Fx.l(x0, 0, x0, 16, z + 1, 0.35, FOAM, 0.5); Fx.l(x1, 0, x1, 16, z + 1, 0.35, FOAM, 0.5); }
         const bx0 = Math.max(x0, -9.5), bx1 = Math.min(x1, 9.5);
         Fx.box(bx0, 0.2, bx1, 12, 0, 0.26, RED, a * bl);
         for (let x = bx0 + 0.6; x < bx1 - 0.3; x += 0.9) Fx.l(x, 0.2, x, 12, 0, 0.5, RED, a * 0.28);
@@ -253,9 +253,9 @@ export const Boss = {
         // なみの輪: 奥から 大きな輪が 来る。まん中の みどりの輪の中だけ 安全
         const z = h.z0 * (1 - k), d = h.r * 2;
         const fade = 1 - 0.7 * k;      // 近づくほど うすく(画面を ふさがない。よける目じるしは 手前の みどりの輪)
-        Fx.r(h.x, h.y, z, d + 0.4, d + 0.4, FOAM, 1.0 * fade, t); Fx.r(h.x, h.y, z, d + 5.5, d + 5.5, BLUE, 0.5 * fade, -t);
+        Fx.r(h.x, h.y, z, d + 0.4, d + 0.4, FOAM, 0.42 * fade, t); Fx.r(h.x, h.y, z, d + 5.5, d + 5.5, BLUE, 0.24 * fade, -t);
         Fx.hr(h.x, h.y, 0, d, d, GREEN, a * 1.2); Fx.hr(h.x, h.y, 0, d * (1 + h.t / h.T * 1.2), d * (1 + h.t / h.T * 1.2), GREEN, 0.45); Fx.hg(h.x, h.y, 0, 1.4, GREEN, a);
-        Fx.r(h.x, h.y, 0, d + 3.2, d + 3.2, RED, a * bl * 0.7);
+        Fx.r(h.x, h.y, 0, d + 3.2, d + 3.2, RED, a * bl * 0.45);
       } else if (h.kind === 'slam') {
         const s = h.r * 2; Fx.hr(h.x, h.y, 0, s, s, RED, a * bl); Fx.hr(h.x, h.y, 0, s * (1 + h.t / h.T * 1.6), s * (1 + h.t / h.T * 1.6), RED, 0.6);
         Fx.l(h.x - h.r * 0.7, h.y - h.r * 0.7, h.x + h.r * 0.7, h.y + h.r * 0.7, 0, 0.2, RED, a * 0.7); Fx.l(h.x - h.r * 0.7, h.y + h.r * 0.7, h.x + h.r * 0.7, h.y - h.r * 0.7, 0, 0.2, RED, a * 0.7);
