@@ -40,6 +40,13 @@ const candleGeo = () => merge([P(cyl(0.08, 0.3, 2.6, 6), '#c8a860', { p: [0, 1.3
 // 5面 かざん: こげた木・黒い岩の山
 const spireGeo = () => merge([P(cone(2.2, 11, 6), '#5a3a34', { p: [0, 5.5, 0], shade: 0.5 }), P(cone(1.4, 6.5, 5), '#4a302c', { p: [2.1, 3.2, 0.5], shade: 0.5 }), P(box(0.22, 4.5, 0.12), '#ff9a3a', { p: [0.5, 3.6, 1.75], r: [-0.36, 0, 0.22], shade: 1 }), P(box(0.18, 2.6, 0.12), '#ffc04a', { p: [-0.6, 2.4, 1.75], r: [-0.36, 0, -0.3], shade: 1 })]);
 
+// 7面 てんくう: 雲・浮き島(滝つき)・にじ
+const cloudGeo = (a, b) => merge([P(sph(1.0, 9, 6), a, { p: [0, 0.2, 0], s: [1.5, 0.7, 1.1], shade: 0.74 }), P(sph(0.8, 8, 6), a, { p: [1.2, 0.1, 0.3], s: [1.1, 0.75, 1], shade: 0.88 }), P(sph(0.75, 8, 6), b, { p: [-1.2, 0.05, 0.1], s: [1.1, 0.75, 1], shade: 0.88 }), P(sph(0.7, 8, 6), a, { p: [0.3, 0.75, 0], shade: 0.95 })]);
+const skyIsleGeo = () => merge([P(cyl(4.2, 3.8, 1.2, 9), '#6cc85c', { p: [0, 0, 0], shade: 0.9 }), P(cyl(3.8, 2.4, 2.4, 8), '#b08a68', { p: [0, -1.7, 0], shade: 0.7 }), P(cone(2.4, 4.4, 7), '#8e6a54', { p: [0, -5.0, 0], r: [Math.PI, 0, 0], shade: 0.6 }), P(ico(1.5, 0), '#4aa850', { p: [-1.6, 2.2, 0], shade: 0.8 }), P(ico(1.1, 0), '#ff9ac0', { p: [1.6, 1.8, -0.6], shade: 0.85 }), P(ico(0.9, 0), '#4aa850', { p: [0.4, 1.5, -1.8], shade: 0.8 }), P(box(1.3, 12, 0.3), '#dff6ff', { p: [0.9, -5.6, 3.9], shade: 1 }), P(sph(1.2, 7, 5), '#ffffff', { p: [0.9, -11.6, 3.9], s: [1.3, 0.5, 1], shade: 1 })]);
+const rainbowGeo = () => merge(['#ff5a5a', '#ffb04a', '#fff06a', '#6aff8a', '#5ab4ff', '#b07aff'].map((c, i) => P(new THREE.TorusGeometry(30 - i * 1.5, 0.78, 3, 40, Math.PI), c, { p: [0, -8, 0], shade: 1 })));
+// 6面 こおり: オーロラの まく(上ほど うすい)
+const auroraGeo = () => { const g = new THREE.PlaneGeometry(46, 16, 22, 5), p = g.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color('#3affa0'), b = new THREE.Color('#5a9aff'), d = new THREE.Color('#d06aff'), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) / 16 + 0.5; p.setZ(i, Math.sin(x * 0.28) * 4); p.setY(i, p.getY(i) + Math.sin(x * 0.17) * 2.5); if (y < 0.5) c.lerpColors(a, b, y * 2); else c.lerpColors(b, d, y * 2 - 1); const k = Math.sin(Math.min(1, y * 1.6 + 0.12) * 3.14) * (0.6 + 0.4 * Math.sin(x * 1.7)) * Math.max(0, 1 - Math.pow(Math.abs(x) / 23, 3)); col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
+
 // mat: 'lit' = 自分で光る(暗い所でも 同じ明るさ) / 'add' = 光のすじ。x0 = まん中に置く。ry = 向きを決める。wet = 川の上でもよい
 const KINDS = {
   tree: { geo: () => PROPS.tree(['#3f9a3a', '#6b4a2a']), max: 70 },
@@ -70,6 +77,18 @@ const KINDS = {
   // はかば
   grave: { geo: () => PROPS.grave(['#a8acc8', '#8084a0']), max: 80, ry: () => rnd(-0.25, 0.25) }, deadtree: { geo: () => PROPS.deadtree(['#5a4c70']), max: 50 }, lantern: { geo: () => PROPS.lantern(['#b0ffd0']), max: 24, ry: () => 0 }, ifence: { geo: () => PROPS.ironfence(['#4a4868']), max: 50, ry: () => 0 }, dbush: { geo: () => PROPS.bush(['#4a7a70']), max: 40 },
   pew: { geo: pewGeo, max: 40, ry: () => rnd(-0.12, 0.12) }, candle: { geo: candleGeo, max: 30, ry: () => 0 }, dcloud: { geo: () => PROPS.cloud(['#8a80c8']), max: 24, fog: false },
+  // こおり
+  ispike: { geo: () => PROPS.icespike(['#7cc4ec', '#c8f0ff']), max: 70 }, iwall: { geo: () => PROPS.icewall(['#4a94cc', '#6ab4e4']), max: 40 }, snow: { geo: () => PROPS.snowmound(['#d8ecfa']), max: 50 }, icic: { geo: () => { const g = PROPS.icespike(['#8ad0f4', '#d0f4ff']); g.rotateX(Math.PI); return g; }, max: 60, wet: true }, spine2: { geo: () => PROPS.pine(['#b8dcec', '#5a6a8a']), max: 60 }, icry: { geo: () => cryGeo('#7ae8ff', '#c8a8ff'), max: 40, mat: 'lit' },
+  aurora: { geo: auroraGeo, max: 12, mat: 'add', op: 0.34, ry: (s) => s * 0.25, wet: true },
+  // てんくう
+  cmound: { geo: () => cloudGeo('#fff6f6', '#ffdce8'), max: 90, mat: 'lit', wet: true }, dmound: { geo: () => cloudGeo('#8280b4', '#6c6a9c'), max: 90, mat: 'lit', wet: true }, cwisp: { geo: () => cloudGeo('#ffffff', '#fff0f4'), max: 40, mat: 'lit', wet: true },
+  isleB: { geo: skyIsleGeo, max: 26, wet: true, ry: () => rnd(-0.6, 0.6) }, rainbow: { geo: rainbowGeo, max: 3, mat: 'add', op: 0.42, x0: true, wet: true }, temple: { geo: () => merge([P(cyl(3.6, 3.0, 1.2, 9), '#6cc85c', { p: [0, 0, 0], shade: 0.9 }), P(cone(3.0, 4.2, 7), '#a88468', { p: [0, -2.6, 0], r: [Math.PI, 0, 0], shade: 0.6 }), ...[0, 1, 2, 3, 4, 5].map((i) => P(cyl(0.26, 0.3, 3.4, 6), '#fff4e8', { p: [Math.cos(i * 1.047) * 2.2, 2.2, Math.sin(i * 1.047) * 2.2], shade: 0.85 })), P(cone(3.0, 1.7, 8), '#ff9a7a', { p: [0, 4.8, 0], shade: 0.85 })]), max: 14, wet: true },
+  // やみのもり
+  dtree: { geo: () => PROPS.darktree(['#2e7a78', '#5a4a80']), max: 80 }, dtree2: { geo: () => PROPS.darktree(['#4a5aa0', '#4a3a70']), max: 60 }, eyes: { geo: () => PROPS.eyes(['#ffe04a']), max: 60, mat: 'lit', ry: () => 0 }, eyesR: { geo: () => PROPS.eyes(['#ff6a8a']), max: 40, mat: 'lit', ry: () => 0 }, vmush: { geo: () => merge([P(cyl(0.16, 0.24, 1.1, 6), '#e8d8ff', { p: [0, 0.55, 0], shade: 1 }), P(sph(0.75, 9, 6), '#c06aff', { p: [0, 1.15, 0], s: [1, 0.6, 1], shade: 0.95 }), P(sph(0.16, 5, 4), '#ffffff', { p: [0.3, 1.5, 0.4], shade: 1 })]), max: 70, mat: 'lit' }, webS: { geo: () => { const a = []; for (let i = 0; i < 6; i++) { const t = i * Math.PI / 6; a.push(P(box(6, 0.07, 0.07), '#b8a8e0', { r: [0, 0, t], shade: 1 })); } for (const r of [1, 1.9, 2.8]) for (let i = 0; i < 12; i++) { const t = (i + 0.5) * Math.PI / 6; a.push(P(box(r * 0.52, 0.07, 0.07), '#b8a8e0', { p: [Math.cos(t) * r * 0.966, Math.sin(t) * r * 0.966, 0], r: [0, 0, t + 1.5708], shade: 1 })); } return merge(a); }, max: 30, mat: 'lit', ry: () => rnd(-0.4, 0.4) },
+  // しろのまえ
+  crail: { geo: () => merge([P(box(0.8, 1.3, 4.6), '#8a8aa4', { p: [0, 0.65, 0], shade: 0.75 }), P(box(1.1, 0.7, 1.2), '#a4a4bc', { p: [0, 1.5, 0] }), P(box(1.6, 9, 2.0), '#5c5c7a', { p: [0, -4.8, 0], shade: 0.5 })]), max: 60, ry: () => 0 }, brazier: { geo: () => PROPS.brazier(['#ffb03a']), max: 40, ry: () => 0 }, banner: { geo: () => PROPS.banner(['#d0405a']), max: 40, ry: (s) => (s > 0 ? -1.57 : 1.57) }, cwall: { geo: () => PROPS.castlewall(['#5a5a80', '#7c7ca4']), max: 44, ry: () => 0 }, tower: { geo: () => PROPS.tower(['#66668e', '#8686ae', '#b03a5a']), max: 26, ry: () => 0 }, cannonp: { geo: () => { const g = PROPS.cannonprop(['#4a4a60']); g.scale(2.2, 2.2, 2.2); return g; }, max: 16, ry: () => 0 }, cliff: { geo: () => merge([P(cyl(2.4, 4.2, 18, 6), '#565674', { p: [0, -11, 0], shade: 0.5 }), P(cyl(2.6, 2.4, 1.2, 6), '#5a7a6a', { p: [0, -1.6, 0] })]), max: 50 }, dpine: { geo: () => PROPS.pine(['#3a5a6a', '#4a3a4a']), max: 60 },
+  // まおうのしろ
+  dpill: { geo: () => PROPS.darkpillar(['#7a5490', '#a47ab8', '#ff4a6a']), max: 40, ry: () => 0 }, torchR: { geo: () => PROPS.torch(['#ff7a4a']), max: 30 }, statue: { geo: () => merge([P(box(1.8, 1.6, 1.8), '#54406a', { p: [0, 0.8, 0], shade: 0.7 }), P(sph(0.95, 8, 6), '#8a76a4', { p: [0, 2.7, 0], s: [1, 1.2, 0.8], shade: 0.75 }), P(sph(0.6, 8, 6), '#9a86b4', { p: [0, 4.1, 0], shade: 0.8 }), ...[-1, 1].flatMap((s) => [P(cone(0.16, 0.7, 4), '#d8c8e8', { p: [s * 0.36, 4.75, 0], r: [0, 0, -s * 0.3] }), P(cone(0.9, 2.2, 3), '#6a567e', { p: [s * 1.35, 3.3, -0.3], r: [0, 0, -s * 0.8], s: [1, 1, 0.25] }), P(sph(0.12, 5, 4), '#ff5a6a', { p: [s * 0.2, 4.15, 0.52], shade: 1 })])]), max: 30, ry: (s) => (s > 0 ? -0.9 : 0.9) }, rbanner: { geo: () => merge([P(box(2.4, 7, 0.12), '#c02a4a', { p: [0, 0, 0], shade: 0.85 }), P(box(2.5, 0.3, 0.2), '#ffd24a', { p: [0, 3.5, 0], shade: 1 }), P(cone(1.2, 1.6, 4), '#c02a4a', { p: [0, -4.1, 0], r: [Math.PI, 0.785, 0], s: [1, 1, 0.1] }), P(cyl(0.7, 0.7, 0.16, 10), '#ffd24a', { p: [0, 0.6, 0.05], r: [1.57, 0, 0], shade: 1 })]), max: 24, ry: () => 0 }, redwin: { geo: () => merge([P(box(2.2, 7, 0.2), '#ff7a5a', { p: [0, 0, 0], shade: 1 }), P(cone(1.55, 2.4, 4), '#ffb06a', { p: [0, 4.6, 0], r: [0, 0.785, 0], s: [1, 1, 0.12], shade: 1 }), P(box(0.2, 9, 0.3), '#3a2048', { p: [0, 0.8, 0.1] }), P(box(2.4, 0.2, 0.3), '#3a2048', { p: [0, 1.6, 0.1] }), P(box(2.4, 0.2, 0.3), '#3a2048', { p: [0, -1.4, 0.1] })]), max: 26, mat: 'lit', ry: (s) => (s > 0 ? -1.35 : 1.35) }, gchand: { geo: () => merge([P(new THREE.TorusGeometry(2.2, 0.22, 5, 14), '#ffd24a', { r: [1.57, 0, 0], shade: 1 }), P(box(0.12, 9, 0.12), '#c8a040', { p: [0, 4.5, 0] }), ...[0, 1, 2, 3, 4, 5].map((i) => P(cone(0.28, 0.9, 5), '#fff0a0', { p: [Math.cos(i * 1.047) * 2.2, 0.6, Math.sin(i * 1.047) * 2.2], shade: 1 }))]), max: 12, mat: 'lit', x0: true, wet: true },
   // かざん
   lrock: { geo: () => PROPS.lavarock(['#5a423e', '#ff9a3a']), max: 70 }, vent: { geo: () => PROPS.vent(['#6a4a40', '#ffc04a']), max: 40 }, volc: { geo: () => PROPS.volcano(['#5a3a34', '#ff9a3a']), max: 10 }, spire: { geo: spireGeo, max: 50 }, btree: { geo: () => PROPS.deadtree(['#4a3230']), max: 30 }, smoke: { geo: () => PROPS.cloud(['#6a4a4c']), max: 24, fog: false },
 };
@@ -143,6 +162,59 @@ const ZONES = {
   lava: { strip: 'river', air: ['#ffc04a', 3.0, 0.6], mood: { fog: '#b04a2c', hemi: 1.6 }, props: [
     ['lrock', 24, 10.2, 34, 1.4, 3.2], ['spire', 12, 12, 40, 0.9, 1.6], ['vent', 9, 10.4, 20, 1.4, 2.4], ['volc', 0.9, 34, 60, 1.4, 2.2], ['smoke', 4, 14, 60, 2.5, 5, [13, 26]],
   ] },
+  // ---- 6面 こおり
+  icecave: { strip: 'road', shell: 'cave', air: ['#e8fbff', -0.6, 0.45], props: [
+    ['iwall', 7, 14, 18, 0.9, 1.4], ['ispike', 18, 5.4, 16, 0.9, 2.0], ['icic', 16, 3, 15, 1.0, 2.2, [15.5, 17]], ['snow', 12, 4.4, 14, 1.0, 2.0], ['icry', 5, 6, 14, 0.9, 1.6],
+  ] },
+  iceslide: { strip: 'river', shell: 'cave', air: ['#e8fbff', -0.6, 0.45], props: [
+    ['iwall', 8, 14, 18, 0.9, 1.4], ['ispike', 14, 10.2, 16, 1.0, 2.2], ['icic', 20, 3, 15, 1.0, 2.4, [15, 17]], ['snow', 10, 10.2, 14, 1.2, 2.2], ['icry', 8, 10.4, 14, 1.0, 1.8],
+  ] },
+  aurora: { strip: 'road', air: ['#ffffff', -1.6, 0.42], mood: { fog: '#1c2c5e', near: 80, far: 190, hemi: 1.35, hemiC: '#b8d8ff', sun: 0.75, night: 1 }, props: [
+    ['aurora', 1.8, 14, 60, 1.0, 1.7, [16, 24]], ['spine2', 18, 8, 46, 1.4, 3.0], ['snow', 14, 4.6, 30, 1.2, 2.6], ['ispike', 10, 6, 34, 1.2, 2.6], ['icry', 5, 5.4, 20, 1.0, 1.8],
+  ] },
+  // ---- 7面 てんくう(gy = 地面の 高さ。下は 雲の海)
+  skysea: { strip: null, air: ['#ffffff', 0.2, 0.5], mood: { gy: -13 }, props: [
+    ['cmound', 26, 2, 70, 4, 9, [-14, -10]], ['cwisp', 6, 13, 50, 1.4, 3.4, [-3, 9]], ['isleB', 3, 17, 50, 0.9, 2.0, [-6, 6]], ['temple', 1.4, 18, 44, 1.0, 1.8, [-5, 4]],
+  ] },
+  skyisle: { strip: null, air: ['#ffe8f0', 0.4, 0.5], mood: { gy: -13, fog: '#f0b8c8', sky: '#fff0f4' }, props: [
+    ['cmound', 22, 2, 70, 4, 9, [-14, -10]], ['isleB', 9, 12, 40, 0.9, 2.2, [-7, 8]], ['temple', 4, 13, 36, 1.0, 1.9, [-6, 5]], ['rainbow', 0.9, 0, 0, 1, 1.25, [-2, 0]],
+  ] },
+  thunder: { strip: null, air: ['#fff6a0', -3.0, 0.35], mood: { gy: -13, fog: '#5c5c94', near: 45, far: 160, hemi: 1.3, hemiC: '#d0d0ff', sun: 0.6, sky: '#7a7ab4', ground: '#8888c0' }, props: [
+    ['dmound', 28, 2, 70, 4, 9, [-14, -9]], ['dmound', 9, 12, 40, 2.4, 5, [-4, 16]], ['isleB', 2, 17, 44, 0.9, 1.8, [-6, 5]],
+  ] },
+  // ---- 8面 やみのもり
+  darkwood: { strip: 'road', air: ['#c0a0ff', 0.6, 0.55], props: [
+    ['dtree', 22, 7.6, 34, 1.2, 2.3], ['dtree2', 14, 10, 40, 1.4, 2.8], ['eyes', 12, 6.4, 24, 1.4, 2.6, [0, 4]], ['vmush', 16, 4.6, 16, 0.9, 1.9], ['fern', 14, 4.6, 14, 0.9, 1.6],
+  ] },
+  swamp: { strip: 'river', air: ['#a0ffb0', 1.0, 0.6], mood: { fog: '#2c4a4c', near: 45, far: 150 }, props: [
+    ['dtree', 18, 11, 34, 1.3, 2.4], ['eyesR', 10, 10.5, 24, 1.4, 2.4, [0, 4]], ['vmush', 16, 10.2, 18, 1.1, 2.3], ['webS', 7, 10.5, 16, 1.0, 1.8, [4, 9]],
+  ] },
+  eyewood: { strip: 'road', air: ['#ffe04a', 0.3, 0.4], mood: { fog: '#141026', near: 26, far: 105, hemi: 0.95, sun: 0.35, sky: '#4a4468', ground: '#8078a0' }, props: [
+    ['dtree2', 18, 7.6, 30, 1.4, 2.6], ['eyes', 34, 6, 26, 1.6, 3.6, [0, 9]], ['eyesR', 22, 6, 26, 1.6, 3.4, [0, 9]], ['vmush', 8, 4.6, 14, 0.9, 1.6],
+  ] },
+  // ---- 9面 しろのまえ
+  outroad: { strip: 'road', air: ['#c8d8ff', -4.0, 0.3], props: [
+    ['dpine', 18, 7.5, 40, 1.3, 2.8], ['rock', 8, 5.4, 26, 0.9, 1.8], ['brazier', 4, 4.8, 5.2, 1.2, 1.4], ['banner', 5, 5.6, 9, 1.1, 1.5],
+  ] },
+  stbridge: { strip: 'road', air: ['#c8d8ff', -4.0, 0.3], mood: { gy: -17, fog: '#38466e', far: 190 }, props: [
+    ['crail', 34, 4.5, 4.7, 1, 1], ['brazier', 5, 4.5, 4.7, 1.1, 1.2, [1.6, 1.7]], ['cliff', 9, 13, 46, 1.0, 2.0, [-6, 2]], ['tower', 1.6, 24, 50, 1.2, 1.9, [-10, -4]],
+  ] },
+  cgate: { strip: 'road', air: ['#ffb05a', 2.4, 0.45], mood: { fog: '#4a4470' }, props: [
+    ['cwall', 20, 11.5, 13.5, 1.0, 1.15], ['tower', 5, 15, 26, 1.1, 1.7], ['brazier', 7, 5, 6.4, 1.2, 1.4], ['banner', 9, 6.6, 9, 1.2, 1.7], ['cannonp', 4, 7.4, 9, 0.8, 1.0],
+  ] },
+  // ---- 10面 まおうのしろ
+  evilroad: { strip: 'road', air: ['#ff9a5a', 3.0, 0.5], props: [
+    ['dpill', 9, 7, 14, 0.7, 1.0], ['statue', 7, 5.6, 9, 1.2, 1.7], ['rock', 10, 7, 34, 1.2, 2.6], ['torchR', 8, 4.9, 5.6, 1.2, 1.5], ['tower', 3, 18, 40, 1.2, 2.0],
+  ] },
+  corridor: { strip: 'road', shell: 'church', air: ['#ffb07a', 0.8, 0.45], mood: { fog: '#4a2450', near: 50, far: 160 }, props: [
+    ['dpill', 10, 9.6, 10.2, 0.9, 1.1], ['redwin', 9, 12.0, 12.2, 1.0, 1.15, [7, 7.6]], ['torchR', 12, 7.4, 8.6, 1.3, 1.6], ['statue', 7, 6.4, 7.4, 1.0, 1.3], ['gchand', 2.6, 0, 0, 0.9, 1.1, [14.5, 15]],
+  ] },
+  magma10: { strip: 'river', shell: 'hall', air: ['#ffd06a', 5.0, 0.6], mood: { fog: '#7a2838', near: 60, far: 180 }, props: [
+    ['dpill', 11, 14, 24, 1.3, 2.0], ['statue', 7, 11.5, 15, 1.6, 2.4], ['rbanner', 5, 15, 24, 1.3, 1.8, [12, 17]], ['rock', 8, 10.6, 15, 1.0, 1.9],
+  ] },
+  throne: { strip: 'road', shell: 'hall', air: ['#ffb0e0', 1.2, 0.6], mood: { fog: '#4c2464', near: 70, far: 200, hemi: 1.7 }, props: [
+    ['dpill', 12, 14, 16, 1.6, 1.9], ['redwin', 7, 24, 26, 2.0, 2.4, [14, 16]], ['rbanner', 8, 12.5, 13.5, 1.3, 1.5, [11, 13]], ['torchR', 10, 6.4, 8, 1.6, 2.0], ['statue', 5, 9.6, 11, 1.6, 2.0], ['gchand', 2.6, 0, 0, 1.7, 2.0, [20, 22]],
+  ] },
   crater: { strip: 'river', shell: 'crater', air: ['#ffd06a', 5.0, 0.7], mood: { fog: '#a83a20', near: 60, far: 180, hemi: 1.6, hemiC: '#ffd8c0', sun: 1.0 }, props: [
     ['lrock', 20, 10.4, 18, 1.4, 3.0], ['spire', 9, 13, 20, 0.7, 1.2], ['vent', 8, 10.4, 16, 1.4, 2.2],
   ] },
@@ -195,10 +267,11 @@ const drawChurch = (T) => (c, w, h) => {
 // 面の色の もと(theme に書かれていない物は これ)
 const BASE = {
   bg: '', horizon: 0.415, fog: '#bfe4c4', near: 75, far: 185, top: '#2f7fd6', grad: ['#3f8fe8', '#8cc8ff', '#dff2ff'],
-  hemi: 1.55, hemiC: '#ffffff', hemiG: '#8ab86a', sun: 1.7, sunC: '#fff2cc', sky: '#ffffff', zone0: 'meadow', zones: [],
+  night: 0, gy: -0.03, hemi: 1.55, hemiC: '#ffffff', hemiG: '#8ab86a', sun: 1.7, sunC: '#fff2cc', sky: '#ffffff', zone0: 'meadow', zones: [],
   ground: { base: '#62b84c', dark: '#4fa040', light: '#7ccc5c' }, road: { base: '#d2b075', dark: '#b08e58', light: '#ecdcae', edge: '#8fbf5a' },
   river: { edge: '#8ad0c0', a: '#3a9ae0', b: '#2a84d8', foam: '#dff6ff' }, shell: null,
 };
+let nightM = null, mistM = null;      // 星空(べつの空を かさねる)・どくの きり
 let T = BASE, sky = null, ground = null, gen = 0;
 const wind = [], motes = [];          // 速さの線(風)・ただよう光
 const strips = {}, shells = {}, groups = {}, acc = {}, tmpC = new THREE.Color();
@@ -225,7 +298,7 @@ function shellMesh(def) {
   const m = new THREE.Mesh(g, bendy(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
   m.frustumCulled = false; m.position.y = -0.4; return m;
 }
-const MKEYS = ['near', 'far', 'hemi', 'sun'], CKEYS = ['fog', 'hemiC', 'sky', 'ground'];
+const MKEYS = ['near', 'far', 'hemi', 'sun', 'night', 'gy'], CKEYS = ['fog', 'hemiC', 'sky', 'ground'];
 
 export const Scene = {
   strips, shells,
@@ -239,6 +312,13 @@ export const Scene = {
     E.scene.background = new THREE.Color(BASE.top);
     sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(4, 4, () => {}), fog: false, depthWrite: false, depthTest: false }));
     sky.renderOrder = -10; sky.frustumCulled = false; E.scene.add(sky);
+    // 星空: mood の night(0〜1)で ふつうの空に かさなる
+    nightM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1034'); g.addColorStop(0.4, '#152a5e'); g.addColorStop(0.62, '#2a4a86'); g.addColorStop(1, '#1c2c5e'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 130; i++) { c.globalAlpha = 0.4 + Math.random() * 0.6; c.fillStyle = i % 5 ? '#ffffff' : '#ffe9b0'; const s = Math.random() < 0.12 ? 1.8 : 0.9; c.fillRect(Math.random() * w, Math.random() * h * 0.6, s, s); } c.globalAlpha = 1; c.fillStyle = '#3a5a94'; c.beginPath(); c.moveTo(0, h * 0.68); for (let x = 0; x <= w; x += 12) c.lineTo(x, h * (0.6 - 0.05 * Math.abs(Math.sin(x * 0.09)) - 0.03 * Math.sin(x * 0.31))); c.lineTo(w, h * 0.7); c.lineTo(0, h * 0.7); c.fill(); }), fog: false, depthWrite: false, depthTest: false, transparent: true, opacity: 0 }));
+    nightM.renderOrder = -9; nightM.frustumCulled = false; nightM.scale.set(620, 330, 1); nightM.visible = false; E.scene.add(nightM);
+    // どくの きり(むらさきの 波)
+    const mg = new THREE.PlaneGeometry(120, 220, 1, 26); mg.rotateX(-Math.PI / 2);
+    mistM = new THREE.Mesh(mg, bendy(new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#8a4ac0'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { const x = Math.random() * w, y = Math.random() * h, s = 8 + Math.random() * 18; for (const dx of [0, x > w / 2 ? -w : w]) for (const dy of [0, y > h / 2 ? -h : h]) { c.globalAlpha = 0.4; c.fillStyle = ['#b478e8', '#6a32a4', '#9ae88a'][i % 7 === 0 ? 2 : i % 2]; c.beginPath(); c.ellipse(x + dx, y + dy, s, s * 0.55, 0, 0, 6.283); c.fill(); } } }, { repeat: true }), transparent: true, opacity: 0.8, depthWrite: false, fog: true })));
+    mistM.material.map.repeat.set(6, 11); mistM.position.z = -96; mistM.renderOrder = 3; mistM.frustumCulled = false; mistM.visible = false; E.scene.add(mistM);
     // 地面(奥行きに こまかく分けて、曲がる世界に ついていけるように)
     const gg = new THREE.PlaneGeometry(680, 440, 1, 30); gg.rotateX(-Math.PI / 2);
     ground = new THREE.Mesh(gg, bendy(new THREE.MeshLambertMaterial({ map: canvasTex(4, 4, () => {}) })));
@@ -277,7 +357,7 @@ export const Scene = {
   need(z) {
     const Z = ZONES[z]; if (!Z) { console.warn('場所の名前が ちがいます:', z); return; }
     for (const p of Z.props) { const k = p[0]; if (groups[k]) continue; const d = KINDS[k];
-      const mat = d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : d.mat === 'add' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })) : d.fog === false ? bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false })) : lam();
+      const mat = d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : d.mat === 'add' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: d.op || 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })) : d.fog === false ? bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false })) : lam();
       groups[k] = { batch: new Batch(d.geo(), mat, d.max, { colors: false }), items: [] }; acc[k] = 0; }
     if (Z.shell && !shells[Z.shell]) {
       const d = SHELLS[Z.shell], c = (T.shell && T.shell[Z.shell]) || { base: '#4a4860', dark: '#34324a', light: '#5e5c78' }, m = shellMesh(d), tex = canvasTex(256, 256, (d.pointed ? drawChurch : drawRock)(c), { repeat: true });
@@ -303,7 +383,7 @@ export const Scene = {
     if (!ZONES[z]) { console.warn('場所の名前が ちがいます:', z); return; }
     if (z === zone) return;
     const a = ZONES[zone], b = ZONES[z];
-    if (a.strip !== b.strip) { strips[a.strip].d1 = at; strips[b.strip].d0 = at; strips[b.strip].d1 = Infinity; }
+    if (a.strip !== b.strip) { if (a.strip) strips[a.strip].d1 = at; if (b.strip) { strips[b.strip].d0 = at; strips[b.strip].d1 = Infinity; } }
     if ((a.shell || '') !== (b.shell || '')) { if (a.shell) shells[a.shell].d1 = at; if (b.shell) { shells[b.shell].d0 = at; shells[b.shell].d1 = Infinity; } }
     zone = z;
   },
@@ -337,11 +417,13 @@ export const Scene = {
   update(dt, dtReal, camX, camY) {
     const dd = S.v * dt;
     this.grow(dd, S.dist - C.SPAWN_Z); this.lerpMood(1 - Math.exp(-0.55 * dt));
-    ground.material.map.offset.y = (S.dist / 20) % 1;
+    ground.material.map.offset.y = (S.dist / 20) % 1; ground.position.y = mood.gy; S.sky = mood.gy < -2 && !ZONES[zone].strip;
     // 空: カメラについてくる(とても遠い物なので)。カーブで 横に流れる
     skyPan = clamp(skyPan - bend.value.x * 9000 * dt, -70, 70);
     skyPan = damp(skyPan, 0, 0.15, dt);
     sky.position.set(camX + skyPan, camY + (skyReady ? 300 * (0.5 - T.horizon) : 30) + bend.value.y * 9000, -330);
+    nightM.visible = mood.night > 0.01; if (nightM.visible) { nightM.material.opacity = mood.night; nightM.position.set(camX + skyPan, camY + 53 + bend.value.y * 9000, -329); }
+    mistM.visible = S.mist > -2; if (mistM.visible) { mistM.position.y = S.mist + 0.15 * Math.sin(S.time * 2); const mp = mistM.material.map; mp.offset.y = (S.dist / 20) % 1; mp.offset.x = (S.time * 0.03) % 1; mistM.material.opacity = clamp((S.mist + 2) * 0.4, 0, 0.8); }
     // 速さの線: カメラのまわりを 奥から手前へ流れる。はやい所ほど 長く・こく
     for (const w of wind) {
       w.z += S.v * 1.8 * dt;

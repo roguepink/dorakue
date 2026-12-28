@@ -85,11 +85,58 @@ const lpillarGeo = () => merge([P(cyl(1.0, 1.7, 14, 9), '#ff9a2a', { p: [0, 7, 0
 const lrockGeo = () => merge([P(ico(1.9, 0), '#6a4a42', { p: [0, 1.7, 0], s: [1, 1.7, 1], shade: 0.5 }), P(ico(1.1, 0), '#5a3c36', { p: [1.4, 0.6, 0.4], shade: 0.5 }), P(box(0.2, 2.6, 0.2), '#ffb03a', { p: [0.2, 2.0, 1.75], r: [-0.2, 0, 0.3], shade: 1 }), P(box(0.16, 1.6, 0.2), '#ffd04a', { p: [-0.7, 1.4, 1.65], r: [-0.2, 0, -0.4], shade: 1 })]);
 
 // 着くまでの秒 tt → 0(まだ)〜1(できあがり)。a 秒前に はじまり b 秒前に おわる
+const spY = (o, tt) => (o.y || 5) + (o.amp == null ? 2.8 : o.amp) * Math.sin((S.time + tt) * (o.w || 1.5) + (o.ph || 0));      // くもの 高さ
 const rise = (tt, a, b) => { const k = clamp((a - tt) / (a - b), 0, 1); return k * k * (3 - 2 * k); };
 const holeOf = (o) => ({ x: o.x, y: o.y == null ? 5 : o.y, r: o.r });
 const holePose = (o) => ({ x: o.x, y: o.y == null ? 5 : o.y });
 
+// ---- 6面 こおり
+const ICE = '#8fd4f4', ICE2 = '#5aa8dc', ICE3 = '#e2f8ff';
+const icepilGeo = () => merge([P(cyl(1.0, 1.35, 17, 6), ICE, { p: [0, 8.5, 0], shade: 0.75 }), P(cone(1.0, 3.2, 6), ICE3, { p: [0, 18.4, 0], shade: 0.9 }), P(box(0.34, 13, 0.3), ICE3, { p: [0.35, 8.5, 1.05], shade: 1 }), ...[0.5, 2, 3.6, 5].map((t) => P(cone(0.6, 3.2, 5), ICE2, { p: [Math.cos(t) * 1.3, 1.0, Math.sin(t) * 1.3], r: [Math.sin(t) * 0.4, 0, -Math.cos(t) * 0.4], shade: 0.8 }))]);
+const fallA = (o) => (o.x < 0 ? -1 : 1) * (o.an || 0.85);      // できあがりの かたむき(たて から)
+// 氷の竜: 胴の1こま(まん中が 原点)。背びれ・うろこ
+const spineGeo = () => merge([P(sph(2.7, 10, 7), '#62bcf6', { p: [0, -0.9, 0], s: [1, 1, 1.45], shade: 0.7 }), P(sph(1.9, 8, 5), '#a8e4ff', { p: [0, 0.55, 0], s: [0.9, 0.6, 1.5], shade: 0.85 }), P(cone(0.8, 3.0, 4), ICE3, { p: [0, 2.4, 0.2], r: [0.35, 0.78, 0], s: [0.55, 1, 1.2], shade: 0.9 }), P(cone(0.5, 1.9, 4), '#b8ecff', { p: [-2.1, 0.7, 0.4], r: [0.4, 0, 0.7], shade: 0.9 }), P(cone(0.5, 1.9, 4), '#b8ecff', { p: [2.1, 0.7, 0.4], r: [0.4, 0, -0.7], shade: 0.9 })]);
+const spineAt = (o, tt) => { const t = S.time + tt, u = o.d * 0.021; return { x: Math.sin(u + t * 0.5) * 3.6, y: 1.6 + Math.sin(u * 1.7 - t * 0.7) * 2.3, r: Math.cos(u + t * 0.5) * 0.25 }; };
+const dheadGeo = () => merge([P(sph(1.7, 10, 7), '#62bcf6', { p: [0, 0.6, 0], s: [1.05, 0.85, 1.3], shade: 0.7 }), P(box(1.9, 0.9, 1.9), '#7cc8f4', { p: [0, 0.5, -2.0], shade: 0.8 }), P(box(1.7, 0.35, 1.7), '#3a88c8', { p: [0, -0.2, -1.9], shade: 0.7 }), ...[-1, 1].flatMap((s) => [P(cone(0.34, 2.6, 5), ICE3, { p: [s * 0.9, 2.0, 1.0], r: [0.7, 0, -s * 0.35], shade: 0.95 }), P(cone(0.4, 1.7, 4), '#b8ecff', { p: [s * 1.7, 0.7, 0.8], r: [0.5, 0, -s * 1.2], shade: 0.9 }), P(sph(0.3, 6, 5), '#fff27a', { p: [s * 0.9, 1.35, 1.05], shade: 1 })])]);
+
+// ---- 7面 てんくう
+const isleGeo = () => merge([P(cyl(3.9, 3.6, 1.3, 9), '#6cc85c', { p: [0, 0.4, 0], shade: 0.85 }), P(cyl(3.6, 2.4, 1.7, 8), '#b08a68', { p: [0, -1.0, 0], shade: 0.7 }), P(cone(2.4, 3.4, 7), '#8e6a54', { p: [0, -3.5, 0], r: [Math.PI, 0, 0], shade: 0.6 }), P(ico(1.2, 0), '#4aa850', { p: [-1.5, 2.3, 0], shade: 0.8 }), P(cyl(0.2, 0.26, 1.2, 5), '#8a5a3a', { p: [-1.5, 1.3, 0] }), P(ico(0.9, 0), '#ff9ac0', { p: [1.6, 1.9, 0.6], shade: 0.85 }), P(ico(0.7, 0), '#cfc4b8', { p: [0.4, 1.2, 1.6], shade: 0.8 })]);
+const isleRoofGeo = () => merge([P(box(60, 3, 14), '#a88468', { p: [0, 8.4, -3], shade: 0.6 }), P(box(64, 1.4, 16), '#6cc85c', { p: [0, 10.4, -3], shade: 0.9 }), ...Array.from({ length: 13 }, (_, i) => P(cone(1.5 + (i % 3) * 0.5, 2.6 + (i % 4) * 0.6, 6), i % 2 ? '#8e6a54' : '#9c7a60', { p: [-24 + i * 4, 6.6 - (i % 4) * 0.2, -1 - (i % 3) * 2], r: [Math.PI, 0, 0], shade: 0.65 })), ...[-15, -5, 6, 16].map((x) => P(ico(2.0, 0), '#4aa850', { p: [x, 12.4, 1], s: [1.3, 1, 1], shade: 0.8 })), ...[-10, 11].map((x) => P(box(1.6, 7, 0.4), '#bfeaff', { p: [x, 7.6, 4.4], shade: 1 }))]);
+const tcloudGeo = () => merge([P(sph(2.2, 9, 7), '#6a6a9c', { p: [0, 0, 0], s: [1.5, 0.75, 1], shade: 0.7 }), P(sph(1.6, 8, 6), '#7c7cb0', { p: [-2.4, -0.2, 0.3], s: [1, 0.8, 1], shade: 0.7 }), P(sph(1.6, 8, 6), '#7c7cb0', { p: [2.4, -0.1, 0.3], s: [1, 0.8, 1], shade: 0.7 }), P(sph(1.4, 8, 6), '#8e8ec4', { p: [0.3, 1.1, 0], shade: 0.8 }), P(sph(0.26, 6, 5), '#fff27a', { p: [-0.8, -0.1, 2.1], shade: 1 }), P(sph(0.26, 6, 5), '#fff27a', { p: [0.8, -0.1, 2.1], shade: 1 })]);
+const tcX = (o, tt) => o.x + (o.amp || 0) * Math.sin((S.time + tt) * (o.w || 1.3) + (o.ph || 0));
+// ---- 8面 やみのもり: くもの巣(まん中が やぶれている)・くも・目のある木・おりてくる えだ
+const webGeo = () => { const a = []; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6; a.push(P(box(24, 0.16, 0.16), '#e8dcff', { p: [Math.cos(t) * 15.4, Math.sin(t) * 15.4, 0], r: [0, 0, t], shade: 1 })); } for (const r of [3.6, 5.0, 6.6, 8.4, 10.6, 13.2, 16.5]) for (let i = 0; i < 12; i++) { const t = (i + 0.5) * Math.PI / 6, w = 2 * r * Math.sin(Math.PI / 12); a.push(P(box(w, r < 4 ? 0.34 : 0.14, 0.14), r < 4 ? '#8affc0' : '#d0c0ff', { p: [Math.cos(t) * r * 0.966, Math.sin(t) * r * 0.966, 0], r: [0, 0, t + Math.PI / 2], shade: 1 })); } return merge(a); };
+const spiderGeo = () => merge([P(sph(1.7, 10, 8), '#8a5ad0', { p: [0, 0.2, -0.6], shade: 0.75 }), P(sph(1.15, 9, 7), '#a87af0', { p: [0, -0.9, 0.7], shade: 0.8 }), ...[-1, 1].flatMap((s) => [P(sph(0.42, 7, 6), '#ffffff', { p: [s * 0.45, -0.7, 1.65], shade: 1 }), P(sph(0.2, 6, 5), '#2a1a3a', { p: [s * 0.42, -0.75, 2.02], shade: 1 }), ...[0, 1, 2, 3].flatMap((i) => [P(box(1.9, 0.24, 0.24), '#6a3ab0', { p: [s * 2.0, 0.35 - i * 0.35, 0.5 - i * 0.6], r: [0, 0, s * 0.6], shade: 0.9 }), P(box(1.7, 0.2, 0.2), '#6a3ab0', { p: [s * 3.0, 0.1 - i * 0.35, 0.5 - i * 0.6], r: [0, 0, -s * 1.1], shade: 0.9 })])]), P(box(0.12, 22, 0.12), '#e8dcff', { p: [0, 12, -0.6], shade: 1 })]);
+const eyetreeGeo = () => merge([P(cyl(1.0, 1.7, 13, 7), '#5a4a78', { p: [0, 6.5, 0], shade: 0.6 }), P(ico(3.2, 0), '#3a7a78', { p: [0, 13.6, 0], s: [1.3, 0.8, 1], shade: 0.6 }), ...[-1, 1].flatMap((s) => [P(sph(0.42, 7, 6), '#ffe04a', { p: [s * 0.6, 5.6, 1.35], s: [1, 1.2, 0.5], shade: 1 }), P(sph(0.17, 5, 4), '#3a1030', { p: [s * 0.55, 5.55, 1.6], shade: 1 }), P(cyl(0.2, 0.45, 3.6, 5), '#5a4a78', { p: [s * 1.9, 8.6, 0], r: [0, 0, -s * 0.9], shade: 0.7 })]), P(box(1.1, 0.4, 0.3), '#2a1a3a', { p: [0, 4.3, 1.5], shade: 1 })]);
+const branchGeo = () => merge([P(cyl(0.75, 0.95, 28, 7), '#6a5688', { r: [0, 0, Math.PI / 2], shade: 0.7 }), ...[-9, -5, -1.5, 2.5, 6, 10].map((x, i) => P(cone(0.4, 2.2, 5), '#8a74a8', { p: [x, i % 2 ? 1.2 : -1.2, 0], r: [i % 2 ? 0 : Math.PI, 0, 0.3], shade: 0.8 })), ...[-7, 0.5, 8].map((x) => P(ico(1.1, 0), '#3a8a80', { p: [x, 0.9, 0.3], s: [1.4, 0.7, 1], shade: 0.7 }))]);
+// ---- 9面 しろのまえ: はね橋・おちてくる 鉄のとびら・やりの かべ
+const dbridgeGeo = () => merge([P(box(26, 12, 0.9), '#8a5e3c', { p: [0, -6, 0], shade: 0.75 }), ...Array.from({ length: 12 }, (_, i) => P(box(0.18, 12, 1.0), '#5e3e28', { p: [-12 + i * 2.2, -6, 0] })), P(box(26, 0.7, 1.3), '#c8ccd8', { p: [0, -0.35, 0], shade: 0.95 }), P(box(26, 0.6, 1.2), '#9aa0b4', { p: [0, -4, 0], shade: 0.9 }), ...[-7.5, 7.5].map((x) => P(box(0.3, 20, 0.3), '#d8dce8', { p: [x, 9.6, -1], r: [-0.25, 0, 0], shade: 0.9 }))]);
+const portGeo = () => merge([...Array.from({ length: 13 }, (_, i) => P(box(0.42, 16, 0.42), '#aab0c4', { p: [-9.6 + i * 1.6, 8.6, 0], shade: 0.85 })), ...Array.from({ length: 13 }, (_, i) => P(cone(0.4, 1.2, 4), '#e8ecf8', { p: [-9.6 + i * 1.6, 0.35, 0], r: [Math.PI, 0, 0], shade: 1 })), ...[2.4, 5.4, 8.4].map((y) => P(box(20, 0.45, 0.6), '#8a90a8', { p: [0, y, 0] }))]);
+const spearGeo = () => merge([...[0, 1, 2, 3, 4].flatMap((i) => [P(box(16, 0.4, 0.4), '#9a6a44', { p: [8.8, -1.5 + i * 0.75, 0] }), P(cone(0.42, 1.6, 4), '#f0f4ff', { p: [0.4, -1.5 + i * 0.75, 0], r: [0, 0, Math.PI / 2], shade: 1 })]), P(box(0.5, 4.4, 0.8), '#c05a4a', { p: [3.2, 0, 0] })]);
+// ---- 10面 まおうのしろ: うごく壁・ふりこの おの・まわる 十字の光
+const mwallGeo = () => merge([P(box(12, 17, 2.4), '#7a5a8a', { p: [6, 8.5, 0], shade: 0.7 }), ...[1.5, 4.5, 7.5, 10.5].map((y) => P(box(12.1, 0.3, 2.6), '#54386a', { p: [6, y, 0] })), P(box(0.7, 17, 2.8), '#ffd24a', { p: [0.35, 8.5, 0], shade: 0.95 }), P(sph(1.5, 9, 7), '#e8dcf0', { p: [3.6, 6, 1.0], s: [1, 1, 0.6], shade: 0.9 }), ...[-0.5, 0.5].map((x) => P(sph(0.36, 6, 5), '#ff4a6a', { p: [3.6 + x, 6.1, 1.85], shade: 1 })), P(box(1.4, 0.7, 0.8), '#cbb8d8', { p: [3.6, 4.7, 1.2], shade: 0.9 })]);
+const pendGeo = () => merge([P(box(0.4, 10, 0.4), '#c8a860', { p: [0, -5, 0] }), P(cyl(3.2, 3.2, 0.5, 16), '#d8dcf0', { p: [0, -11, 0], r: [Math.PI / 2, 0, 0], shade: 0.9 }), P(cyl(2.2, 2.2, 0.62, 14), '#8a5ab8', { p: [0, -11, 0], r: [Math.PI / 2, 0, 0], shade: 0.9 }), P(sph(0.8, 8, 6), '#ffd24a', { p: [0, -11, 0], s: [1, 1, 0.8], shade: 1 }), P(box(1.4, 1.2, 1.0), '#ffd24a', { p: [0, -7.8, 0] })]);
+const pendA = (o, tt) => Math.sin((S.time + tt) * (o.w || 1.8) + (o.ph || 0)) * 0.62;
+const mwC = (o, tt) => (o.c || 0) + (o.amp == null ? 2.6 : o.amp) * Math.sin((S.time + tt) * (o.w || 1.1) + (o.ph || 0));      // 壁の はしの 場所
+
 const OBST = {
+  // ---- 7面 てんくう: 浮き島・大きな島(下を くぐる)・かみなり雲(下は いつも 光っている)
+  isle: { zMax: 5, geo: isleGeo, max: 12, s: 1, rects: (o) => { const s = o.s || 1, y = o.y == null ? 4 : o.y; return [[o.x - 3.7 * s, o.x + 3.7 * s, y - 1.8 * s, y + 1.4 * s], [o.x - 1.7 * s, o.x + 1.7 * s, y - 4.4 * s, y - 1.8 * s]]; }, pose: (o) => ({ x: o.x, y: o.y == null ? 4 : o.y }) },
+  isleroof: { zMax: 5, geo: isleRoofGeo, max: 5, s: 1, pass: true, low: true, rects: () => [[-40, 40, 5.0, 20]] },
+  tcloud: { zMax: 4, geo: tcloudGeo, max: 12, s: 1, dyn: (o, tt) => { const x = tcX(o, tt); return [[x - 1.3, x + 1.3, -6, 13]]; }, pose: (o) => ({ x: tcX(o, 0), y: 11.2 }),
+    fx: (o, z, tt, t) => { const x = tcX(o, 0), k = 0.55 + 0.45 * Math.sin(t * 23 + o.x); if (z > -120) { let px = x, py = 10; for (let i = 1; i <= 6; i++) { const y = 10 - i * 2.6, nx = x + (((i * 7919 + Math.floor(t * 14) * 131) % 100) / 50 - 1) * 0.9; Fx.l(px, py, nx, y, z, 1.0, [1, 0.9, 0.35], k * 0.8); Fx.l(px, py, nx, y, z, 0.32, WHITE, k); px = nx; py = y; } } } },
+  // ---- 8面 やみのもり
+  web: { zMax: 2, geo: webGeo, max: 5, s: 1, mat: 'lit', pass: true, low: true, r: 3.4, hole: holeOf, pose: holePose },
+  spider: { zMax: 4, geo: spiderGeo, max: 8, s: 1, dyn: (o, tt) => { const y = spY(o, tt); return [[o.x - 2.7, o.x + 2.7, y - 2.2, y + 2.0]]; }, pose: (o) => ({ x: o.x, y: spY(o, 0) }) },
+  eyetree: { zMax: 5, geo: eyetreeGeo, max: 12, s: 1, rects: (o) => [[o.x - 1.4, o.x + 1.4, 0, 12]], fx: (o, z, tt, t) => { if (z < -14) for (const s of [-1, 1]) Fx.g(o.x + s * 0.6, 5.6, z + 1.6, 1.5 + 0.3 * Math.sin(t * 5 + o.x), [1, 0.8, 0.2], 0.5); } },
+  branch: { zMax: 3, geo: branchGeo, max: 8, s: 1, wideShadow: 3, rects: (o) => [[-16, 16, o.y - 1.25, o.y + 1.25]], pose: (o, tt) => { const k = rise(tt, 2.0, 1.0); return { x: 0, y: o.y + 13 * (1 - k), rz: 0.05 * Math.sin(S.time * 3) }; } },
+  // ---- 9面 しろのまえ
+  dbridge: { zMax: 2, geo: dbridgeGeo, max: 5, s: 1, pass: true, wideShadow: 4, rects: (o) => [[-14, 14, 0, o.h || 5.4]], pose: (o, tt) => ({ x: 0, y: (o.h || 5.4) * (0.15 + 0.85 * rise(tt, 2.2, 0.7)) }) },
+  port: { zMax: 2, geo: portGeo, max: 5, s: 1, pass: true, wideShadow: 3, rects: (o) => [[-14, 14, o.h || 4.2, 20]], pose: (o, tt) => ({ x: 0, y: (o.h || 4.2) + 9 * (1 - rise(tt, 2.1, 0.8)) }) },
+  spear: { zMax: 2, geo: spearGeo, max: 10, s: 1, pass: true, rects: (o) => { const sd = o.x < 0 ? -1 : 1, c = o.c || 0, y = o.y || 5; return [sd > 0 ? [c, 18, y - 2.0, y + 2.0] : [-18, c, y - 2.0, y + 2.0]]; }, pose: (o, tt) => { const sd = o.x < 0 ? -1 : 1, k = rise(tt, 1.7, 0.7); return { x: (o.c || 0) + sd * 13 * (1 - k), y: o.y || 5, rz: sd < 0 ? Math.PI : 0 }; } },
+  // ---- 10面 まおうのしろ
+  mwall: { zMax: 2, geo: mwallGeo, max: 10, s: 1, pass: true, dyn: (o, tt) => { const c = mwC(o, tt); return [o.x < 0 ? [-14, c, 0, 17] : [c, 14, 0, 17]]; }, pose: (o) => ({ x: mwC(o, 0), y: 0, sx: o.x < 0 ? -1 : 1 }) },
+  pend: { zMax: 3, geo: pendGeo, max: 8, s: 1, pass: true, dyn: (o, tt) => { const a = pendA(o, tt), x = o.x + Math.sin(a) * 11, y = 15.5 - Math.cos(a) * 11; return [[x - 2.7, x + 2.7, y - 2.7, y + 2.7]]; }, pose: (o) => ({ x: o.x, y: 15.5, rz: pendA(o, 0) }) },
   // ---- 2面 もり: 太い幹(たての まっすぐ)/たおれてくる木/大木のうろ(トンネル)/かべの うろ/光る大キノコ(かさの下か 上を)
   trunk: { zMax: 7, geo: trunkGeo, max: 14, s: 1, rects: (o) => [[o.x - 1.55, o.x + 1.55, 0, 16]] },
   fallen: { zMax: 3, geo: fallenGeo, max: 6, s: 1, pass: true, wideShadow: 3,      // side = 根もとの がわ(-1 左 / 1 右)。h = たおれた時の高さ
@@ -132,6 +179,16 @@ const OBST = {
   firehole: { zMax: 2, geo: () => merge([...slabGeo(3.6, 40, 14, 40, 3.0, '#6a4440', '#ffae4a'), ...slabRocks(3.6, '#7a504a')]), max: 5, s: 1, pass: true, low: true, r: 3.45, hole: holeOf, pose: holePose, fx: (o, z, tt, t) => Fx.g(o.x, o.y == null ? 5 : o.y, z - 1, 11, [1, 0.5, 0.15], 0.35 + 0.08 * Math.sin(t * 5)) },
   mouth: { zMax: 4, quiet: true, geo: () => merge([...slabGeo(9, 60, 14, 26, 4.0, '#5a3a36', '#ff9a3a'), ...slabRocks(9, '#6a4640', 16, 2)]), max: 2, s: 1, pass: true, hole: () => ({ x: 0, y: 6, r: 8.9 }), pose: () => ({ x: 0, y: 6 }), fx: (o, z, tt, t) => Fx.g(0, 6, z - 2, 26, [1, 0.45, 0.12], 0.4 + 0.08 * Math.sin(t * 5)) },      // 火口の 入り口
 
+  // ---- 6面 こおり: ななめに たおれる 氷の柱/氷の竜の せなか(くねくね うごく)・頭
+  //   icefall: x の しるし = たおれる向き(+ なら 右へ)。c = 線が まん中を通る横の場所。できあがりは ななめの線
+  icefall: { zMax: 4, geo: icepilGeo, max: 10, s: 1, pass: true, wideShadow: 3,
+    rects: (o) => { const r = [], a = fallA(o), c = o.c || 0; for (let i = -4; i <= 4; i++) { const u = i * 1.9, x = c + Math.sin(a) * u, y = 5.2 + Math.cos(a) * u; r.push([x - 1.25, x + 1.25, y - 1.1, y + 1.1]); } return r; },
+    pose: (o, tt) => { const k = rise(tt, 2.2, 0.8), a = fallA(o), c = o.c || 0, a1 = a * (0.12 + 0.88 * k); return { x: c - Math.tan(a) * 5.2, y: 0, rz: -a1 }; },
+    fx: (o, z, tt) => { const a = fallA(o), x = (o.c || 0) - Math.tan(a) * 5.2; if (tt < 2.4 && tt > 0.7) { if (Math.random() < 0.4) Fx.spark(x + Math.random() * 4 - 2, 0.6, z, '#e8fbff', 1.2, 0.5, Math.random() * 6 - 3, 6, 0); } if (tt < 2.4) { const q = 0.35 + 0.5 * clamp(1.6 - tt, 0, 1); Fx.l(x, 0, x + Math.sin(a) * 15, Math.cos(a) * 15, z + 2, 0.5, RED, q); } } },
+  spine: { zMax: 10, quiet: true, geo: spineGeo, max: 34, s: 1,
+    dyn: (o, tt) => { const p = spineAt(o, tt); return [[p.x - 2.5, p.x + 2.5, -4, p.y + 1.7], [p.x - 0.45, p.x + 0.45, p.y + 1.7, p.y + (o.big ? 5.4 : 3.2)]]; },
+    pose: (o) => { const p = spineAt(o, 0); return { x: p.x, y: p.y, rz: p.r, sy: o.big ? 1.35 : 1 }; } },
+  dhead: { zMax: 14, quiet: true, geo: dheadGeo, max: 1, s: 2.2, dyn: (o, tt) => { const p = spineAt(o, tt); return [[p.x - 3.4, p.x + 3.4, -2, p.y + 4.4]]; }, pose: (o) => { const p = spineAt(o, 0); return { x: p.x, y: p.y + 1, rz: p.r }; }, fx: (o, z, tt, t) => { const p = spineAt(o, 0); for (const s of [-1, 1]) Fx.g(p.x + s * 2.0, p.y + 4.8, z + 2.6, 2.6 + 0.4 * Math.sin(t * 6), [0.4, 1, 1], 0.9); } },
   // 道のまん中に立つ大きな木(幹と、上の葉)
   tree: { geo: () => PROPS.bigtree(['#3a9440', '#6b4a2a']), max: 10, s: 1.0, rects: (o) => [[o.x - 1.0, o.x + 1.0, 0, 7.4], [o.x - 3.6, o.x + 3.6, 7.4, 16]] },
   // 風車: 塔 + 回る羽。羽の間を くぐる
@@ -247,7 +304,8 @@ export const Objs = {
         // 当たる高さ・位置に 色の線(いまの高さのまま進むと ぶつかる所は 赤)
         const zz = z + (o.kind === 'bridge' ? 1.9 : o.kind === 'mill' ? 2.1 : 1.0);
         const danger = this.hits(o, px, py, C.HIT_R + 0.3, tt);
-        if (d.quiet) { if (danger && z > -30) Fx.r(H.x, H.y, z + 2, H.r * 2, H.r * 2, RED, 0.5); }
+        if (d.quiet && !H) { if (danger && z > -40) for (const q of o.def.dyn(o, tt)) Fx.box(Math.max(q[0], -9), Math.max(q[2], 0.1), Math.min(q[1], 9), Math.min(q[3], 12), z + 3, 0.22, RED, 0.7); }
+        else if (d.quiet) { if (danger && z > -30) Fx.r(H.x, H.y, z + 2, H.r * 2, H.r * 2, RED, 0.5); }
         else if (H) { const c = danger ? YEL : GRN; Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 1); if (z > -60) Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 0.6, t); }      // 穴のふちを 光らせる
         else for (const q of (d.dyn ? d.dyn(o, 0) : o.rects)) {
           const x0 = Math.max(q[0], -9), x1 = Math.min(q[1], 9), y0 = Math.max(q[2], 0.2), y1 = Math.min(q[3], 12);

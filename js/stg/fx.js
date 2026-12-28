@@ -168,5 +168,5 @@ export const Fx = {
     for (const p of parts) { const k = Math.min(1, p.life / p.max * 1.6); this.g(p.x, p.y, p.z, p.size * (0.5 + 0.5 * k), p.c, k); }
     for (const r of waves) { const t = 1 - r.life / r.max, rad = r.r0 + (r.r1 - r.r0) * t, k = 1 - t; this.gring.add(r.x, r.y, r.z, rad * 2, 1, rad * 2, 0, 0, 0, r.c[0] * k, r.c[1] * k, r.c[2] * k); }
   },
-  end() { for (const b of this.all) b.end(); },
+  end() { if (S.sky) this.shadow.begin(); for (const b of this.all) b.end(); },      // 地面の ない所は 影なし
 };

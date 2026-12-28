@@ -32,7 +32,8 @@ export const Auto = {
       if (h.follow && h.kind !== 'slam' && h.t > h.follow + 0.1) continue;
       if (h.kind === 'rects') { th.push({ k: 5, rects: h.rects, tt: h.t, win: 0.3 }); continue; }
       if (h.kind === 'h') th.push({ k: 2, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
-      else if (h.kind === 'v') th.push({ k: 3, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
+      else if (h.kind === 'd') th.push({ k: 6, h, hw: h.hw, tt: h.t, win: 0.25 });
+      else if (h.kind === 'v') th.push({ k: 3, y1: h.y1, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
       else if (h.kind === 'slam' && h.t < h.follow + 0.1) th.push({ k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.3 });
       else if (h.kind === 'hole') th.push({ k: 4, x: h.x, y: h.y, r: h.r, tt: h.t, win: 0.3 });
     }
@@ -73,9 +74,9 @@ export const Auto = {
       for (let ai = 0; ai <= nA; ai++) {
         let cx, cy;
         if (ai === nA && ri > 0) { const d = Math.hypot(wantX - px, wantY - py) || 1, k = Math.min(1, step[ri] / d); cx = px + (wantX - px) * k; cy = py + (wantY - py) * k; }
-        else { const a = ai / nA * 6.283; cx = clamp(px + Math.cos(a) * step[ri], -C.X, C.X); cy = clamp(py + Math.sin(a) * step[ri], C.Y0, S.yMax); }
+        else { const a = ai / nA * 6.283; cx = clamp(px + Math.cos(a) * step[ri], -C.X, C.X); cy = clamp(py + Math.sin(a) * step[ri], Math.max(C.Y0, S.mist + 0.9), S.yMax); }
         const d = Math.hypot(cx - px, cy - py), reach = d / speed;
-        let s = -Math.hypot(cx - wantX, cy - wantY) * 1.0 - d * 0.05;
+        let s = -Math.hypot(cx - wantX, cy - wantY) * 1.0 - d * 0.05; if (cy < S.mist + 0.8) s -= 60 + (S.mist - cy) * 20;
         // この点へ まっすぐ動いたとき、それぞれの時間に いる所が あぶないか
         for (const t of th) {
           const k = reach > 0.001 ? Math.min(1, t.tt / reach) : 1, x = px + (cx - px) * k, y = py + (cy - py) * k;
@@ -126,5 +127,7 @@ function bad1(t, x, y, m) {
   if (t.k === 2) return Math.abs(y - t.c) < t.hw + m + 0.3;
   if (t.k === 5) { for (const q of t.rects) if (x > q[0] - m - 0.3 && x < q[1] + m + 0.3 && y > q[2] - m - 0.3 && y < q[3] + m + 0.3) return true; return false; }
   if (t.k === 4) return Math.hypot(x - t.x, y - t.y) > t.r - m - 0.25;
+  if (t.k === 6) return Math.abs(-Math.sin(t.h.an) * (x - t.h.cx) + Math.cos(t.h.an) * (y - t.h.cy)) < t.hw + m + 0.3;
+  if (t.y1 && y > t.y1 + m) return false;
   return Math.abs(x - t.c) < t.hw + m + 0.3;
 }

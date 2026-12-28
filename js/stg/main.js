@@ -53,7 +53,7 @@ const Game = {
     S.stageNo = stage.no;
     S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
     Object.assign(S, {
-      phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
+      mist: -3, mistTo: -3, wind: 0, phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
       hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 60 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 60 ? 60 : 0, shards: 0,
       lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.ROLL.cd + Pl.trait.roll, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
@@ -88,7 +88,7 @@ const Game = {
   rest(phase) {
     run = null;
     Enemies.reset(); EB.clear(); Objs.reset(); Boss.reset(); Fx.clear(); Pl.reset();
-    Object.assign(S, { phase, modal: null, t: 0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V * 0.8, yMax: C.Y1, yMaxTo: C.Y1, flat: false, lowBonus: false, hitBy: {}, combo: 0, score: 0 });
+    Object.assign(S, { mist: -3, mistTo: -3, wind: 0, phase, modal: null, t: 0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V * 0.8, yMax: C.Y1, yMaxTo: C.Y1, flat: false, lowBonus: false, hitBy: {}, combo: 0, score: 0 });
     bend.value.set(0, 0); Scene.reset(); Stage.load(stage); Stage.reset(0);
     endT = -1; endKind = null; View.lowTo = 0; warm = 0;
     for (const id of ['title', 'mura', 'result', 'over', 'pause', 'cards']) show(id, false);
@@ -133,6 +133,8 @@ const Game = {
     Pl.update(dt, dtReal, mv);
     Enemies.update(dt); Objs.update(dt, Pl.x, Pl.y); Boss.update(dt);
     Fx.update(dt); Scene.update(dt, dtReal, View.x, View.y);
+
+    if (live && S.mist > 0 && Pl.y < S.mist - 0.2 && Pl.hurt('mist')) Fx.num(Pl.x, Pl.y + 1.5, 0, 'どくの きり! うえへ', 'hurt');
 
     if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
     // 3つから1つ(自動のときは 少し待って 1つめを えらぶ)
@@ -265,7 +267,7 @@ function wire() {
   Pl.onDead = () => { if (endKind) return; S.phase = 'dead'; endKind = 'lose'; endT = 1.5; Engine.slow(0.3, 1.5); Sound.bgm(null); Sfx.play('over'); };
   Boss.onHit = (src) => { Pl.hurt(src); };
   Boss.onHurt = (b, d, src) => { addScore(d * 2); if (src === 'shot') ultGain(C.ULT.hit * 0.6); };
-  Boss.onKakusei = (b) => { Hud.banner('かくせい!', b.def.kakuseiText || '', true); Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.5, 500); };
+  Boss.onKakusei = (b) => { Hud.banner('かくせい!', ((b.def.forms || [])[b.phase - 2] || {}).text || b.def.kakuseiText || '', true); Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.5, 500); };
   Boss.onDown = (b, killed) => {
     if (b.def.mid) {
       if (killed) { addScore(b.def.score); S.combo += 5; Fx.num(0, 6, -20, 'げきは! +' + b.def.score, 'big'); for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax ? 'heart' : 'orb', -3 + i * 3, 4.5, -40 - i * 6); }

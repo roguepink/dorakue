@@ -174,7 +174,7 @@ export const Pl = {
     let nx = this.x + mv[0], ny = this.y + mv[1];
     if (this.rollT > 0) { this.rollT -= dt; nx += this.rollDir * C.ROLL.dash / C.ROLL.time * dt; }
     if (this.rollCd > 0) this.rollCd -= dt;
-    if (S.gust && this.rollT <= 0) nx += S.gust * dt;      // ボスの 風で 流される
+    if ((S.gust || S.wind) && this.rollT <= 0) nx += ((S.gust || 0) + (S.wind || 0)) * dt;      // ボスの 風で 流される
     nx = clamp(nx, -C.X, C.X); ny = clamp(ny, C.Y0, S.yMax);
     const ivx = (nx - this.x) / Math.max(dtReal, 0.001), ivy = (ny - this.y) / Math.max(dtReal, 0.001);
     this.vx = damp(this.vx, ivx, 14, dtReal); this.vy = damp(this.vy, ivy, 14, dtReal);
@@ -356,8 +356,8 @@ export const Pl = {
     const pu = 0.5 + 0.12 * Math.sin(t * 10), c = this.barrier > 0 ? [0.6, 1, 0.8] : this.inv > 0 ? PINK : CY;
     Fx.hg(this.x, this.y, 0.4, 1.0 + pu * 0.6, c, 0.6); Fx.hg(this.x, this.y, 0.4, 0.42, WHITE, 1);
     Fx.hr(this.x, this.y, 0.4, C.HIT_R * 2.4, C.HIT_R * 2.4, WHITE, 0.9);
-    Fx.l(this.x, this.y - 0.5, this.x, 0.1, 0.2, 0.09, WHITE, 0.4);
-    Fx.gring.add(this.x, 0.09, 0.2, 2.2, 1, 2.2, 0, 0, 0, 0.5, 0.9, 1);
+    if (!S.sky) Fx.l(this.x, this.y - 0.5, this.x, 0.1, 0.2, 0.09, WHITE, 0.4);
+    if (!S.sky) Fx.gring.add(this.x, 0.09, 0.2, 2.2, 1, 2.2, 0, 0, 0, 0.5, 0.9, 1);
     if (this.rollT > 0) { const k = this.rollT / C.ROLL.time; Fx.hr(this.x, this.y, 0, C.ROLL.reflect * 2 * (1.2 - k * 0.4), C.ROLL.reflect * 2 * (1.2 - k * 0.4), CY, k, t * 9); Fx.g(this.x, this.y, 0, 6, CY, k * 0.6); }
     if (S.songT > 0) { const k = (t * 1.6) % 1; Fx.hr(this.x, this.y, 0, 2 + k * 5, 2 + k * 5, [1, 0.6, 0.85], 0.8 * (1 - k)); }
     if (S.cloneT > 0) for (const q of [-2.6, 2.6]) { Fx.hg(this.x + q, this.y, 0, 2.2, [1, 0.75, 0.3], 0.55 + 0.15 * Math.sin(t * 18)); Fx.hg(this.x + q, this.y + 0.5, 0, 0.8, WHITE, 0.6); }

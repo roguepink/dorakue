@@ -52,7 +52,7 @@ export const Hud = {
     // ボスの体力
     const b = Boss.cur, on = !!(b && b.state !== 'in');
     if (on !== last.bossOn) { last.bossOn = on; show($('bossBar'), on); if (on) $('bossName').textContent = b.def.name; }
-    if (on) { const w = Math.round(100 * b.hp / b.maxHp); if (w !== last.bw) { last.bw = w; $('bossBar').querySelector('i').style.width = w + '%'; } const k2 = b.phase === 2; if (k2 !== last.k2) { last.k2 = k2; $('bossBar').classList.toggle('k2', k2); } }
+    if (on) { const w = Math.round(100 * b.hp / b.maxHp); if (w !== last.bw) { last.bw = w; $('bossBar').querySelector('i').style.width = w + '%'; } const nm = b.name || b.def.name; if (nm !== last.nm) { last.nm = nm; $('bossName').textContent = nm; } const k2 = b.phase > 1; if (k2 !== last.k2) { last.k2 = k2; $('bossBar').classList.toggle('k2', k2); } }
   },
 
   // わかれ道の札(輪の上に出す)

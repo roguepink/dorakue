@@ -99,8 +99,10 @@ export const BEH = {
   popup(e, dt) {
     e.z += S.v * 0.7 * dt; const w = e.z + 92 + e.i * 7; if (w < 0) { e.y = -4; e.noShot = true; e.lockable = false; return; }
     e.noShot = false; e.lockable = true; e.pt = (e.pt || 0) + dt; const k = e.pt / 1.5, q = k - Math.floor(k); e.y = 0.6 + Math.sin(q * Math.PI) * (e.jump || 8); e.x = e.x0 + (e.ax || 0) * Math.sin(k * 1.57);
-    if (e.pq == null || Math.floor(k) !== e.pq) { e.pq = Math.floor(k); Fx.wave(e.x, e.z, 1, 7, 0.5, '#ffd070'); for (let i = 0; i < 6; i++) Fx.spark(e.x + rnd(-1.5, 1.5), 0.5, e.z, '#ffc04a', 1.4, 0.5, rnd(-4, 4), rnd(6, 13), 0); }
+    if (e.pq == null || Math.floor(k) !== e.pq) { e.pq = Math.floor(k); if (!S.sky) Fx.wave(e.x, e.z, 1, 7, 0.5, '#ffd070'); for (let i = 0; i < 6; i++) Fx.spark(e.x + rnd(-1.5, 1.5), S.sky ? -1.5 : 0.5, e.z, S.sky ? '#ffffff' : '#ffc04a', 1.4, 0.5, rnd(-4, 4), rnd(6, 13), 0); }
   },
+  // 氷の上を すべる(はしで はねかえる)。はねかえる時 1発
+  skate(e, dt) { e.z += (S.v * 0.45 + 9) * dt; e.x += e.vx * dt; e.ry = e.vx > 0 ? -0.6 : 0.6; e.rx = -0.15; if (Math.abs(e.x) > 7.2) { e.x = Math.sign(e.x) * 7.2; e.vx *= -1; if (e.sh && e.z > -80 && e.z < -26) EB.aim(e); } e.y = e.r * 0.8; if (Math.random() < dt * 22) Fx.spark(e.x - e.vx * 0.12, 0.3, e.z, '#dff6ff', 0.9, 0.35, -e.vx * 0.3, rnd(1, 4), 0); },
   // ボスのまわりを 回る(ボスの たて。ロックオンで まとめて はがす)
   orbit(e, dt) { const b = e.boss; if (!b || b.state === 'dying' || b.state === 'flee') { e.beh = 'come'; e.vz = 30; e.x0 = e.x; e.y0 = e.y; return; } e.a0 += dt * 1.7; const r = (e.rr || 6); e.x += (b.x + Math.cos(e.a0) * r - e.x) * Math.min(1, dt * 5); e.y += (clamp(b.y + b.def.cy + Math.sin(e.a0) * r * 0.62, 1.2, 12) - e.y) * Math.min(1, dt * 5); e.z += (b.z + b.def.r + 1.5 - e.z) * Math.min(1, dt * 5); },
   // ボスが呼ぶ子分: あわに入って ゆっくり来る
@@ -258,6 +260,7 @@ export const EB = {
       const c = b.c, pu = 1 + 0.12 * Math.sin(t * 16 + b.t * 9);
       bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + 0.2, c[1] * 0.85 + 0.2, c[2] * 0.85 + 0.2);
       Fx.g(b.x, b.y, b.z, b.r * 2.6, c, 0.45); Fx.g(b.x, b.y, b.z, b.r * 1.0, WHITE, 0.8);
+      if (b.arrow) { const q = 0.05; Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.5, [1, 0.5, 0.3], 0.9); Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.18, WHITE, 1); }
       if (b.fire) for (let q = 1; q < 5; q++) Fx.g(b.x - b.vx * q * 0.035, b.y - b.vy * q * 0.035, b.z - b.vz * q * 0.035, b.r * (3 - q * 0.45), c, 0.8 - q * 0.15);
       Fx.sh(b.x, b.z, b.r * 2.4, b.y);
       if (b.z > -70 && b.y > 1) Fx.l(b.x, b.y - b.r, b.x, 0.15, b.z, 0.09, c, 0.3);          // 高さの線

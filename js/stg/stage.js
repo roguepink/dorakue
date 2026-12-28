@@ -52,6 +52,13 @@ export const W = {
   parade(n = 9, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('yurei', { beh: 'parade', g, i, x: o.x || 0, y: o.y || 4.5, z: -150, zf: o.zf || -150, gph: o.ph || 0, vz: o.vz, s: 3.2, r: 1.8, hp: 40 * S.D.hp * S.K.hp, sh: i % 3 === 1 }); },
   // マドウシ: 遠くで とどまり、大きな玉
   madou(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('madoushi', { beh: 'hover', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 8), y: (o.y || 5.5), z: -150, zh: -36, T: o.T || 7, si: 3.4, ax: 1, big: true }); },
+  // ---- 6面から
+  // 矢の雨(ほそい矢が ならんで 落ちてくる。どこかに 列の すきまが ある)
+  arrows(o = {}) { const gap = o.x == null ? clamp(S.px + (Math.random() < 0.5 ? -1 : 1) * rnd(3, 5), -5.6, 5.6) : o.x; for (let i = 0; i < 9; i++) { const x = -8 + i * 2; if (Math.abs(x - gap) < 2.2) continue; EB.fire(x + (o.dir || 0) * 8, 27, -96, x, clamp(S.py + rnd(-1.5, 1.5), 1.5, 9), (o.tt || 2.1) + Math.abs(i - 4) * 0.05, { r: 0.7, c: [1, 0.55, 0.35], small: false, arrow: true }); } Sfx.play('arrow'); },
+  // 大砲: 左右の 台から 大きな玉。1つずつ ねらってくる
+  cannon(n = 3, o = {}) { for (let i = 0; i < n; i++) { const s = (o.side || (i % 2 ? 1 : -1)), z = -112 - i * 4; EB.fire(s * 13, 5, z, clamp(S.px + (i ? rnd(-4, 4) : 0), -C.X, C.X), clamp(S.py + (i ? rnd(-2, 2) : 0), 1.8, 8.6), (o.tt || 2.3) + i * (o.gap || 0.6), { r: 1.5, c: [1, 0.35, 0.2], small: false, ball: true }); Fx.g(s * 13, 5, z, 12, [1, 0.7, 0.3], 1); } Sfx.play('boom'); },
+  // 氷の ゆかを 左右に すべりながら来る(はしで はねかえる)
+  skate(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn(o.type || 'purun', { beh: 'skate', g, x: (i % 2 ? 1 : -1) * 5.5, y: 1.6, z: -140 - i * 9, vx: (i % 2 ? -1 : 1) * (o.sp || 8), sh: i % 2 === 0 }); },
   // 溶岩(川)から とび出す
   popup(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'popup', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), y: -4, z: -118 - i * 4, jump: o.jump || 8 + (i % 2) * 1.5 }); },
   // 火の玉の雨(空から ななめに 落ちてくる。着く所に 輪が出る)
@@ -94,6 +101,7 @@ export const Stage = {
       if (e.speed != null) S.speedTo = e.speed;
       if (e.ymax != null) S.yMaxTo = e.ymax;
       if (e.low != null) S.lowBonus = e.low;
+      if (e.mist != null) S.mistTo = e.mist; if (e.wind != null) S.wind = e.wind;
       if (e.obst) Objs.addObst(e.obst[0], e.obst[1] || 0, lead, e.o);
       if (e.rings) e.rings.forEach((r, i) => Objs.addRing(r[0], r[1], lead + i * (e.gap || 0.9), e.kind || 'ring', e.r));
       if (e.fork) { const a = Objs.addRing(-4, 5.2, lead, 'a', 2.5), b = Objs.addRing(4, 5.2, lead, 'b', 2.5); if (hooks.fork) hooks.fork(a, b); }
@@ -114,6 +122,7 @@ export const Stage = {
     }
     if (S.phase === 'boss') { cx = Math.sin(S.time * 0.42) * 0.0013; cy = Math.sin(S.time * 0.27) * 0.0003; }      // ボスを追いかける間も 川は曲がりつづける
     bend.value.x = damp(bend.value.x, cx, 1.5, dt); bend.value.y = damp(bend.value.y, cy, 1.5, dt);
+    S.mist = damp(S.mist, S.mistTo, 1.1, dt);
     S.yMax = damp(S.yMax, S.yMaxTo || C.Y1, 2, dt);
   },
   // 武器の めやす Lv: 中ボスの前で 3、ボスの前で 5(面の表の lv: [2・3・4・5 になる所] で 変えられる。中ボスまで = 0〜1、そのあと = 1〜2)

@@ -15,6 +15,9 @@ export const S = {
   dist: 0,               // 飛んだ距離
   speed: 1, speedTo: 1,  // 飛ぶ速さの倍率(はやい所で上がる)
   v: C.V,                // いまの 1秒あたりの流れ
+  mist: -3, mistTo: -3,  // どくの きりの 高さ(これより下にいると 当たる。-3 = なし)
+  wind: 0,               // 面の 横風(1秒に 流される長さ)
+  sky: false,            // 地面の ない面(てんくう)。影・高さの線を 出さない
   yMax: C.Y1,            // いま上がれる高さ(川の木のトンネルで低くなる)
   score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0,
   hp: 5, hpMax: 5, lv: 1, ult: 0, shards: 0,
