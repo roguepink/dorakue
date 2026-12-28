@@ -84,7 +84,7 @@ export const Stg = {
   goldFor(res, R, no) {
     const k = clamp(res.score / Math.max(1, R[0]), 0, 1.15), up = 1 + 0.05 * ((no || 1) - 1);
     const g = res.result === 'win' ? 110 + 160 * k + ({ S: 110, A: 70, B: 35 }[res.rank] || 0) : 160 * k;
-    return Math.round(g * up / 5) * 5;
+    return Math.max(5, Math.round(g * up / 5) * 5);
   },
 
   // ---- かじやの効き目を まとめて出す(main.js の start が S に足す)

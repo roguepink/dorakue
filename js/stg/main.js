@@ -47,7 +47,7 @@ const Game = {
   start(t0 = 0, cont = false, no = 0, inRun = false) {
     const d = Save.data.stg;
     if (!inRun) run = null;
-    d.party = Stg.fixParty(d.party); if (Pl.setParty) Pl.setParty(d.party);
+    d.party = Stg.fixParty(d.party); Pl.setParty(hashValue('party') ? hashValue('party').split(',') : d.party);
     pow = Stg.power(); keep = pow.keep;
     if (no && STAGES[no] && STAGES[no] !== stage) { stage = STAGES[no]; if (Scene.setTheme) Scene.setTheme(stage.theme); }
     S.stageNo = stage.no;
@@ -56,7 +56,7 @@ const Game = {
       phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
       hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, cont || t0 > 60 ? 3 : 1), ult: t0 > 60 ? 60 : 0, shards: 0,
-      lockMax: C.LOCK.max + (!Pl.setParty || d.party.includes('mina') ? C.LOCK.mina : 0) + pow.lock, rollCd: C.ROLL.cd, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
+      lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.ROLL.cd + Pl.trait.roll, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
       result: null, hitBy: {}, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {},
     });
     if (inRun && run.carry) { Object.assign(S, run.carry, { hp: Math.min(run.carry.hpMax, run.carry.hp + 1) }); }      // ハート・ぶき などは 引きつぐ(面のあいだで ハートが 1つ もどる)
@@ -114,7 +114,7 @@ const Game = {
     let v = C.V * S.speed;
     // 橋の下・木のトンネルでは カメラを 低くかまえる(橋に めりこまない・速さが出る)
     let low = S.yMax < 8 ? 0.6 : 0;
-    for (const o of Objs.obs) if (o.kind === 'bridge' && o.z != null && o.z > -60 && o.z < 10) low = 1;
+    for (const o of Objs.obs) if (o.def.low && o.z != null && o.z > -60 && o.z < 10) low = 1;
     View.lowTo = S.phase === 'title' ? 0 : low;
     if (S.phase === 'dead') v = damp(S.v, 0, 3, dt);
     S.v = v; S.dist += v * dt;
@@ -294,7 +294,7 @@ function wire() {
   // ロックオンの 1回ぶんが 当たりおわった(v.n = 同時の数、v.kills = 倒した数): まとめて倒すと ボーナスと ちからの玉
   S.onVolley = (v) => {
     S.volleys++;
-    if (v.kills >= 2) { const pts = v.kills * v.kills * C.SCORE.chain; addScore(pts); S.chainPts += pts; if (v.kills >= 3) S.chains++; S.maxChain = Math.max(S.maxChain, v.kills); Fx.numAt(Engine.w / 2, Engine.h * 0.41, '+' + pts, 'nice'); }
+    if (v.kills >= 2) { const pts = v.kills * v.kills * C.SCORE.chain; addScore(pts); S.chainPts += pts; if (v.kills >= 3) S.chains++; S.maxChain = Math.max(S.maxChain, v.kills); Fx.numAt(Engine.w / 2, Engine.h * 0.33, '+' + pts, 'nice'); }
     if (v.kills >= C.CHAIN_ORB && S.time - orbT > 5) { orbT = S.time; Objs.addPick(S.hp < S.hpMax && Math.random() < 0.3 ? 'heart' : 'orb', clamp(v.x, -C.X, C.X), clamp(v.y, 1.5, 9), Math.min(v.z, -24)); }
   };
   // ボスの なみの輪の まん中を くぐった
@@ -340,6 +340,7 @@ function boot() {
   if (!Engine.init($('app'))) { window.__showFallback('no-webgl'); return; }
   View.fit(); addEventListener('resize', () => View.fit());
   S.auto = hashFlag('auto'); Auto.rate = S.rate = clamp(hashNum('rate', 0.6), 0, 1);
+  if (hashValue('party')) Pl.setParty(hashValue('party').split(','));      // 確かめ用: #party=allen,leaf,jin,lulu
   Scene.init(stage.theme); Fx.init(); Objs.init(); Enemies.init(); Pl.init(); Boss.init(); Hud.init(); Mura.init();
   In.init($('touch'));
   In.onFirst = () => Sound.init();

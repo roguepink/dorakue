@@ -16,7 +16,7 @@ export const REWARDS = [
   { id: 'heart', name: 'ハート +1', desc: 'ハートが 1つ ふえて、2つ かいふく', ico: 'plus', c: '#ff5a8a', can: () => true, apply: () => { S.hpMax++; S.hp = Math.min(S.hpMax, S.hp + 2); } },
   { id: 'roll', name: 'はやい くるりん', desc: 'くるりんが 1.2びょうに 1かい できる', ico: 'circle', c: '#5ac8ff', can: () => S.rollCd > 1.3, apply: () => { S.rollCd = 1.2; } },
   { id: 'pierce', name: 'つらぬく たま', desc: 'みんなの たまが てきを つらぬく', ico: 'diamond', c: '#bfe6ff', can: () => S.pierce < 1, apply: () => { S.pierce = 1; } },
-  { id: 'extra', name: 'ふたごの ほのお', desc: 'ミーナの ひのたまが 2ばいに なる', ico: 'star', c: '#ff7ad8', can: () => !S.extra, apply: () => { S.extra = 1; } },
+  { id: 'extra', name: 'ふたごの ほのお', desc: 'ミーナの ひのたまが 2ばいに なる', ico: 'star', c: '#ff7ad8', can: () => !S.extra && Pl.has('mina'), apply: () => { S.extra = 1; } },
 ];
 
 export const Hud = {
