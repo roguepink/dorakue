@@ -6,7 +6,7 @@ export default {
   k: { hp: 1.45, shoot: 1.85, tt: 0.81, care: 3 },
   lv: [0.18, 0.6, 1.0, 1.4],
   spots: [{ t: 24, name: 'そらの しま', desc: 'うかぶ しまの あいだを ぬける' }, { t: 88, name: 'おいかぜの にじ', desc: 'にじを くぐって まっすぐ とぶ' }, { t: 116, name: 'かみなりぐも', desc: 'ひかる くもの あいだを ぬう' }],
-  theme: { eb: { rim: '#3a0a5a', glow: 0.16, aim: '#ff1a4a' },
+  theme: { eb: { rim: '#3a0a5a', glow: 0.16, body: 0.02, aim: '#ff1440' },
     bg: 'img/bg/ch07.jpg', horizon: 0.5, fog: '#dc96aa', near: 80, far: 235, top: '#6a5ab0', grad: ['#7a6ac8', '#ffa890', '#ffe8c8'], hemi: 1.7, hemiC: '#fff4f0', hemiG: '#d8a0c8', sun: 1.7, sunC: '#ffe8c0',
     ground: { base: '#dca4c0', dark: '#cc90b4', light: '#ecbcd0' }, road: { base: '#ffffff', dark: '#ffe0ea', light: '#ffffff', edge: '#ffd0e0' }, river: { edge: '#ffffff', a: '#ffe0ea', b: '#f8c8dc', foam: '#ffffff' },
     zone0: 'skysea', zones: ['skysea', 'skyisle', 'thunder'], tint: { purun: [1.25, 1.2, 1.4], basaky: [0.9, 1.0, 1.4], kozuchi: [1.2, 1.1, 0.8], madoushi: [1.2, 1.1, 0.75], hanetori: [1.1, 1.1, 1.2], yurei: [1.1, 1.1, 1.2] },

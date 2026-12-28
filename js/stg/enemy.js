@@ -366,13 +366,13 @@ const OR2 = [1.2, 0.7, 0.15], YEL2 = [1, 0.88, 0.3];
 
 // ---- 敵の弾: 大きく・明るく・ゆっくり。隊のいる面に着く前に、着く場所に 輪が ちぢむ
 const BC = { aim: [...rgb('#ff5a9a')], ring: rgb('#ffb03a'), big: rgb('#c86aff'), fire: [1, 0.42, 0.06], ice: [0.35, 0.8, 1], web: [0.9, 0.86, 1] };
-// 弾の 見た目(面の表の theme.eb で 変えられる): rim ふち / glow まわりの光 / aim ふつうの弾の色。明るい面は こい ふち・暗い面は 白い ふち
-const LOOK = { rim: [1, 1, 1], glow: 0.45, body: 1 };
+// 弾の 見た目(面の表の theme.eb で 変えられる): rim ふち / glow まわりの光 / body 白っぽさ(0 = こい) / aim ふつうの弾の色。明るい面は こい ふち・暗い面は 白い ふち
+const LOOK = { rim: [1, 1, 1], glow: 0.45, body: 0.2 };
 let rimB = null;
 export const EB = {
   list: bullets, onHit: null, onGraze: null,
   init() { bulletB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false })), 80); rimB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide })), 80); },
-  look(o = {}) { LOOK.rim = rgb(o.rim || '#ffffff'); LOOK.glow = o.glow == null ? 0.45 : o.glow; const a = rgb(o.aim || '#ff5a9a'); BC.aim[0] = a[0]; BC.aim[1] = a[1]; BC.aim[2] = a[2]; },
+  look(o = {}) { LOOK.rim = rgb(o.rim || '#ffffff'); LOOK.glow = o.glow == null ? 0.45 : o.glow; LOOK.body = o.body == null ? 0.2 : o.body; const a = rgb(o.aim || '#ff5a9a'); BC.aim[0] = a[0]; BC.aim[1] = a[1]; BC.aim[2] = a[2]; },
   // (x,y,z) から、tt 秒後に 面の (tx,ty) へ着く弾
   fire(x, y, z, tx, ty, tt, o = {}) {
     if (bullets.length >= 78 || z > -8) return null;
@@ -434,7 +434,7 @@ export const EB = {
     const px = S.px, py = S.py;
     for (const b of bullets) {
       const c = b.c, pu = 1 + 0.12 * Math.sin(t * 16 + b.t * 9);
-      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + 0.2, c[1] * 0.85 + 0.2, c[2] * 0.85 + 0.2);
+      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + LOOK.body, c[1] * 0.85 + LOOK.body, c[2] * 0.85 + LOOK.body);
       const rk = b.r * pu * (1.2 + clamp(-b.z / 70, 0, 1) * 0.22); rimB.add(b.x, b.y, b.z, rk, rk, rk, 0, 0, 0, RM[0], RM[1], RM[2]);
       Fx.g(b.x, b.y, b.z, b.r * 2.6, c, LOOK.glow); Fx.g(b.x, b.y, b.z, b.r * 0.9, WHITE, 0.5);
       if (b.arrow) { const q = 0.09; Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.95, [1, 0.5, 0.3], 1); Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.32, WHITE, 1); }
