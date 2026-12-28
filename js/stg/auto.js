@@ -28,7 +28,9 @@ export const Auto = {
       th.push({ k: 0, x: e.x, y: e.y, r: e.r * 0.8 + C.HIT_R + (e.beh === 'hop' ? 0.8 : 0.2), tt: Math.min(look, -e.z / 30), win: 0.5 });
     }
     for (const h of Boss.haz) {
-      if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.t > look + 0.3) continue;
+      if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.t > look + 0.3 || h.kind === 'mark') continue;
+      if (h.follow && h.kind !== 'slam' && h.t > h.follow + 0.1) continue;
+      if (h.kind === 'rects') { th.push({ k: 5, rects: h.rects, tt: h.t, win: 0.3 }); continue; }
       if (h.kind === 'h') th.push({ k: 2, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
       else if (h.kind === 'v') th.push({ k: 3, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
       else if (h.kind === 'slam' && h.t < h.follow + 0.1) th.push({ k: 0, x: h.x, y: h.y, r: h.r + C.HIT_R, tt: h.t, win: 0.3 });
@@ -41,7 +43,9 @@ export const Auto = {
       thinkT = 0.28 - 0.22 * R; errX = rnd(-1, 1) * (1 - R) * 1.6; errY = rnd(-1, 1) * (1 - R) * 1.2;
       wantX = 0; wantY = S.lowBonus && R > 0.4 ? 1.6 : 4.6; let found = false;
       // なみの輪(まん中へ)→ ひろう物 → 輪 → 敵
-      for (const h of Boss.haz) if (h.kind === 'hole' && !h.am) { wantX = h.x; wantY = h.y; found = true; break; }
+      for (const h of Boss.haz) { if (h.am) continue; if (h.kind === 'hole') { wantX = h.x; wantY = h.y; found = true; break; } if (h.safe && h.t < 1.6) { wantX = clamp(px, h.safe[0] + 1.2, h.safe[1] - 1.2); wantY = clamp(wantY, h.safe[2] + 1, h.safe[3] - 1); found = true; break; } }
+      // 穴の あいた かべ(うろ・岩の穴)は 早めに 穴の まん中へ
+      if (!found) { let bo = null; for (const o of Objs.obs) { if (!o.def.hole && !o.def.open && o.kind !== 'facade' || o.passed || o.am || o.z == null || o.z > 0 || o.z < -S.v * (0.9 + R)) continue; if (!bo || o.z > bo.z) bo = o; } if (bo) { const H = bo.def.hole ? bo.def.hole(bo) : { x: bo.x, y: wantY }; if (H.r > 5) { wantX = clamp(wantX, H.x - 3, H.x + 3); } else { wantX = H.x; wantY = H.y; found = true; } } }
       if (!found) for (const p of Objs.picks) if (p.z > -55 && Math.abs(p.x) <= C.X) { wantX = p.x; wantY = p.y; found = true; break; }
       if (!found) {
         let best = null;
@@ -51,7 +55,7 @@ export const Auto = {
       if (!found) {
         let best = null, bs = 1e9;
         for (const e of Enemies.list) {
-          if (e.dead || e.z > -9 || e.z < -110 || Math.abs(e.x) > C.X + 1.5 || e.y > S.yMax + 1) continue;
+          if (e.dead || e.noShot || e.z > -9 || e.z < -110 || Math.abs(e.x) > C.X + 1.5 || e.y > S.yMax + 1) continue;
           if (e.part && !e.lockable && Boss.cur && Boss.cur.core) continue;          // ボスは 弱点を ねらう
           const sc = Math.hypot(e.x - px, e.y - py) + (e.marks >= (e.mm || 1) ? 9 : 0) + (-e.z) * 0.03 - (e.part ? 4 : 0);
           if (sc < bs) { bs = sc; best = e; }
@@ -120,6 +124,7 @@ function bad1(t, x, y, m) {
   if (t.k === 0) { const dx = x - t.x, dy = y - t.y, r = t.r + m; return dx * dx + dy * dy < r * r; }
   if (t.k === 1) return Objs.hits(t.o, x, y, C.HIT_R + m, t.tt);
   if (t.k === 2) return Math.abs(y - t.c) < t.hw + m + 0.3;
+  if (t.k === 5) { for (const q of t.rects) if (x > q[0] - m - 0.3 && x < q[1] + m + 0.3 && y > q[2] - m - 0.3 && y < q[3] + m + 0.3) return true; return false; }
   if (t.k === 4) return Math.hypot(x - t.x, y - t.y) > t.r - m - 0.25;
   return Math.abs(x - t.c) < t.hw + m + 0.3;
 }

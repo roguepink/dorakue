@@ -67,9 +67,9 @@ const hollowGeo = () => {
   a.push(P(new THREE.TorusGeometry(7.1, 0.7, 5, 16), '#c89a5c', { p: [0, 0, 5.5], shade: 0.8 }));
   return merge(a);
 };
-const bigmushGeo = () => merge([P(cyl(0.65, 1.0, 5.2, 8), '#dff0ff', { p: [0, 2.6, 0], shade: 0.65 }), P(sph(3.3, 12, 6), '#3ad0ff', { p: [0, 5.0, 0], s: [1, 0.55, 1], shade: 0.75 }), P(cyl(3.1, 1.4, 0.5, 12), '#f0ffff', { p: [0, 4.75, 0], shade: 1 }), ...[[1.4, 6.1, 1.3], [-1.5, 6.1, 1.0], [0.1, 6.7, 0.6], [2.4, 5.4, 0.9], [-2.4, 5.4, 0.8]].map((p) => P(ico(0.42, 0), '#ffffff', { p, shade: 1 }))]);
+const bigmushGeo = () => merge([P(cyl(0.65, 1.0, 5.2, 8), '#dff0ff', { p: [0, 2.6, 0], shade: 0.65 }), P(sph(3.3, 12, 6), '#ff9a2a', { p: [0, 5.0, 0], s: [1, 0.55, 1], shade: 0.75 }), P(cyl(3.1, 1.4, 0.5, 12), '#fff0c0', { p: [0, 4.75, 0], shade: 1 }), ...[[1.4, 6.1, 1.3], [-1.5, 6.1, 1.0], [0.1, 6.7, 0.6], [2.4, 5.4, 0.9], [-2.4, 5.4, 0.8]].map((p) => P(ico(0.42, 0), '#ffffff', { p, shade: 1 }))]);
 // ---- 3面 どうくつ
-const RK = '#8c88a4', RK2 = '#746f8c';
+const RK = '#bcb4dc', RK2 = '#9c94c0';
 const stalO = () => merge([P(cone(1.5, 12, 7), RK, { p: [0, 6, 0], r: [Math.PI, 0, 0], shade: 0.8 }), P(cone(0.8, 5, 5), RK2, { p: [1.2, 9.2, 0.3], r: [Math.PI, 0, 0], shade: 0.8 }), P(cone(0.7, 4, 5), RK2, { p: [-1.1, 9.8, 0], r: [Math.PI, 0, 0], shade: 0.8 })]);      // 先が 原点
 const stagO = () => merge([P(cone(1.6, 10, 7), RK, { p: [0, -5, 0], shade: 0.65 }), P(cone(0.8, 4.5, 5), RK2, { p: [1.3, -7.2, 0.4], shade: 0.65 }), P(cone(0.7, 3.6, 5), RK2, { p: [-1.2, -7.6, 0.2], shade: 0.65 })]);      // 先が 原点
 const cryO = () => merge([P(ico(1.2, 0), '#6ae0ff', { p: [0, 0, 0], s: [0.8, 4.4, 0.8], shade: 0.7 }), P(ico(0.8, 0), '#e0a0ff', { p: [1.1, -2.6, 0.3], s: [0.6, 2.6, 0.6], r: [0, 0, -0.35], shade: 0.75 }), P(ico(0.8, 0), '#b8f4ff', { p: [-1.0, -2.8, 0.2], s: [0.6, 2.2, 0.6], r: [0, 0, 0.4], shade: 0.75 })]);
@@ -91,46 +91,46 @@ const holePose = (o) => ({ x: o.x, y: o.y == null ? 5 : o.y });
 
 const OBST = {
   // ---- 2面 もり: 太い幹(たての まっすぐ)/たおれてくる木/大木のうろ(トンネル)/かべの うろ/光る大キノコ(かさの下か 上を)
-  trunk: { geo: trunkGeo, max: 14, s: 1, rects: (o) => [[o.x - 1.55, o.x + 1.55, 0, 16]] },
-  fallen: { geo: fallenGeo, max: 6, s: 1, pass: true, wideShadow: 3,      // side = 根もとの がわ(-1 左 / 1 右)。h = たおれた時の高さ
+  trunk: { zMax: 7, geo: trunkGeo, max: 14, s: 1, rects: (o) => [[o.x - 1.55, o.x + 1.55, 0, 16]] },
+  fallen: { zMax: 3, geo: fallenGeo, max: 6, s: 1, pass: true, wideShadow: 3,      // side = 根もとの がわ(-1 左 / 1 右)。h = たおれた時の高さ
     rects: (o) => [[-14, 14, (o.h || 3) - 1.35, (o.h || 3) + 1.35]],
     pose: (o, tt) => { const k = rise(tt, 2.3, 0.75), sd = o.x < 0 ? -1 : 1; return { x: sd * 12, y: (o.h || 3) * k, rz: sd * (0.12 + 1.45 * k) }; },
     fx: (o, z, tt) => { if (tt < 2.3 && tt > 0.7 && Math.random() < 0.3) Fx.spark((o.x < 0 ? -1 : 1) * 12 + Math.random() * 3 - 1.5, 1, z, '#c8a060', 1.2, 0.5, Math.random() * 6 - 3, 6, 0); } },
-  hollow: { geo: hollowGeo, max: 12, s: 1, low: true, hole: (o) => ({ x: o.x, y: 5.6, r: 5.7 }), pose: (o) => ({ x: o.x, y: 5.6 }) },
-  utree: { geo: () => merge([...slabGeo(3.1, 13, 12, 24, 3.2, '#6e4c2c', '#a87a48'), P(ico(2.6, 0), '#6cb84a', { p: [-6, 6, 1.4], s: [1.3, 0.6, 0.6] }), P(ico(2.2, 0), '#6cb84a', { p: [7, 3, 1.4], s: [1.3, 0.6, 0.6] }), P(ico(1.6, 0), '#6ae08a', { p: [4.2, -3.8, 1.6], s: [1, 0.6, 0.6], shade: 1 }), ...[-9, -5, 5, 9].map((x) => P(cone(1.5, 9, 5), '#5c4026', { p: [x, -4, 1.8], r: [0.1, 0, x * 0.04] }))]), max: 3, s: 1, pass: true, low: true, r: 3.0, hole: holeOf, pose: holePose },
-  bigmush: { geo: bigmushGeo, max: 12, s: 1, mat: 'lit', rects: (o) => { const s = o.s; return [[o.x - 0.8 * s, o.x + 0.8 * s, 0, 4.6 * s], [o.x - 3.0 * s, o.x + 3.0 * s, 4.5 * s, 6.5 * s]]; }, fx: (o, z, tt, t) => { Fx.g(o.x, 5 * o.s, z + 1, 9 * o.s, [0.3, 0.85, 1], 0.3 + 0.06 * Math.sin(t * 3 + o.d)); } },
+  hollow: { geo: hollowGeo, max: 20, s: 1, low: true, quiet: true, hole: (o) => ({ x: o.x, y: 5.6, r: 5.7 }), pose: (o) => ({ x: o.x, y: 5.6 }) },
+  utree: { zMax: 2, geo: () => merge([...slabGeo(3.1, 13, 12, 24, 3.2, '#6e4c2c', '#a87a48'), P(ico(2.6, 0), '#6cb84a', { p: [-6, 6, 1.4], s: [1.3, 0.6, 0.6] }), P(ico(2.2, 0), '#6cb84a', { p: [7, 3, 1.4], s: [1.3, 0.6, 0.6] }), P(ico(1.6, 0), '#6ae08a', { p: [4.2, -3.8, 1.6], s: [1, 0.6, 0.6], shade: 1 }), ...[-9, -5, 5, 9].map((x) => P(cone(1.5, 9, 5), '#5c4026', { p: [x, -4, 1.8], r: [0.1, 0, x * 0.04] }))]), max: 3, s: 1, pass: true, low: true, r: 3.0, hole: holeOf, pose: holePose },
+  bigmush: { geo: bigmushGeo, max: 12, s: 1, zMax: 5, mat: 'lit', rects: (o) => { const s = o.s; return [[o.x - 0.8 * s, o.x + 0.8 * s, 0, 4.6 * s], [o.x - 3.0 * s, o.x + 3.0 * s, 4.5 * s, 6.5 * s]]; }, fx: (o, z, tt, t) => { Fx.g(o.x, 5 * o.s, z + 1, 9 * o.s, [1, 0.65, 0.2], 0.28 + 0.06 * Math.sin(t * 3 + o.d)); } },
   // ---- 3面 どうくつ: つらら/石じゅん(先の高さ y)/落ちてくる つらら/岩の穴/水晶の柱/光の線(上下に うごく)
-  stal: { geo: stalO, max: 12, s: 1, rects: (o) => [[o.x - 1.15, o.x + 1.15, o.y, 20], [o.x - 0.5, o.x + 0.5, o.y - 0.2, o.y + 3]], pose: (o) => ({ x: o.x, y: o.y }) },
-  stag: { geo: stagO, max: 12, s: 1, rects: (o) => [[o.x - 1.2, o.x + 1.2, 0, o.y - 0.4]], pose: (o) => ({ x: o.x, y: o.y }) },
-  drop: { geo: stalO, max: 8, s: 1, rects: (o) => [[o.x - 1.3, o.x + 1.3, 0, 11]],
+  stal: { zMax: 5, geo: stalO, max: 12, s: 1, rects: (o) => [[o.x - 1.15, o.x + 1.15, o.y, 20], [o.x - 0.5, o.x + 0.5, o.y - 0.2, o.y + 3]], pose: (o) => ({ x: o.x, y: o.y }) },
+  stag: { zMax: 5, geo: stagO, max: 12, s: 1, rects: (o) => [[o.x - 1.2, o.x + 1.2, 0, o.y - 0.4]], pose: (o) => ({ x: o.x, y: o.y }) },
+  drop: { zMax: 5, geo: stalO, max: 8, s: 1, rects: (o) => [[o.x - 1.3, o.x + 1.3, 0, 11]],
     pose: (o, tt) => { const k = clamp((1.35 - tt) / 0.75, 0, 1); return { x: o.x + (tt < 2.1 && tt > 1.35 ? Math.sin(tt * 60) * 0.12 : 0), y: 11 * (1 - k * k) + 0.2 }; },
     fx: (o, z, tt) => { if (tt < 2.2 && tt > 0.5) { Fx.warnDisc(o.x, z, 2.2, RED, 0.9); if (Math.random() < 0.3) Fx.spark(o.x + Math.random() * 2 - 1, 11, z, '#c8c0e0', 0.8, 0.5, 0, -8, 0); } } },
-  rockhole: { geo: () => merge([...slabGeo(3.6, 40, 14, 34, 3.0, '#6c6884', '#a49fbe'), ...slabRocks(3.6, '#7e7a98')]), max: 4, s: 1, pass: true, low: true, r: 3.45, hole: holeOf, pose: holePose },
-  bighole: { geo: () => merge([...slabGeo(8, 60, 14, 44, 4.0, '#6c6884', '#a49fbe'), ...slabRocks(8, '#7e7a98', 18, 2)]), max: 2, s: 1, r: 7.8, hole: (o) => ({ x: 0, y: 6, r: 7.9 }), pose: () => ({ x: 0, y: 6 }) },      // 洞くつの 入り口・出口(大きい穴)
-  cryst: { geo: cryO, max: 14, s: 1, mat: 'lit', rects: (o) => o.lie ? [[-14, 14, o.y - 0.9, o.y + 0.9]] : [[o.x - 0.95, o.x + 0.95, (o.y || 5) - 5, (o.y || 5) + 5]], pose: (o) => o.lie ? { x: o.x, y: o.y, rz: Math.PI / 2, sy: 2.6 } : { x: o.x, y: o.y || 5, rz: 0 }, fx: (o, z, tt, t) => { Fx.g(o.x, o.y || 5, z + 1, 8, [0.5, 0.8, 1], 0.25 + 0.06 * Math.sin(t * 4 + o.d)); } },
+  rockhole: { zMax: 2, geo: () => merge([...slabGeo(3.6, 40, 14, 34, 3.0, '#6c6884', '#a49fbe'), ...slabRocks(3.6, '#7e7a98')]), max: 4, s: 1, pass: true, low: true, r: 3.45, hole: holeOf, pose: holePose },
+  bighole: { zMax: 4, quiet: true, geo: () => merge([...slabGeo(8, 60, 14, 44, 4.0, '#6c6884', '#a49fbe'), ...slabRocks(8, '#7e7a98', 18, 2)]), max: 2, s: 1, r: 7.8, hole: (o) => ({ x: 0, y: 6, r: 7.9 }), pose: () => ({ x: 0, y: 6 }) },      // 洞くつの 入り口・出口(大きい穴)
+  cryst: { zMax: 2, geo: cryO, max: 14, s: 1, mat: 'lit', rects: (o) => o.lie ? [[-14, 14, o.y - 0.9, o.y + 0.9]] : [[o.x - 0.95, o.x + 0.95, (o.y || 5) - 5, (o.y || 5) + 5]], pose: (o) => o.lie ? { x: o.x, y: o.y, rz: Math.PI / 2, sy: 2.6 } : { x: o.x, y: o.y || 5, rz: 0 }, fx: (o, z, tt, t) => { Fx.g(o.x, o.y || 5, z + 1, 8, [0.5, 0.8, 1], 0.25 + 0.06 * Math.sin(t * 4 + o.d)); } },
   ray: { geo: orbO, max: 14, s: 1, mat: 'lit', twin: 8.6,      // ふたつの玉の あいだの 光の線。上下に うごく(cy まん中・amp ふれ・w 速さ)
     dyn: (o, tt) => { const y = (o.cy || 5) + (o.amp || 0) * Math.sin(o.a0 + (o.w || 1.6) * (S.time + tt)); return [[-14, 14, y - 0.45, y + 0.45]]; },
     pose: (o) => ({ x: 0, y: (o.cy || 5) + (o.amp || 0) * Math.sin(o.a0 + (o.w || 1.6) * S.time) }),
     fx: (o, z, tt, t) => { const y = o.def.pose(o).y, c = [1, 0.5, 1]; Fx.l(-8.6, y, 8.6, y, z, 1.5, c, 0.8 + 0.2 * Math.sin(t * 30)); Fx.l(-8.6, y, 8.6, y, z, 0.45, WHITE, 1); Fx.g(-8.6, y, z, 5, c, 0.8); Fx.g(8.6, y, z, 5, c, 0.8); } },
   // ---- 4面 はかば: せり上がる墓石/教会の とびら・ばら窓/柱/たおれた柱/ゆれる鐘/しまる門
-  tomb: { geo: tombGeo, max: 14, s: 1, rects: (o) => [[o.x - 1.65 * o.s, o.x + 1.65 * o.s, 0, 6.9 * o.s]], pose: (o, tt) => ({ x: o.x + (tt < 2.0 && tt > 1.0 ? Math.sin(tt * 50) * 0.1 : 0), y: -7.6 * o.s * (1 - rise(tt, 1.9, 0.95)) }),
+  tomb: { zMax: 5, geo: tombGeo, max: 14, s: 1, rects: (o) => [[o.x - 1.65 * o.s, o.x + 1.65 * o.s, 0, 6.9 * o.s]], pose: (o, tt) => ({ x: o.x + (tt < 2.0 && tt > 1.0 ? Math.sin(tt * 50) * 0.1 : 0), y: -7.6 * o.s * (1 - rise(tt, 1.9, 0.95)) }),
     fx: (o, z, tt) => { if (tt < 2.6 && tt > 0.9) { Fx.warnDisc(o.x, z, 2.4, RED, 0.8); if (Math.random() < 0.35) Fx.spark(o.x + Math.random() * 3 - 1.5, 0.4, z + 0.5, '#c8a8ff', 1.1, 0.5, Math.random() * 4 - 2, 5 + Math.random() * 5, 0); } } },
-  facade: { geo: () => merge([...slabGeo(4.6, 17, 4.2, 20, 2.4, '#8a80ac', '#e8c870', true), P(new THREE.ConeGeometry(12, 11, 4), '#5a4a88', { p: [0, 25, 0], r: [0, Math.PI / 4, 0], s: [1.45, 1, 0.3] }), P(new THREE.TorusGeometry(2.5, 0.5, 6, 14), '#e8c870', { p: [0, 12.6, 1.3], shade: 1 }), ...[0, 1, 2, 3, 4, 5].map((i) => P(ico(0.9, 0), ['#ff6a7a', '#ffd04a', '#5ad0ff', '#8affa0', '#d08aff', '#ff9ad0'][i], { p: [Math.cos(i * 1.047) * 1.35, 12.6 + Math.sin(i * 1.047) * 1.35, 1.2], s: [1, 1, 0.4], shade: 1 })), P(box(2.6, 30, 3), '#7a70a0', { p: [-15.5, 10, 0.4], shade: 0.7 }), P(box(2.6, 30, 3), '#7a70a0', { p: [15.5, 10, 0.4], shade: 0.7 })]), max: 2, s: 1, pass: true, low: true,
+  facade: { zMax: 2, geo: () => merge([...slabGeo(4.6, 17, 4.2, 20, 2.4, '#8a80ac', '#e8c870', true), P(new THREE.ConeGeometry(12, 11, 4), '#5a4a88', { p: [0, 25, 0], r: [0, Math.PI / 4, 0], s: [1.45, 1, 0.3] }), P(new THREE.TorusGeometry(2.5, 0.5, 6, 14), '#e8c870', { p: [0, 12.6, 1.3], shade: 1 }), ...[0, 1, 2, 3, 4, 5].map((i) => P(ico(0.9, 0), ['#ff6a7a', '#ffd04a', '#5ad0ff', '#8affa0', '#d08aff', '#ff9ad0'][i], { p: [Math.cos(i * 1.047) * 1.35, 12.6 + Math.sin(i * 1.047) * 1.35, 1.2], s: [1, 1, 0.4], shade: 1 })), P(box(2.6, 30, 3), '#7a70a0', { p: [-15.5, 10, 0.4], shade: 0.7 }), P(box(2.6, 30, 3), '#7a70a0', { p: [15.5, 10, 0.4], shade: 0.7 })]), max: 2, s: 1, pass: true, low: true,
     rects: () => [[-40, -4.3, 0, 30], [4.3, 40, 0, 30], [-40, 40, 10.2, 30]], pose: () => ({ x: 0, y: 4.2 }) },
-  rosewin: { geo: () => merge([...slabGeo(3.5, 15, 14, 20, 1.8, '#8a80ac', '#e8c870'), ...Array.from({ length: 10 }, (_, i) => P(ico(1.0, 0), ['#ff6a7a', '#ffd04a', '#5ad0ff', '#8affa0', '#d08aff'][i % 5], { p: [Math.cos(i * 0.628) * 5.3, Math.sin(i * 0.628) * 5.3, 0.9], s: [1, 1, 0.4], shade: 1 }))]), max: 2, s: 1, pass: true, low: true, r: 3.35, hole: holeOf, pose: holePose },
-  pillar: { geo: pillarGeo, max: 12, s: 1, rects: (o) => [[o.x - 1.15, o.x + 1.15, 0, 18]] },
-  beam: { geo: halfPillarGeo, max: 6, s: 1, pass: true, wideShadow: 2.4, rects: (o) => [[-14, 14, o.y - 1.05, o.y + 1.05]], pose: (o) => ({ x: 0, y: o.y, rz: 0.04 }) },
-  bell: { geo: bellGeo, max: 6, s: 1.25,      // 左右に ゆれる大きな鐘
+  rosewin: { zMax: 2, geo: () => merge([...slabGeo(3.5, 15, 14, 20, 1.8, '#8a80ac', '#e8c870'), ...Array.from({ length: 10 }, (_, i) => P(ico(1.0, 0), ['#ff6a7a', '#ffd04a', '#5ad0ff', '#8affa0', '#d08aff'][i % 5], { p: [Math.cos(i * 0.628) * 5.3, Math.sin(i * 0.628) * 5.3, 0.9], s: [1, 1, 0.4], shade: 1 }))]), max: 2, s: 1, pass: true, low: true, r: 3.35, hole: holeOf, pose: holePose },
+  pillar: { zMax: 7, geo: pillarGeo, max: 12, s: 1, rects: (o) => [[o.x - 1.15, o.x + 1.15, 0, 18]] },
+  beam: { zMax: 3, geo: halfPillarGeo, max: 6, s: 1, pass: true, wideShadow: 2.4, rects: (o) => [[-14, 14, o.y - 1.05, o.y + 1.05]], pose: (o) => ({ x: 0, y: o.y, rz: 0.04 }) },
+  bell: { zMax: 4, geo: bellGeo, max: 6, s: 1.25,      // 左右に ゆれる大きな鐘
     dyn: (o, tt) => { const a = Math.sin(o.a0 + (o.w || 1.7) * (S.time + tt)) * (o.amp || 0.62), x = o.x + Math.sin(a) * 11, y = 16.4 - Math.cos(a) * 11; return [[x - 2.0, x + 2.0, y - 3.0, y + 1.4]]; },
     pose: (o) => { const a = Math.sin(o.a0 + (o.w || 1.7) * S.time) * (o.amp || 0.62); return { x: o.x + Math.sin(a) * 11, y: 16.4 - Math.cos(a) * 11, rz: a }; } },
-  door: { geo: doorGeo, max: 6, s: 1, twin: 0, mirror: true, pass: true,      // 左右から しまる門。まん中の すきま(gap)を ぬける
+  door: { zMax: 0.5, geo: doorGeo, max: 6, s: 1, twin: 0, mirror: true, pass: true,      // 左右から しまる門。まん中の すきま(gap)を ぬける
     rects: (o) => [[-20, o.x - (o.gap || 1.9), 0, 15], [o.x + (o.gap || 1.9), 20, 0, 15]], open: (o, tt) => (o.gap || 1.9) + 6 * (1 - rise(tt, 2.6, 0.7)) },
   // ---- 5面 かざん: 溶岩の柱(ふき上がる)/黒い岩/溶岩の穴
-  lpillar: { geo: lpillarGeo, max: 14, s: 1, mat: 'lit', rects: (o) => [[o.x - 1.45, o.x + 1.45, 0, 14]], pose: (o, tt) => { const k = rise(tt, 1.35, 0.7); return { x: o.x, y: -0.5, sy: 0.02 + k * (1 + 0.03 * Math.sin(S.time * 20)), sx: 0.5 + 0.5 * k }; },
+  lpillar: { zMax: 6, geo: lpillarGeo, max: 14, s: 1, mat: 'lit', rects: (o) => [[o.x - 1.45, o.x + 1.45, 0, 14]], pose: (o, tt) => { const k = rise(tt, 1.35, 0.7); return { x: o.x, y: -0.5, sy: 0.02 + k * (1 + 0.03 * Math.sin(S.time * 20)), sx: 0.5 + 0.5 * k }; },
     fx: (o, z, tt) => { if (tt < 2.8) { const h = tt < 1.35 ? 0.5 : 1; Fx.warnDisc(o.x, z, 2.6, [1, 0.45, 0.1], h); if (Math.random() < 0.5) Fx.spark(o.x + Math.random() * 2 - 1, 0.6, z, '#ffc04a', 1.4, 0.6, Math.random() * 4 - 2, 7 + Math.random() * 9, 0); } if (tt < 1.2) Fx.g(o.x, 6, z + 1, 11, [1, 0.5, 0.15], 0.4); } },
   lrock: { geo: lrockGeo, max: 12, s: 1, rects: (o) => [[o.x - 1.6 * o.s, o.x + 1.6 * o.s, 0, 4.7 * o.s]] },
-  firehole: { geo: () => merge([...slabGeo(3.6, 40, 14, 40, 3.0, '#6a4440', '#ffae4a'), ...slabRocks(3.6, '#7a504a')]), max: 5, s: 1, pass: true, low: true, r: 3.45, hole: holeOf, pose: holePose, fx: (o, z, tt, t) => Fx.g(o.x, o.y == null ? 5 : o.y, z - 1, 11, [1, 0.5, 0.15], 0.35 + 0.08 * Math.sin(t * 5)) },
-  mouth: { geo: () => merge([...slabGeo(9, 60, 14, 26, 4.0, '#5a3a36', '#ff9a3a'), ...slabRocks(9, '#6a4640', 16, 2)]), max: 2, s: 1, pass: true, hole: () => ({ x: 0, y: 6, r: 8.9 }), pose: () => ({ x: 0, y: 6 }), fx: (o, z, tt, t) => Fx.g(0, 6, z - 2, 26, [1, 0.45, 0.12], 0.4 + 0.08 * Math.sin(t * 5)) },      // 火口の 入り口
+  firehole: { zMax: 2, geo: () => merge([...slabGeo(3.6, 40, 14, 40, 3.0, '#6a4440', '#ffae4a'), ...slabRocks(3.6, '#7a504a')]), max: 5, s: 1, pass: true, low: true, r: 3.45, hole: holeOf, pose: holePose, fx: (o, z, tt, t) => Fx.g(o.x, o.y == null ? 5 : o.y, z - 1, 11, [1, 0.5, 0.15], 0.35 + 0.08 * Math.sin(t * 5)) },
+  mouth: { zMax: 4, quiet: true, geo: () => merge([...slabGeo(9, 60, 14, 26, 4.0, '#5a3a36', '#ff9a3a'), ...slabRocks(9, '#6a4640', 16, 2)]), max: 2, s: 1, pass: true, hole: () => ({ x: 0, y: 6, r: 8.9 }), pose: () => ({ x: 0, y: 6 }), fx: (o, z, tt, t) => Fx.g(0, 6, z - 2, 26, [1, 0.45, 0.12], 0.4 + 0.08 * Math.sin(t * 5)) },      // 火口の 入り口
 
   // 道のまん中に立つ大きな木(幹と、上の葉)
   tree: { geo: () => PROPS.bigtree(['#3a9440', '#6b4a2a']), max: 10, s: 1.0, rects: (o) => [[o.x - 1.0, o.x + 1.0, 0, 7.4], [o.x - 3.6, o.x + 3.6, 7.4, 16]] },
@@ -227,7 +227,7 @@ export const Objs = {
     for (const k in ob) ob[k].begin();
     bladeB.begin(); ringB.begin(); orbB.begin(); heartB.begin();
     for (const o of obs) {
-      const z = o.z, d = o.def; if (z == null || z < C.SPAWN_Z - 20) continue;
+      const z = o.z, d = o.def; if (z == null || z < C.SPAWN_Z - 20 || (d.zMax && z > d.zMax)) continue;
       const tt = Math.max(0, -z / Math.max(1, S.v)), H = d.hole && d.hole(o);
       const p = d.pose ? d.pose(o, tt) : null, b = ob[o.kind];
       if (d.open) { const g = d.open(o, tt); b.add(o.x + g, 0, z, 1, 1, 1); b.add(o.x - g, 0, z, 1, 1, 1, Math.PI); }      // しまる門(2まい)
@@ -242,7 +242,8 @@ export const Objs = {
         // 当たる高さ・位置に 色の線(いまの高さのまま進むと ぶつかる所は 赤)
         const zz = z + (o.kind === 'bridge' ? 1.9 : o.kind === 'mill' ? 2.1 : 1.0);
         const danger = this.hits(o, px, py, C.HIT_R + 0.3, tt);
-        if (H) { const c = danger ? YEL : GRN; Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 1); if (z > -60) Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 0.6, t); }      // 穴のふちを 光らせる
+        if (d.quiet) { if (danger && z > -30) Fx.r(H.x, H.y, z + 2, H.r * 2, H.r * 2, RED, 0.5); }
+        else if (H) { const c = danger ? YEL : GRN; Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 1); if (z > -60) Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 0.6, t); }      // 穴のふちを 光らせる
         else for (const q of (d.dyn ? d.dyn(o, 0) : o.rects)) {
           const x0 = Math.max(q[0], -9), x1 = Math.min(q[1], 9), y0 = Math.max(q[2], 0.2), y1 = Math.min(q[3], 12);
           if (py > y0 && py < y1 && x1 - x0 < 8) Fx.l(x0 - 0.2, py, x1 + 0.2, py, zz, 0.3, danger ? RED : YEL, 1);
@@ -251,7 +252,7 @@ export const Objs = {
         }
         if (danger && z > -70) Fx.hg(px, py, z + 2.2, 2.2 + Math.sin(t * 14) * 0.5, RED, 0.9);
         // 着く 1.3秒前から、面に 前ぶれの線
-        if (tt < 1.3) this.ghost(o, (1 - tt / 1.3) * (danger ? 1 : 0.45), tt);
+        if (tt < 1.3 && !d.quiet) this.ghost(o, (1 - tt / 1.3) * (danger ? 1 : 0.45), tt);
       }
     }
     for (const o of rings) {

@@ -57,7 +57,7 @@ export const W = {
   // 火の玉の雨(空から ななめに 落ちてくる。着く所に 輪が出る)
   rain(n = 5, o = {}) { for (let i = 0; i < n; i++) { const aim = i === (n >> 1), tx = aim ? S.px : clamp(S.px + rnd(-7, 7), -C.X, C.X), ty = aim ? S.py : rnd(1.5, 8.8); EB.fire(tx + rnd(-10, 10), 34 + rnd(0, 8), -88 - i * 7, tx, ty, (o.tt || 2.1) + i * (o.gap || 0.22), { r: 1.15, c: FIRE, small: false, fire: true }); } Sfx.play('fire'); },
 };
-const FIRE = [1, 0.5, 0.1];
+const FIRE = [1, 0.36, 0.05];
 
 let evs = [], idx = 0, def = null, curveI = 0;
 const hooks = {};
@@ -82,7 +82,7 @@ export const Stage = {
     }
     evs.sort((a, b) => a.at - b.at);
   },
-  reset(t0 = 0) { idx = 0; curveI = 0; let zn = null; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) zn = e.zone; if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; } if (zn) Scene.reset(zn); },
+  reset(t0 = 0) { idx = 0; curveI = 0; let zn = null; const nx = []; while (idx < evs.length && evs[idx].at < t0 - 0.01) { const e = evs[idx++]; if (e.zone) { if (e.t > t0 && zn) nx.push([e.zone, (e.t - t0) * C.V]); else zn = e.zone; } if (e.speed != null) S.speedTo = e.speed; if (e.ymax != null) S.yMaxTo = e.ymax; if (e.low != null) S.lowBonus = e.low; } if (zn) Scene.reset(zn, nx); },
 
   update(dt) {
     while (idx < evs.length && evs[idx].at <= S.t) {

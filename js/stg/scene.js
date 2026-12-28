@@ -105,7 +105,7 @@ const ZONES = {
     ['gtrunk', 16, 9, 40, 0.9, 1.5], ['fern', 28, 4.4, 24, 1.0, 1.9], ['bush', 9, 5, 22, 1.2, 2.1], ['mush', 8, 4.4, 12, 1.2, 2.2], ['stump', 4, 5, 14, 1.2, 1.9], ['vine', 12, 4, 15, 1.0, 1.6, [13, 17]], ['shaft', 2.2, 7, 30, 1.0, 1.3],
   ] },
   kinoko: { strip: 'road', air: ['#8af0ff', 1.2, 0.7], mood: { fog: '#2c5a78', near: 55, far: 165, hemi: 1.15, hemiC: '#b8d8ff', sun: 0.6, sky: '#4a78a0', ground: '#7aa0c0' }, props: [
-    ['gmushA', 15, 5, 26, 1.4, 4.2], ['gmushB', 13, 6, 30, 1.6, 5.0], ['gmushC', 9, 4.4, 16, 1.0, 2.4], ['gtrunk', 8, 13, 44, 1.0, 1.5], ['fern', 14, 4.6, 20, 1.0, 1.7], ['vine', 7, 5, 15, 1.0, 1.5, [13, 17]],
+    ['gmushA', 13, 11.5, 32, 1.6, 4.6], ['gmushB', 12, 12, 34, 1.8, 5.4], ['gmushC', 9, 5.2, 9, 0.7, 1.4], ['gmushA', 5, 5.4, 9, 0.6, 1.2], ['gtrunk', 8, 13, 44, 1.0, 1.5], ['fern', 14, 4.6, 20, 1.0, 1.7], ['vine', 7, 5, 15, 1.0, 1.5, [13, 17]],
   ] },
   stream: { strip: 'river', air: ['#fff6b0', 0.3, 0.5], props: [
     ['gtrunk', 10, 12.5, 46, 0.9, 1.4], ['bigtree', 4, 14, 40, 1.2, 1.6], ['reed', 24, 9.6, 12.5, 1.0, 1.8], ['fern', 16, 10.5, 24, 1.1, 1.9], ['rock', 9, 10.4, 20, 1.2, 2.6], ['lily', 8, 3, 8.5, 1.0, 1.6], ['mush', 6, 10.5, 16, 1.4, 2.2], ['vine', 6, 6, 16, 1.0, 1.5, [14, 18]], ['shaft', 2, 8, 30, 1.0, 1.3],
@@ -130,7 +130,7 @@ const ZONES = {
   parade: { strip: 'road', air: ['#ffc8f0', 0.8, 0.7], mood: { fog: '#5a4a98', hemi: 1.5, sky: '#d8c8ff' }, props: [
     ['lantern', 16, 4.4, 4.6, 1.7, 1.9], ['grave', 18, 6, 34, 1.3, 2.6], ['deadtree', 12, 9, 40, 1.8, 3.2], ['ifence', 18, 5.6, 5.7, 1.2, 1.2], ['dbush', 8, 7, 26, 1.2, 2.2], ['dcloud', 4, 14, 60, 2.5, 5, [13, 26]],
   ] },
-  church: { strip: 'road', shell: 'church', air: ['#ffe8b0', 0.4, 0.5], mood: { fog: '#4a3c70', near: 60, far: 170, hemi: 1.5, hemiC: '#ffe8d8', sun: 0.9 }, props: [
+  church: { strip: 'road', shell: 'church', air: ['#ffe8b0', 0.4, 0.5], mood: { fog: '#4a3c70', near: 60, far: 170, hemi: 1.5, hemiC: '#ffe8d8', sun: 0.9, ground: '#ff9ae0' }, props: [
     ['pew', 14, 7.4, 8.4, 1.0, 1.1], ['candle', 10, 4.7, 4.8, 1.3, 1.4],
   ] },
   moor: { strip: 'river', air: ['#a8ffd8', 0.7, 0.6], mood: { fog: '#46408c' }, props: [
@@ -285,22 +285,24 @@ export const Scene = {
     }
   },
 
-  // z を書くと その場所から 始める(とちゅうから 始める時)
-  reset(z) {
+  // z を書くと その場所から 始める(とちゅうから 始める時)。next = [[場所, あと何歩先], …] もう 奥に 見えている 次の場所
+  reset(z, next) {
     zone = z || T.zone0; skyPan = 0; const Z = ZONES[zone];
     for (const k in groups) { groups[k].items.length = 0; acc[k] = 0; }
     for (const o of [strips, shells]) for (const k in o) { const on = o === strips ? k === Z.strip : k === Z.shell; o[k].d0 = on ? -1e6 : Infinity; o[k].d1 = Infinity; }
     for (const w of wind) w.z = 99; for (const m of motes) m.z = 99;
     this.lerpMood(1);
     // 最初から景色が見えるように、先に並べておく
-    for (let d = -20; d < -C.SPAWN_Z; d += 4) this.grow(4, S.dist + d);
+    const nx = (next || []).slice();
+    for (let d = -20; d < -C.SPAWN_Z; d += 4) { while (nx.length && nx[0][1] <= d) this.setZone(nx.shift()[0], S.dist + d); this.grow(4, S.dist + d); }
+    for (const n of nx) this.setZone(n[0]);
   },
 
   // 場所の種類を切りかえる(奥から 新しい景色が流れてくる)
-  setZone(z) {
+  setZone(z, at = S.dist - C.SPAWN_Z) {
     if (!ZONES[z]) { console.warn('場所の名前が ちがいます:', z); return; }
     if (z === zone) return;
-    const at = S.dist - C.SPAWN_Z, a = ZONES[zone], b = ZONES[z];
+    const a = ZONES[zone], b = ZONES[z];
     if (a.strip !== b.strip) { strips[a.strip].d1 = at; strips[b.strip].d0 = at; strips[b.strip].d1 = Infinity; }
     if ((a.shell || '') !== (b.shell || '')) { if (a.shell) shells[a.shell].d1 = at; if (b.shell) { shells[b.shell].d0 = at; shells[b.shell].d1 = Infinity; } }
     zone = z;

@@ -174,6 +174,7 @@ export const Pl = {
     let nx = this.x + mv[0], ny = this.y + mv[1];
     if (this.rollT > 0) { this.rollT -= dt; nx += this.rollDir * C.ROLL.dash / C.ROLL.time * dt; }
     if (this.rollCd > 0) this.rollCd -= dt;
+    if (S.gust && this.rollT <= 0) nx += S.gust * dt;      // ボスの 風で 流される
     nx = clamp(nx, -C.X, C.X); ny = clamp(ny, C.Y0, S.yMax);
     const ivx = (nx - this.x) / Math.max(dtReal, 0.001), ivy = (ny - this.y) / Math.max(dtReal, 0.001);
     this.vx = damp(this.vx, ivx, 14, dtReal); this.vy = damp(this.vy, ivy, 14, dtReal);
@@ -375,8 +376,8 @@ export const Pl = {
     // 印(敵の上)
     for (const e of Enemies.list) {
       if (e.dead || !e.lockable) continue;
-      if (e.marks > 0) { const s = e.r * 3.2 + Math.sin(t * 12) * 0.3; Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1.2, 0.7, 0.15); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.35, s * 1.35, 1, 0, 0, -t * 2, 1.2, 0.5, 0.15); }
-      else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = e.r * 3.2 * (2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
+      if (e.marks > 0) { const s = Math.min(e.r, 2.5) * 3.2 + Math.sin(t * 12) * 0.3; Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1.2, 0.7, 0.15); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.35, s * 1.35, 1, 0, 0, -t * 2, 1.2, 0.5, 0.15); }
+      else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = Math.min(e.r, 2.5) * 3.2 * (2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
     }
     // 弾
     for (const s of shots) {
