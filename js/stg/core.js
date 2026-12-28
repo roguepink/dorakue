@@ -50,15 +50,17 @@ export const by = (z) => (z < 0 ? bend.value.y * z * z : 0);
 let _lam = null;
 export function lam() { return _lam || (_lam = bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))); }
 
-// ---- カメラ(隊の少し後ろ・少し上。隊が動くと かたむく)
+// ---- カメラ(隊の うしろ・上から 見おろす。隊は 画面の下 3分の1 に小さく、ねらいの輪と敵は その上に見える)
+//   隊が動くと 景色ごと かたむく(roll)・行く方を のぞきこむ(lean, pit)。はやい所は 視野が広がる(fov)。
+//   橋の下・木のトンネルでは 低くかまえる(lowTo = 1。main.js が決める)
 export const View = {
-  x: 0, y: 4, roll: 0, lean: 0, shake: 0, pull: 0, pullTo: 0, pullT: 0, kick: 0,
+  x: 0, y: 4, roll: 0, lean: 0, pit: 0, shake: 0, pull: 0, pullTo: 0, pullT: 0, kick: 0, low: 0, lowTo: 0, fov: C.CAM.fov,
   perPxX: 0.07, perPxY: 0.058,
   _l: new THREE.Vector3(),
   fit() {
     const cam = Engine.camera, K = C.CAM;
-    // たて長では 64度。横長(PC)は まん中に たて長で置かれるので同じ
-    cam.fov = K.fov; cam.near = 0.4; cam.far = 460; cam.updateProjectionMatrix();
+    // たて長では 62度。横長(PC)は まん中に たて長で置かれるので同じ
+    this.fov = K.fov; cam.fov = K.fov; cam.near = 0.4; cam.far = 460; cam.updateProjectionMatrix();
     Engine.fov = K.fov;
     const visH = 2 * Math.tan(K.fov * Math.PI / 360) * K.back;       // 隊のいる面で 画面に入る高さ
     const per = visH / Engine.h;
@@ -70,10 +72,17 @@ export const View = {
     const cam = Engine.camera, K = C.CAM;
     if (this.pullT > 0) { this.pullT -= dtReal; this.pull = damp(this.pull, this.pullTo, 5, dtReal); } else this.pull = damp(this.pull, 0, 3, dtReal);
     this.kick = damp(this.kick, 0, 6, dtReal);
-    this.x = px * K.fx; this.y = K.up + py * K.fy;
-    // 動く向き・カーブの向きに かたむく
-    this.roll = damp(this.roll, clamp(-vx * 0.011, -0.16, 0.16) - clamp(bend.value.x * 55, -0.12, 0.12), 6, dtReal);
-    this.lean = damp(this.lean, clamp(vx * 0.05, -0.9, 0.9), 5, dtReal);
+    this.low = damp(this.low, this.lowTo, 3.2, dtReal);
+    const up = K.up + (K.lowUp - K.up) * this.low, fy = K.fy + (K.lowFy - K.fy) * this.low;
+    this.x = px * K.fx; this.y = up + py * fy;
+    // 動く向き・カーブの向きに かたむく。行く方を 少し のぞきこむ(よわない程度に)
+    this.roll = damp(this.roll, clamp(-vx * 0.012, -0.17, 0.17) - clamp(bend.value.x * 55, -0.12, 0.12), 7, dtReal);
+    this.lean = damp(this.lean, clamp(vx * 0.075, -1.5, 1.5), 5, dtReal);
+    this.pit = damp(this.pit, clamp(vy * 0.06, -1.0, 1.0), 5, dtReal);
+    // はやい所は 視野を広げる(速さの感じ)
+    const fovTo = K.fov + clamp(S.speed - 1, 0, 0.6) * K.fovFast + this.pull * 3;
+    this.fov = damp(this.fov, fovTo, 2.5, dtReal);
+    if (Math.abs(cam.fov - this.fov) > 0.04) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     let cx = this.x, cy = this.y + this.pull * 1.6, cz = K.back + this.pull * 5 + this.kick;
     if (Engine.shakeAmt > 0.002) {
       const a = Engine.shakeAmt * 0.3;
@@ -81,7 +90,7 @@ export const View = {
       Engine.shakeAmt = damp(Engine.shakeAmt, 0, 9, dtReal);
     }
     cam.position.set(cx, cy, cz);
-    this._l.set(cx * 0.82 + this.lean, cy - 3.0 + clamp(vy * 0.03, -0.5, 0.5), -40);
+    this._l.set(cx * 0.82 + this.lean, cy - K.drop * (1 - 0.4 * this.low) + this.pit, -40);
     cam.lookAt(this._l);
     cam.rotation.z += this.roll;
   },

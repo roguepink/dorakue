@@ -98,3 +98,12 @@ Sfx.lockHit = (n) => {
   const f = LOCK_SCALE[Math.max(0, Math.min(LOCK_SCALE.length - 1, n))];
   try { T({ f, f2: f * 1.5, d: 0.12, type: 'triangle', v: 0.09 }); N({ d: 0.08, v: 0.08, f: 3000, hp: true }); } catch (e) { /* */ }
 };
+// ---- 3D シューティング版: たての敵が 弾を はじく音 / 同時ロックオンの「×N!」(数が多いほど 高く・長く)
+Object.assign(DEF, {
+  tink: [0.07, () => { T({ f: 2600, f2: 1900, d: 0.05, type: 'triangle', v: 0.05 }); T({ f: 3900, d: 0.03, type: 'sine', v: 0.03 }); }],
+});
+Sfx.chain = (n) => {
+  if (!Sound.ctx || Sound.paused) return;
+  const k = Math.max(2, Math.min(8, n));
+  try { for (let i = 0; i < Math.min(k, 5); i++) T({ f: LOCK_SCALE[Math.min(LOCK_SCALE.length - 1, k - 2 + i)], d: 0.1, type: 'square', v: 0.06, t: i * 0.045 }); N({ d: 0.22, v: 0.09, f: 1200, f2: 5200, hp: true }); } catch (e) { /* */ }
+};

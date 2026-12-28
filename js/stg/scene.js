@@ -1,4 +1,4 @@
-// 景色(シューティング版): 空の絵・地面・道/川・わきを流れる物・ボスの みずうみ。
+// 景色(シューティング版): 空の絵・地面・道/川・わきを流れる物・速さの線(風)。ボス戦の間も 川は流れつづける。
 //   わきの物は「いまいる場所の種類(ゾーン)」に合わせて 奥に次々と生まれ、手前へ流れて消える。
 //   形は 走る版の PROPS(js/world.js)を使い、足りない物(家・風車の大きい物など)は ここで作る。
 //   面を足すときは: KINDS に形、ZONES に場所の種類を足し、面の表(stages/stNN.js)の theme に 空の絵・色を書く。
@@ -8,6 +8,7 @@ import { P, merge, box, sph, cyl, cone, ico, canvasTex } from '../geo.js';
 import { PROPS } from '../world.js';
 import { C } from './cfg.js';
 import { S, bend, bendy, lam } from './core.js';
+import { Fx } from './fx.js';
 import { rnd, clamp, damp } from '../util.js';
 
 // ---- ここで作る形
@@ -57,7 +58,9 @@ const ZONES = {
   tunnel: { strip: 'river', props: [      // 川の 木のトンネル(はやい所)
     ['arch', 3.2, 0, 0, 1.55, 1.55], ['reed', 34, 9.6, 12.5, 1.0, 1.8], ['lily', 10, 3, 8.5, 0.9, 1.5], ['rock', 8, 10.5, 18, 1.2, 2.4], ['pine', 14, 15, 40, 1.6, 2.6], ['bush', 14, 11, 24, 1.2, 2.0],
   ] },
-  none: { strip: 'river', props: [['cloud', 3, 14, 60, 2.5, 5, [12, 26]]] },
+  rapids: { strip: 'river', props: [      // ボスを追いかける 大きな川(岩と 松)
+    ['reed', 30, 9.6, 12.5, 1.0, 1.8], ['lily', 6, 3, 8.5, 0.9, 1.5], ['rock', 14, 10.5, 22, 1.4, 3.0], ['pine', 16, 14, 46, 1.8, 3.0], ['tree', 8, 13, 44, 1.8, 3.0], ['bush', 10, 11, 26, 1.2, 2.0], ['cloud', 4, 14, 60, 2.5, 5, [12, 26]],
+  ] },
 };
 
 function drawGrass(c, w, h) {
@@ -79,14 +82,8 @@ function drawWater(c, w, h) {
   for (let i = 0; i < 46; i++) { c.globalAlpha = 0.25 + Math.random() * 0.45; const x = w * (0.08 + Math.random() * 0.84), y = Math.random() * h; c.fillRect(x, y, 2 + Math.random() * 3, 10 + Math.random() * 26); }
   c.globalAlpha = 1;
 }
-function drawLake(c, w, h) {
-  c.fillStyle = '#2f8ad8'; c.fillRect(0, 0, w, h);
-  c.fillStyle = '#dff6ff';
-  for (let i = 0; i < 40; i++) { c.globalAlpha = 0.2 + Math.random() * 0.4; c.fillRect(Math.random() * w, Math.random() * h, 8 + Math.random() * 18, 2 + Math.random() * 2); }
-  c.globalAlpha = 1;
-}
-
-let sky = null, ground = null, grassTex = null, arena = null, arenaWater = null, FOG = '#bfe4c4';
+let sky = null, ground = null, grassTex = null, FOG = '#bfe4c4';
+const wind = [];          // 速さの線(風)
 const strips = {}, groups = {}, acc = {};
 let zone = 'meadow', skyPan = 0, skyReady = false, skyH = 0.415;
 
@@ -99,9 +96,6 @@ function stripMesh(tex, w, tile, y) {
 
 export const Scene = {
   riverAt: Infinity,      // 川が始まる距離
-  riverEnd: Infinity,     // 川が終わる(みずうみ になる)距離
-  arenaAt: Infinity,      // みずうみ の まん中が来る距離
-  angle: 0,               // みずうみ を回っている角度
 
   // theme = 面の表の theme({ bg 空の絵, horizon 絵の中の地平線(下から 0〜1), fog 霧の色 })
   init(theme = {}) {
@@ -137,39 +131,11 @@ export const Scene = {
       groups[k] = { batch: new Batch(d.geo(), d.fog === false ? bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false })) : lam(), d.max, { colors: false }), items: [] };
       acc[k] = 0;
     }
-    this.buildArena();
-  },
-
-  // ボスの みずうみ(まん中を じくに ゆっくり回る = ボスのまわりを飛んでいるように見える)
-  buildArena() {
-    arena = new THREE.Group(); arena.visible = false;
-    const wt = canvasTex(128, 128, drawLake, { repeat: true }); wt.repeat.set(7, 7);
-    const wg = new THREE.CircleGeometry(74, 40); wg.rotateX(-Math.PI / 2);
-    arenaWater = new THREE.Mesh(wg, new THREE.MeshLambertMaterial({ map: wt }));
-    arenaWater.position.y = 0.05;
-    const gt = canvasTex(128, 128, drawGrass, { repeat: true }); gt.repeat.set(30, 30);
-    const lg = new THREE.RingGeometry(73, 300, 40, 1); lg.rotateX(-Math.PI / 2);
-    const land = new THREE.Mesh(lg, new THREE.MeshLambertMaterial({ map: gt }));
-    land.position.y = 0.04;
-    const shore = [];
-    const put = (make, n, r0, r1, s0, s1) => { for (let i = 0; i < n; i++) { const a = (i + Math.random()) / n * 6.283, r = rnd(r0, r1), s = rnd(s0, s1); const g = make(); g.scale(s, s, s); g.rotateY(rnd(0, 6.28)); g.translate(Math.cos(a) * r, 0, Math.sin(a) * r); shore.push(g); } };
-    put(() => PROPS.tree(['#3f9a3a', '#6b4a2a']), 46, 78, 120, 2.0, 3.4);
-    put(() => PROPS.pine(['#2f8a4a', '#6b4a2a']), 26, 84, 130, 2.0, 3.2);
-    put(() => PROPS.bigtree(['#3a9440', '#6b4a2a']), 9, 86, 110, 1.2, 1.7);
-    put(() => PROPS.rock(['#a8a498']), 22, 70, 80, 1.6, 3.4);
-    put(reedGeo, 40, 68, 74, 1.4, 2.2);
-    put(lilyGeo, 26, 16, 62, 1.2, 2.0);
-    put(() => houseGeo('#d0503a', '#f4ead0'), 5, 92, 112, 1.6, 2.0);
-    put(() => PROPS.windmill(['#f0e2c0', '#c8503a']), 3, 96, 110, 2.0, 2.4);
-    const sm = new THREE.Mesh(merge(shore), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-    arena.add(arenaWater, land, sm);
-    arena.traverse((o) => { o.frustumCulled = false; });
-    Engine.scene.add(arena);
+    for (let i = 0; i < 26; i++) wind.push({ x: 0, y: 0, z: 99, a: 0 });
   },
 
   reset() {
-    zone = 'meadow'; skyPan = 0; this.riverAt = Infinity; this.riverEnd = Infinity; this.arenaAt = Infinity; this.angle = 0;
-    arena.visible = false; arena.rotation.y = 0;
+    zone = 'meadow'; skyPan = 0; this.riverAt = Infinity;
     for (const k in groups) { groups[k].items.length = 0; acc[k] = 0; }
     // 最初から景色が見えるように、先に並べておく
     for (let d = -20; d < -C.SPAWN_Z; d += 4) this.grow(4, S.dist + d);
@@ -180,7 +146,6 @@ export const Scene = {
     const at = S.dist - C.SPAWN_Z;
     const was = ZONES[zone].strip, now = ZONES[z].strip;
     if (was === 'road' && now === 'river') this.riverAt = at;
-    if (z === 'none') { this.riverEnd = at + 50; this.arenaAt = at + 80; arena.visible = true; }
     zone = z;
   },
 
@@ -202,17 +167,16 @@ export const Scene = {
 
   update(dt, dtReal, camX, camY) {
     const dd = S.v * dt;
-    if (zone !== 'none') this.grow(dd, S.dist - C.SPAWN_Z);
+    this.grow(dd, S.dist - C.SPAWN_Z);
     grassTex.offset.y = (S.dist / 20) % 1;
-    // 空: カメラについてくる(とても遠い物なので)。カーブ・みずうみを回る動きで 横に流れる
+    // 空: カメラについてくる(とても遠い物なので)。カーブで 横に流れる
     skyPan = clamp(skyPan - bend.value.x * 9000 * dt, -70, 70);
     skyPan = damp(skyPan, 0, 0.15, dt);
-    sky.material.map.offset.x = this.angle * 0.28;
     sky.position.set(camX + skyPan, camY + (skyReady ? 300 * (0.5 - skyH) : 30) + bend.value.y * 9000, -330);
-    if (arena.visible) {
-      arena.position.set(0, 0, -(this.arenaAt - S.dist) - 24);
-      arena.rotation.y = this.angle;
-      arenaWater.material.map.offset.y -= dtReal * 0.02;
+    // 速さの線: カメラのまわりを 奥から手前へ流れる。はやい所ほど 長く・こく
+    for (const w of wind) {
+      w.z += S.v * 1.8 * dt;
+      if (w.z > 12) { const a = rnd(0, 6.283), r = rnd(6.5, 15); w.z = -rnd(60, 150); w.x = camX + Math.cos(a) * r; w.y = Math.max(0.7, camY - 3 + Math.sin(a) * r * 0.75); w.a = rnd(0, 3.14); }
     }
   },
 
@@ -228,7 +192,9 @@ export const Scene = {
 
   draw(t) {
     this.placeStrip(strips.road, -1e6, this.riverAt, 0);
-    this.placeStrip(strips.river, this.riverAt, this.riverEnd, t * 0.35);
+    this.placeStrip(strips.river, this.riverAt, Infinity, t * 0.35);
+    const fast = clamp(S.speed - 1, 0, 0.7), k = 0.16 + fast * 1.1, len = 6 + fast * 26;
+    for (const w of wind) { Fx.streak.add(w.x, w.y, w.z + len / 2, 0.16, 1, len, 0, 0, w.a, k, k, k); Fx.streak.add(w.x, w.y, w.z + len / 2, 0.16, 1, len, 0, 0, w.a + 1.571, k, k, k); }
     for (const k in groups) {
       const g = groups[k], b = g.batch, its = g.items; b.begin();
       for (let i = its.length - 1; i >= 0; i--) {

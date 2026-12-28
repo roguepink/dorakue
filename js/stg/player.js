@@ -2,10 +2,11 @@
 //   仲間の体は 走る版の buildHero(js/heroes.js)を使い、飛ぶ姿勢だけ ここでつける。
 //   仲間を足すときは: cfg.js の SHOT に弾(速さ・強さ・色・太さ)、下の PARTY に名前を足す(体は js/heroes.js の buildHero)。
 import * as THREE from '../../vendor/three/build/three.module.js';
-import { Engine } from '../engine.js';
+import { Engine, Batch } from '../engine.js';
 import { buildHero } from '../heroes.js';
+import { P, merge, box } from '../geo.js';
 import { C } from './cfg.js';
-import { S, View } from './core.js';
+import { S, View, lam } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
 import { Enemies, EB } from './enemy.js';
 import { Sfx } from '../sfx.js';
@@ -63,7 +64,8 @@ export const In = {
 // 弾の見た目(色は cfg.js の SHOT)
 const members = [], shots = [], lasers = [], marks = [];
 const CY = [0.5, 0.95, 1], OR = [1, 0.62, 0.15], PINK = [1, 0.35, 0.55];
-let ultT = 0, markT = 0, fullT = 0, lowT = 0;
+const CAPE = { allen: [1.0, 0.24, 0.22], garudo: [0.25, 0.45, 1.0], mina: [0.75, 0.3, 1.0], clif: [0.4, 0.95, 0.65] };   // かぜのマントの色
+let ultT = 0, markT = 0, fullT = 0, lowT = 0, capeB = null;
 
 export const Pl = {
   x: 0, y: 4, vx: 0, vy: 0, form: 'tate', inv: 0, rollT: 0, rollDir: 1, rollCd: 0, lastDir: 1, barrier: 0, t: 0,
@@ -73,11 +75,13 @@ export const Pl = {
   init() {
     for (let i = 0; i < PARTY.length; i++) {
       const id = PARTY[i], model = buildHero(id), outer = new THREE.Group();
-      outer.rotation.order = 'ZXY'; outer.scale.setScalar(0.78);
+      outer.rotation.order = 'ZXY'; outer.scale.setScalar(C.HERO_S);
       model.group.position.set(0, -0.8, 0.1);
       outer.add(model.group); Engine.scene.add(outer);
-      members.push({ id, i, model, outer, x: 0, y: 4, z: i * 1.2, cd: i * 0.07, away: 0, shot: C.SHOT[id], col: rgb(C.SHOT[id].col), n: 0 });
+      members.push({ id, i, model, outer, x: 0, y: 4, z: i * 1.2, cd: i * 0.07, away: 0, shot: C.SHOT[id], col: rgb(C.SHOT[id].col), cape: CAPE[id] || [1, 1, 1], n: 0 });
     }
+    // かぜのマント: うすい板を 2まい つないで はためかせる(4人ぶんを 1回で描く)
+    capeB = new Batch(merge([P(box(1, 0.05, 0.5), '#ffffff', { p: [0, 0, 0.25], s: [0.8, 1, 1], shade: 0.9 }), P(box(1, 0.05, 0.5), '#e8e8e8', { p: [0, 0, 0.75], shade: 0.7 })]), lam(), PARTY.length * 2);
   },
   reset() {
     this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0;
@@ -89,12 +93,13 @@ export const Pl = {
   nextForm() { const o = C.FORM_ORDER; this.form = o[(o.indexOf(this.form) + 1) % o.length]; Sfx.play('form'); this.inv = Math.max(this.inv, 0.25); return this.form; },
   setForm(f) { if (this.form !== f) { this.form = f; Sfx.play('form'); } },
 
-  // i 番めの仲間の 置き場所(先頭からの ずれ)
+  // i 番めの仲間の 置き場所(先頭からの ずれ)。カメラは うしろ・上から見ている
+  //   たて = カメラの方(奥行き)へ一列。画面では 重なって小さく見える(的をかくさない) / よこ = つばさの形 / わ = 勇者のまわりを回る
   slot(i, n, t) {
     if (i === 0) return [0, 0, 0];
-    if (this.form === 'tate') return [0, -0.62 * i, 1.0 * i];
-    if (this.form === 'yoko') { const odd = (n - 1) % 2 === 1 && i === n - 1; if (odd) return [0, -1.0, 1.3]; const k = Math.ceil(i / 2), side = i % 2 ? -1 : 1; return [side * 1.6 * k, -0.15 * k, 0.45 * k]; }
-    const a = t * 2.4 + (i - 1) * TAU / (n - 1); return [Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0.25];
+    if (this.form === 'tate') return [0, 0.04 * i, 0.95 * i];
+    if (this.form === 'yoko') { const odd = (n - 1) % 2 === 1 && i === n - 1; if (odd) return [0, 0.3, 1.5]; const k = Math.ceil(i / 2), side = i % 2 ? -1 : 1; return [side * 1.7 * k, 0.05 * k, 0.45 * k]; }
+    const a = t * 2.4 + (i - 1) * TAU / (n - 1); return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0.3];
   },
 
   roll(dir) {
@@ -123,17 +128,28 @@ export const Pl = {
     return true;
   },
 
-  // 印をつけた敵ぜんぶへ、追いかける光を いっせいに放つ
+  // 印をつけた敵ぜんぶへ、追いかける光を いっせいに放つ(大きく曲がって 尾を引く)。vol = この1回ぶんの まとめ
   fireLocks() {
     const n = marks.length; if (!n) return;
     S.maxLock = Math.max(S.maxLock, n);
+    const vol = { n, done: 0, kills: 0, x: 0, y: 0, z: 0 };
     for (let i = 0; i < n; i++) {
-      const e = marks[i], a = (i / n) * TAU + rnd(-0.4, 0.4), rr = rnd(4, 7);
-      lasers.push({ e, i, n, t: -i * C.LOCK.step, x0: this.x, y0: this.y + 0.3, z0: -1, cx: this.x + Math.cos(a) * rr, cy: Math.max(0.6, this.y + Math.sin(a) * rr), cz: -6, tx: e.x, ty: e.y, tz: e.z });
+      const e = marks[i], a = (i / n) * TAU + rnd(-0.4, 0.4) + this.t, rr = rnd(6, 10);
+      lasers.push({ e, i, n, vol, t: -i * C.LOCK.step, x0: this.x, y0: this.y + 0.3, z0: -1, cx: this.x + Math.cos(a) * rr, cy: Math.max(0.6, this.y + 1 + Math.sin(a) * rr * 0.8), cz: -9, tx: e.x, ty: e.y, tz: e.z });
     }
     marks.length = 0; markT = 0; fullT = 0;
     Sfx.play('stgfire'); View.kickBack(0.25 + n * 0.08);
-    if (n >= 2) Fx.num(this.x, this.y + 2.2, -6, 'ロックオン ×' + n, 'lock');
+    Fx.g(this.x, this.y, -1, 5 + n, OR, 0.9);
+  },
+  // さいごの光が当たった: 少しだけ時間が止まる・同時の数を 大きく出す
+  volleyEnd(v) {
+    if (v.n < 2) return;
+    const L = C.LOCK;
+    Engine.hitStop(Math.min(0.12, L.stop + L.stopN * v.n)); Engine.shake(0.3 + v.n * 0.06);
+    Fx.numAt(Engine.w / 2, Engine.h * 0.33, '×' + v.n + '!', 'chain');
+    if (Sfx.chain) Sfx.chain(v.n);
+    Fx.flash('#ffe9a0', Math.min(0.3, 0.08 + v.n * 0.03), 160);
+    if (S.onVolley) S.onVolley(v);
   },
 
   update(dt, dtReal, mv) {
@@ -186,7 +202,12 @@ export const Pl = {
         const dz = s.z - e.z; if (dz < -e.r - 1) continue;
         const dx = e.x - s.x, dy = e.y - s.y, d2 = dx * dx + dy * dy, rr = e.r + s.r;
         if (dz <= step + e.r && d2 < rr * rr && !(s.hit && s.hit.includes(e))) {
-          Enemies.damage(e, s.dmg * (s.ref ? 1 : 1), s.ref ? 'reflect' : 'shot', { id: s.id });
+          if (e.shield && !s.ref) {          // たての敵: 正面の弾を はじく(ロックオンの光は 回りこんで当たる)
+            e.tink = 0.16; Fx.spark(s.x, s.y, e.z + e.r, '#dff6ff', 1.6, 0.16, rnd(-9, 9), rnd(2, 10), 30); Sfx.play('tink');
+            if (S.tip && e.z > -60) S.tip('<b>たて</b>の てきは <b>ロックオン</b>で!');
+            gone = true; break;
+          }
+          Enemies.damage(e, s.dmg, s.ref ? 'reflect' : 'shot', { id: s.id });
           Fx.spark(s.x, s.y, e.z + e.r, s.id === 'mina' ? '#ffb070' : '#ffffff', 1.3, 0.14); Sfx.play('stghit');
           if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = [])).push(e); } else { gone = true; break; }
         } else if (dz < 60 && d2 < nd) { nd = d2; near = e; }
@@ -200,7 +221,7 @@ export const Pl = {
     const L = C.LOCK;
     if (live && marks.length < S.lockMax) for (const e of list) {
       if (e.dead || !e.lockable || e.z > L.z1 || e.z < L.z0) continue;
-      if (e.marks > 0 && (!e.multi || e.marks >= S.lockMax)) continue;
+      if (e.marks >= Math.min(e.mm || 1, S.lockMax)) continue;
       const dx = (e.x - this.x) / (F.rx + e.r * 0.5), dy = (e.y - this.y) / (F.ry + e.r * 0.5);
       if (dx * dx + dy * dy < 1) {
         e.lockT += dt;
@@ -220,8 +241,15 @@ export const Pl = {
       const l = lasers[i], e = l.e; l.t += dt;
       if (!e.dead && !e.gone) { l.tx = e.x; l.ty = e.y; l.tz = e.z; }
       if (l.t >= L.fly) {
-        if (!e.dead && !e.gone) { Enemies.damage(e, L.dmg * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + 0.05 * (S.lv - 1)), 'lock', { n: l.n, i: l.i }); Sfx.lockHit(l.i); Fx.burst(l.tx, l.ty, l.tz, '#ffd070', 8, 9, 1.0, 0.35); Fx.g(l.tx, l.ty, l.tz, 7, OR, 1); Engine.shake(0.12 + l.n * 0.03); }
+        const v = l.vol;
+        if (!e.dead && !e.gone) {
+          Enemies.damage(e, L.dmg * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + C.WEAPON_LOCK * (S.lv - 1)), 'lock', { n: l.n, i: l.i });
+          if (e.dead) v.kills++;
+          Sfx.lockHit(l.i); Fx.burst(l.tx, l.ty, l.tz, '#ffd070', 8, 9, 1.0, 0.35); Fx.g(l.tx, l.ty, l.tz, 9, OR, 1); Fx.r(l.tx, l.ty, l.tz, 6, 6, OR, 1); Engine.shake(0.12 + l.n * 0.03);
+        }
+        v.x = l.tx; v.y = l.ty; v.z = l.tz;
         lasers.splice(i, 1);
+        if (++v.done === v.n) this.volleyEnd(v);
       }
     }
 
@@ -255,25 +283,39 @@ export const Pl = {
     const n = members.length, F = C.FORMS[this.form];
     const blink = this.inv > 0 && this.rollT <= 0 && Math.floor(t * 16) % 2 === 0;
     const spin = this.rollT > 0 ? (1 - this.rollT / C.ROLL.time) * TAU * -this.rollDir : 0;
+    // 飛ぶ姿勢: 体を ぐっと前へたおす・動いた方へ 体ごと かたむく・上下で 頭が上がる/下がる・くるりん で1回転
+    const bank = clamp(-this.vx * 0.065, -0.95, 0.95), nose = clamp(this.vy * 0.04, -0.45, 0.45);
+    const fast = 1 + clamp(S.speed - 1, 0, 0.8), cs = C.HERO_S / 0.6;
+    capeB.begin();
     for (const m of members) {
       const o = m.outer, h = m.model;
       o.visible = !(blink && m.away <= 0) && m.z < 6.5;
-      o.position.set(m.x, m.y, m.z);
-      // 飛ぶ姿勢: 体を前へたおす・動く向きにかたむく・くるりん で1回転
-      const lean = clamp(-this.vx * 0.045, -0.7, 0.7);
-      o.rotation.set(-1.12 + clamp(this.vy * 0.03, -0.35, 0.35), 0, lean + spin + (this.form === 'wa' && m.i > 0 ? Math.sin(t * 2.4 + m.i) * 0.2 : 0));
+      const bob = Math.sin(t * 3.1 + m.i * 1.9) * 0.07;
+      o.position.set(m.x, m.y + bob, m.z);
+      const wob = this.form === 'wa' && m.i > 0 ? Math.sin(t * 2.4 + m.i) * 0.2 : Math.sin(t * 2.2 + m.i * 2.3) * 0.05;
+      o.rotation.set(-1.34 + nose, bank * 0.35, bank + spin + wob);
       const fl = Math.sin(t * 9 + m.i * 1.7);
-      h.armR.rotation.x = 2.75 + fl * 0.05; h.armL.rotation.x = 0.45 + fl * 0.08; h.armL.rotation.z = -0.25; h.armR.rotation.z = 0.1;
-      h.legL.rotation.x = 0.12 + fl * 0.16; h.legR.rotation.x = 0.12 - fl * 0.16;
-      if (m.away > 0) continue;
-      Fx.sh(m.x, m.z, 1.7, m.y);
-      Fx.streak.add(m.x, m.y - 0.2, m.z + 2.4, 0.5, 1, 3.4, 0, 0, 0, 0.5, 0.7, 0.8);     // かぜのマントの 風のすじ
+      h.armR.rotation.x = 2.85 + fl * 0.05; h.armL.rotation.x = 0.5 + fl * 0.1; h.armL.rotation.z = -0.3; h.armR.rotation.z = 0.1;
+      h.legL.rotation.x = 0.1 + fl * 0.2 * fast; h.legR.rotation.x = 0.1 - fl * 0.2 * fast;
+      if (m.away > 0 || !o.visible) continue;
+      // マント: かたから うしろへ。風で はためき、動いた方と逆に なびく
+      const w1 = Math.sin(t * 13 * fast + m.i * 1.7), w2 = Math.sin(t * 13 * fast + m.i * 1.7 - 1.4);
+      const ry = clamp(-this.vx * 0.04, -0.6, 0.6), rx1 = -0.2 + w1 * 0.1 * fast + clamp(this.vy * 0.035, -0.4, 0.4), rx2 = rx1 - 0.12 + w2 * 0.3 * fast;
+      const L1 = 0.5 * cs, rz = bank + spin, cc = m.cape;
+      const sx = m.x - Math.sin(rz) * 0.16 * cs, sy = m.y + bob + Math.cos(rz) * 0.16 * cs, sz = m.z - 0.12 * cs;
+      capeB.add(sx, sy, sz, 0.4 * cs, 1, L1, ry, rx1, rz, cc[0], cc[1], cc[2]);
+      capeB.add(sx + Math.sin(ry) * Math.cos(rx1) * L1, sy - Math.sin(rx1) * L1, sz + Math.cos(ry) * Math.cos(rx1) * L1, 0.54 * cs, 1, 0.6 * cs, ry * 1.5, rx2, rz + w2 * 0.12, cc[0] * 0.85, cc[1] * 0.85, cc[2] * 0.85);
+      Fx.sh(m.x, m.z, 1.3, m.y);
+      // 風のすじ(マントの先から うしろへ。はやいほど 長く)
+      Fx.streak.add(m.x - 0.3 * cs, m.y + 0.1, m.z + 1.5 + 1.2 * fast, 0.16, 1, 2.2 * fast, 0, 0, 0, 0.35, 0.5, 0.6);
+      Fx.streak.add(m.x + 0.3 * cs, m.y + 0.1, m.z + 1.5 + 1.2 * fast, 0.16, 1, 2.2 * fast, 0, 0, 0, 0.35, 0.5, 0.6);
     }
+    capeB.end();
     // 胸の光(当たるのは ここだけ)・高さの線・地面の影
     const pu = 0.5 + 0.12 * Math.sin(t * 10), c = this.barrier > 0 ? [0.6, 1, 0.8] : this.inv > 0 ? PINK : CY;
-    Fx.hg(this.x, this.y, 0.4, 1.5 + pu, c, 0.7); Fx.hg(this.x, this.y, 0.4, 0.55, WHITE, 1);
+    Fx.hg(this.x, this.y, 0.4, 1.0 + pu * 0.6, c, 0.6); Fx.hg(this.x, this.y, 0.4, 0.42, WHITE, 1);
     Fx.hr(this.x, this.y, 0.4, C.HIT_R * 2.4, C.HIT_R * 2.4, WHITE, 0.9);
-    Fx.l(this.x, this.y - 0.7, this.x, 0.1, 0.2, 0.07, WHITE, 0.35);
+    Fx.l(this.x, this.y - 0.5, this.x, 0.1, 0.2, 0.09, WHITE, 0.4);
     Fx.gring.add(this.x, 0.09, 0.2, 2.2, 1, 2.2, 0, 0, 0, 0.5, 0.9, 1);
     if (this.rollT > 0) { const k = this.rollT / C.ROLL.time; Fx.hr(this.x, this.y, 0, C.ROLL.reflect * 2 * (1.2 - k * 0.4), C.ROLL.reflect * 2 * (1.2 - k * 0.4), CY, k, t * 9); Fx.g(this.x, this.y, 0, 6, CY, k * 0.6); }
     if (this.barrier > 0) Fx.hr(this.x, this.y, 0, 3.4, 3.4, [0.6, 1, 0.8], 0.6);
@@ -301,12 +343,12 @@ export const Pl = {
       Fx.streak.add(s.x, s.y, s.z + s.len * 0.5, s.w, 1, s.len, 0, 0, Math.PI / 2, s.c[0] * 0.7, s.c[1] * 0.7, s.c[2] * 0.7);
       if (s.id === 'garudo' || s.id === 'clif' || s.ref) Fx.g(s.x, s.y, s.z, s.w * 2.2, s.c, 0.9);
     }
-    // 追いかける光(曲がる光のすじ)
+    // 追いかける光(大きく曲がる 長い尾。先は白く、尾は だいだい色で 細くなる)
     for (const l of lasers) {
-      for (let k = 0; k < 9; k++) {
-        const u = (l.t - k * 0.022) / C.LOCK.fly; if (u < 0 || u > 1) continue;
+      for (let k = 0; k < 16; k++) {
+        const u = (l.t - k * 0.017) / C.LOCK.fly; if (u < 0 || u > 1) continue;
         const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u;
-        Fx.g(a * l.x0 + b * l.cx + d * l.tx, a * l.y0 + b * l.cy + d * l.ty, a * l.z0 + b * l.cz + d * l.tz, (2.2 - k * 0.2) * (0.6 + u), k === 0 ? WHITE : OR, 1 - k * 0.09);
+        Fx.g(a * l.x0 + b * l.cx + d * l.tx, a * l.y0 + b * l.cy + d * l.ty, a * l.z0 + b * l.cz + d * l.tz, (2.6 - k * 0.13) * (0.6 + u), k === 0 ? WHITE : OR, 1 - k * 0.055);
       }
     }
     // ひっさつ: ためている間の光

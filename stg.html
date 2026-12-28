@@ -149,6 +149,14 @@ window.addEventListener('error', function (e) { var m = (e && e.message) || ''; 
   };
 </script>
 <script src="install.js"></script>
+<script>
+  // はじめの画面の 作者名は 大文字の NOBU(install.js は みんなで使う部品なので 書きかえず、出たあとで ここで直す)
+  (function () {
+    function fix() { var d = document.querySelector('#igGate .ig-dev'); if (d) d.textContent = 'NOBU'; }
+    fix(); document.addEventListener('DOMContentLoaded', fix);
+    var G = window.InstallGate; if (G && G.show) { var show = G.show; G.show = function () { show.apply(G, arguments); fix(); }; }
+  })();
+</script>
 <script type="module" src="js/stg/main.js"></script>
 </body>
 </html>

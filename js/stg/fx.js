@@ -66,9 +66,9 @@ export const Fx = {
     this.shadow = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: softT, transparent: true, depthWrite: false })), 150, { colors: false, order: 1 });
     this.gdisc = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: discT, transparent: true, opacity: 0.6, depthWrite: false, fog: false })), 24, { order: 2 });
     this.gring = new Batch(flat, add(ringT), 40, { order: 3 });
-    this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 220, { order: 5 });
-    this.ring = new Batch(quad, add(ringT, { side: THREE.DoubleSide }), 120, { order: 6 });
-    this.line = new Batch(quad, add(lineT, { side: THREE.DoubleSide }), 120, { order: 6 });
+    this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 300, { order: 5 });
+    this.ring = new Batch(quad, add(ringT, { side: THREE.DoubleSide }), 220, { order: 6 });
+    this.line = new Batch(quad, add(lineT, { side: THREE.DoubleSide }), 280, { order: 6 });
     this.glow = new Batch(quad, add(glowT), 900, { order: 7 });
     this.hline = new Batch(quad, add(lineT, { depthTest: false, side: THREE.DoubleSide }), 90, { order: 20 });
     this.hring = new Batch(quad, add(ringT, { depthTest: false }), 90, { order: 21 });
@@ -107,7 +107,11 @@ export const Fx = {
     if (!el || !el.animate) return;
     el.textContent = text; el.className = 'num ' + cls;
     el.style.left = Math.max(Engine.w * 0.2, Math.min(Engine.w * 0.8, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
-    const big = cls === 'big' || cls === 'lock';
+    const big = cls === 'big' || cls === 'lock', chain = cls === 'chain';
+    if (chain) {      // 同時ロックオンの数(画面のまん中に 大きく)
+      el.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-8deg)', opacity: 0.6 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)', opacity: 1, offset: 0.16 }, { transform: 'translate(-50%,-50%) scale(1.08) rotate(-8deg)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-90%) scale(1.2) rotate(-8deg)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+      return;
+    }
     el.animate([
       { transform: 'translate(-50%,-50%) scale(' + (big ? 1.9 : 1.4) + ')', opacity: 1 },
       { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: 0.3 },
