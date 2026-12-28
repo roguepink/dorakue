@@ -257,8 +257,10 @@ function wire() {
     S.kills++; S.combo++; S.comboT = C.COMBO_T; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
     find('enemy', e.type);
     // ロックオンで倒すと得: 点は 同時の数 倍(1つでも 1.5倍)・ひっさつゲージ・ちからの玉が 多い
-    const lock = src === 'lock', n = lock && info ? info.n : 1;
-    const pts = Math.round(e.def.score * (lock ? (n >= 2 ? n : C.LOCK.pts1) : 1) * (1 + Math.min(S.combo, 50) * 0.02) / 10) * 10;
+    //   ちからを 持っている時: ちからが 印のついた敵を 先に倒しても ロックオンと同じ点。印なしを ちからが 倒した分は 2.5倍(ちからを取って 点が 下がらないように)
+    const own = Pow.any() && src !== 'lock' && (src !== 'shot' || !!(info && info.pw)), aimed = own && !e.part ? (e.aim && !e.counted ? e.aim.n : e.marks > 0 ? Math.max(2, Pl.markN()) : 0) : 0;
+    const lock = src === 'lock' || aimed > 0, n = aimed || (src === 'lock' && info ? info.n : 1), byPow = own ? C.POW_PTS : 1; e.byPow = own;
+    const pts = Math.round(e.def.score * (lock ? (n >= 2 ? n : C.LOCK.pts1) : byPow) * Pow.ptsK() * (1 + Math.min(S.combo, 50) * 0.02) / 10) * 10;
     addScore(pts); ultGain(C.ULT.kill + (lock ? C.ULT_LOCK * n : 0));
     if (lock) S.lockKills++;
     dropN += lock ? 2 : 1;

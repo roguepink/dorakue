@@ -1,4 +1,4 @@
-// エンディング(10面クリア): 城が くずれる → 朝の草原 → 仲間8人が ならぶ → ひとこと → おしまい。約25秒。どこを押しても 飛ばせる。
+// エンディング(10面クリア): 城が くずれる → 朝の草原 → 仲間8人が ならぶ → ひとこと → おしまい。約25秒。はじめては「とばす」ボタンで、2回目からは どこを押しても 飛ばせる。
 //   絵は 面の空の絵(img/bg/ch10.jpg・ch01.jpg)と 仲間の体だけ。Ending.play(おわったら呼ぶ物)・毎コマ Ending.draw(dt)。
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine } from '../engine.js';
@@ -90,15 +90,16 @@ export const Ending = {
   // ask = 2回目から(みる / とばす を 先に聞く)
   play(done, ask) {
     on = true; cb = done; t = 0; line = -1; cut = false; boomT = 0; load(); makeBlocks(); if (!scene) build();
-    const el = $('ending'); el.className = 'overlay' + (ask ? ' ask' : ''); $('endText').innerHTML = ''; $('endFin').className = 'hidden'; $('endAsk').classList.toggle('hidden', !ask); $('endSkip').classList.toggle('hidden', !!ask);
-    this.waiting = !!ask; castle(0);
+    const el = $('ending'); el.className = 'overlay' + (ask ? ' ask' : ''); $('endText').innerHTML = ''; $('endFin').className = 'hidden'; $('endAsk').classList.toggle('hidden', !ask); $('endSkip').classList.add('hidden');
+    this.first = !ask; this.waiting = !!ask; castle(0);
   },
-  start() { this.waiting = false; $('ending').className = 'overlay'; $('endAsk').classList.add('hidden'); $('endSkip').classList.remove('hidden'); },
+  start() { this.waiting = false; $('ending').className = 'overlay'; $('endAsk').classList.add('hidden'); },
   finish() { if (!on) return; on = false; $('ending').className = 'overlay hidden'; const f = cb; cb = null; if (f) f(); },
-  tap() { if (on && !this.waiting && t > 0.7) this.finish(); },
+  // どこを押しても とばせるのは 2回目から。はじめて見る時は「とばす」ボタンだけ(3秒たってから 出る)
+  tap() { if (on && !this.waiting && !this.first && t > 0.7) this.finish(); },
   draw(dt) {
     if (this.waiting) { castle(0); Engine.tick(dt); return; }
-    t += dt;
+    t += dt; if (t > (this.first ? 3 : 0.7)) $('endSkip').classList.remove('hidden');
     if (line < LINES.length - 1 && t >= LINES[line + 1][0]) { line++; const el = $('endText'); el.innerHTML = LINES[line][1] ? '<p>' + LINES[line][1] + '</p>' : ''; if (line === 4) Sfx.play('join'); }
     if (t > CUT - 0.9) $('endWhite').style.opacity = clamp(t < CUT ? (t - CUT + 0.9) / 0.9 : 1 - (t - CUT) / 1.6, 0, 1).toFixed(2);
     if (!cut && t >= CUT) { cut = true; $('ending').className = 'overlay asa'; Sound.bgm('mura'); }

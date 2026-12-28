@@ -18,7 +18,7 @@ const ENEMY_TEXT = {
 };
 const BOSS_TEXT = {
   ooPurun: 'おおきく はねて のしかかってくる',
-  kingPurun: 'かわの うえを にげる。きんの おうかんが じゃくてん',
+  kingPurun: 'かわの うえを にげる。あたまの きんの はなが じゃくてん',
 };
 // 仲間の 弾のくせ(へんせい でも使う)
 export const HERO_TEXT = {

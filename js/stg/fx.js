@@ -81,6 +81,7 @@ export const Fx = {
     this.gdisc = new Batch(flat, bendy(new THREE.MeshBasicMaterial({ map: discT, transparent: true, opacity: 0.6, depthWrite: false, fog: false })), 24, { order: 2 });
     this.gring = new Batch(flat, add(ringT), 40, { order: 3 });
     this.streak = new Batch(flat, add(streakT, { side: THREE.DoubleSide }), 420, { order: 5 });
+    this.lance = new Batch(flat, opq(streakT, { side: THREE.DoubleSide }), 160, { order: 6 });
     this.moon = new Batch(quad, opq(moonT, { side: THREE.DoubleSide }), 90, { order: 6 });
     this.star = new Batch(quad, opq(starT, { side: THREE.DoubleSide }), 110, { order: 6 });
     this.ring = new Batch(quad, opq(ringT, { side: THREE.DoubleSide }), 220, { order: 6 });
@@ -90,7 +91,7 @@ export const Fx = {
     this.hring = new Batch(quad, opq(ringT, { depthTest: false }), 90, { order: 21 });
     this.hmark = new Batch(quad, opq(markT, { depthTest: false }), 24, { order: 22 });
     this.hglow = new Batch(quad, add(glowT, { depthTest: false }), 60, { order: 23 });
-    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.moon, this.star, this.ring, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
+    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.lance, this.moon, this.star, this.ring, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
     const host = document.getElementById('floats');
     for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.className = 'num'; host.appendChild(d); numEls.push(d); }
     flashEl = document.getElementById('flash');

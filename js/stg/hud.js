@@ -11,7 +11,7 @@ import { HERO_DEFS } from '../heroes.js';
 const $ = (id) => document.getElementById(id);
 const show = (el, on) => el.classList.toggle('hidden', !on);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
-const FORM_TOKUI = { tate: 'ボスに つよい', yoko: 'むれに つよい', wa: 'たまを けす' };   // 隊列ボタンの下の字(得意なこと)
+const FORM_TOKUI = { tate: 'ボスむき', yoko: 'むれむき', wa: 'たまけし' };   // 隊列ボタンの下の字(得意なこと)
 let last = {}, tipT = 0, bannerT = 0, forkA = null, forkB = null;
 
 export const Hud = {
@@ -44,6 +44,8 @@ export const Hud = {
     const sc = Math.round(S.score / 10) * 10;
     if (sc !== last.sc) { last.sc = sc; $('score').textContent = fmt(sc); }
     if (S.lv !== last.lv) { last.lv = S.lv; let h = 'ぶき'; for (let i = 1; i <= C.WEAPON_MAX; i++) h += '<i class="' + (i <= S.lv ? '' : 'off') + '"></i>'; $('lv').innerHTML = h; }
+    // 持っている ちからの しるし(ぶきの下。点 = Lv)
+    let pk = ''; for (const k in S.pw) pk += k + S.pw[k]; if (pk !== last.pk) { last.pk = pk; $('pwRow').innerHTML = Pow.owned().map(({ p, lv }) => '<span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i>' + (p.max > 1 ? '<u>' + '<s></s>'.repeat(lv) + '</u>' : '') + '</span>').join(''); }
     const cb = S.combo >= 2 ? S.combo : 0;
     if (cb !== last.cb) { last.cb = cb; $('combo').innerHTML = cb ? '<small>コンボ</small>×' + cb : ''; }
     const pr = Math.round(Stage.progress() * 200);
