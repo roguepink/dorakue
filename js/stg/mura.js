@@ -121,7 +121,8 @@ export const Mura = {
     const s = Save.data.settings, row = (name, a, v, text, on) => '<div class="item"><span class="txt"><b>' + name + '</b></span><button type="button" class="sbtn' + (on ? ' buy' : '') + '" data-a="' + a + '" data-v="' + v + '">' + text + '</button></div>';
     return [['bgm', 'おんがく'], ['sfx', 'こうかおん'], ['shake', 'がめんの ゆれ']].map(([k, name]) => row(name, 'set', k, s[k] ? 'あり' : 'なし', s[k])).join('') +
       row('うごきの はやさ', 'sens', '', SENS_NAME[d.sens]) + row('じの おおきさ', 'set', 'big', s.big ? 'おおきい' : 'ふつう', s.big) + row('がしつ', 'quality', '', s.quality === 'low' ? 'かるい' : 'ふつう') +
-      '<div class="row2"><button type="button" class="sbtn" data-a="title">タイトルへ</button><button type="button" class="sbtn" data-a="wipe">セーブを けす</button></div>';
+      '<div class="row2"><button type="button" class="sbtn" data-a="title">タイトルへ</button><button type="button" class="sbtn" data-a="wipe">セーブを けす</button></div>' +
+      '<p class="note">おまけ(べつの あそびかた)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div>';
   },
 
   // ---- 押した時
@@ -143,6 +144,7 @@ export const Mura = {
     else if (a === 'set') { s[v] = !s[v]; if (this.onSettings) this.onSettings(); Sfx.play('btn'); }
     else if (a === 'sens') { d.sens = (d.sens + 1) % 3; if (this.onSettings) this.onSettings(); Sfx.play('btn'); }
     else if (a === 'quality') { s.quality = s.quality === 'low' ? 'normal' : 'low'; if (this.onSettings) this.onSettings(); Sfx.play('btn'); }
+    else if (a === 'omake') { Stg.save(); location.href = v; return; }
     else if (a === 'title') { Sfx.play('btn'); this.close(); if (this.onTitle) this.onTitle(); return; }
     else if (a === 'wipe') { wipeStep = 1; Sfx.play('ng'); }
     else if (a === 'wipeNo') { wipeStep = 0; Sfx.play('cursor'); }

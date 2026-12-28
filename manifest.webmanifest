@@ -1,7 +1,7 @@
 {
   "name": "ゆうしゃの たいれつ",
   "short_name": "ゆうしゃ",
-  "description": "勇者の隊列が 奥へ奥へと走る 3D アクション。指1本でよけて、門を選び、3択で育てて、じゅもんと ひっさつで まおうに いどめ。無料・広告なし・登録なし。",
+  "description": "勇者の隊が 空を飛ぶ 3D シューティング。指1本で動いて、ねらいを重ねて ロックオン。10の空を ぬけて まおうに いどめ。無料・広告なし・登録なし。",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
@@ -43,14 +43,14 @@
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "前へ走って 魔物をたおす"
+      "label": "てんくうを 飛ぶ"
     },
     {
       "src": "shots/3.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "レベルアップの3択で育てる"
+      "label": "ロックオンで まとめて たおす"
     },
     {
       "src": "shots/4.jpg",

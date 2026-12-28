@@ -4,14 +4,18 @@
    - 章やボスのファイルを足しても ここを直さなくてよい: ページが「いま読んだファイルの一覧」を送ってくるので、それも覚える(warm)。
    - プログラム(html・js・css)は、開くたびに まずネットで最新を取りにいく(つながらなければ 覚えている物)。
    - 絵と音楽は 覚えている物を先に出す(通信を使わない)。絵・音楽を入れかえたら VERSION を1つ上げる(古い覚えを 一斉に捨てる)。
-   - むかしの 2D 版(classic/)も 同じ仕組みで動く。 */
-const VERSION = 'dorakue-v2-1';
-const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/game.css',
+   - おまけの「はしる ばん」(hashiru.html)と むかしの 2D 版(classic/)も 同じ仕組みで動く(はしる ばんは 1回開くと覚える)。 */
+const VERSION = 'dorakue-v3-1';
+const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/stg.css',
   'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js',
-  'js/main.js', 'js/config.js', 'js/state.js', 'js/engine.js', 'js/input.js', 'js/audio.js', 'js/sfx.js', 'js/save.js', 'js/ui.js', 'js/util.js',
-  'js/fx.js', 'js/geo.js', 'js/world.js', 'js/party.js', 'js/heroes.js', 'js/formation.js', 'js/enemies.js', 'js/bullets.js', 'js/pickups.js', 'js/hazards.js',
-  'js/gates.js', 'js/skills.js', 'js/spells.js', 'js/ultimate.js', 'js/stage.js', 'js/auto.js', 'js/mura.js', 'js/murascene.js', 'js/zukan.js', 'js/share.js',
-  'js/chapters/index.js', 'js/bosses/index.js', 'js/bosses/base.js',
+  'js/stg/main.js', 'js/engine.js', 'js/config.js', 'js/util.js', 'js/audio.js', 'js/save.js', 'js/sfx.js', 'js/stg/cfg.js', 'js/stg/core.js', 'js/stg/fx.js',
+  'js/geo.js', 'js/stg/scene.js', 'js/world.js', 'js/fx.js', 'js/state.js', 'js/stg/objs.js', 'js/stg/enemy.js', 'js/enemies.js', 'js/party.js', 'js/heroes.js',
+  'js/bullets.js', 'js/gates.js', 'js/skills.js', 'js/formation.js', 'js/pickups.js', 'js/stg/player.js', 'js/stg/boss.js', 'js/bosses/base.js', 'js/hazards.js',
+  'js/bosses/kingpurun.js', 'js/bosses/giantbasaky.js', 'js/bosses/iwaotoko.js', 'js/bosses/ghostlord.js', 'js/bosses/parts.js', 'js/bosses/drago.js',
+  'js/bosses/icegolem.js', 'js/bosses/hellbird.js', 'js/bosses/blackdrago.js', 'js/bosses/yamikishi.js', 'js/bosses/zolga.js', 'js/stg/stage.js', 'js/stg/hud.js',
+  'js/stg/auto.js', 'js/stg/stages/index.js', 'js/stg/stages/st01.js', 'js/stg/stages/st02.js', 'js/stg/stages/st03.js', 'js/stg/stages/st04.js',
+  'js/stg/stages/st05.js', 'js/stg/stages/st06.js', 'js/stg/stages/st07.js', 'js/stg/stages/st08.js', 'js/stg/stages/st09.js', 'js/stg/stages/st10.js',
+  'js/stg/save.js', 'js/stg/mura.js', 'js/murascene.js', 'js/stg/zukan.js', 'js/bosses/index.js', 'js/stg/share.js',
   'img/title.jpg', 'img/bg/mura.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
   'classic/', 'classic/index.html'];
 

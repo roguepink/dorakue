@@ -30,7 +30,7 @@ export const UI = {
     tap($('btnSpell'), () => this.toggleSpell());
     tap($('btnPause'), () => this.on.pauseOpen && this.on.pauseOpen());
     tap($('pResume'), () => this.on.resume()); tap($('pRetry'), () => this.on.retry()); tap($('pMura'), () => this.on.mura());
-    tap($('tStart'), () => this.on.start()); tap($('tClassic'), () => { location.href = 'classic/'; });
+    tap($('tStart'), () => this.on.start()); tap($('tClassic'), () => { location.href = 'index.html#noinstall'; });
     tap($('rNext'), () => this.on.next()); tap($('rRetry'), () => this.on.retry()); tap($('rMura'), () => this.on.mura());
     tap($('oRetry'), () => this.on.retry()); tap($('oMura'), () => this.on.mura()); tap($('oShare'), () => this.on.share && this.on.share());
     tap($('cardsReroll'), () => this.reroll());

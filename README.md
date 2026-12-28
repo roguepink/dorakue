@@ -1,70 +1,44 @@
 # ゆうしゃの たいれつ
 
-勇者の隊列が、奥へ奥へと**前に走る 3D アクション**です。
-指1本で左右によけて、門を選び、レベルアップの3択で育て、じゅもんと ひっさつで ボスをたおします。
-1章は 3〜5分。10の章の先に まおうゾルガ が待っています。
+勇者の隊が「かぜのマント」で空を飛ぶ、**3D シューティング**です。
+指1本で上下左右に動き、奥から来る敵を ねらい、弾やしかけを すれすれで くぐり抜けます。
+10の面の先に まおうゾルガ が待っています。1面は 4分ほど。
 
 **完全無料・広告なし・課金なし・登録なし。** スマホを縦に持って、開けばすぐ遊べます。
 
 - あそぶ(LINE に貼るのは この住所だけ): **https://roguepink.github.io/dorakue/**
-- むかしの 2D 版(縦スクロールのシューティング)も `classic/` に残してあり、タイトルの「むかしの版で あそぶ」から遊べます
+- おまけ: 「はしる ばん」(`hashiru.html`)と「むかしの 2D ばん」(`classic/`)。むら →「せってい」から遊べます
 - 絵(タイトル・背景・アイコン)と音楽は AI で作成しています。効果音は その場で合成しています
 
 ## 遊び方
 
 | すること | スマホ | PC |
 |---|---|---|
-| 左右に動く | 画面のどこでも 指を置いて左右になぞる | ← → / A D |
-| こうげき | 全部自動 | 同じ |
-| じゅもん | 右下の「じゅもん」→ えらぶ(開いている間は 時間がゆっくり) | X → 数字キー |
-| ひっさつ | 右下の「ひっさつ」(ゲージ満タンで光る) | スペース |
-| たいれつ(隊列の形) | 左下の「たいれつ」を押すたびに切りかわる | C(1・2・3 でも) |
-| 中断 | 右上の II(いまの ちから が見える) | P / Esc |
+| うごく | 画面のどこでも 指をすべらせる(指と同じだけ動く) | やじるし / WASD |
+| こうげき | 自動 | 同じ |
+| ロックオン | ねらいを敵に重ねて、指をはなす。まとめて当てるほど高得点 | 同じ(いっぱいになると自動) |
+| くるりん | すばやく横にはらう / 右下のボタン。弾をはじく | X |
+| ひっさつ | まん中のボタン(たまると光る) | スペース |
+| たいれつ | 左下のボタン。たて=ボスに強い / よこ=広く当たる / わ=守る | C |
+| 中断 | 右上の II | P / Esc |
 
-- **たいれつ**は3つ。たて=細くて前に強い / よこ=広く当たる / くさび=先頭が守る。
-- **門**をくぐると強くなります(青=とく・赤=そん・紫=のろい・緑=撃つほど育つ)。
-- 光を集めるとレベルアップ。**3択**から力を1つ。2つの力を Lv3 にすると **がったいわざ** に化けます。
-- 仲間が倒れると **ひつぎ** になって後ろをついてきます。やどや・門・じゅもんで生き返ります。全員が倒れたら負け。
-- 章の途中で ガルド(2章)・ミーナ(3章)・クリフ(4章)が仲間に。5〜8章をクリアすると リーフ・ジン・ルル・ドラコ が むら に来ます。
-
-## むら
-
-章の外のメニューです。たき火のまわりに、いまの隊がいます。
-
-| ばしょ | できること |
-|---|---|
-| ぼうけんに でる | 章をえらぶ・むずかしさ(やさしい/ふつう/むずかしい)。10章クリア後は「うらのせかい」と「どこまでも」 |
-| かじや | G で ずっと残る強化(ひかえめ。きたえなくても最後まで遊べます) |
-| へんせい | つれていく仲間(6人まで・アレンは先頭)と、アレンの最初のぶき |
-| ずかん | まもの・ちから・がったいわざ・じゅもん・なかま。見つけると埋まる |
-| きろく | 章ごとのメダル3つ(クリア/だれも倒れない/「むずかしい」で)・コンボ・倒した数・どこまでもの最高きょり |
-| せってい | おんがく・こうかおん・ゆれ・たすけ・字を大きく・がしつ・セーブを消す |
-
-メダルは おまけです(先へ進む条件ではありません)。「どこまでも」の結果は、画像にして送れます。
+- 面の途中で わかれ道・中ボス・「3つから1つ」のごほうび、最後にボス。けっかは ランク(S・A・B・C)とメダル3つ。
+- **むら**: かじや(G で ずっと残る強化)・へんせい・ずかん・きろく・せってい。
+- 3・5・7・8面をクリアすると、リーフ・ジン・ルル・ドラコが仲間に。10面クリアで「ぜんめん とおし」「ボスラッシュ」。
 
 ## 作り
 
 ライブラリは three.js(`vendor/` に同こん)だけ。ビルドなし・importmap なしの ES modules です。
 
 ```
-index.html            画面の土台・代わりの画面(3D が動かない機種用)・はじめの画面(install.js)の設定
-css/game.css          見た目(紺色の窓+金のふち)
-js/main.js            入口。画面の切りかえ・1コマの流れ・勝ち負け・セーブ
-js/config.js          数字は ぜんぶここ(バランス調整)
-js/engine.js          three の用意・カメラ・画面の大きさ(横長は まん中に縦長で)
-js/stage.js           1章の流れ(みち・門・中ボス・わかれ道・ボス)
-js/chapters/chNN.js   章ごとの設定(敵の出し方・しかけ・色)
-js/bosses/*.js        ボス
-js/heroes.js party.js formation.js   仲間の体と攻撃・隊・たいれつ
-js/enemies.js bullets.js hazards.js pickups.js gates.js skills.js spells.js ultimate.js
-js/ui.js              あそんでいる間の表示・札・中断・けっか
-js/mura.js            むら のメニュー(かじや・へんせい・ずかん・きろく・せってい)
-js/murascene.js       むら の 3D(たき火を かこむ隊)
-js/zukan.js share.js  ずかん の中身 / けっかの札を画像にして送る
-js/audio.js sfx.js    BGM(audio/bgm-*.mp3)と 効果音(Web Audio で合成)
-sw.js                 電波がなくても遊べるようにする(要る物だけ先に覚え、音楽と絵は開いたときに覚える)
+index.html            シューティング版の画面・代わりの画面(3D が動かない機種用)・はじめの画面(install.js)の設定
+css/stg.css           見た目
+js/stg/               シューティング版の中身(足し方は js/stg/README.md)
+js/bosses/ heroes.js geo.js engine.js audio.js sfx.js save.js util.js など   2つの版で いっしょに使う物
+hashiru.html          おまけ「はしる ばん」の入口(css/game.css・js/*.js・js/chapters/)
 classic/index.html    むかしの 2D 版
-docs/SPEC.md          設計書 / docs/chousa.md 調査 / docs/chapter-guide.md 章の足し方
+sw.js                 電波がなくても遊べるようにする(要る物だけ先に覚え、音楽と絵は開いたときに覚える)
+docs/SPEC-shooter.md  設計書(シューティング) / docs/SPEC.md・chapter-guide.md 走る版 / docs/chousa.md 調査
 ```
 
 - セーブは端末の中(localStorage `yuusha3d_v1`)。むかしの版のセーブとは別です。外へは何も送りません。
@@ -76,16 +50,15 @@ docs/SPEC.md          設計書 / docs/chousa.md 調査 / docs/chapter-guide.md 
 画面も音も出さずに、Mac の Chrome で自動で遊ばせて、写真・エラー・fps を集めます。
 
 ```bash
-# 1章を自動で最後まで(4倍速)
-~/.local/venvs/ryokoshi/bin/python tools/playtest.py --hash "play&ch=1&auto&noinstall&speed=4" --secs 120 --until-result
-# タイトル / むら(窓も開く)
-~/.local/venvs/ryokoshi/bin/python tools/playtest.py --hash "noinstall" --secs 6 --at 3 --names title
-~/.local/venvs/ryokoshi/bin/python tools/playtest.py --hash "noinstall&mura=kajiya" --secs 6 --at 3 --names kajiya
+# 1面を自動で最後まで(3倍速)
+~/.local/venvs/ryokoshi/bin/python tools/playtest.py --hash "auto&noinstall&mute&stage=1&rate=0.6&speed=3" --secs 115 --until-result
+# むら
+~/.local/venvs/ryokoshi/bin/python tools/playtest.py --hash "noinstall&mute&mura" --secs 6 --at 3 --names mura
 # iPhone・Android で開けるか
-python3 ~/.claude/skills/iphone-check/check.py . --paths '/,/?a=1#noinstall'
+python3 ~/.claude/skills/iphone-check/check.py . --paths '/,/?a=1#noinstall&mute,/?a=2#noinstall&mute&mura,/?a=3#noinstall&mute&play'
 ```
 
-アドレスの `#` に付ける確かめ用の合図: `play` `ch=3` `auto` `rate=0.6` `speed=4` `diff=0〜2` `party=4` `unlock` `ura` `endless` `at=boss` `lv=6` `mura` `mura=zukan` `noinstall` `mute` `fallback`
+アドレスの `#` に付ける確かめ用の合図: `stage=3` `auto` `play` `rate=0.6` `speed=3` `diff=0〜2` `form=tate` `party=allen,leaf,jin,lulu` `at=mid / boss / 秒` `mura` `unlock` `noinstall` `mute` `fallback` `sw`
 
 ## 公開
 
