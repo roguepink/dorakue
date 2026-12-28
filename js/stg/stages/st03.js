@@ -2,7 +2,7 @@
 //   中ボス イワコロ大 → ボス イワオトコ(うでを とばすと 胸の石が 開く)。書き方は st01.js の頭を見る。
 export default {
   no: 3, name: 'どうくつ', bgm: 'dungeon', length: 150,
-  rank: [268000, 226000, 165000],
+  rank: [280000, 226000, 165000],
   k: { hp: 1.2, shoot: 1.12, tt: 0.94 },
   spots: [{ t: 12, name: 'つららの みち', desc: 'うえは つらら したは いしの とげ' }, { t: 46, name: 'ちかの きゅうりゅう', desc: 'まっくらな かわを すべりおりる' }, { t: 94, name: 'すいしょうの おおひろま', desc: 'あおと むらさきの ひかりの もり' }],
   theme: {
@@ -24,13 +24,13 @@ export default {
     // ---- 見せ場1: つららと 石じゅん(うえと した の すきま)
     { t: 8.5, banner: 'つららの みち', sub: 'とがった さきを よけろ!' },
     { t: 12, obst: ['stal', -2.8], o: { y: 4.6 } }, { t: 13.2, obst: ['stag', 2.6], o: { y: 6 } }, { t: 14.4, obst: ['stal', 0.4], o: { y: 5.4 } }, { t: 14.4, obst: ['stag', -4.6], o: { y: 5 } },
-    { t: 15.8, obst: ['stag', 0], o: { y: 5.2 } }, { t: 15.8, obst: ['stal', -4.8], o: { y: 5 } }, { t: 15.8, obst: ['stal', 4.8], o: { y: 5 } }, { t: 17.4, obst: ['stal', 2.4], o: { y: 3.6 } }, { t: 18.4, obst: ['stag', -2.4], o: { y: 6.6 } },
+    { t: 16.0, obst: ['stag', 0], o: { y: 4.8 } }, { t: 16.0, obst: ['stal', -5.2], o: { y: 5 } }, { t: 16.0, obst: ['stal', 5.2], o: { y: 5 } }, { t: 17.6, obst: ['stal', 2.4], o: { y: 4.2 } }, { t: 18.9, obst: ['stag', -2.4], o: { y: 6.6 } },
     { t: 12.5, fn: (W) => W.hover(3, { y: 5, T: 5 }) },
     { t: 16, fn: (W) => W.kozu(3) },
     { t: 16.5, tip: '<b>コヅチ</b>が とびかかる! うごいて よけよう' },
     { t: 19, pick: 'orb', x: 2, y: 5 },
     { t: 20, tip: 'つららが <b>おちる</b>! あかい まるに いないで' },
-    { t: 23, obst: ['drop', 0], rep: 8, every: 1.05, xs: [-2.6, 2.4, 0, -4.6, 4.4, -1.2, 3.0, -3.4] },
+    { t: 23, obst: ['drop', 0], rep: 7, every: 1.3, xs: [-2.6, 2.4, 0, -4.6, 4.4, -1.2, 3.0] },
     { t: 21, fn: (W) => W.swarm(9, { y: 6 }) },
     { t: 26, fn: (W) => W.roll(2, { x: 0 }) },
     { t: 29.5, fn: (W) => { W.yoroi(2, { gap: 6 }); W.drop(4, { gap: 3 }); } },
@@ -73,7 +73,7 @@ export default {
     { t: 88, fn: (W) => W.vee(5, { y: 6 }) },
     { t: 91, obst: ['bighole', 0] },
     { t: 91.5, banner: 'すいしょうの おおひろま', sub: 'ひかりの せんを よけろ!' },
-    { t: 95, obst: ['cryst', -3], o: { y: 5 } }, { t: 96.2, obst: ['cryst', 3.2], o: { y: 5 } }, { t: 97.6, obst: ['cryst', 0], o: { y: 2.4, lie: true } }, { t: 99.2, obst: ['cryst', 0], o: { y: 7.6, lie: true } },
+    { t: 95, obst: ['cryst', -3], o: { y: 5 } }, { t: 96.4, obst: ['cryst', 3.2], o: { y: 5 } }, { t: 98.0, obst: ['cryst', 0], o: { y: 2.4, lie: true } }, { t: 99.8, obst: ['cryst', 0], o: { y: 7.6, lie: true } },
     { t: 101.5, obst: ['ray', 0], o: { cy: 5, amp: 2.4, w: 1.3 } }, { t: 104, obst: ['ray', 0], o: { cy: 5, amp: 2.8, w: 1.5 } }, { t: 106.5, obst: ['ray', 0], o: { cy: 2.6, amp: 1.0, w: 1.7, a0: 0 } }, { t: 106.5, obst: ['ray', 0], o: { cy: 8, amp: 1.0, w: 1.7, a0: 0 } },
     { t: 109, obst: ['cryst', -2.4], o: { y: 5 } }, { t: 109, obst: ['cryst', 2.4], o: { y: 5 } }, { t: 111, obst: ['ray', 0], o: { cy: 5, amp: 3, w: 1.4 } }, { t: 113, obst: ['cryst', 0], o: { y: 5 } },
     { t: 109, rings: [[0, 5]] },
@@ -87,7 +87,7 @@ export default {
     { t: 116, zone: 'rapid' },
     { t: 114.5, banner: 'ふかい ところへ!', sub: 'はやいぞ! とまらず ぬけろ' },
     { t: 116.5, speed: 1.5 },
-    { t: 119, obst: ['stag', -2.6], o: { y: 6 } }, { t: 120, obst: ['stal', 2.4], o: { y: 4 } }, { t: 121, obst: ['rockhole', -2.4], o: { y: 4.4 } }, { t: 122.8, obst: ['rockhole', 2.2], o: { y: 5.8 } }, { t: 124.4, obst: ['drop', 0] }, { t: 125.2, obst: ['drop', -3.4] }, { t: 125.2, obst: ['drop', 3.4] }, { t: 126.8, obst: ['stag', 0.6], o: { y: 6.4 } }, { t: 128, obst: ['stal', -3], o: { y: 3.6 } }, { t: 129.2, obst: ['rockhole', 0], o: { y: 5 } },
+    { t: 119, obst: ['stag', -2.6], o: { y: 6 } }, { t: 120, obst: ['stal', 2.4], o: { y: 4 } }, { t: 121, obst: ['rockhole', -2.4], o: { y: 4.4 } }, { t: 122.8, obst: ['rockhole', 2.2], o: { y: 5.8 } }, { t: 124.4, obst: ['drop', 0] }, { t: 125.6, obst: ['drop', -3.4] }, { t: 125.6, obst: ['drop', 3.4] }, { t: 126.8, obst: ['stag', 0.6], o: { y: 6.4 } }, { t: 128, obst: ['stal', -3], o: { y: 3.6 } }, { t: 129.2, obst: ['rockhole', 0], o: { y: 5 } },
     { t: 121, rings: [[-2.4, 4.4]] }, { t: 122.8, rings: [[2.2, 5.8]] }, { t: 129.2, rings: [[0, 5]] },
     { t: 130.8, pick: 'orb', x: 0, y: 5 },
     { t: 131.5, speed: 1 },

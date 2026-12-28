@@ -19,8 +19,8 @@ export const C = {
   // たいれつ: dmg こうげきの強さ / rx,ry ねらい(ロックオン)の広さ
   FORMS: {
     tate: { name: 'たて', dmg: 1.25, lock: 1.35, rx: 2.3, ry: 2.3 },
-    yoko: { name: 'よこ', dmg: 1.0, lock: 1.0, rx: 5.0, ry: 2.1 },
-    wa: { name: 'わ', dmg: 0.6, lock: 0.7, rx: 2.8, ry: 2.8 },
+    yoko: { name: 'よこ', dmg: 1.0, lock: 1.0, rx: 7.0, ry: 2.5, mark: 0.7 },
+    wa: { name: 'わ', dmg: 0.6, lock: 0.7, rx: 2.5, ry: 2.5, mark: 1.5 },
   },
   FORM_ORDER: ['tate', 'yoko', 'wa'],
   // 仲間の弾(自動。弱め = 雑魚は たおせるが、かたい敵・むれ・ボスは ロックオンで)(rate 1秒の数 / dmg / speed / r 当たりの大きさ / pierce つらぬく数)
@@ -49,7 +49,7 @@ export const C = {
   // ロックオン
   //   time 印がつくまで / z0〜z1 印がつく奥行き / hold 印が増えないと自動で放つまで / dmg 1発 / part ボスの的への倍率 / fly 飛ぶ時間 / step 1発ずつの ずれ
   //   stop 当たった時に 時間が止まる長さ(秒。同時の数で のびる) / pts1 1つだけの時の点の倍率(2つ以上は 同時の数 倍)
-  LOCK: { max: 4, mina: 2, time: 0.1, z0: -90, z1: -7, hold: 1.5, dmg: 83, part: 0.5, fly: 0.44, step: 0.055, stop: 0.035, stopN: 0.011, pts1: 1.5 },
+  LOCK: { max: 4, mina: 2, time: 0.1, z0: -90, z1: -7, hold: 1.5, dmg: 83, part: 0.5, fly: 0.44, step: 0.055, stop: 0.035, stopN: 0.011, self: 0.25, pts1: 1.5 },
   ULT_LOCK: 0.7,         // ロックオンで倒すと ひっさつゲージが さらに(同時の数 ×)
   DROP_N: 26,            // この数 倒すと ちからの玉(ロックオンで倒すと 2つ分に数える)
   CHAIN_ORB: 4,          // 一度に この数 ロックオンで倒すと ちからの玉

@@ -145,18 +145,21 @@ export const Pl = {
   },
 
   // 印をつけた敵ぜんぶへ、追いかける光を いっせいに放つ(大きく曲がって 尾を引く)。vol = この1回ぶんの まとめ
-  fireLocks() {
-    const n = marks.length; if (!n) return;
+  //   self = 自分で 指をはなして 放った(印2つ以上): 強さと 点が +25%(C.LOCK.self)
+  fireLocks(self = false) {
+    const n = marks.length; if (!n) return; if (n < 2) self = false;
     S.maxLock = Math.max(S.maxLock, n);
-    const vol = { n, done: 0, kills: 0, x: 0, y: 0, z: 0 };
+    const vol = { n, self, done: 0, kills: 0, x: 0, y: 0, z: 0 };
     for (let i = 0; i < n; i++) {
       const e = marks[i], a = (i / n) * TAU + rnd(-0.4, 0.4) + this.t, rr = rnd(6, 10);
       lasers.push({ e, i, n, vol, t: -i * C.LOCK.step, x0: this.x, y0: this.y + 0.3, z0: -1, cx: this.x + Math.cos(a) * rr, cy: Math.max(0.6, this.y + 1 + Math.sin(a) * rr * 0.8), cz: -9, tx: e.x, ty: e.y, tz: e.z });
     }
     marks.length = 0; markT = 0; fullT = 0;
+    if (self) { S.nice = (S.nice || 0) + 1; const p = View.toScreen(this.x, this.y, 0); const sd = this.form === 'yoko' ? 0 : p.x < Engine.w / 2 ? 84 : -84; Fx.numAt(p.x + sd, p.y + (sd ? 34 : 62), 'ナイス!', 'nice'); Sfx.play('pick'); Fx.hr(this.x, this.y, 0, 3, 3, OR, 1); }
     Sfx.play('stgfire'); View.kickBack(0.25 + n * 0.08);
     Fx.g(this.x, this.y, -1, 5, OR, 0.6);
   },
+  selfBonus(s0) { S.score += Math.round((S.score - s0) * C.LOCK.self / 10) * 10; },
   // さいごの光が当たった: 少しだけ時間が止まる・同時の数を 大きく出す
   volleyEnd(v) {
     if (v.n < 2) return;
@@ -165,7 +168,7 @@ export const Pl = {
     if (S.phase === 'boss' || S.phase === 'mid') Fx.numAt(Engine.w * 0.8, Engine.h * 0.2, '×' + v.n + '!', 'chain sm'); else Fx.numAt(Engine.w / 2, Engine.h * 0.27, '×' + v.n + '!', 'chain');
     if (Sfx.chain) Sfx.chain(v.n);
     if (v.n >= 3) Fx.flash('#ffe9a0', Math.min(0.12, 0.04 + v.n * 0.01), 140);
-    if (S.onVolley) S.onVolley(v);
+    const s0 = S.score; if (S.onVolley) S.onVolley(v); if (v.self) this.selfBonus(s0);
   },
 
   update(dt, dtReal, mv) {
@@ -204,7 +207,7 @@ export const Pl = {
       const ox = this.form === 'tate' ? this.x : m.x, oy = this.form === 'tate' ? this.y : m.y, ways = sh.ways || 1;
       for (let c = 0; c < reps; c++) for (let j = 0; j < k * ways; j++) {      // reps = ジンの ぶんしん(左右に もう1人ぶん)
         const off = ways > 1 ? 0 : (j - (k - 1) / 2) * 0.7, cx = c ? (m.i % 2 ? -2.6 : 2.6) : 0;
-        shots.push({ x: ox + off + cx, y: oy, z: -1.2 - m.z * 0.2, vx: ways > 1 ? (j - (ways - 1) / 2) * sh.spread * (this.form === 'tate' ? 0.55 : 1) : this.form === 'yoko' ? off * 1.5 : 0, vy: 0, vz: -sh.speed, dmg: sh.dmg * dmgK * (k > 1 ? 0.72 : 1), r: sh.r * (1 + 0.06 * S.lv), pierce: sh.pierce + S.pierce, c: m.col, w: sh.w * (1 + 0.1 * S.lv), len: sh.len, id: m.id, hit: null, grow: sh.grow || 0, bounce: sh.bounce || 0, zEnd: sh.range ? -sh.range : -90 });
+        shots.push({ x: ox + off + cx, y: oy, z: -1.2 - m.z * 0.2, vx: ways > 1 ? (j - (ways - 1) / 2) * sh.spread * (this.form === 'tate' ? 0.55 : 1) : this.form === 'yoko' ? off * 1.5 + (m.x - this.x) * 1.4 : 0, vy: 0, vz: -sh.speed, dmg: sh.dmg * dmgK * (k > 1 ? 0.72 : 1), r: sh.r * (1 + 0.06 * S.lv), pierce: sh.pierce + S.pierce, c: m.col, w: sh.w * (1 + 0.1 * S.lv), len: sh.len, id: m.id, hit: null, grow: sh.grow || 0, bounce: sh.bounce || 0, zEnd: sh.range ? -sh.range : -90 });
       }
       if (m.i === 0) Sfx.play('stgshot');
     }
@@ -248,14 +251,14 @@ export const Pl = {
       const dx = (e.x - this.x) / (F.rx + e.r * (e.part ? 0.9 : 0.5)), dy = (e.y - this.y) / (F.ry + e.r * (e.part ? 0.9 : 0.5));
       if (dx * dx + dy * dy < 1) {
         e.lockT += dt;
-        if (e.lockT >= (e.marks > 0 ? 0.2 : L.time) * this.trait.lockTime) { e.lockT = 0; e.marks++; marks.push(e); markT = 0; Sfx.lock(marks.length); if (!e.part) Fx.hg(e.x, e.y, e.z, Math.min(e.r, 2) * 3, OR, 0.5); if (S.onMark) S.onMark(marks.length); if (marks.length >= S.lockMax) break; }
+        if (e.lockT >= (e.marks > 0 ? 0.2 : L.time) * (e.part ? 1 : F.mark || 1) * this.trait.lockTime) { e.lockT = 0; e.marks++; marks.push(e); markT = 0; Sfx.lock(marks.length); if (!e.part) Fx.hg(e.x, e.y, e.z, Math.min(e.r, 2) * 3, OR, 0.5); if (S.onMark) S.onMark(marks.length); if (marks.length >= S.lockMax) break; }
       } else e.lockT = 0;
     }
     for (let i = marks.length - 1; i >= 0; i--) if (marks[i].dead || marks[i].gone || marks[i].z > -2) { marks[i].marks = 0; marks.splice(i, 1); }
     if (marks.length) {
       markT += dt; if (marks.length >= S.lockMax) fullT += dt;
       // 指をはなす / 満タン / しばらく印が増えない → いっせいに放つ
-      if ((In.released && !S.auto) || fullT > 0.22 || markT > L.hold) { for (const e of marks) e.marks = 0; this.fireLocks(); }
+      if ((In.released && !S.auto) || fullT > 0.22 || markT > L.hold) { for (const e of marks) e.marks = 0; this.fireLocks(In.released && !S.auto); }
     }
     In.released = false;
 
@@ -266,7 +269,7 @@ export const Pl = {
       if (l.t >= L.fly) {
         const v = l.vol;
         if (!e.dead && !e.gone) {
-          Enemies.damage(e, L.dmg * F.lock * this.trait.heavy * (S.songT > 0 ? 1.5 : 1) * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + C.WEAPON_LOCK * (S.lv - 1)), 'lock', { n: l.n, i: l.i });
+          const s0 = S.score; Enemies.damage(e, L.dmg * (v.self ? 1 + L.self : 1) * F.lock * this.trait.heavy * (S.songT > 0 ? 1.5 : 1) * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + C.WEAPON_LOCK * (S.lv - 1)), 'lock', { n: l.n, i: l.i }); if (v.self) this.selfBonus(s0);
           if (this.trait.burn && !e.dead) { e.burnT = this.trait.burnT; e.burn = this.trait.burn; }
           if (e.dead) v.kills++;
           Sfx.lockHit(l.i); if (e.part) { if (l.i < 3) Fx.burst(l.tx, l.ty, l.tz + 0.5, '#ff9a3a', 3, 7, 0.5, 0.26); } else { if (l.i < 4) Fx.burst(l.tx, l.ty, l.tz, '#ff9a3a', 6, 11, 0.8, 0.32); if (l.i < 2) Fx.r(l.tx, l.ty, l.tz, 5 + l.i, 5 + l.i, OR2, 0.6); }      // 火花と輪は はじめの 何発かだけ(ボスを かくさない)
