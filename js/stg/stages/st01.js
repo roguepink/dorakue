@@ -17,7 +17,7 @@
 //     check: true         やり直しの場所
 export default {
   no: 1, name: 'そうげん', bgm: 'field', length: 150,
-  rank: [350000, 240000, 182000],    // ランク S / A / B に いる点(S は 当たった回数 2回まで)。まとめてロックオン・当たらない ごほうびで 差がつく
+  rank: [385000, 240000, 182000],    // ランク S / A / B に いる点(S は 当たった回数 2回まで)。まとめてロックオン・当たらない ごほうびで 差がつく
   k: { shoot: 0.85, tt: 1.06 },
   theme: { eb: { rim: '#4a0a4a', glow: 0.25, aim: '#ff3a86' }, bg: 'img/bg/ch01.jpg', horizon: 0.415, fog: '#bfe4c4', zone0: 'meadow', zones: ['meadow', 'village', 'river', 'tunnel', 'rapids'] },
   curve: [
