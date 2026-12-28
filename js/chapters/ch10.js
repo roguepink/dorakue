@@ -22,12 +22,12 @@ export default {
   },
   tint: { purun: [0.9, 0.45, 0.9], basaky: [0.9, 0.4, 0.5], kozuchi: [0.9, 0.5, 1.0], yurei: [1.2, 0.7, 0.9], yoroimushi: [0.9, 0.6, 1.0], madoushi: [1.2, 0.5, 0.6], kinokon: [1.0, 0.5, 0.7], iwakoro: [0.8, 0.6, 0.9], hanetori: [0.8, 0.6, 0.9] },
   enemyNames: { purun: 'まおうプルン', basaky: 'まおうバサキー', kozuchi: 'まおうコヅチ', yurei: 'しろのユウレイ', yoroimushi: 'まおうヨロイムシ', madoushi: 'まおうのマドウシ', kinokon: 'しろキノコン', iwakoro: 'やみイワコロ', hanetori: 'やみハネトリ' },
-  mix: [{ purun: 4, basaky: 2.5, kozuchi: 3, yurei: 1.2, yoroimushi: 2, madoushi: 1.2, kinokon: 1 }, { purun: 2.5, basaky: 2.5, kozuchi: 3, yurei: 2.5, yoroimushi: 2.5, madoushi: 2.5, kinokon: 1.5, iwakoro: 1.5, hanetori: 1.5 }, { purun: 2.5, basaky: 3, kozuchi: 3.5, yurei: 3, yoroimushi: 3, madoushi: 3, kinokon: 2, iwakoro: 2, hanetori: 2 }],
-  density: [1.0, 1.2, 1.35],
+  mix: [{ purun: 4.5, basaky: 2.5, kozuchi: 2, yurei: 1, yoroimushi: 2, madoushi: 1, kinokon: 0.8 }, { purun: 2.5, basaky: 2.5, kozuchi: 3, yurei: 2.5, yoroimushi: 2.5, madoushi: 2.5, kinokon: 1.5, iwakoro: 1.5, hanetori: 1.5 }, { purun: 2.5, basaky: 3, kozuchi: 3.5, yurei: 3, yoroimushi: 3, madoushi: 3, kinokon: 2, iwakoro: 2, hanetori: 2 }],
+  density: [0.9, 1.2, 1.35],
   // 章のしかけ: これまでの物が 全部まじる(みち① は かるめ)
   hazards: [
-    { kind: 'grave', gap: [7, 10], make: () => { const xs = shuffle(LANE.slice()); return [[xs[0], { z: -56 }], [xs[1], { z: -58.5 }]]; } },
-    { kind: 'fireball', gap: [6, 9], roads: [2, 3], make: () => [[rnd(-4, 4), { z: -40 }], [rnd(-4, 4), { z: -45 }], [rnd(-4, 4), { z: -50 }]] },
+    { kind: 'grave', gap: [7, 10], roads: [2, 3], make: () => { const xs = shuffle(LANE.slice()); return [[xs[0], { z: -56 }], [xs[1], { z: -58.5 }]]; } },
+    { kind: 'fireball', gap: [6, 9], make: () => [[rnd(-4, 4), { z: -40 }], [rnd(-4, 4), { z: -45 }], [rnd(-4, 4), { z: -50 }]] },
     { kind: 'arrows', gap: [7, 10], make: () => { const xs = shuffle([-3.75, -1.25, 1.25, 3.75]); return [[xs[0], { z: -46 }], [xs[1], { z: -50 }]]; } },
     { kind: 'icefloor', gap: [8, 11], roads: [2, 3], make: () => [[0, { z: -68, hd: 8 }]] },
     { kind: 'swamp', gap: [7, 10], roads: [2, 3], make: () => [[pick([-2.8, 0, 2.8]), { z: -64, hw: 1.6, hd: 5 }]] },

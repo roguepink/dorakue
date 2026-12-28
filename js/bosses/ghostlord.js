@@ -57,6 +57,8 @@ defBoss('ghostLord', {
     function* (b) { b.cast = true; B.summon(b, 'yurei', 2, { hpMul: 0.6 }); yield 0.7; B.fan(b, 5, 1.0, 7.5, { dmg: 10, b: { color: '#b08aff' } }); yield 1.0; b.cast = false; yield 0.6; },
     // 4つの わが おいかけてくる
     function* () { B.warn(); for (let i = 0; i < 4; i++) { B.circle(clamp(B.leaderX() + rnd(-0.8, 0.8), -4.2, 4.2), rnd(-1.2, 0.3), 1.45, 0.95, 16); yield 0.5; } yield 0.9; },
+    // みつまたの ひかり(ひかりの あいだ に はいる)
+    function* (b) { b.cast = true; B.warn(); B.trident(1.15, 17, { color: '#d08aff' }); yield 1.4; b.cast = false; yield 0.6; },
   ],
   // 大わざ「おおきな のろい」: 1つの れつ だけ あいている → あたまの ほうせき が じゃくてんに
   big: function* (b) {

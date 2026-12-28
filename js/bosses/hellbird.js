@@ -30,7 +30,7 @@ defBoss('hellBird', {
     function* (b) { B.warn(); yield 0.5; let g = clamp(B.leaderX() + rnd(-3, 3), -3.6, 3.6); for (let i = 0; i < 3; i++) { B.wall(b, g, 2.5, 8, { dmg: 11, b: { color: '#b06aff' } }); g = clamp(-g + rnd(-1, 1), -3.6, 3.6); yield 0.95; } yield 0.9; },
     // とっぷうで ながしながら、かみなりの れつ
     function* () { const d = Math.random() < 0.5 ? -1 : 1; B.gust(d, 5); yield 1.3; B.lanes(d > 0 ? [0, 1] : [2, 3], 1.2, 20); yield 2.2; },
-    function* (b) { B.summon(b, 'hanetori', 2); yield 0.6; B.fan(b, 5, 1.2, 8, { dmg: 10, b: { color: '#b06aff' } }); yield 1.6; },
+    function* (b) { B.summon(b, 'hanetori', 2); yield 0.6; B.fan(b, 5, 1.2, 8, { dmg: 10, b: { color: '#b06aff' } }); yield 0.9; B.trident(1.05, 19, { color: '#d0b0ff' }); yield 1.6; },
   ],
   // 大わざ「おおたつまき」: あいている れつ が すぐ かわる(はしる) → むねの ほうせき が じゃくてんに
   big: function* (b) {
@@ -41,6 +41,6 @@ defBoss('hellBird', {
   kakusei: {
     at: 0.5, color: '#ff9ad0',
     // いなずま おとし: ねらいうち 4れんぱつ
-    attack: function* () { for (let i = 0; i < 4; i++) { B.warn(); B.snipe(0.8, 20, { hw: 0.7 }); yield 0.55; } yield 1.2; },
+    attack: function* () { B.warn(); B.trident(1.05, 20); yield 1.1; for (let i = 0; i < 2; i++) { B.warn(); B.snipe(0.8, 20, { hw: 0.7 }); yield 0.55; } yield 1.2; },
   },
 });

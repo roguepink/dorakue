@@ -33,7 +33,7 @@ defBoss('iceGolem', {
     function* (b) { yield* slam(b, 3, 1.0, 22); },
     function* () { B.warn(); B.rain('icicle', 6, 0.9, 0.22); yield 2.6; },
     // こおりの ひかり(ねらいうち 3かい。よこに うごきつづける)
-    function* (b) { b.armLT = 1; for (let i = 0; i < 3; i++) { B.warn(); B.snipe(0.9, 19, { color: '#9ae6ff', sfx: 'ice' }); yield 0.75; } b.armLT = 0; yield 1.0; },
+    function* (b) { b.armLT = 1; B.warn(); B.trident(1.1, 19, { color: '#9ae6ff', sfx: 'ice' }); yield 1.2; for (let i = 0; i < 2; i++) { B.warn(); B.snipe(0.9, 19, { color: '#9ae6ff', sfx: 'ice' }); yield 0.75; } b.armLT = 0; yield 1.0; },
     // ゆかを こおらせて、たまの かべ
     function* (b) { B.slip(5); yield 0.8; B.warn(); B.wall(b, clamp(B.leaderX() + rnd(-2.5, 2.5), -3.5, 3.5), 2.9, 6.5, { dmg: 11, b: { color: '#9ae6ff' } }); yield 2.2; },
   ],

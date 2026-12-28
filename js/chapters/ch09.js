@@ -24,7 +24,7 @@ export default {
   tint: { purun: [0.7, 0.7, 0.8], kozuchi: [1.2, 0.6, 0.6], basaky: [0.6, 0.5, 0.6], yoroimushi: [0.8, 0.8, 1.0], madoushi: [1.2, 0.6, 0.7] },
   enemyNames: { purun: 'てつプルン', kozuchi: 'へいたいコヅチ', basaky: 'しろのバサキー', yoroimushi: 'てつのヨロイムシ', madoushi: 'しろのマドウシ' },
   mix: [{ purun: 2, kozuchi: 3.5, yoroimushi: 2.5, madoushi: 2, basaky: 2 }, { purun: 2, kozuchi: 3.5, yoroimushi: 3, madoushi: 2.5, basaky: 2.5, hanetori: 1.5, iwakoro: 1.5 }, { purun: 2, kozuchi: 4, yoroimushi: 3, madoushi: 3, basaky: 2.5, hanetori: 2, iwakoro: 2 }],
-  density: [1.0, 1.2, 1.35],
+  density: [0.95, 1.2, 1.35],
   // 章のしかけ: 矢の雨(あいている列へ)・はね橋(たて で わたる)・大砲(大きい赤丸)
   hazards: [
     { kind: 'arrows', gap: [5, 8], hint: 'arrows', make: () => { const xs = shuffle([-3.75, -1.25, 1.25, 3.75]); return [[xs[0], { z: -46 }], [xs[1], { z: -46 - rnd(0, 6) }]]; } },

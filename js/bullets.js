@@ -130,7 +130,8 @@ export const Zones = {
       if (z.ground) z.z += G.scroll * dt;
       if (G.freezeT > 0 && !z.noFreeze) continue;
       z.t -= dt;
-      if (z.follow && z.t > z.follow) { const l = Party.leader(); if (l) { z.x += (l.x - z.x) * Math.min(1, dt * 6); } }
+      // follow: その秒まで 先頭を追いかける。off: 先頭から 左右に ずらして追う(みつまた の光線)
+      if (z.follow && z.t > z.follow) { const l = Party.leader(); if (l) { z.x += (l.x + (z.off || 0) - z.x) * Math.min(1, dt * 6); } }
       if (z.t <= 0) {
         G.src = 'よこく:' + z.src;
         if (z.dmg > 0) { if (z.shape === 'circle') Party.hitCircle(z.x, z.z, z.r, z.dmg); else Party.hitRect(z.x - z.hw, z.x + z.hw, z.z - z.hd, z.z + z.hd, z.dmg); }

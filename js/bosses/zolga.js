@@ -33,7 +33,7 @@ const zolga1 = [
   // やみの たま(おうぎ 2かい)
   function* (b) { b.cast = true; B.warn(); yield 0.45; B.fan(b, 7, 1.5, 8, { dmg: 11, b: { color: '#b06aff' } }); yield 0.75; B.fan(b, 6, 1.25, 8, { dmg: 11, b: { color: '#b06aff' } }); b.cast = false; yield 1.2; },
   // きえて でて、ねらいうち 2かい
-  function* (b) { for (let i = 0; i < 2; i++) { yield* B.warp(b, rnd(-3.2, 3.2), 0.75); B.warn(); B.snipe(0.9, 21, { color: '#ff6ad5' }); yield 0.55; } yield 0.9; },
+  function* (b) { yield* B.warp(b, rnd(-3.2, 3.2), 0.75); B.warn(); B.snipe(0.9, 21, { color: '#ff6ad5' }); yield 0.55; yield* B.warp(b, rnd(-3.2, 3.2), 0.75); B.warn(); B.trident(1.05, 21, { color: '#ff6ad5' }); yield 1.6; },
   // ほのお
   function* (b) { b.cast = true; B.warn(); B.rain('fireball', 5, 1.0, 0.22); yield 1.6; b.cast = false; yield 1.0; },
   // こおり: ゆかが すべる + たまの かべ

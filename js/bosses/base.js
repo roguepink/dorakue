@@ -53,12 +53,14 @@ export const B = {
   // たての光線: x の列に 予告 → 光の柱が走る。follow を書くと その秒まで 先頭を追いかける(ねらいうち)
   beam(x, t, dmg, o = {}) {
     const hw = o.hw || 0.55, col = rgb(o.color || '#ffe06a');
-    return Zones.add({ shape: 'rect', x, z: -4.5, hw, hd: 11, t, dmg: D(dmg), follow: o.follow, quiet: true, onFire: (z) => {
+    return Zones.add({ shape: 'rect', x, z: -4.5, hw, hd: 11, t, dmg: D(dmg), follow: o.follow, off: o.off, quiet: true, onFire: (z) => {
       let life = 0.28; Sfx.play(o.sfx || 'thunder'); Engine.shake(0.35);
       addEffect((dt) => { life -= dt; const k = Math.max(0, life / 0.28); Fx.seg(z.x, 1.0, -16, z.x, 7, hw * 3.2 * k, col, 1.6); Fx.seg(z.x, 1.0, -16, z.x, 7, hw * 1.2 * k, [1, 1, 1], 1.4); return life > 0; });
     } });
   },
   snipe(t, dmg, o = {}) { return B.beam(B.leaderX(), t, dmg, Object.assign({ follow: 0.36 }, o)); },      // 撃つ 0.36秒前まで 追いかける(うごきつづけると よけやすい)
+  // みつまた: 先頭と その左右(gap だけ はなれた所)を 3本の光線で ねらう。大きく にげると 外の1本に あたる → 光線の あいだ に 小さく よける
+  trident(t, dmg, o = {}) { const g = o.gap || 2.5, x = B.leaderX(); for (const k of [-1, 0, 1]) B.beam(clamp(x + k * g, -5, 5), t, dmg, Object.assign({ follow: 0.36, off: k * g, hw: 0.5 }, o)); },
   // 道を4つの列に分けて、safe に書いた列だけ あける(0〜3。左から)
   lanes(safe, t, dmg, o = {}) { for (let i = 0; i < 4; i++) if (!safe.includes(i)) B.beam(-3.75 + i * 2.5, t, dmg, Object.assign({ hw: 1.15 }, o)); },
   // 道の半分(side = -1 左 / 1 右)

@@ -143,7 +143,7 @@ export const HAZARDS = {
       if (k > 0) { b.add(h.x + (k < 1 ? Math.sin(h.t * 60) * 0.04 : 0), -2.3 * (1 - e) * h.s, h.z, h.s, h.s, h.s); Fx.shadow.add(h.x, 0.03, h.z, 2.2 * e, 1, 1.3 * e); }
       if (k < 1 && h.z > -52) { const bl = 0.7 + 0.3 * Math.sin(h.t * 16); Fx.warn.add(h.x, 0.05, h.z, 2.1, 1, 2.1, 0, 0, 0, 0.95 * bl, 0.15, 0.25); Fx.g(h.x, 0.3, h.z, 1.6, [0.5, 0.6, 1], 0.6 * bl); }
     },
-    danger(h, S, depth) { return h.z > -30 && h.z < depth + 0.8 ? { bad: [[h.x - h.hw, h.x + h.hw]] } : null; },
+    danger(h, S, depth) { return h.z > -34 && h.z < depth + 0.8 ? { bad: [[h.x - h.hw, h.x + h.hw]], form: 'tate', soft: true } : null; },
   },
   // 溶岩の川(5章): 道が左右に割れる。川の上に立つと あつい
   lava: pool({ dmg: 10, sfx: 'fire', a: [1.6, 0.5, 0.08], b: [2.4, 1.5, 0.3], edge: [0.28, 0.1, 0.06], glow: [1, 0.35, 0.05], spark: '#ffb03a' }),
@@ -201,7 +201,7 @@ export const HAZARDS = {
       const z = h.zone, t = z.t; if (t > 0.6) return;
       for (let i = 0; i < 4; i++) { const ph = ((h.t * 3 + i * 0.29) % 1); Fx.beam.add(z.x + (((i * 7 + Math.floor(h.t * 9)) % 5) - 2) * h.hw * 0.4, ph * 3, z.z + ((i * 13) % 7 - 3) * h.hd * 0.3, 0.16, 2.6 * (1 - ph) + 0.6, 1, 0, 0, 0, 1, 0.95, 0.7); }
     },
-    danger() { return null; },      // 赤い帯(Zones)として 自動プレイが見る
+    danger(h) { return h.zone.t < 2.4 ? { bad: [], form: 'tate' } : null; },      // よける場所は 赤い帯(Zones)として 自動プレイが見る。ここでは「たて が らく」だけ伝える
   },
 };
 
