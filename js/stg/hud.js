@@ -8,6 +8,7 @@ import { Stage } from './stage.js';
 const $ = (id) => document.getElementById(id);
 const show = (el, on) => el.classList.toggle('hidden', !on);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
+const FORM_TOKUI = { tate: 'ボスに つよい', yoko: 'むれに つよい', wa: 'たまを けす' };   // 隊列ボタンの下の字(得意なこと)
 let last = {}, tipT = 0, bannerT = 0, forkA = null, forkB = null;
 
 // 3つから1つ(中ボスのあと)。足すときは ここに1つ書く
@@ -25,7 +26,7 @@ export const Hud = {
     this.setForm(Pl.form);
   },
   show(on) { show($('hud'), on); if (on) last = {}; },
-  setForm(f) { const b = $('btnForm'); b.className = 'rbtn f-' + f; b.querySelector('b').textContent = C.FORMS[f].name; },
+  setForm(f) { const b = $('btnForm'); b.className = 'rbtn f-' + f; b.querySelector('b').textContent = C.FORMS[f].name; b.querySelector('small').textContent = FORM_TOKUI[f] || 'たいれつ'; },
 
   banner(a, b, warn) { const el = $('banner'); el.className = warn ? 'warn' : ''; el.querySelector('b').textContent = a; el.querySelector('span').textContent = b || ''; void el.offsetWidth; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; bannerT = 2.6; },
   // 案内(html で <b> が使える)。sec = 出しておく秒(0 = 消すまで)
