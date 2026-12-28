@@ -2,7 +2,7 @@
 //   → 外へ とび出して オーロラの空 → 氷の竜の せなか(くねくね うごく)→ ボス アイスゴーレム(まわりの氷を こわすと 胸が 開く)。
 export default {
   no: 6, name: 'こおりのどうくつ', bgm: 'fire', length: 150,
-  rank: [312000, 240000, 165000],
+  rank: [300000, 240000, 165000],
   k: { hp: 1.4, shoot: 1.75, tt: 0.85, care: 3 },
   lv: [0.2, 0.7, 1.0, 1.5],
   spots: [{ t: 31, name: 'たおれる こおり', desc: 'おおきな こおりが ななめに たおれる' }, { t: 89, name: 'オーロラの そら', desc: 'よぞらに ひかりの まくが ゆれる' }, { t: 110, name: 'こおりの りゅう', desc: 'ねむる りゅうの せなかを とぶ' }],
@@ -21,9 +21,9 @@ export default {
     { t: 0.8, fn: (W) => W.skate(4) },
     // ---- はじめから はやい所: 氷の すべりだい(よけるだけ)
     { t: 4.2, banner: 'こおりの すべりだい!', sub: 'しっかり つかまって!' },
-    { t: 6.4, zone: 'iceslide' }, { t: 6.0, speed: 1.6 },
+    { t: 6.4, zone: 'iceslide' }, { t: 6.0, speed: 1.5 },
     { t: 8.6, obst: ['cryst', -2.6] }, { t: 9.6, obst: ['cryst', 2.6] }, { t: 10.8, obst: ['cryst', 0], o: { lie: true, y: 6.4 } }, { t: 12, obst: ['cryst', 0], o: { lie: true, y: 2.6 } },
-    { t: 13.2, obst: ['cryst', 0] }, { t: 13.2, obst: ['cryst', -5] }, { t: 14.4, obst: ['cryst', 3.4] }, { t: 14.4, obst: ['cryst', -1.6] }, { t: 15.8, obst: ['cryst', 0], o: { lie: true, y: 4.6 } }, { t: 17, obst: ['cryst', -3.4] }, { t: 17.8, obst: ['cryst', 1.4] }, { t: 18.6, obst: ['cryst', 4.8] }, { t: 19.8, obst: ['cryst', 0], o: { lie: true, y: 7 } },
+    { t: 13.2, obst: ['cryst', 0] }, { t: 13.2, obst: ['cryst', -5] }, { t: 14.4, obst: ['cryst', 3.4] }, { t: 14.4, obst: ['cryst', -1.6] }, { t: 15.8, obst: ['cryst', 0], o: { lie: true, y: 4.6 } }, { t: 17.4, obst: ['cryst', -3.4] }, { t: 18.4, obst: ['cryst', 3] }, { t: 19.8, obst: ['cryst', 0], o: { lie: true, y: 7 } },
     { t: 10.2, rings: [[0, 4], [0, 5.6]], gap: 1.4 }, { t: 15, rings: [[1, 2.4]] }, { t: 19, rings: [[1.8, 4]] },
     { t: 21, speed: 1 }, { t: 22, zone: 'icecave' },
     { t: 21.4, pick: 'orb', x: 0, y: 4 },
