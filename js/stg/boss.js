@@ -139,6 +139,14 @@ function armsFly(b, dt, X, Y, swing = 0.5, up = 0) {
 // いま かまえているか(こうげきの 前ぶれの間は 腕を ふりあげる)
 const casting = (b, dt) => { let k = 0; for (const h of haz) if (h.t > 0.12 && h.t < 1.5) k = 1; return (b.castK = damp(b.castK || 0, k, 7, dt)); };
 
+// 1体ずつ ちがう かまえ(わざの 前ぶれの間): [前後の かたむき, 左右の かたむき, 上下, 横のふくらみ, たてののび, ふるえ, ひねり]
+const KAMAE = {
+  ooPurun: [0, 0, 0, 0, -0.2, 0, 0], kingPurun: [0, 0, 0, 0, -0.24, 0, 0], mureOsa: [-0.34, 0, 0.8, 0, 0, 0, 0], giantBasaky: [-0.2, 0, 0.5, 0.05, 0, 0, 0], iwakoroDai: [0, 0, 0, 0, 0, 0.16, 0], iwaOtoko: [-0.09, 0, -0.5, 0.03, -0.04, 0.05, 0],
+  yurei3: [0, 0.12, 0.6, 0, 0.1, 0, 0], ghostLord: [-0.08, 0, 0.7, 0.04, 0.06, 0, 0], hinotori: [0.3, 0, -0.5, 0.06, 0, 0, 0], drago: [-0.1, 0, 0.5, 0.05, 0, 0, 0], yukiOtoko: [-0.13, 0, 0.3, 0.05, 0, 0, 0], iceGolem: [-0.06, 0.05, -0.4, 0, 0, 0.07, 0],
+  kaminariGumo: [0, 0, 0, 0.16, 0.1, 0.05, 0], hellBird: [-0.26, 0.1, 0.6, 0, 0, 0, 0], yamiMadoushi: [0, 0, 0.8, 0, 0.05, 0, 0.14], blackDrago: [-0.12, 0.05, 0.6, 0.05, 0, 0.03, 0], tetsuMonban: [0.05, 0, -0.3, 0, 0, 0, 0.24], yamiKishi: [0.04, 0, -0.2, 0, 0, 0, 0.13], shinigamiKozuchi: [0, 0.2, 0.3, 0, 0, 0, 0.1], zolga: [-0.08, 0, 0.6, 0.05, 0.03, 0, 0],
+};
+const REST = [0, 0, 0, 0, 0, 0, 0];
+
 function* hop(b, n) { for (let i = 0; i < n; i++) { A.slam(b, b.def.slamR, 1.5); yield 2.3; } }
 const YELL = [1, 0.9, 0.35];
 // いなずまの 形(k = 1〜0 で 消える)
@@ -667,9 +675,11 @@ export const Boss = {
     if (K2(b)) b.big = damp(b.big, K2(b), 1.5, dt);
     if (def.anim) def.anim(b, dt);
     b.ry = damp(b.ry, ryTo, 7, dt);
+    // かまえ(kq 0→1)・うった 反動(lunge)・顔ごと 隊を見る(lk)
+    { let kq = b.breathT > 0 ? 0.6 : 0; if (b.state === 'fight') for (const h of haz) if (h.t > 0.1 && h.t < 1.5) kq = 1; b.kq = damp(b.kq || 0, kq, kq ? 5 : 12, dt); if (b.lunge > 0) b.lunge -= dt; const free = !b.pass && !b.dive && !b.leap && !(b.back > 0) && b.state === 'fight'; b.lk = damp(b.lk || 0, free ? clamp((S.px - b.x) * 0.03, -0.13, 0.13) : 0, 4, dt); }
 
     // 頭の花・王かん(弱点)の場所。かくせい後は 体のまわりを 回る
-    const sc = def.scale, sq = 1 + 0.06 * Math.sin(b.life * 5) + (b.leap ? 0.1 : 0);
+    const sc = def.scale, kv = KAMAE[def.src] || REST, sq = 1 + 0.06 * Math.sin(b.life * 5) + (b.leap ? 0.1 : 0) + (def.move ? 0 : kv[4] * (b.kq || 0) + (b.lunge > 0 ? 0.55 * b.lunge : 0));
     b.sq = sq;
     if (b.phase > 1) b.orbit = damp(b.orbit, 1, 1.5, dt);
     const oa = b.life * 1.25;
@@ -702,7 +712,7 @@ export const Boss = {
         else if (h.kind === 'hole') { if (Math.hypot(S.px - h.x, S.py - h.y) > h.r) this.hit('hole'); else if (S.onHole) S.onHole(h); }
         else if (h.kind === 'slam') { if (Math.hypot(S.px - h.x, S.py - h.y) < h.r + C.HIT_R * 0.5) this.hit(h.arm ? 'punch' : h.ball ? 'meteor' : 'slam'); Engine.shake(h.ball ? 0.35 : 0.9); Sfx.play('slam'); Fx.g(h.x, h.y, 0, h.r * 5, WHITE, 0.8); }
         if (h.kind !== 'slam' && h.kind !== 'mark' && !h.silent) Sfx.play(h.skin === 'fire' ? 'explode' : h.skin === 'rock' ? 'slam' : h.skin === 'water' || !h.skin ? 'splash' : 'whoosh');
-        if (h.bolt) { Engine.shake(0.5); Sfx.play('thunder'); h.t0 = 0.28; strikes.push(h); }
+        if (b) b.lunge = 0.25; if (h.bolt) { Engine.shake(0.5); Sfx.play('thunder'); h.t0 = 0.28; strikes.push(h); }
         else if (h.silent) { Engine.shake(0.6); Sfx.play('whoosh'); }
         haz.splice(i, 1);
       }
@@ -715,8 +725,10 @@ export const Boss = {
     const b = this.cur;
     if (b) {
       const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1), sq = b.sq || 1;
-      g.position.set(b.x, b.y, b.z); g.scale.setScalar(sc); g.rotation.y = b.ry;
-      g.rotation.z = b.state === 'dying' ? Math.sin(b.t * 40) * 0.08 : 0;
+      const kv = KAMAE[def.src] || REST, kq = b.kq || 0, lu = b.lunge > 0 ? Math.sin(b.lunge / 0.25 * Math.PI) : 0, br = Math.sin(b.life * 2.1), sh = kv[5] * kq * Math.sin(t * 52);
+      g.position.set(b.x + sh, b.y + kv[2] * kq + (def.move === 'float' ? 0.16 * br : 0), b.z + lu * 0.9); g.scale.set(sc * (1 - 0.008 * br + kv[3] * kq), sc * (1 + 0.018 * br + (def.move ? kv[4] * kq : 0)), sc * (1 + kv[3] * kq)); g.rotation.y = b.ry + (b.lk || 0) + kv[6] * kq * (S.px < b.x ? 1 : -1);
+      g.rotation.x = kv[0] * kq - Math.sign(kv[0] || -1) * 0.07 * lu; if (b.model.head) b.model.head.rotation.y = (b.lk || 0) * 2.6;
+      g.rotation.z = b.state === 'dying' ? Math.sin(b.t * 40) * 0.08 : kv[1] * kq * Math.sin(b.life * 3);
       if (!def.move && b.model.body) b.model.body.scale.set(2 - sq, sq, 2 - sq);
       if (def.ghost) { b.mat.opacity = 0.12 + 0.82 * clamp(b.vis, 0, 1); b.mat.depthWrite = b.vis > 0.6; }
       if (b.clones) for (const c of b.clones) { if (c.out) continue; const a = b.life * 0.9 + (c.k > 0 ? 2.094 : 4.188); c.x = b.cloneSwap * 6.5 * Math.cos(a); c.y = b.y + Math.sin(a * 1.7) * 0.8; c.m.group.position.set(c.x, c.y, b.z - 1.5); c.m.group.scale.setScalar(sc * 0.94); if (def.anim) { c.m.al.position.set(-1.55, 2.5, 0.3); c.m.ar.position.set(1.55, 2.5, 0.3); } c.tg.x = c.x; c.tg.y = c.y + def.cy; c.tg.z = b.z - 1.5; }
@@ -731,7 +743,7 @@ export const Boss = {
       if (fm && fm.tint) b.mat.color.set(fm.tint); else if (def.lit) b.mat.color.setRGB(1, 1, 1);
       if (def.lit) { b.mat.color.r *= def.lit[0]; b.mat.color.g *= def.lit[1]; b.mat.color.b *= def.lit[2]; }      // 暗い面でも 体が はっきり
       if (def.halo && b.z < -6) { const hs = def.r * 5.2 * b.big, hk = 0.34 * clamp(b.vis, 0, 1); Fx.glow.add(b.x, b.y + def.cy * b.big, b.z - 4, hs, hs * 1.15, 1, Fx._ry, Fx._rx, 0, def.halo[0] * hk, def.halo[1] * hk, def.halo[2] * hk); }      // うしろの明るみ: 姿を 背景から うかせる
-      if (b.z < 20) Fx.shadow.add(b.x, 0.08, b.z, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.05), 1, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.05));
+      if (b.z < 20) { const hh = Math.max(0, b.y + (def.move === 'fly' ? 1 : 0)), q = clamp(1.15 - hh * 0.05, 0.45, 1), w = def.r * 2.9 / (1 + Math.max(0, b.y - def.baseY) * 0.06); Fx.shadow.add(b.x, 0.08, b.z, w, 1, w * 0.8, 0, 0, 0, q, q, q); Fx.shadow.add(b.x, 0.09, b.z, w * 0.55, 1, w * 0.45, 0, 0, 0, q, q, q); }
       // 弱点(頭の花・王かん): 金色の光・輪・上にのびる光のすじ(遠くからでも 分かる)
       if (b.core && b.isOpen && b.state === 'fight' && !S.hush && b.z < -4) {
         const pu = Math.sin(t * 9), q = (t * 1.1) % 1;

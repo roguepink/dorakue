@@ -91,7 +91,7 @@ let rainT = 0, rainN = 0, ultT = 0, markT = 0, fullT = 0, lowT = 0, capeB = null
 export const Pl = {
   rollV: 0, x: 0, y: 4, vx: 0, vy: 0, form: 'tate', inv: 0, rollT: 0, rollDir: 1, rollCd: 0, lastDir: 1, barrier: 0, t: 0,
   members, shots, lasers, marks,
-  onHurt: null, onDead: null,
+  onHurt: null, onDead: null, hurtT: 0, hurtX: 0, land: 0, was: 0,
 
   ids: PARTY.slice(),
   // 隊の顔ぶれを かえる(先頭は アレン。4人まで。前の人の体は 片づける)。むら・へんせい から いつでも呼べる
@@ -120,7 +120,7 @@ export const Pl = {
     capeB = new Batch(merge([P(box(1, 0.05, 0.5), '#ffffff', { p: [0, 0, 0.25], s: [0.8, 1, 1], shade: 0.9 }), P(box(1, 0.05, 0.5), '#e8e8e8', { p: [0, 0, 0.75], shade: 0.7 })]), lam(), 4 * 2);
   },
   reset() {
-    this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0; this.hurtT = this.land = this.was = 0;
+    this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0; this.hurtT = this.land = this.was = this.hurtX = 0;
     shots.length = 0; lasers.length = 0; marks.length = 0; ghost = 0; strikes.length = 0; ultT = 0; S.volPts = 0; S.nice = 0; markT = 0; fullT = 0; rainT = 0; S.cloneT = S.songT = 0; S.slowEB = this.trait.slow;
     for (const m of members) { m.x = 0; m.y = this.y; m.z = m.i * 1.2; m.away = 0; m.outer.visible = true; }
     S.px = this.x; S.py = this.y;

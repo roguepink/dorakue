@@ -46,6 +46,8 @@ const eyesGeo = (c) => merge([-1, 1].flatMap((s) => [P(sph(0.2, 7, 5), c, { p: [
 const cloudGeo = (a, b) => merge([P(sph(1.0, 9, 6), a, { p: [0, 0.2, 0], s: [1.5, 0.7, 1.1], shade: 0.66 }), P(sph(0.8, 8, 6), a, { p: [1.2, 0.1, 0.3], s: [1.1, 0.75, 1], shade: 0.72 }), P(sph(0.75, 8, 6), b, { p: [-1.2, 0.05, 0.1], s: [1.1, 0.75, 1], shade: 0.72 }), P(sph(0.7, 8, 6), a, { p: [0.3, 0.75, 0], shade: 0.95 })]);
 const skyIsleGeo = () => merge([P(cyl(4.2, 3.8, 1.2, 9), '#6cc85c', { p: [0, 0, 0], shade: 0.9 }), P(cyl(3.8, 2.4, 2.4, 8), '#b08a68', { p: [0, -1.7, 0], shade: 0.7 }), P(cone(2.4, 4.4, 7), '#8e6a54', { p: [0, -5.0, 0], r: [Math.PI, 0, 0], shade: 0.6 }), P(ico(1.5, 0), '#4aa850', { p: [-1.6, 2.2, 0], shade: 0.8 }), P(ico(1.1, 0), '#ff9ac0', { p: [1.6, 1.8, -0.6], shade: 0.85 }), P(ico(0.9, 0), '#4aa850', { p: [0.4, 1.5, -1.8], shade: 0.8 }), P(box(1.3, 12, 0.3), '#dff6ff', { p: [0.9, -5.6, 3.9], shade: 1 }), P(sph(1.2, 7, 5), '#ffffff', { p: [0.9, -11.6, 3.9], s: [1.3, 0.5, 1], shade: 1 })]);
 const rainbowGeo = () => merge(['#ff5a5a', '#ffb04a', '#fff06a', '#6aff8a', '#5ab4ff', '#b07aff'].map((c, i) => P(new THREE.TorusGeometry(30 - i * 1.5, 0.78, 3, 40, Math.PI), c, { p: [0, -8, 0], shade: 1 })));
+// 空の雲(やわらかい 白。自分で 光るので 岩に 見えない)
+const softCloud = (a, b) => merge([[0, 0, 0, 1.25, 0.72], [1.25, -0.12, 0.25, 0.85, 0.7], [-1.3, -0.14, 0.1, 0.8, 0.7], [0.45, 0.55, -0.1, 0.8, 0.85], [-0.55, 0.42, 0.1, 0.66, 0.85], [2.0, -0.26, 0, 0.5, 0.7], [-2.0, -0.28, 0, 0.46, 0.7]].map((q, i) => P(sph(q[3], 8, 6), i < 5 ? a : b, { p: [q[0], q[1], q[2]], s: [1.15, q[4], 1], shade: 0.84 })));
 // 6面 こおり: オーロラの まく(上ほど うすい)
 const auroraGeo = () => { const g = new THREE.PlaneGeometry(46, 16, 22, 5), p = g.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color('#3affa0'), b = new THREE.Color('#5a9aff'), d = new THREE.Color('#d06aff'), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) / 16 + 0.5; p.setZ(i, Math.sin(x * 0.28) * 4); p.setY(i, p.getY(i) + Math.sin(x * 0.17) * 2.5); if (y < 0.5) c.lerpColors(a, b, y * 2); else c.lerpColors(b, d, y * 2 - 1); const k = Math.sin(Math.min(1, y * 1.6 + 0.12) * 3.14) * (0.6 + 0.4 * Math.sin(x * 1.7)) * Math.max(0, 1 - Math.pow(Math.abs(x) / 23, 3)); col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
 
@@ -61,7 +63,7 @@ const KINDS = {
   rock: { geo: () => PROPS.rock(['#a8a498']), max: 40 },
   fence: { geo: () => PROPS.fence(['#b08a58']), max: 40, ry: () => 0 },
   windmill: { geo: () => PROPS.windmill(['#f0e2c0', '#c8503a']), max: 8 },
-  cloud: { geo: () => PROPS.cloud(['#ffffff']), max: 30, fog: false },
+  cloud: { geo: () => softCloud('#ffffff', '#f2f8ff'), max: 30, mat: 'lit', fog: false },
   house: { geo: () => houseGeo('#d0503a', '#f4ead0'), max: 26, ry: (side) => (side > 0 ? -1.2 : 1.2) + rnd(-0.4, 0.4) },
   house2: { geo: () => houseGeo('#3a6cc8', '#f0e6d2'), max: 20, ry: (side) => (side > 0 ? -1.2 : 1.2) + rnd(-0.4, 0.4) },
   hay: { geo: haystackGeo, max: 20 },
@@ -78,7 +80,7 @@ const KINDS = {
   cryDn: { geo: () => { const g = cryGeo('#7ae0ff', '#c8a0ff'); g.rotateX(Math.PI); return g; }, max: 40, mat: 'lit', wet: true },
   // はかば
   grave: { geo: () => PROPS.grave(['#a8acc8', '#8084a0']), max: 80, ry: () => rnd(-0.25, 0.25) }, deadtree: { geo: () => PROPS.deadtree(['#5a4c70']), max: 50 }, lantern: { geo: () => PROPS.lantern(['#b0ffd0']), max: 24, ry: () => 0 }, ifence: { geo: () => PROPS.ironfence(['#4a4868']), max: 50, ry: () => 0 }, dbush: { geo: () => PROPS.bush(['#4a7a70']), max: 40 },
-  pew: { geo: pewGeo, max: 40, ry: () => rnd(-0.12, 0.12) }, candle: { geo: candleGeo, max: 30, ry: () => 0 }, dcloud: { geo: () => PROPS.cloud(['#8a80c8']), max: 24, fog: false },
+  pew: { geo: pewGeo, max: 40, ry: () => rnd(-0.12, 0.12) }, candle: { geo: candleGeo, max: 30, ry: () => 0 }, dcloud: { geo: () => softCloud('#8a80c4', '#7a70b4'), max: 24, mat: 'lit', fog: false },
   // こおり
   ispike: { geo: () => PROPS.icespike(['#7cc4ec', '#c8f0ff']), max: 70 }, iwall: { geo: () => PROPS.icewall(['#4a94cc', '#6ab4e4']), max: 40 }, snow: { geo: () => PROPS.snowmound(['#d8ecfa']), max: 50 }, icic: { geo: () => { const g = PROPS.icespike(['#8ad0f4', '#d0f4ff']); g.rotateX(Math.PI); return g; }, max: 60, wet: true }, spine2: { geo: () => PROPS.pine(['#b8dcec', '#5a6a8a']), max: 60 }, icry: { geo: () => cryGeo('#7ae8ff', '#c8a8ff'), max: 40, mat: 'lit' },
   aurora: { geo: auroraGeo, max: 12, mat: 'add', op: 0.34, ry: (s) => s * 0.25, wet: true },
@@ -92,7 +94,7 @@ const KINDS = {
   // まおうのしろ
   dpill: { geo: () => PROPS.darkpillar(['#7a5490', '#a47ab8', '#ff4a6a']), max: 40, ry: () => 0 }, torchR: { geo: () => PROPS.torch(['#ff7a4a']), max: 30 }, statue: { geo: () => merge([P(box(1.8, 1.6, 1.8), '#54406a', { p: [0, 0.8, 0], shade: 0.7 }), P(sph(0.95, 8, 6), '#8a76a4', { p: [0, 2.7, 0], s: [1, 1.2, 0.8], shade: 0.75 }), P(sph(0.6, 8, 6), '#9a86b4', { p: [0, 4.1, 0], shade: 0.8 }), ...[-1, 1].flatMap((s) => [P(cone(0.16, 0.7, 4), '#d8c8e8', { p: [s * 0.36, 4.75, 0], r: [0, 0, -s * 0.3] }), P(cone(0.9, 2.2, 3), '#6a567e', { p: [s * 1.35, 3.3, -0.3], r: [0, 0, -s * 0.8], s: [1, 1, 0.25] }), P(sph(0.12, 5, 4), '#ff5a6a', { p: [s * 0.2, 4.15, 0.52], shade: 1 })])]), max: 30, ry: (s) => (s > 0 ? -0.9 : 0.9) }, rbanner: { geo: () => merge([P(box(2.4, 7, 0.12), '#c02a4a', { p: [0, 0, 0], shade: 0.85 }), P(box(2.5, 0.3, 0.2), '#ffd24a', { p: [0, 3.5, 0], shade: 1 }), P(cone(1.2, 1.6, 4), '#c02a4a', { p: [0, -4.1, 0], r: [Math.PI, 0.785, 0], s: [1, 1, 0.1] }), P(cyl(0.7, 0.7, 0.16, 10), '#ffd24a', { p: [0, 0.6, 0.05], r: [1.57, 0, 0], shade: 1 })]), max: 24, ry: () => 0 }, redwin: { geo: () => merge([P(box(2.2, 7, 0.2), '#ff7a5a', { p: [0, 0, 0], shade: 1 }), P(cone(1.55, 2.4, 4), '#ffb06a', { p: [0, 4.6, 0], r: [0, 0.785, 0], s: [1, 1, 0.12], shade: 1 }), P(box(0.2, 9, 0.3), '#3a2048', { p: [0, 0.8, 0.1] }), P(box(2.4, 0.2, 0.3), '#3a2048', { p: [0, 1.6, 0.1] }), P(box(2.4, 0.2, 0.3), '#3a2048', { p: [0, -1.4, 0.1] })]), max: 26, mat: 'lit', ry: (s) => (s > 0 ? -1.35 : 1.35) }, gchand: { geo: () => merge([P(new THREE.TorusGeometry(2.2, 0.22, 5, 14), '#ffd24a', { r: [1.57, 0, 0], shade: 1 }), P(box(0.12, 9, 0.12), '#c8a040', { p: [0, 4.5, 0] }), ...[0, 1, 2, 3, 4, 5].map((i) => P(cone(0.28, 0.9, 5), '#fff0a0', { p: [Math.cos(i * 1.047) * 2.2, 0.6, Math.sin(i * 1.047) * 2.2], shade: 1 }))]), max: 12, mat: 'lit', x0: true, wet: true },
   // かざん
-  lrock: { geo: () => PROPS.lavarock(['#5a423e', '#ff9a3a']), max: 70 }, vent: { geo: () => PROPS.vent(['#6a4a40', '#ffc04a']), max: 40 }, volc: { geo: () => PROPS.volcano(['#5a3a34', '#ff9a3a']), max: 10 }, spire: { geo: spireGeo, max: 50 }, btree: { geo: () => PROPS.deadtree(['#4a3230']), max: 30 }, smoke: { geo: () => PROPS.cloud(['#6a4a4c']), max: 24, fog: false },
+  lrock: { geo: () => PROPS.lavarock(['#5a423e', '#ff9a3a']), max: 70 }, vent: { geo: () => PROPS.vent(['#6a4a40', '#ffc04a']), max: 40 }, volc: { geo: () => PROPS.volcano(['#5a3a34', '#ff9a3a']), max: 10 }, spire: { geo: spireGeo, max: 50 }, btree: { geo: () => PROPS.deadtree(['#4a3230']), max: 30 }, smoke: { geo: () => softCloud('#6e4c4c', '#5e4042'), max: 24, mat: 'lit', fog: false },
 };
 
 // ---- ゾーン(場所の種類): props = [形, 100 進むごとの数, x の近い所, 遠い所, 大きさ 小〜大, (高さ)]
@@ -221,6 +223,18 @@ const ZONES = {
     ['lrock', 20, 10.4, 18, 1.4, 3.0], ['spire', 9, 13, 20, 0.7, 1.2], ['vent', 8, 10.4, 16, 1.4, 2.2],
   ] },
 };
+// ---- うごく物: SWAY = 風で ゆれる(大きさ, はやさ) / FLAME = ゆれる火(色, 高さ, 大きさ) / LIVE = 場所ごとの 鳥・雲のかげ・花びら・きらめき・けむり
+const SWAY = { reed: [0.11, 2.1], flower: [0.13, 2.4], flower2: [0.13, 2.2], fern: [0.06, 1.9], bush: [0.035, 1.7], hay: [0.012, 1.5], tree: [0.022, 1.2], tree2: [0.026, 1.1], pine: [0.02, 1.1], bigtree: [0.014, 0.9], vine: [0.09, 1.1], dbush: [0.05, 1.6], deadtree: [0.016, 0.9], dtree: [0.018, 0.9], dtree2: [0.016, 0.8], dpine: [0.022, 1.3], gmushA: [0.03, 1.2], gmushB: [0.03, 1.1], gmushC: [0.05, 1.5], vmush: [0.04, 1.3], mush: [0.03, 1.4], banner: [0.05, 2.6], rbanner: [0.06, 1.9], gchand: [0.05, 1.0], webS: [0.05, 1.5], lantern: [0.03, 1.4], btree: [0.014, 0.9] };
+const FLOATY = { isleB: 0.7, temple: 0.6, cwisp: 0.5, cloud: 0.35, dcloud: 0.35, lily: 0.06 };
+const FLAME = { torch: ['#ffb04a', 2.15, 1.5], torchR: ['#ff7a4a', 2.15, 1.5], candle: ['#7affd0', 3.5, 1.3], brazier: ['#ffa040', 1.9, 2.0], lantern: ['#b0ffd0', 1.62, 1.3, 0.42] };
+const LIVE = {
+  meadow: { birds: '#ffffff', shade: 1, petal: ['#ffffff', '#ffc0dc'] }, village: { birds: '#ffffff', shade: 1, petal: ['#ffe9a0', '#ffffff'] }, river: { birds: '#ffffff', shade: 1, twink: '#ffffff' }, tunnel: { petal: ['#b8e86a', '#e8f08a'], twink: '#ffffff' }, rapids: { birds: '#ffffff', shade: 1, twink: '#ffffff' },
+  grove: { shade: 1, petal: ['#b8e86a', '#ffe07a'], birds: '#f0ffd0' }, deep: { petal: ['#a8d85a', '#e0d060'] }, stream: { petal: ['#b8e86a', '#ffe07a'], twink: '#f0ffe0' }, kinoko: { petal: ['#8af0ff', '#e0a8ff'] },
+  rapid: { twink: '#c8f0ff' }, lake: { twink: '#c8e0ff' }, graves: { birds: '#2a1e4a', shade: 1 }, parade: { birds: '#2a1e4a', petal: ['#ffc8f0', '#c8d0ff'] }, moor: { birds: '#2a1e4a', twink: '#c8ffe8' },
+  ash: { smoke: '#7a6460', birds: '#3a1a18' }, lava: { smoke: '#7a5450', twink: '#ffe08a' }, crater: { twink: '#ffe08a', smoke: '#8a5a50' }, iceslide: { twink: '#ffffff' }, icecave: { snow: 1 }, aurora: { snow: 1 },
+  skysea: { birds: '#ffffff' }, skyisle: { birds: '#ffffff', petal: ['#ffd0e8', '#ffffff'] }, darkwood: { birds: '#120c28', petal: ['#a890e0', '#7ac8b0'] }, swamp: { twink: '#a0ffc0' },
+  outroad: { birds: '#141c38', shade: 1 }, stbridge: { birds: '#141c38' }, evilroad: { birds: '#1c0814', smoke: '#5a3444' }, magma10: { twink: '#ffe08a' },
+};
 // 天井つきの場所(トンネル)の 半分の幅・高さ・もようの長さ
 const SHELLS = { cave: { w: 21, h: 18, tile: 34, rep: 2 }, hall: { w: 34, h: 30, tile: 46, rep: 3 }, church: { w: 13, h: 19, tile: 15, rep: 1, pointed: true }, crater: { w: 25, h: 34, tile: 44, rep: 3 } };
 
@@ -231,7 +245,10 @@ const drawGround = (T) => (c, w, h) => { c.fillStyle = T.base; c.fillRect(0, 0, 
 const drawRoad = (T) => (c, w, h) => {
   c.fillStyle = T.base; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 200; i++) { c.fillStyle = Math.random() < 0.5 ? T.dark : T.light; c.globalAlpha = 0.4; const s = 1 + Math.random() * 3; c.fillRect(Math.random() * w, Math.random() * h, s * 1.6, s); }
-  c.globalAlpha = 1; c.fillStyle = T.edge; c.fillRect(0, 0, w * 0.06, h); c.fillRect(w * 0.94, 0, w * 0.06, h);
+  // 道の はし: まっすぐの帯でなく、草や土が 出たり 入ったり + 小石
+  c.globalAlpha = 1; c.fillStyle = T.edge; c.fillRect(0, 0, w * 0.045, h); c.fillRect(w * 0.955, 0, w * 0.045, h);
+  for (let i = 0; i < 46; i++) { const s = 1.5 + Math.random() * 3.4, x = Math.random() < 0.5 ? w * 0.035 : w * 0.965, y = Math.random() * h; c.fillStyle = i % 4 ? T.edge : T.dark; for (const dy of [0, -h, h]) { c.beginPath(); c.ellipse(x + (Math.random() - 0.5) * 2, y + dy, s * 0.8, s * 1.5, 0, 0, 6.283); c.fill(); } }
+  for (let i = 0; i < 16; i++) { const x = (Math.random() < 0.5 ? 0.09 : 0.83) * w + Math.random() * w * 0.08, y = 3 + Math.random() * (h - 6); c.fillStyle = T.dark; c.fillRect(x, y + 1, 2.6, 2); c.fillStyle = T.light; c.fillRect(x, y, 2.4, 1.6); }
   c.fillStyle = T.light; for (let y = 0; y < h; y += 32) { c.fillRect(w * 0.47, y + 4, w * 0.06, 14); }
 };
 const drawWater = (T) => (c, w, h) => {
@@ -275,7 +292,8 @@ const BASE = {
 };
 let nightM = null, mistM = null;      // 星空(べつの空を かさねる)・どくの きり
 let T = BASE, sky = null, ground = null, gen = 0;
-const wind = [], motes = [];          // 速さの線(風)・ただよう光
+const wind = [], motes = [], flock = [], bits = [], shades = [];      // flock = 遠くの鳥・bits = 花びら/雪・shades = 雲のかげ
+let smokeT = 0, boltT = 4;     //          // 速さの線(風)・ただよう光
 const strips = {}, shells = {}, groups = {}, acc = {}, tmpC = new THREE.Color();
 const mood = {};          // いまの 光・霧(なめらかに 目標へ)
 let zone = 'meadow', skyPan = 0, skyReady = false;
@@ -330,6 +348,9 @@ export const Scene = {
     E.scene.add(strips.road.m, strips.river.m);
     for (let i = 0; i < 26; i++) wind.push({ x: 0, y: 0, z: 99, a: 0 });
     for (let i = 0; i < 26; i++) motes.push({ x: 0, y: 0, z: 99, p: rnd(0, 6.28) });
+    for (let i = 0; i < 9; i++) flock.push({ x: rnd(-60, 60), y: rnd(0, 5), z: rnd(0, 14), p: rnd(0, 6.28), g: i < 5 ? 0 : 1 });
+    for (let i = 0; i < 26; i++) bits.push({ x: rnd(-13, 13), y: rnd(0.5, 12), z: -rnd(4, 80), p: rnd(0, 6.28), s: rnd(0.8, 1.2) });
+    for (let i = 0; i < 4; i++) shades.push({ x: rnd(-34, 34), z: -i * 48 - rnd(0, 20), s: rnd(20, 34) });
     this.setTheme(theme);
   },
 
@@ -360,8 +381,8 @@ export const Scene = {
   need(z) {
     const Z = ZONES[z]; if (!Z) { console.warn('場所の名前が ちがいます:', z); return; }
     for (const p of Z.props) { const k = p[0]; if (groups[k]) continue; const d = KINDS[k];
-      const mat = d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : d.mat === 'add' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: d.op || 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })) : d.fog === false ? bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false })) : lam();
-      groups[k] = { batch: new Batch(d.geo(), mat, d.max, { colors: false }), items: [] }; acc[k] = 0; }
+      const mat = d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true, fog: d.fog !== false })) : d.mat === 'add' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: d.op || 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })) : d.fog === false ? bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false })) : lam();
+      groups[k] = { batch: new Batch(d.geo(), mat, d.max, { colors: d.mat === 'add' }), items: [], add: d.mat === 'add' }; acc[k] = 0; }
     if (Z.shell && !shells[Z.shell]) {
       const d = SHELLS[Z.shell], c = (T.shell && T.shell[Z.shell]) || { base: '#4a4860', dark: '#34324a', light: '#5e5c78' }, m = shellMesh(d), tex = canvasTex(512, 512, (g) => { g.scale(2, 2); (d.pointed ? drawChurch : drawRock)(c)(g, 256, 256); }, { repeat: true });
       m.material.map = tex; Engine.scene.add(m); shells[Z.shell] = { m, tex, w: d.w, h: d.h, tile: d.tile, d0: Infinity, d1: Infinity };
@@ -390,6 +411,7 @@ export const Scene = {
     if ((a.shell || '') !== (b.shell || '')) { if (a.shell) shells[a.shell].d1 = at; if (b.shell) { shells[b.shell].d0 = at; shells[b.shell].d1 = Infinity; } }
     zone = z;
   },
+  bk: 0, bolt: 0,
   inShell() { for (const k in shells) if (S.dist >= shells[k].d0 && S.dist < shells[k].d1) return k; return null; },
 
   // 光・霧を その場所の色へ 近づける(k = 1 で すぐ)
@@ -398,7 +420,9 @@ export const Scene = {
     for (const q of MKEYS) mood[q] += ((m[q] == null ? T[q] : m[q]) - mood[q]) * k;
     for (const q of CKEYS) { tmpC.set(m[q] || (q === 'ground' ? '#ffffff' : T[q])); mood[q].lerp(tmpC, k); }
     E.scene.fog.color.copy(mood.fog); E.scene.fog.near = mood.near; E.scene.fog.far = mood.far; E.hemi.color.copy(mood.hemiC); E.hemi.intensity = mood.hemi; E.sun.intensity = mood.sun;
-    sky.material.color.copy(mood.sky); ground.material.color.copy(mood.ground);
+    // 面の はじまりは 朝のように 少し あかるく あたたかい・ボスの前は 少し 暗く むらさきに(空と かすみを いっしょに かえる)
+    const sk = clamp(1 - (S.t || 0) / 10, 0, 1), bk = this.bk, r = (1 + 0.14 * sk) * (1 - 0.2 * bk) + this.bolt, g = (1 + 0.05 * sk) * (1 - 0.27 * bk) + this.bolt, b = (1 - 0.06 * sk) * (1 - 0.1 * bk) + this.bolt;
+    const sc = sky.material.color, fc = E.scene.fog.color; sc.copy(mood.sky); sc.r *= r; sc.g *= g; sc.b *= b; fc.r *= r; fc.g *= g; fc.b *= b; ground.material.color.copy(mood.ground);
   },
 
   // dd だけ進んだ分の わきの物を、距離 at の所に生やす
@@ -418,7 +442,13 @@ export const Scene = {
   },
 
   update(dt, dtReal, camX, camY) {
-    const dd = S.v * dt;
+    const dd = S.v * dt, LV = LIVE[zone] || {};
+    this.bk = damp(this.bk, S.phase === 'boss' ? 1 : S.phase === 'mid' ? 0.5 : 0, 0.7, dt); this.bolt = Math.max(0, this.bolt - dt * 2.6);
+    if (zone === 'thunder' && (boltT -= dt) < 0) { boltT = boltT < -0.02 ? rnd(4, 8) : 0.16; this.bolt = 0.42; }      // 遠くの いなびかり
+    for (const q of flock) { q.x += (q.g ? -5 : 6.5) * dt; if (Math.abs(q.x) > 95) q.x = -Math.sign(q.x) * 95; }
+    for (const q of shades) { q.z += dd; q.x += 1.6 * dt; if (q.z > 24) { q.z = -170 - rnd(0, 20); q.x = rnd(-36, 30); } }
+    if (LV.petal || LV.snow) for (const q of bits) { q.z += (S.v * 0.8 + 3) * dt; q.y -= (LV.snow ? 2.6 : 1.3) * dt; q.x += Math.sin(S.time * 1.4 + q.p) * 1.8 * dt; if (q.z > 5 || q.y < 0) { q.z = -rnd(50, 90); q.y = rnd(3, 14); q.x = camX + rnd(-13, 13); } }
+    if (LV.smoke && (smokeT -= dt) < 0) { smokeT = 0.2; for (const k of ['vent', 'volc', 'lrock']) { const its = groups[k] && groups[k].items; if (!its || !its.length) continue; const it = its[Math.random() * its.length | 0], z = -(it.d - S.dist); if (z > -100 && z < -14) { Fx.puffs(it.x, (k === 'volc' ? 9 : 2) * it.s, z, LV.smoke, 1, 1.5, k === 'volc' ? 7 : 3.2, 1.5); break; } } }
     this.grow(dd, S.dist - C.SPAWN_Z); this.lerpMood(1 - Math.exp(-0.55 * dt));
     ground.material.map.offset.y = (S.dist / 20) % 1; ground.position.y = mood.gy; S.sky = mood.gy < -2 && !ZONES[zone].strip;
     // 空: カメラについてくる(とても遠い物なので)。カーブで 横に流れる
@@ -455,12 +485,24 @@ export const Scene = {
     // calm = 飾りを 半分に・隊のまわりは 光を 出さず 地面を 暗く(玉座の間と まおう戦)
     const calm = ZONES[zone].calm; if (calm) { Fx.sh(S.px, -3, 15); Fx.sh(S.px, -1, 8); }
     if (ZONES[zone].air) for (let i = 0; i < motes.length; i++) { const m = motes[i]; if (calm && (i % 2 || (m.z > -34 && Math.abs(m.x - S.px) < 5))) continue; if (m.c && m.z < 0) Fx.g(m.x + Math.sin(t * 1.3 + m.p) * 0.8, m.y, m.z, m.s * (0.8 + 0.4 * Math.sin(t * 4 + m.p)), rgb(m.c), 0.8); }
+    const LV = LIVE[zone] || {};
+    if (LV.birds && !S.hush) { const c = rgb(LV.birds); for (const q of flock) { const f = Math.sin(t * (6 + q.g) + q.p), x = q.x, y = (q.g ? 24 : 19) + q.y + Math.sin(t * 0.7 + q.p) * 0.8, z = -112 - q.z, w = 1.5; Fx.l(x - w, y + 0.55 + f * 0.7, x, y, z, 0.42, c, 0.85); Fx.l(x + w, y + 0.55 + f * 0.7, x, y, z, 0.42, c, 0.85); } }
+    if (LV.shade) for (const q of shades) { const a = clamp((q.z + 170) / 40, 0, 1) * 0.42; Fx.shadow.add(q.x, 0.05, q.z, q.s * 1.5, 1, q.s, 0, 0, 0, a, a, a); }
+    if (LV.petal) for (let i = 0; i < 14; i++) { const q = bits[i], c = rgb(LV.petal[i % 2]), a = t * 2.2 + q.p, s = 0.42 * q.s; if (q.z < -3) Fx.drop.add(q.x, q.y, q.z, s, s * (0.35 + 0.5 * Math.abs(Math.sin(a))), 1, 0, 0, a * 0.7, c[0], c[1], c[2]); }
+    if (LV.snow) for (const q of bits) if (q.z < -3) { const s = 0.3 * q.s; Fx.drop.add(q.x, q.y, q.z, s, s, 1, 0, 0, 0, 0.95, 0.98, 1); }
+    if (LV.twink && strips.river.m.visible) { const c = rgb(LV.twink), st = 9; for (let i = 0; i < 16; i++) { const d = Math.floor(S.dist / st) * st + i * st, z = -(d - S.dist), h = Math.sin(d * 12.9898) * 43758.5453, u = h - Math.floor(h), k = Math.max(0, Math.sin(t * 3 + u * 40)) ** 4; if (z < -4 && k > 0.05) Fx.star.add((u * 2 - 1) * 8, 0.35, z, 1.3 * k, 0.8 * k, 1, 0, 0, 0, c[0], c[1], c[2]); } }
     for (const k in groups) {
+      const sw = SWAY[k], fl = FLAME[k], fo = FLOATY[k], bl = k === 'eyes' || k === 'eyesR';
       const g = groups[k], b = g.batch, its = g.items; b.begin(); const up = k === 'gchand' ? (liftY = damp(liftY, S.phase === 'boss' || S.phase === 'mid' ? 30 : 0, 1.6, 1 / 60)) : 0;      // シャンデリアは ボス戦の間 上へ 引っこむ(名前とゲージに かぶらない)
       for (let i = its.length - 1; i >= 0; i--) {
         const it = its[i], z = -(it.d - S.dist);
         if (z > 24) { its[i] = its[its.length - 1]; its.pop(); continue; }
-        b.add(it.x, it.y + up, z, it.s, it.s, it.s, it.ry);
+        // 奥で ぱっと 出ないように、地面から だんだん 大きく
+        const u = clamp((z + 173) / 26, 0, 1), s = it.s * u * (2 - u); if (s < 0.02) continue;
+        const rz = sw ? Math.sin(t * sw[1] + it.x * 0.35 + it.d * 0.06) * sw[0] : 0, y = it.y + up + (fo ? Math.sin(t * 0.8 + it.d) * fo * it.s * 0.5 : 0);
+        const q = g.add ? u * clamp((-z - 16) / 34, 0, 1) : 1; if (q <= 0) continue;      // 光の すじ・にじ・オーロラは 近づくと うすく 消える
+        b.add(it.x, y, z, g.add ? it.s : s, bl && (t + it.d * 0.37) % 4.2 < 0.15 ? s * 0.12 : g.add ? it.s : s, g.add ? it.s : s, it.ry, 0, rz, q, q, q);
+        if (fl && z > -95 && z < 2) { const f = 1 + 0.16 * Math.sin(t * 17 + it.d) + 0.1 * Math.sin(t * 29 + it.x), c = rgb(fl[0]); const fx = it.x + (fl[3] || 0) * s; Fx.g(fx, y + fl[1] * s + 0.1 * f, z + 0.3, fl[2] * s * f, c, 0.62); Fx.g(fx, y + (fl[1] + 0.35 * f) * s, z + 0.3, fl[2] * s * 0.5, c, 0.5); }
       }
       b.end();
     }
