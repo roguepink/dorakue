@@ -296,7 +296,7 @@ function boot() {
   // 代わりの画面が出ていたら消す(読みこみが おそかっただけ の時)
   const fb = $('fallback'); if (fb && window.__fbReason !== 'hash') fb.classList.add('hidden');
   show('loading', false);
-  window.__game = { S, Game, Pl, Stage, Engine, Save, Hud, Auto, Boss, Enemies, Scene };
+  window.__game = { S, Game, Pl, Stage, Engine, Save, Hud, Auto, Boss, Enemies, EB, Objs, Scene };
   const at = hashValue('at');
   if (S.auto || hashFlag('play') || at) Game.start(at === 'boss' ? 142.5 : at === 'mid' ? 84 : at === 'river' ? 92 : clamp(parseFloat(at) || 0, 0, 145));
   else Game.title();

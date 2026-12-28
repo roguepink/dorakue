@@ -12,10 +12,10 @@ import { rnd, clamp, smooth } from '../util.js';
 
 // src = 走る版の魔物の名前(形を借りる) / s 大きさ / r 当たりの半径 / off 形の原点から 体のまん中までの高さ
 export const DEFS = {
-  purun: { src: 'purun', name: 'プルン', s: 2.3, r: 1.3, off: 0.44, hp: 14, score: 100, col: '#6ad0ff', max: 40 },
-  basaky: { src: 'basaky', name: 'バサキー', s: 2.7, r: 1.3, off: 0, hp: 10, score: 120, col: '#b08aff', max: 30, flap: 12 },
-  hanetori: { src: 'hanetori', name: 'ハネトリ', s: 2.4, r: 1.35, off: 0, hp: 22, score: 200, col: '#ffc04a', max: 16, flap: 9, fan: 3 },
-  iwakoro: { src: 'iwakoro', name: 'イワコロ', s: 2.0, r: 1.8, off: 0, hp: 120, score: 500, col: '#b0a898', max: 8, hard: true },
+  purun: { src: 'purun', name: 'プルン', s: 3.0, r: 1.7, off: 0.44, hp: 70, score: 100, col: '#6ad0ff', max: 40 },
+  basaky: { src: 'basaky', name: 'バサキー', s: 3.6, r: 1.75, off: 0, hp: 60, score: 120, col: '#b08aff', max: 30, flap: 12 },
+  hanetori: { src: 'hanetori', name: 'ハネトリ', s: 3.3, r: 1.85, off: 0, hp: 130, score: 200, col: '#ffc04a', max: 16, flap: 9, fan: 3 },
+  iwakoro: { src: 'iwakoro', name: 'イワコロ', s: 2.6, r: 2.3, off: 0, hp: 300, score: 500, col: '#b0a898', max: 8, hard: true },
 };
 
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -160,7 +160,7 @@ export const EB = {
   },
   // 隊を ねらって撃つ。動いている先を 少し読む(lead)。def.fan = 横に ならんだ弾の数
   aim(e, o = {}) {
-    if (e.z > -22 || e.z < -125 || S.phase === 'clear' || S.phase === 'dead') return;
+    if (e.z > -14 || e.z < -125 || S.phase === 'clear' || S.phase === 'dead') return;
     const tt = (o.tt || S.D.tt) * (0.6 + -e.z / 110), lead = (o.lead == null ? rnd(0.2, 0.9) : o.lead) * S.D.lead;
     const tx = clamp(S.px + (S.pvx || 0) * tt * lead + (o.dx || 0), -C.X, C.X), ty = clamp(S.py + (S.pvy || 0) * tt * lead + (o.dy || 0), C.Y0, S.yMax);
     const n = o.fan || (e.def && e.def.fan) || 1, gap = o.gap || 2.3;
@@ -189,7 +189,7 @@ export const EB = {
       Fx.g(b.x, b.y, b.z, b.r * 3.6, c, 0.55); Fx.g(b.x, b.y, b.z, b.r * 1.1, WHITE, 0.8);
       Fx.sh(b.x, b.z, b.r * 2.4, b.y);
       // 着く 1.1秒前から、着く場所に 輪(だんだん ちぢむ)
-      if (b.z < 0) { const tt = -b.z / b.vz; if (tt < 1.1) { const s = (b.r + C.HIT_R) * 2 * (1 + tt * 2.6); Fx.r(b.x + b.vx * tt, b.y + b.vy * tt, 0, s, s, c, 1 - tt * 0.7); } }
+      if (b.z < 0) { const tt = -b.z / b.vz; if (tt < 1.1) { const s = (b.r + C.HIT_R) * 2 * (1 + tt * 1.7); Fx.r(b.x + b.vx * tt, b.y + b.vy * tt, 0, s, s, c, 1 - tt * 0.75); } }
     }
     bulletB.end();
   },

@@ -15,9 +15,9 @@ export const C = {
   ],
   // たいれつ: dmg こうげきの強さ / rx,ry ねらい(ロックオン)の広さ
   FORMS: {
-    tate: { name: 'たて', dmg: 1.3, rx: 1.5, ry: 1.5 },
-    yoko: { name: 'よこ', dmg: 1.0, rx: 4.2, ry: 1.7 },
-    wa: { name: 'わ', dmg: 0.6, rx: 2.0, ry: 2.0 },
+    tate: { name: 'たて', dmg: 1.3, rx: 2.3, ry: 2.3 },
+    yoko: { name: 'よこ', dmg: 1.0, rx: 5.0, ry: 2.1 },
+    wa: { name: 'わ', dmg: 0.6, rx: 2.8, ry: 2.8 },
   },
   FORM_ORDER: ['tate', 'yoko', 'wa'],
   // 仲間の弾(rate 1秒の数 / dmg / speed / r 当たりの大きさ / pierce つらぬく数)
@@ -32,11 +32,11 @@ export const C = {
   ASSIST_R: 1.7,         // ねらいの近くの敵に 弾が少し寄る半径
   ASSIST: 9,             // 寄る速さ
   // ロックオン
-  LOCK: { max: 4, mina: 2, time: 0.09, z0: -100, z1: -7, hold: 1.5, dmg: 42, fly: 0.36, step: 0.07 },
+  LOCK: { max: 4, mina: 2, time: 0.09, z0: -85, z1: -7, hold: 1.5, dmg: 90, part: 0.47, fly: 0.36, step: 0.07 },
   // くるりん
   ROLL: { time: 0.5, cd: 2.0, dash: 4.2, reflect: 2.8 },
   // ひっさつ
-  ULT: { kill: 2.6, hit: 0.05, ring: 4, dmg: 160, boss: 420 },
+  ULT: { kill: 2.6, hit: 0.05, ring: 4, dmg: 320, boss: 420 },
   CLIF_SHARDS: 45,       // クリフの弾が この数 当たると ハート1つ
   SCORE: { ring: 300, forkring: 500, graze: 20, orb: 200, heart: 500, low: 12 },
   COMBO_T: 3.0,

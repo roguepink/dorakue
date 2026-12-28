@@ -1,6 +1,6 @@
 // 隊(シューティング版): 動かす・たいれつ・自動連射・ロックオン・くるりん・ひっさつ・当たり。
 //   仲間の体は 走る版の buildHero(js/heroes.js)を使い、飛ぶ姿勢だけ ここでつける。
-//   仲間を足すときは: cfg.js の SHOT に弾、下の LOOK に 弾の見た目、PARTY に名前を足す。
+//   仲間を足すときは: cfg.js の SHOT に弾(速さ・強さ・色・太さ)、下の PARTY に名前を足す(体は js/heroes.js の buildHero)。
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine } from '../engine.js';
 import { buildHero } from '../heroes.js';
@@ -191,7 +191,7 @@ export const Pl = {
           if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = [])).push(e); } else { gone = true; break; }
         } else if (dz < 60 && d2 < nd) { nd = d2; near = e; }
       }
-      if (gone || s.z < -150) { shots[i] = shots[shots.length - 1]; shots.pop(); continue; }
+      if (gone || s.z < -90) { shots[i] = shots[shots.length - 1]; shots.pop(); continue; }
       if (near && !s.ref) { s.vx = damp(s.vx, clamp((near.x - s.x) * 6, -C.ASSIST, C.ASSIST), 10, dt); s.vy = damp(s.vy, clamp((near.y - s.y) * 6, -C.ASSIST, C.ASSIST), 10, dt); }
       s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
     }
@@ -220,7 +220,7 @@ export const Pl = {
       const l = lasers[i], e = l.e; l.t += dt;
       if (!e.dead && !e.gone) { l.tx = e.x; l.ty = e.y; l.tz = e.z; }
       if (l.t >= L.fly) {
-        if (!e.dead && !e.gone) { Enemies.damage(e, L.dmg * (1 + 0.15 * (l.n - 1)) * (1 + 0.05 * (S.lv - 1)), 'lock', { n: l.n, i: l.i }); Sfx.lockHit(l.i); Fx.burst(l.tx, l.ty, l.tz, '#ffd070', 8, 9, 1.0, 0.35); Fx.g(l.tx, l.ty, l.tz, 7, OR, 1); Engine.shake(0.12 + l.n * 0.03); }
+        if (!e.dead && !e.gone) { Enemies.damage(e, L.dmg * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + 0.05 * (S.lv - 1)), 'lock', { n: l.n, i: l.i }); Sfx.lockHit(l.i); Fx.burst(l.tx, l.ty, l.tz, '#ffd070', 8, 9, 1.0, 0.35); Fx.g(l.tx, l.ty, l.tz, 7, OR, 1); Engine.shake(0.12 + l.n * 0.03); }
         lasers.splice(i, 1);
       }
     }
@@ -283,11 +283,11 @@ export const Pl = {
     if (live) {
       const hot = marks.length > 0, rc = hot ? OR : CY, full = marks.length >= S.lockMax;
       const pul = 1 + (hot ? 0.08 * Math.sin(t * 18) : 0.03 * Math.sin(t * 5));
-      Fx.hr(this.x, this.y, -20, F.rx * 2 * 0.62, F.ry * 2 * 0.62, rc, 0.4);
-      Fx.hr(this.x, this.y, -52, F.rx * 2 * pul, F.ry * 2 * pul, rc, full ? 1.4 : 0.95);
-      Fx.hg(this.x, this.y, -52, 0.9, WHITE, 0.9);
+      Fx.hr(this.x, this.y, -11, F.rx * 2 * 0.55, F.ry * 2 * 0.55, rc, 0.4);
+      Fx.hr(this.x, this.y, -28, F.rx * 2 * pul, F.ry * 2 * pul, rc, full ? 1.4 : 0.95);
+      Fx.hg(this.x, this.y, -28, 0.7, WHITE, 0.9);
       // 印の数だけ、遠い輪のまわりに 小さな光
-      for (let i = 0; i < S.lockMax; i++) { const a = -Math.PI / 2 + (i - (S.lockMax - 1) / 2) * 0.42, on = i < marks.length; Fx.hg(this.x + Math.cos(a) * (F.rx + 0.9), this.y - Math.sin(a) * (F.ry + 0.9), -52, on ? 1.5 : 0.7, on ? OR : CY, on ? 1 : 0.45); }
+      for (let i = 0; i < S.lockMax; i++) { const a = -Math.PI / 2 + (i - (S.lockMax - 1) / 2) * 0.42, on = i < marks.length; Fx.hg(this.x + Math.cos(a) * (F.rx + 0.7), this.y - Math.sin(a) * (F.ry + 0.7), -28, on ? 1.2 : 0.5, on ? OR : CY, on ? 1 : 0.45); }
     }
     // 印(敵の上)
     for (const e of Enemies.list) {

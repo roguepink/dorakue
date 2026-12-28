@@ -81,10 +81,10 @@ export const Hud = {
 
   result(r) {
     $('rTitle').textContent = 'クリア!';
-    $('rRank').innerHTML = '<small>ランク</small>' + r.rank;
+    $('rRank').innerHTML = '<small>ランク</small><b>' + r.rank + '</b>';
     const md = [['クリア', true], ['ノーダメージ', r.hits === 0], ['ランク S', r.rank === 'S']];
     $('rMedals').innerHTML = md.map((m) => '<div class="medal' + (m[1] ? ' on' : '') + '"><i></i>' + m[0] + '</div>').join('');
-    $('rStats').innerHTML = [['てん', fmt(r.score) + (r.best ? '<span class="new">しんきろく!</span>' : '')], ['さいだい コンボ', '×' + r.maxCombo], ['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたった かず', r.hits + ' かい'], ['どうじ ロックオン', '×' + r.maxLock]]
+    $('rStats').innerHTML = [['てん', fmt(r.score) + (r.best ? '<span class="new">しんきろく!</span>' : '')], ['さいだい コンボ', '×' + r.maxCombo], ['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたった かず', r.hits + ' かい'], ['ロックオン', 'どうじ ×' + r.maxLock]]
       .map((x) => '<span>' + x[0] + '</span><b>' + x[1] + '</b>').join('');
     show($('result'), true);
   },

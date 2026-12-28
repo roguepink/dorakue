@@ -12,17 +12,17 @@ export const LEAD = -C.SPAWN_Z / C.V;      // 奥に出た物が 隊の所へ来
 // ---- 敵の波の部品。どれも o = { x, y, n, type, … } で 細かく変えられる
 export const W = {
   // 奥から V字で来て、通りすぎる
-  vee(n = 5, o = {}) { const g = Enemies.group(), x = o.x || 0, y = o.y || 5; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', { beh: 'come', g, x: x + k * 2.2, y: y + Math.abs(k) * (o.up || 0.7), z: -150 - Math.abs(k) * 5, vz: o.vz || 30, ax: o.ax == null ? 1.5 : o.ax, ay: 0.6, ph: 0 }); } },
+  vee(n = 5, o = {}) { const g = Enemies.group(), x = o.x || 0, y = o.y || 5; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', { beh: 'come', g, x: x + k * (n > 5 ? 2.3 : 3.0), y: y + Math.abs(k) * (o.up || 0.7), z: -150 - Math.abs(k) * 5, vz: o.vz || 30, ax: o.ax == null ? 1.5 : o.ax, ay: 0.6, ph: 0 }); } },
   // 奥から 輪になって来る(まん中が あいている)
-  wheel(n = 6, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) { const a = i / n * 6.283; Enemies.spawn(o.type || 'basaky', { beh: 'come', g, x: (o.x || 0) + Math.cos(a) * 3.2, y: (o.y || 5.5) + Math.sin(a) * 2.6, z: -150, vz: o.vz || 28, ax: 0, ay: 0 }); } },
+  wheel(n = 6, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) { const a = i / n * 6.283; Enemies.spawn(o.type || 'basaky', { beh: 'come', g, x: (o.x || 0) + Math.cos(a) * 3.8, y: (o.y || 5.5) + Math.sin(a) * 3.0, z: -150, vz: o.vz || 28, ax: 0, ay: 0 }); } },
   // 奥から来て とどまり、撃つ。そのあと つっこんで来る
-  hover(n = 3, o = {}) { const g = Enemies.group(), x = o.x || 0, y = o.y || 5.5; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', Object.assign({ beh: 'hover', g, x: x + k * (o.gap || 3.2), y: y + (i % 2) * (o.zig == null ? 1.4 : o.zig), z: -150 - i * 6, zh: (o.zh || -34) - (i % 2) * 6, T: o.T || 5, shoot: o.shoot, si: o.si }, o.e || {})); } },
+  hover(n = 3, o = {}) { const g = Enemies.group(), x = o.x || 0, y = o.y || 5.5; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', Object.assign({ beh: 'hover', g, x: x + k * (o.gap || Math.min(4, 11 / Math.max(1, n - 1))), y: y + (i % 2) * (o.zig == null ? 1.4 : o.zig), z: -150 - i * 6, zh: (o.zh || -26) - (i % 2) * 6, T: o.T || 5, shoot: o.shoot, si: o.si }, o.e || {})); } },
   // 横から入ってきて 横切る(dir: 1 = 左から右、-1 = 右から左)
-  side(n = 3, dir = 1, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn(o.type || 'hanetori', { beh: 'side', g, dir, x: -dir * 24, y: (o.y || 6) + (i % 2) * 1.6, z: o.zh || -30, zh: (o.zh || -30) - i * 5, t: -i * 0.7, T: o.T || 5.5, si: o.si }); },
+  side(n = 3, dir = 1, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn(o.type || 'hanetori', { beh: 'side', g, dir, x: -dir * 24, y: (o.y || 6) + (i % 2) * 1.6, z: o.zh || -24, zh: (o.zh || -24) - i * 5, t: -i * 0.7, T: o.T || 5.5, si: o.si }); },
   // 後ろから追いこして 前へ出る
-  behind(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', { beh: 'behind', g, x: k * 3.0 + (o.x || 0), y: (o.y || 6) + (i % 2) * 1.5, z: 16, zh: (o.zh || -32) - Math.abs(k) * 4, t: -i * 0.18, T: o.T || 4.5, si: o.si }); } },
+  behind(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', { beh: 'behind', g, x: k * 3.4 + (o.x || 0), y: (o.y || 6) + (i % 2) * 1.5, z: 16, zh: (o.zh || -24) - Math.abs(k) * 4, t: -i * 0.18, T: o.T || 4.5, si: o.si }); } },
   // 地面を はねて来る
-  hop(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'hop', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 2.6), y: 1, z: -150 - (i % 2) * 8, jump: o.jump }); },
+  hop(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'hop', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.4), y: 1, z: -150 - (i % 2) * 8, jump: o.jump }); },
   // 地面から 生える
   sprout(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('purun', { beh: 'sprout', g, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4), y: -2, z: -128 - i * 9 }); },
   // 地面を 転がってくる かたい敵
