@@ -154,7 +154,7 @@ export function zigzag(x, k, z, y0 = 0, y1 = 17) { let px = x, py = y1; for (let
 const off = (a) => (Math.random() < 0.5 ? -1 : 1) * a;
 export const BOSS_DEFS = {
   ooPurun: {
-    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 9000, scale: 3.2, r: 5.4, cy: 5.0, baseY: 0.2, hopH: 2.6, shotMul: 1, slamR: 2.8, col: '#ffa08a', lit: [1.65, 1.6, 1.6], score: 3000, z: -22,
+    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 9000, scale: 2.69, r: 5.4, cy: 5.0, baseY: 0.2, hopH: 2.6, shotMul: 1, slamR: 2.8, col: '#ffa08a', lit: [1.65, 1.6, 1.6], score: 3000, z: -22,
     attacks: [
       function* (b) { A.fan(b, 3, 4.6); yield 1.8; },
       function* (b) { A.say(b, 'のしかかり!'); yield* hop(b, 1); },
@@ -177,7 +177,7 @@ export const BOSS_DEFS = {
     ],
     // 体力が半分で かくせい: 頭の花が とびまわる(弱点の場所が変わる)・新しいこうげき
     kakusei: {
-      at: 0.5, tint: '#ff5a66', glow: [0.5, 0.04, 0.1],
+      at: 0.5, tint: '#ffa0b4', glow: [0.3, 0.0, 0.06],
       attacks: [
         function* (b) { A.say(b, 'じゅうじの かべ! すみへ'); A.wall(b, 'h', S.py, 1.5, 2.6); A.wall(b, 'v', S.px, 1.6, 2.6); yield 3.3; },
         function* (b) { A.say(b, 'なみの わ! 2れんぞく'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.6, 2.4); yield 1.9; A.hole(b, S.px + off(3.0), S.py + off(1.6), 2.6, 2.5); yield 3.1; },
@@ -340,7 +340,7 @@ export const BOSS_DEFS = {
       function* (b) { A.say(b, 'しっぽ! はんたいがわへ'); A.half(b, S.px > 0 ? 1 : -1, 2.0); yield 2.7; },
     ],
     kakusei: {
-      at: 0.4, heal: 0.2, grow: 1.18, tint: '#ffc0a0', glow: [0.22, 0.02, 0.0],
+      at: 0.4, heal: 0.2, grow: 1.18, tint: '#ff9ad0', glow: [0.12, 0.0, 0.12],
       attacks: [
         function* (b) { A.say(b, 'おうふく ひの いき!'); const d = S.px > 0 ? -1 : 1; A.breath(b, d, 1.6, 0.45); yield 3.1; A.breath(b, -d, 1.6, 0.45); yield 3.7; },
         function* (b) { A.say(b, 'ほのおの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.3, 2.1); yield 1.5; A.hole(b, S.px + off(3.4), S.py + off(1.8), 2.3, 2.1); yield 2.7; },
@@ -724,7 +724,7 @@ export const Boss = {
     slabB.begin(); gemB.begin(); ballB.begin();
     const b = this.cur;
     if (b) {
-      const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1) * (S.hush ? clamp((6 - b.z) / 16, 0.001, 1) : clamp((11 - b.z) / 8, 0.001, 1)), sq = b.sq || 1;      // カメラの すぐ前では 小さく(つばさや 体で 画面が ふさがらない)
+      const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1) * clamp((S.hush ? 6 - b.z : 9 - b.z) / 16, 0.001, 1), sq = b.sq || 1;      // カメラの すぐ前では 小さく(つばさや 体で 画面が ふさがらない)
       const kv = KAMAE[def.src] || REST, kq = b.kq || 0, lu = b.lunge > 0 ? Math.sin(b.lunge / 0.25 * Math.PI) : 0, br = Math.sin(b.life * 2.1), sh = kv[5] * kq * Math.sin(t * 52);
       g.position.set(b.x + sh, b.y + kv[2] * kq + (def.move === 'float' ? 0.16 * br : 0), b.z + lu * 0.9); g.scale.set(sc * (1 - 0.008 * br + kv[3] * kq), sc * (1 + 0.018 * br + (def.move ? kv[4] * kq : 0)), sc * (1 + kv[3] * kq)); g.rotation.y = b.ry + (b.lk || 0) + kv[6] * kq * (S.px < b.x ? 1 : -1);
       g.rotation.x = kv[0] * kq - Math.sign(kv[0] || -1) * 0.07 * lu; if (b.model.head) b.model.head.rotation.y = (b.lk || 0) * 2.6;

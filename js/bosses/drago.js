@@ -14,7 +14,7 @@ export function* breathSweep(b, t0, gap, dmg, color) {
 
 defBoss('hinotori', {
   name: 'ひのとり', mid: true, r: 1.7, y0: 3.2, color: '#ff8a3a', numY: 2.6,
-  build: (mat) => bird(mat, { body: '#ff7a2a', belly: '#ffd04a', wing: '#ff5a2a', tip: '#ffe06a', crest: '#ffe06a', tail: '#ffb03a' }),
+  build: (mat) => bird(mat, { body: '#e2405e', belly: '#ffd86a', wing: '#c42c62', tip: '#ffe06a', crest: '#ffe06a', tail: '#ffb03a' }),
   anim: birdAnim,
   attacks: [
     function* (b) { yield* B.charge(b, 1.5, 18); },
