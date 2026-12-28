@@ -115,7 +115,7 @@ h1, h2, h3, p { margin: 0; }
 #hud.boss #banner { top: 26%; } #hud.boss #banner b { font-size: 1.375rem; }   /* ボスの頭に かからないよう 上に小さく */
 /* まおうの かくせい: ほかのボスより 大きく */
 #hud #banner.huge { top: 24%; padding: 0.7rem 0 0.8rem; background: linear-gradient(90deg, rgba(60, 0, 20, 0), rgba(60, 0, 20, 0.85) 25%, rgba(60, 0, 20, 0.85) 75%, rgba(60, 0, 20, 0)); }
-#hud #banner.huge b { font-size: 2.875rem; color: #ff5a4a; text-shadow: 0 0.16rem 0 #3a0010, 0 0 1rem #ff2a4a, 0 0 0.3rem #000; } #banner.huge span { font-size: 1.1875rem; color: var(--midashi); }
+#hud #banner.huge b { font-size: min(2.875rem, 10.2vw); white-space: nowrap; color: #ff5a4a; text-shadow: 0 0.16rem 0 #3a0010, 0 0 1rem #ff2a4a, 0 0 0.3rem #000; } #banner.huge span { font-size: 1.1875rem; color: var(--midashi); }
 /* ひっさつの わざ名: 帯+出した人の顔+大きい字 */
 #ultName { position: absolute; left: 0; right: 0; top: 23%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.35rem 0.4rem; background: linear-gradient(90deg, rgba(8, 8, 30, 0), rgba(8, 8, 30, 0.86) 14%, rgba(8, 8, 30, 0.86) 86%, rgba(8, 8, 30, 0)); border-top: 0.16rem solid var(--c); border-bottom: 0.16rem solid var(--c); animation: ultIn 0.16s ease-out; }
 #ultName img { flex: none; width: 3.7rem; height: 3.7rem; border-radius: 50%; border: 0.16rem solid var(--c); box-shadow: 0 0 0.6rem var(--c); }
