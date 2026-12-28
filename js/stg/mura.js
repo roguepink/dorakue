@@ -90,7 +90,7 @@ export const Mura = {
     const own = Stg.owned(), rest = own.filter((x) => !d.party.includes(x));
     const row = (id, mark, on) => { const f = HERO_DEFS[id]; return '<button type="button" class="item' + (on ? ' on' : '') + '" data-a="hero" data-v="' + id + '"><i style="background:' + f.chip + '"></i><span class="txt"><b>' + f.name + '</b><small>' + (HERO_TEXT[id] || f.role) + '</small></span><span class="mark">' + mark + '</span></button>'; };
     let h = d.party.map((id, i) => row(id, i ? i + 1 + 'ばんめ' : 'せんとう', true)).join('');
-    h += rest.length ? '<p class="note">おすと 4ばんめの なかまと いれかわる</p>' + rest.map((id) => row(id, 'おやすみ', false)).join('') : '<p class="note">なかまは 5めん クリアから ふえる</p>';
+    h += rest.length ? '<p class="note">おすと 4ばんめの なかまと いれかわる</p>' + rest.map((id) => row(id, 'おやすみ', false)).join('') : '<p class="note">なかまは 3めん クリアから ふえる</p>';
     return h;
   },
   p_zukan() {
