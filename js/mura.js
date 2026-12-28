@@ -117,7 +117,7 @@ export const Mura = {
   },
   p_kiroku(d) {
     const ura = this.uraOpen();
-    let h = '<p class="note">メダル: クリア / だれも たおれない /「むずかしい」で</p>';
+    let h = '<p class="note">メダル: クリア / だれも たおれない<br>/「むずかしい」で クリア' + (ura ? '(あかは うら)' : '') + '</p>';
     for (let n = 1; n <= 10; n++) {
       if (!CHAPTERS[n] && n > d.cleared + 1) continue;
       h += '<div class="krow"><span>' + n + '. ' + CHAPTER_NAMES[n] + '</span><span>' + medals(d.medals[n] || {}) + (ura ? ' ' + medals(d.uraMedals[n] || {}, 'ura') : '') + '</span></div>';

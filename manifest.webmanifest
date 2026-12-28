@@ -1,15 +1,15 @@
 {
   "name": "ゆうしゃの たいれつ",
   "short_name": "ゆうしゃ",
-  "description": "昔のRPGふうの縦スクロールシューティング。勇者の一行で魔王に挑め!",
+  "description": "勇者の隊列が 奥へ奥へと走る 3D アクション。指1本でよけて、門を選び、3択で育てて、じゅもんと ひっさつで まおうに いどめ。無料・広告なし・登録なし。",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
   "id": "./?app=dorakue-1",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#08081a",
+  "theme_color": "#08081a",
   "icons": [
     {
       "src": "icon-192.png",
@@ -36,35 +36,35 @@
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "タイトル画面"
+      "label": "タイトル"
     },
     {
       "src": "shots/2.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "じゅもんを えらぶ"
+      "label": "前へ走って 魔物をたおす"
     },
     {
       "src": "shots/3.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "エクスプロで 画面の敵をまとめて攻撃"
+      "label": "レベルアップの3択で育てる"
     },
     {
       "src": "shots/4.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "ボスのドラゴと戦う"
+      "label": "ボスとの戦い"
     },
     {
       "src": "shots/5.jpg",
       "sizes": "360x640",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "うらのせかいのボス"
+      "label": "むら(かじや・へんせい・ずかん)"
     }
   ],
   "categories": [

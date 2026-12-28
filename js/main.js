@@ -123,7 +123,7 @@ const Game = {
       for (const k in got) if (got[k] && !md[k]) { md[k] = true; newMedals[k] = true; }
       // 5〜8章をクリアすると、新しい仲間が むら に来る(へんせい で選べる)
       if (!G.ura) for (const id of HERO_ORDER) { const h = HERO_DEFS[id]; if (h && h.joinCh === n && n >= 5 && !d.heroes.includes(id)) { d.heroes.push(id); news.push(h.name + '(' + h.role + ')が むらに きた! むらで なかまに できるよ'); } }
-      if (first && n >= 10 && !d.news.ura) { d.news.ura = 1; news.push('まおうを たおした! 「うらのせかい」と「どこまでも」が ひらいた'); }
+      if (first && n >= 10 && !d.news.ura) { d.news.ura = 1; news.push('まおうを たおした! おめでとう!'); news.push('「うらのせかい」と「どこまでも」が ひらいた'); }
       G.mode = 'result';
       UI.result({ ch: n, name: G.ch.name, ura: G.ura, time: G.time, kills: G.kills, maxCombo: G.maxCombo, gold, level: G.level, medals: { clear: !!md.clear, nodown: !!md.nodown, hard: !!md.hard }, newMedals, hasNext: !!CHAPTERS[n + 1], news, finds,
         note: CHAPTERS[n + 1] || n >= 10 ? '' : 'つづきの しょうは じゅんびちゅう。おたのしみに!' });
@@ -256,7 +256,7 @@ function boot() {
   Input.onFirst = () => Sound.init();
   Input.onKey = (c) => {
     if (UI.key(c)) return;
-    if (G.mode !== 'play') { if ((c === 'Enter' || c === 'Space') && G.mode === 'title') UI.on.start(); return; }
+    if (G.mode !== 'play') { if ((c === 'Enter' || c === 'Space') && G.mode === 'title') UI.on.start(); else if (c === 'Escape' && G.mode === 'mura') Mura.close(); return; }
     if (c === 'Escape' || c === 'KeyP') Game.pause(!paused);
     else if (paused || G.modal) return;
     else if (c === 'KeyC') Party.nextForm();

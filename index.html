@@ -176,9 +176,21 @@ if (/[#&]fallback\b/.test(location.hash)) window.__showFallback('hash');
 // three.js は class の static { } を使う。読めない古い iPhone(iOS 16.4 より前)は すぐ代わりの画面に
 try { new Function('class A { stat' + 'ic { } }'); } catch (e) { window.__showFallback('old-browser'); }
 window.addEventListener('error', function (e) { var m = (e && e.message) || ''; if (!window.__game && /binding|SyntaxError|import/i.test(m)) window.__showFallback('load-error'); });
-// ホーム画面に入れたあと、電波がなくても開けるようにする(sw.js)
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+// ホーム画面に入れたあと、電波がなくても開けるようにする(sw.js)。#sw は 手元での確かめ用
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[#&]sw\b/.test(location.hash))) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+    // いま読んだファイルの一覧を sw.js に送って、覚えてもらう(章のファイルが増えても sw.js を直さなくてよい)
+    setTimeout(function () {
+      try {
+        navigator.serviceWorker.ready.then(function (reg) {
+          var es = performance.getEntriesByType('resource'), urls = [];
+          for (var i = 0; i < es.length; i++) urls.push(es[i].name);
+          if (reg.active) reg.active.postMessage({ type: 'warm', urls: urls });
+        });
+      } catch (e) {}
+    }, 5000);
+  });
 }
 </script>
 <script>

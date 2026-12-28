@@ -35,7 +35,7 @@ function draw(o, im) {
   c.font = '700 30px ' + FONT; c.fillStyle = '#fff';
   c.fillText(o.isBest ? 'さいこう きろく!' : 'さいこう ' + o.best + 'm', W / 2, 792);
   c.font = '400 26px ' + FONT; c.fillStyle = '#dfe6ff';
-  c.fillText('たおした かず ' + o.kills + ' ・ さいだいコンボ ' + o.maxCombo + ' ・ Lv ' + o.level, W / 2, 842);
+  c.fillText('たおした かず ' + o.kills + ' ・ さいだいコンボ ' + o.maxCombo, W / 2, 842);
   // 隊(色の丸)
   const ps = o.party || [], x0 = W / 2 - (ps.length - 1) * 27;
   ps.forEach((p, i) => { c.beginPath(); c.arc(x0 + i * 54, 882, 17, 0, Math.PI * 2); c.fillStyle = p.color || '#fff'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke(); });
