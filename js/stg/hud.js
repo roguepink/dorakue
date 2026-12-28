@@ -42,7 +42,8 @@ export const Hud = {
   tip(html, sec = 3.5) { const el = $('tip'); if (!html) { show(el, false); tipT = 0; return; } el.innerHTML = html; show(el, true); tipT = sec || 1e9; },
 
   update(dtReal, t) {
-    if (tipT > 0) { tipT -= dtReal; if (tipT <= 0) show($('tip'), false); }
+    if (S.bannerOn !== last.bn) { last.bn = S.bannerOn; $('hud').classList.toggle('midashi', !!S.bannerOn); }      // 見出しの間は 案内を しまい、時間も 止めておく
+    if (tipT > 0 && !S.bannerOn) { tipT -= dtReal; if (tipT <= 0) show($('tip'), false); }
     if (bannerT > 0) { bannerT -= dtReal; if (bannerT <= 0) { $('banner').className = 'hidden'; S.bannerOn = false; } }
     // ハート
     const hk = S.hp + '/' + S.hpMax;
