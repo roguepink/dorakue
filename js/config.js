@@ -1,0 +1,94 @@
+// 数字は ぜんぶここ(バランスを直すときは このファイルだけ見ればよい)
+export const CONFIG = {
+  // ---- 道と動き
+  ROAD_HALF: 5,          // 道の半分の幅(道は 10)
+  MOVE_LIMIT: 4.5,       // 隊のはしが ここより外に出ない
+  MOVE_SPEED: 17,        // 左右に動く速さ(1秒あたり)
+  DRAG_GAIN: 1.25,       // 指でなぞった分 × これだけ隊が動く
+  SPEED: 9,              // 前へ進む速さ(1秒あたり)
+  BOSS_SCROLL: 0.15,     // ボス戦のあいだ、景色が流れる速さ(ふだんの何倍か)
+  SPAWN_Z: -58,          // 敵が出てくる奥
+  DESPAWN_Z: 9,          // ここを過ぎた敵は消える
+
+  // ---- カメラ(隊のうしろ・少し上)
+  CAMERA: { y: 6.4, back: 11.0, partyScreenY: 0.335, needHalf: 5.6, fovMin: 46, fovMax: 80, follow: 0.55 },
+
+  // ---- 仲間(hp・こうげき・こうげきの間)
+  HEROES: {
+    allen: { hp: 100, atk: 10, cd: 0.55 },
+    garudo: { hp: 170, atk: 13, cd: 1.25 },
+    mina: { hp: 72, atk: 13, cd: 0.9 },
+    clif: { hp: 88, atk: 9, cd: 1.1 },
+    leaf: { hp: 80, atk: 26, cd: 1.6 },
+    jin: { hp: 78, atk: 5, cd: 0.28 },
+    lulu: { hp: 76, atk: 7, cd: 0.8 },
+    drako: { hp: 95, atk: 9, cd: 1.0 },
+  },
+  HERO_R: 0.38,          // 仲間の当たり判定の半径
+  HIT_INV: 0.55,         // ダメージを受けたあとの無敵(秒)
+  FORM_INV: 0.4,         // たいれつを切りかえた直後の無敵(秒)
+  FORM_TIME: 0.4,        // 並びなおす時間
+  WEAPON_STAR_MAX: 5,
+  WEAPON_STAR_ATK: 0.2,  // ★1つごとに こうげき +20%
+  CURE_CD: 8, CURE_HEAL: 0.18, REVIVE_CD: 38, REVIVE_HP: 0.4,
+  SPIN_CD: 6,            // ガルドの かいてんぎり の間
+
+  // ---- 敵(hp・速さ=地面に対して手前へ来る速さ・当たったときのダメージ・経験値・G)
+  ENEMIES: {
+    purun: { hp: 14, speed: 2.4, dmg: 8, xp: 1, gold: 1, r: 0.55 },
+    basaky: { hp: 12, speed: 3.2, dmg: 9, xp: 2, gold: 1, r: 0.5 },
+    kozuchi: { hp: 26, speed: 4.2, dmg: 13, xp: 2, gold: 2, r: 0.5 },
+    yurei: { hp: 24, speed: -5.5, dmg: 8, xp: 3, gold: 2, r: 0.55 },
+    hanetori: { hp: 18, speed: 1.5, dmg: 8, xp: 2, gold: 2, r: 0.55 },
+    iwakoro: { hp: 70, speed: 9.5, dmg: 17, xp: 4, gold: 3, r: 0.9 },
+    mimikka: { hp: 110, speed: 5.5, dmg: 14, xp: 10, gold: 25, r: 0.7 },
+  },
+  ENEMY_BULLET_SPEED: 7.5,   // 敵の弾は ゆっくり・大きめ
+  ENEMY_BULLET_DMG: 9,
+  ELITE: { hp: 5, dmg: 1.3, scale: 1.55, xp: 6, gold: 8 },
+  // 章が進むと敵が強くなる(章 n の倍率 = 1 + (n-1) × これ)
+  CH_HP_UP: 0.42, CH_DMG_UP: 0.14,
+  // むずかしさ: [やさしい, ふつう, むずかしい]
+  DIFF: [
+    { name: 'やさしい', hp: 0.75, dmg: 0.6, count: 0.85 },
+    { name: 'ふつう', hp: 1.0, dmg: 1.0, count: 1.0 },
+    { name: 'むずかしい', hp: 1.4, dmg: 1.4, count: 1.2 },
+  ],
+
+  // ---- 育ち(レベル・MP・ひっさつ・コンボ)
+  XP_BASE: 16, XP_STEP: 7,     // 次のレベルに要る経験値 = BASE + STEP × いまの Lv
+  REROLLS: 2,                  // ひきなおし(1章に)
+  MP_MAX: 30, MP_START: 10, MP_PER_KILL: 0.3, MP_WATER: 6,
+  ULT_MAX: 100, ULT_PER_KILL: 0.85, ULT_PER_BOSS_HIT: 0.12,
+  COMBO_TIME: 2.6,
+  CRIT: 0.05, CRIT_MUL: 2,
+  MAGNET: 2.3,                 // 光・宝を引きよせる半径
+  DROP: { gold: 0.3, herb: 0.028, water: 0.045, weapon: 0.004 },
+  HERB_HEAL: 0.16,
+  SPELL_SLOW: 0.15,            // じゅもんの一覧を開いている間の時間の速さ
+
+  // ---- 1章の流れ(秒)
+  ROAD_TIME: 40,
+  PHASE_TIME: { road: 40, gate: 7, mid: 22, chest: 4, fork: 3, event: 8, grow: 9, boss: 50 },  // 進み具合の線に使う目安
+
+  // ---- 門
+  GATE: { atk: 0.2, rate: 0.15, mp: 10, heal: 0.4, redAtk: 0.1, redRate: 0.1, growStart: 5, growMax: 40, growPerHit: 0.55, curseHp: 1.3 },
+
+  // ---- ボス・中ボスの HP(1章の値。章の倍率が掛かる前の「その章での値」をそのまま書く)
+  BOSS_HP: { ooPurun: 520, kingPurun: 1700, mureOsa: 800, giantBasaky: 2900, iwakoroDai: 1250, iwaOtoko: 4600 },
+  BOSS_Z: -15,                // ボスが立つ奥行き
+  WEAK_TIME: 3, WEAK_MUL: 2,  // 弱点の時間とダメージの倍率
+
+  // ---- 重さ
+  MAX_ENEMIES: 70, MAX_PARTICLES: 360, MAX_NUMBERS: 26,
+};
+
+// 敵・ボスの HP とダメージに掛ける倍率(章とむずかしさから)
+export function scaleFor(chNo, diff) {
+  const d = CONFIG.DIFF[diff] || CONFIG.DIFF[1];
+  return {
+    hp: (1 + (chNo - 1) * CONFIG.CH_HP_UP) * d.hp,
+    dmg: (1 + (chNo - 1) * CONFIG.CH_DMG_UP) * d.dmg,
+    count: d.count,
+  };
+}

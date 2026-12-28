@@ -1,0 +1,49 @@
+// ゲームの「いま」を1か所に(どのファイルからも import して読む・書く)
+import { CONFIG } from './config.js';
+
+export const G = {
+  mode: 'boot',        // boot / title / mura / play / result / over
+  modal: null,         // null / 'levelup' / 'fork' / 'choice' / 'pause'(時間が止まる)
+  spellOpen: false,    // じゅもんの一覧を開いている(時間がゆっくり)
+  auto: false, autoRate: 0.6,
+  chNo: 1, ch: null, diff: 1, scale: { hp: 1, dmg: 1, count: 1 },
+  time: 0,             // この章の時間(秒)
+  dist: 0,             // 進んだ距離
+  scrollMul: 1,        // 景色の流れる速さ(ボス戦で小さく)
+  scroll: 0,           // いまの1秒あたりの流れ(= SPEED × scrollMul)
+  enemies: [], shots: [], ebullets: [], pickups: [], zones: [], hazards: [], effects: [],
+  boss: null,
+  // 育ち
+  level: 1, xp: 0, xpNeed: 40, skills: {}, fusions: {}, rerolls: 2, pendingLevels: 0,
+  mods: null, gateMods: null,
+  mp: 0, mpMax: 30, gold: 0, ult: 0,
+  combo: 0, comboT: 0, maxCombo: 0, kills: 0, deaths: 0, spellsUsed: 0, levelUps: 0, gatesPassed: 0,
+  weapon: 'ken', weaponStar: 1,
+  buffs: { atkT: 0, barrier: 0, barrierT: 0, spellPow: 1, curse: false },
+  freezeT: 0,          // フロスト(敵と弾が止まる)
+  shieldCd: 0,         // まもりのたて
+  hintSeen: {},
+  result: null,
+  hook: {},            // ゲーム本体への知らせ(main.js が入れる): lose / win / onDown / bossDown / gatePassed / openChest / spellCast / ultCast
+};
+
+export function resetRun() {
+  G.modal = null; G.spellOpen = false;
+  G.time = 0; G.dist = 0; G.scrollMul = 1; G.scroll = CONFIG.SPEED;
+  G.enemies.length = 0; G.shots.length = 0; G.ebullets.length = 0; G.pickups.length = 0;
+  G.zones.length = 0; G.hazards.length = 0; G.effects.length = 0;
+  G.boss = null;
+  G.level = 1; G.xp = 0; G.xpNeed = CONFIG.XP_BASE + CONFIG.XP_STEP; G.skills = {}; G.fusions = {};
+  G.rerolls = CONFIG.REROLLS; G.pendingLevels = 0;
+  G.gateMods = { atk: 0, rate: 0, multi: 0 };
+  G.mp = CONFIG.MP_START; G.mpMax = CONFIG.MP_MAX; G.gold = 0; G.ult = 0;
+  G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.kills = 0; G.deaths = 0; G.spellsUsed = 0; G.levelUps = 0; G.gatesPassed = 0;
+  G.weapon = 'ken'; G.weaponStar = 1;
+  G.buffs = { atkT: 0, barrier: 0, barrierT: 0, spellPow: 1, curse: false };
+  G.freezeT = 0; G.shieldCd = 0; G.result = null;
+}
+
+// 時間つきの出来事(じゅもんの見た目・加入の演出など)。fn(dt) が false を返したら終わり
+export function addEffect(fn) { G.effects.push(fn); }
+// 「t 秒あとに fn」
+export function after(t, fn) { let left = t; G.effects.push((dt) => { left -= dt; if (left <= 0) { fn(); return false; } return true; }); }
