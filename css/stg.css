@@ -249,6 +249,12 @@ button.item { text-align: left; width: 100%; } button.item.on { background: rgba
 #fallback h2 { font-size: 1.1rem; line-height: 1.5; }
 #fbClassic { font-size: 1.05rem; white-space: nowrap; }
 
+/* けっか: 小さいスマホ(高さ667 くらい)でも ボタンまで 1画面に入るように つめる(大きさは rem なので 縦横の比で 分ける) */
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 53/100) {
+  #result .box { gap: 0.42rem; padding-top: 0.6rem; padding-bottom: 0.6rem; } #rTitle { font-size: 1.22rem; line-height: 1.2; } #rWant { margin: -0.25rem 0 0; }
+  #rStats > * { line-height: 1.2; } #result .mbtn { min-height: 2.75rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
+}
+
 /* ---- エンディング */
 #ending { background: #1a0810; z-index: 18; overflow: hidden; justify-content: flex-start; }
 #endCv, #endWhite, #endSun { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } #endWhite { background: #fff4d8; opacity: 0; pointer-events: none; }
