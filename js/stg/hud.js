@@ -33,6 +33,7 @@ export const Hud = {
   // huge = まおうの かくせい(ほかのボスより 大きく)
   banner(a, b, warn, huge) { const el = $('banner'); el.className = (warn ? 'warn' : '') + (huge ? ' huge' : ''); S.bannerOn = true; el.querySelector('b').textContent = a; el.querySelector('span').textContent = b || ''; void el.offsetWidth; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; bannerT = 2.6; },
   // 案内(html で <b> が使える)。sec = 出しておく秒(0 = 消すまで)
+  glowForm() { const b = $('btnForm'); b.classList.remove('glow'); void b.offsetWidth; b.classList.add('glow'); },      // たいれつボタンを 光らせる(案内の時)
   tip(html, sec = 3.5) { const el = $('tip'); if (!html) { show(el, false); tipT = 0; return; } el.innerHTML = html; show(el, true); tipT = sec || 1e9; },
 
   update(dtReal, t) {

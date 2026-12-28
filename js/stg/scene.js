@@ -302,6 +302,7 @@ function shellMesh(def) {
 }
 const MKEYS = ['near', 'far', 'hemi', 'sun', 'night', 'gy'], CKEYS = ['fog', 'hemiC', 'sky', 'ground'];
 
+let liftY = 0;
 export const Scene = {
   strips, shells,
   get riverAt() { return strips.river ? strips.river.d0 : Infinity; },      // 川が始まる距離
@@ -455,11 +456,11 @@ export const Scene = {
     const calm = ZONES[zone].calm; if (calm) { Fx.sh(S.px, -3, 15); Fx.sh(S.px, -1, 8); }
     if (ZONES[zone].air) for (let i = 0; i < motes.length; i++) { const m = motes[i]; if (calm && (i % 2 || (m.z > -34 && Math.abs(m.x - S.px) < 5))) continue; if (m.c && m.z < 0) Fx.g(m.x + Math.sin(t * 1.3 + m.p) * 0.8, m.y, m.z, m.s * (0.8 + 0.4 * Math.sin(t * 4 + m.p)), rgb(m.c), 0.8); }
     for (const k in groups) {
-      const g = groups[k], b = g.batch, its = g.items; b.begin();
+      const g = groups[k], b = g.batch, its = g.items; b.begin(); const up = k === 'gchand' ? (liftY = damp(liftY, S.phase === 'boss' || S.phase === 'mid' ? 30 : 0, 1.6, 1 / 60)) : 0;      // シャンデリアは ボス戦の間 上へ 引っこむ(名前とゲージに かぶらない)
       for (let i = its.length - 1; i >= 0; i--) {
         const it = its[i], z = -(it.d - S.dist);
         if (z > 24) { its[i] = its[its.length - 1]; its.pop(); continue; }
-        b.add(it.x, it.y, z, it.s, it.s, it.s, it.ry);
+        b.add(it.x, it.y + up, z, it.s, it.s, it.s, it.ry);
       }
       b.end();
     }

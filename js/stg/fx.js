@@ -36,6 +36,8 @@ export const Fx = {
       c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 14; c.beginPath(); c.arc(64, 64, 53, 0, 6.283); c.stroke();
       c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.arc(64, 64, 55, 0, 6.283); c.stroke();
     });
+    // ほそい線の輪(弾が 着く所)
+    const thinT = canvasTex(128, 128, (c) => { c.strokeStyle = 'rgba(30,0,30,0.55)'; c.lineWidth = 8; c.beginPath(); c.arc(64, 64, 57, 0, 6.283); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(64, 64, 57, 0, 6.283); c.stroke(); });
     // 印(ロックオン): 輪 + 4つの つめ
     const markT = canvasTex(128, 128, (c) => {
       c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round';
@@ -85,13 +87,14 @@ export const Fx = {
     this.moon = new Batch(quad, opq(moonT, { side: THREE.DoubleSide }), 90, { order: 6 });
     this.star = new Batch(quad, opq(starT, { side: THREE.DoubleSide }), 110, { order: 6 });
     this.ring = new Batch(quad, opq(ringT, { side: THREE.DoubleSide }), 220, { order: 6 });
+    this.thin = new Batch(quad, opq(thinT, { side: THREE.DoubleSide }), 40, { order: 8 });
     this.line = new Batch(quad, opq(lineT, { side: THREE.DoubleSide }), 280, { order: 6 });
     this.glow = new Batch(quad, add(glowT), 900, { order: 7 });
     this.hline = new Batch(quad, opq(lineT, { depthTest: false, side: THREE.DoubleSide }), 90, { order: 20 });
     this.hring = new Batch(quad, opq(ringT, { depthTest: false }), 90, { order: 21 });
     this.hmark = new Batch(quad, opq(markT, { depthTest: false }), 24, { order: 22 });
     this.hglow = new Batch(quad, add(glowT, { depthTest: false }), 60, { order: 23 });
-    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.lance, this.moon, this.star, this.ring, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
+    this.all = [this.shadow, this.gdisc, this.gring, this.streak, this.lance, this.moon, this.star, this.ring, this.thin, this.line, this.glow, this.hline, this.hring, this.hmark, this.hglow];
     const host = document.getElementById('floats');
     for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.className = 'num'; host.appendChild(d); numEls.push(d); }
     flashEl = document.getElementById('flash');
@@ -137,7 +140,8 @@ export const Fx = {
       if (S.bannerOn && sy > H * 0.2 && sy < H * 0.43) sy = H * 0.44;
       for (let i = 0; i < 6; i++) { const q = busy.find((b) => b.el !== el && now - b.t < b.ms && Math.abs(b.x - sx) < 110 * u && Math.abs(b.y - sy) < 24 * u); if (!q) break; sy = q.y + 25 * u; }
     }
-    const bi = busy.findIndex((b) => b.el === el); if (bi >= 0) busy.splice(bi, 1); busy.push({ el, x: sx, y: sy, t: now, ms: ch ? 750 : 420 });
+    if (ch) for (const b of busy) if (b.ch && b.el !== el && now - b.t < 900) { for (const a of b.el.getAnimations()) a.cancel(); b.el.textContent = ''; b.t = -1e9; }      // 前の「×4!」は 消してから
+    const bi = busy.findIndex((b) => b.el === el); if (bi >= 0) busy.splice(bi, 1); busy.push({ el, ch, x: sx, y: sy, t: now, ms: ch ? 750 : 420 });
     el.textContent = text; if (sub) { const q = document.createElement('small'); q.textContent = sub; el.appendChild(q); } el.className = 'num ' + cls;
     el.style.left = Math.max(Engine.w * 0.2, Math.min(Engine.w * 0.8, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
     const big = cls === 'big' || cls === 'lock' || cls === 'just', chain = cls.startsWith('chain');
@@ -181,6 +185,7 @@ export const Fx = {
   hg(x, y, z, size, c, k = 1) { k *= 0.75; this.hglow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
   // 隊のいる面に平行な輪(sx, sy = 横・たての大きさ)
   r(x, y, z, sx, sy, c, k = 1, rz = 0) { this.ring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
+  tr(x, y, z, sx, sy, c) { this.thin.add(x, y, z, sx, sy, 1, 0, 0, 0, c[0], c[1], c[2]); },
   hr(x, y, z, sx, sy, c, k = 1, rz = 0) { this.hring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },
   // 面に平行な線(x0,y0 → x1,y1。z は同じ)
   l(x0, y0, x1, y1, z, w, c, k = 1, b = this.line) {

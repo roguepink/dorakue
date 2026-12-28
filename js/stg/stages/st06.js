@@ -4,6 +4,7 @@ export default {
   no: 6, name: 'こおりのどうくつ', bgm: 'fire', length: 150,
   rank: [385000, 240000, 165000],
   k: { hp: 1.4, shoot: 1.75, tt: 0.85, care: 3 },
+  hard: 1.1,
   lv: [0.2, 0.7, 1.0, 1.5],
   spots: [{ t: 31, name: 'たおれる こおり', desc: 'おおきな こおりが ななめに たおれる' }, { t: 89, name: 'オーロラの そら', desc: 'よぞらに ひかりの まくが ゆれる' }, { t: 110, name: 'こおりの りゅう', desc: 'ねむる りゅうの せなかを とぶ' }],
   theme: { eb: { rim: '#3a0a5a', glow: 0.3, aim: '#ff3a9a' },

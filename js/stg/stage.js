@@ -11,6 +11,9 @@ import { rnd, clamp, damp, lerp } from '../util.js';
 
 export const LEAD = -C.SPAWN_Z / C.V;      // 奥に出た物が 隊の所へ来るまでの秒(ふつうの速さで)
 
+// at: [[x, y, 奥へ], …] と書くと、その並び方で 出る(ツリグモン・ギョロメン・タテヘイ・ユミヘイ・ヒマワシ)
+const AT = (o, i, x, y, zh) => { const p = o.at && o.at[i]; return p ? { x: p[0], y: p[1] == null ? y : p[1], zh: zh - (p[2] || 0), oy: p[1] == null ? 0 : p[1] - 5.4 } : { x, y, zh }; };
+
 // ---- 敵の波の部品。どれも o = { x, y, n, type, … } で 細かく変えられる
 //   高さの目安: 地面 y 1.5〜2.5 / 中空 4.5〜6 / 上空 8〜9.5。高さを はっきり変えると「上下に動かないと 当たらない・よけられない」場面になる
 export const W = {
@@ -79,14 +82,14 @@ export const W = {
   // 7面 ゴロピカ: 雲に かくれて かみなり
   goro(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kumokko', { beh: 'cloudy', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.4), y: (o.y || 7) + (i % 2) * 1.2, z: -150, zh: -26, T: o.T || 8.5 }); },
   // 8面 ツリグモン / ギョロメン
-  tsuri(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('itogumo', { beh: 'thread', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.6), y: 14, z: -150, zh: -24 - (i % 2) * 5, oy: (i % 2) * 2 - 0.6, T: o.T || 6.5 }); },
-  gyoro(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('medaman', { beh: 'stare', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.8), y: (o.y || 6) + (i % 2) * 1.6, z: -150, zh: -28, T: o.T || 9 }); },
+  tsuri(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('itogumo', Object.assign({ beh: 'thread', g, i, oy: (i % 2) * 2 - 0.6, T: o.T || 6.5 }, AT(o, i, (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.6), 14, -24 - (i % 2) * 5), { y: 14, z: -150 })); },
+  gyoro(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('medaman', Object.assign({ beh: 'stare', g, i, z: -150, T: o.T || 9 }, AT(o, i, (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.8), (o.y || 6) + (i % 2) * 1.6, -28))); },
   // 9面 タテヘイ / ユミヘイ
-  tatehei(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('tatehei', { beh: 'guard', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), y: 2.2, z: -150, zh: -27, T: o.T || 8 }); },
-  yumihei(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('yumihei', { beh: 'archer', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.8), y: (o.y || 7) + (i % 2) * 1.2, z: -150, zh: -30, T: o.T || 8 }); },
+  tatehei(n = 4, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('tatehei', Object.assign({ beh: 'guard', g, i, z: -150, T: o.T || 8 }, AT(o, i, (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 3.6), 2.2, -27))); },
+  yumihei(n = 3, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('yumihei', Object.assign({ beh: 'archer', g, i, z: -150, T: o.T || 8 }, AT(o, i, (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 4.8), (o.y || 7) + (i % 2) * 1.2, -30))); },
   // 10面 カゲボウ(2人1組)/ ヒマワシ
   kage(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('kagebo', { beh: 'mirror', g, x: (i % 2 ? 3 : -3), y: 5, z: -150, zh: -24 - i * 2, mx: i % 2, ox: (i >> 1) * 3.4, T: (o.T || 5.5) + i * 0.5 }); },
-  himawashi(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('himawashi', { beh: 'juggle', g, i, x: (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 7.6), y: o.y || 6, z: -150, zh: -31, T: o.T || 9.5 }); },
+  himawashi(n = 2, o = {}) { const g = Enemies.group(); for (let i = 0; i < n; i++) Enemies.spawn('himawashi', Object.assign({ beh: 'juggle', g, i, z: -150, T: o.T || 9.5 }, AT(o, i, (o.x || 0) + (i - (n - 1) / 2) * (o.gap || 7.6), o.y || 6, -31))); },
   // 輪の列(すぐ前に ぱっと 出る)・ほうせきの列
   ringRow(pts, gap = 0.55, lead = 3.0) { pts.forEach((p, i) => { const r = Objs.addRing(clamp(p[0], -5.6, 5.6), clamp(p[1], 1.8, Math.max(2, S.yMax - 0.8)), lead + i * gap); r.born = S.time + i * 0.07; }); },
   gems(pts, z = -84) { pts.forEach((p, i) => Objs.addPick('gem', p[0], clamp(p[1], 1.6, S.yMax), z - i * 9)); },
@@ -96,18 +99,18 @@ export const W = {
 const FIRE = [1, 0.36, 0.05];
 
 // ---- つなぎ: 敵を 早く倒して 画面が さびしくなったら、面の表の fill: [(W) => …] を じゅんばんに 出す(弾は うたない・小さい むれや 輪)。
-//   もうすぐ 次の波が来る時・中ボスと ボスの 前(2.6秒)は 出さない = ひと息つける
+//   もうすぐ 次の波が来る時・中ボスと ボスの 前(4.5秒)・はやい所は 出さない = ひと息つける。よこ・うしろから 入ってくる とちゅうの敵も 数える
 let fillT = 0, fillI = 0;
 function tsunagi(dt) {
-  if (S.phase !== 'fly' || S.modal || !def || !def.fill) { fillT = 0; return; }
-  let n = 0; for (const e of Enemies.list) if (!e.dead && !e.part && e.z < -7) n++;
+  if (S.phase !== 'fly' || S.modal || !def || !def.fill || S.speedTo > 1.2) { fillT = 0; return; }
+  let n = 0; for (const e of Enemies.list) if (!e.dead && !e.part && (e.z < -7 || (e.beh === 'behind' && !e.st) || (e.beh === 'side' && e.t < 1.5))) n++;
   if (n > 1) { fillT = 0; return; }
   for (const o of Objs.obs) if (!o.passed && o.z != null && o.z > -125) { fillT = 0; return; }
   for (const o of Objs.rings) if (!o.passed && o.z != null && o.z > -125) { fillT = 0; return; }
   fillT += dt; if (fillT < 0.3) return;
-  for (let i = idx; i < evs.length && evs[i].at < S.t + 2.6; i++) { const e = evs[i]; if (e.route && e.route !== (S.route || 'b')) continue; if (e.mid || e.boss || (e.fn && e.at < S.t + 0.4)) return; }
+  for (let i = idx; i < evs.length && evs[i].at < S.t + 4.5; i++) { const e = evs[i]; if (e.route && e.route !== (S.route || 'b')) continue; if (e.mid || e.boss || (e.fn && e.at < S.t + 1.0)) return; }
   fillT = 0; const n0 = Enemies.list.length; def.fill[fillI++ % def.fill.length](W, S);
-  for (let i = n0; i < Enemies.list.length; i++) { const e = Enemies.list[i]; e.calm = true; if (e.z < -120) { e.z += 26; e.z0 += 26; } }      // 少し 手前から
+  for (let i = n0; i < Enemies.list.length; i++) { const e = Enemies.list[i]; e.calm = true; S.fillN = (S.fillN || 0) + 1; if (e.z < -120) { e.z += 26; e.z0 += 26; } }      // 少し 手前から
 }
 
 let evs = [], idx = 0, def = null, curveI = 0;
@@ -122,6 +125,7 @@ export const Stage = {
     //   rep: n, every: 秒 と書くと 同じ物を n 回(x の動きは xs: [..] で1つずつ変えられる)
     Enemies.setTint(d.theme && d.theme.tint, d.theme && d.theme.rimW); EB.look(d.theme && d.theme.eb);
     S.K = Object.assign({ hp: 1, shoot: 1, tt: 1, care: 1 }, d.k);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ・care ハートの 戻りにくさ)
+    if (S.diff === 2) { const h = d.hard || 1; S.K.shoot *= h; S.K.tt *= h > 1 ? 1 - (h - 1) * 0.22 : 1 + (1 - h) * 0.35; }      // hard = 「むずかしい」の時だけの かげん(1面から 10面へ 右上がりに なるように)
     evs = [];
     for (const e of d.events) for (let i = 0; i < (e.rep || 1); i++) {
       const q = Object.assign({}, e, { t: e.t + i * (e.every || 0) });
@@ -152,7 +156,7 @@ export const Stage = {
       if (e.pick) Objs.addPick(e.pick, e.x || 0, e.y || 5, -lead * S.v, true);
       if (e.fn) e.fn(W, S);
       if (e.banner && hooks.banner) hooks.banner(e.banner, e.sub || '');
-      if (e.tip && hooks.tip) hooks.tip(e.tip);
+      if (e.tip && hooks.tip) hooks.tip(e.tip, e.glow);
       if (e.check && hooks.check) hooks.check(e.t);
       if (e.mid && hooks.mid) hooks.mid(e.mid);
       if (e.boss && hooks.boss) hooks.boss(e.boss);

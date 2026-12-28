@@ -4,6 +4,7 @@ export default {
   no: 7, name: 'てんくう', bgm: 'field', length: 154,
   rank: [380000, 255000, 165000],
   k: { hp: 1.45, shoot: 1.85, tt: 0.81, care: 3 },
+  hard: 0.8,
   lv: [0.18, 0.6, 1.0, 1.4],
   spots: [{ t: 24, name: 'そらの しま', desc: 'うかぶ しまの あいだを ぬける' }, { t: 88, name: 'おいかぜの にじ', desc: 'にじを くぐって まっすぐ とぶ' }, { t: 116, name: 'かみなりぐも', desc: 'ひかる くもの あいだを ぬう' }],
   theme: { eb: { rim: '#3a0a5a', glow: 0.16, body: 0.02, aim: '#ff1440' },

@@ -375,7 +375,7 @@ export const EB = {
   look(o = {}) { LOOK.rim = rgb(o.rim || '#ffffff'); LOOK.glow = o.glow == null ? 0.45 : o.glow; LOOK.body = o.body == null ? 0.2 : o.body; const a = rgb(o.aim || '#ff5a9a'); BC.aim[0] = a[0]; BC.aim[1] = a[1]; BC.aim[2] = a[2]; },
   // (x,y,z) から、tt 秒後に 面の (tx,ty) へ着く弾
   fire(x, y, z, tx, ty, tt, o = {}) {
-    if (bullets.length >= 78 || z > -8) return null;
+    if (bullets.length >= (o.small === false || o.arrow ? 18 : 15) || z > -8) return null;      // 同時に 18こまで(ふつうの小さい弾は 15こまで)= あんぜんな所が 読める
     tt *= S.slowEB || 1;          // ルルが いると 敵の弾が おそい
     const b = Object.assign({ x, y, z, vx: (tx - x) / tt, vy: (ty - y) / tt, vz: -z / tt, r: 0.62, c: BC.aim, small: true, t: 0 }, o); if (b.g) b.vy += 0.5 * b.g * tt;      // g = 弓なり(おちる強さ)
     bullets.push(b); return b;
@@ -446,10 +446,8 @@ export const EB = {
         const tt = -b.z / b.vz;
         if (tt < 1.2) {
           const lx = b.x + b.vx * tt, ly = Math.max(b.r, b.y + b.vy * tt - (b.g ? 0.5 * b.g * tt * tt : 0)), rr = b.r + C.HIT_R, dd = Math.hypot(lx - px, ly - py), hit = dd < rr + 0.35, s = rr * 2 * (1 + tt * (hit ? 1.7 : 0.7)), k = 1 - tt * 0.7;
-          // 当たらない弾の輪は 小さく うすく(近くに来る物だけ)。画面を 輪で うめない
-          if (hit) Fx.r(lx, ly, 0, s, s, RED, k * 1.4); else if (dd < 5 && tt < 0.8) Fx.r(lx, ly, 0, s, s, c, k * 0.4);
-          if (hit) Fx.r(lx, ly, 0, rr * 2, rr * 2, RED, 1);
-          if (hit) Fx.g(lx, ly, 0, rr * 3, RED, 0.5 + 0.3 * Math.sin(t * 24));
+          // ほそい線の輪だけ(赤い面は ぬらない = 重なっても すきまが 見える)。当たる弾は 赤・ちかくを通る弾は 白
+          if (hit) { Fx.tr(lx, ly, 0, s, s, RED); Fx.tr(lx, ly, 0, rr * 2, rr * 2, RED); } else if (dd < 4.5 && tt < 0.7) Fx.tr(lx, ly, 0, rr * 2, rr * 2, WHITE);
         }
       }
     }

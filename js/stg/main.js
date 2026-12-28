@@ -65,7 +65,7 @@ const Game = {
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
       hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 60 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 60 ? 60 : 0, shards: 0,
       lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.ROLL.cd + Pl.trait.roll, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
-      result: null, lvLog: null, bossLog: null, hitBy: {}, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {}, ultTip: 0, volPts: 0, bannerOn: false,
+      result: null, lvLog: null, bossLog: null, hitBy: {}, bossHits: {}, fillN: 0, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {}, ultTip: 0, volPts: 0, bannerOn: false,
     });
     // ちから(ごほうび): つづきからは 取った物を もう一度つける。とおし・ラッシュは 引きつぐ
     Pow.reset(); if (keepPw) Pow.restore(keepPw); const bev = stage.events.find((x) => x.boss); bossT = bev ? bev.t : 1e9; got = keepGot;
@@ -319,7 +319,7 @@ function wire() {
     Hud.banner('やったね!', b.def.name + 'を たおした');
   };
   Stage.hooks.banner = (a, b) => Hud.banner(a, b);
-  Stage.hooks.tip = (t) => { if (!tut) { tipT0 = S.time; Hud.tip(t, 3.6); } };
+  Stage.hooks.tip = (t, glow) => { if (!tut) { tipT0 = S.time; Hud.tip(t, 3.6); if (glow) Hud.glowForm(); } };
   Stage.hooks.fork = (a, b) => Hud.fork(a, b);
   Stage.hooks.check = (t) => { S.checkT = t; };
   Stage.hooks.mid = (id) => { find('boss', id); S.phase = 'mid'; Boss.start(id); Sound.bgm('midboss'); Sfx.play('warn'); Hud.banner(Boss.cur.def.name, 'ちゅうボスが あらわれた!', true); };

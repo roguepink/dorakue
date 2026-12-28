@@ -4,6 +4,7 @@ export default {
   no: 5, name: 'かざん', bgm: 'fire', length: 150,
   rank: [375000, 240000, 170000],
   k: { hp: 1.4, shoot: 1.5, tt: 0.84, care: 3 },
+  hard: 1.35,
   lv: [0.35, 0.8, 1.22, 1.6],
   spots: [{ t: 12, name: 'ようがんの はしら', desc: 'じめんから ひの はしらが ふきだす' }, { t: 32, name: 'ひのたまの あめ', desc: 'かざんから ひのたまが ふってくる' }, { t: 98, name: 'かこうへ ダイブ', desc: 'もえる やまの なかへ とびこむ' }],
   theme: { eb: { rim: '#ffffff', glow: 0.3, aim: '#ff4ac8' },

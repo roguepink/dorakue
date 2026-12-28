@@ -321,10 +321,10 @@ export const Objs = {
     for (const o of rings) {
       const z = o.z; if (z < C.SPAWN_Z - 10 || o.got) continue;
       const nb = o.born == null ? 1 : clamp((S.time - o.born) * 4, 0, 1); if (nb <= 0) continue; const c = RINGC[o.kind], pu = nb * (1 + 0.06 * Math.sin(t * 6 + o.d));
-      ringB.add(o.x, o.y, z, o.r * pu, o.r * pu, o.r, 0, 0, t * 0.6, c[0] * 1.2, c[1] * 1.2, c[2] * 1.2);
-      Fx.g(o.x, o.y, z, o.r * 3.4, c, 0.3);
+      ringB.add(o.x, o.y, z, o.r * pu, o.r * pu, o.r, 0, 0, t * 0.6, c[0], c[1], c[2]);
+      if (z < -34) Fx.g(o.x, o.y, z, o.r * 2.4, c, 0.14);      // 光は 遠くだけ・うすく(明るい空で 白くとばない)
       Fx.sh(o.x, z, o.r * 2, o.y);
-      if (z > -42 && z < 0) Fx.r(o.x, o.y, 0, o.r * 2 * (1 + -z / 50), o.r * 2 * (1 + -z / 50), c, 0.5 * (1 + z / 42));      // 面に ちぢむ輪(くぐる場所)
+      if (z > -42 && z < 0) Fx.r(o.x, o.y, 0, o.r * 2 * (1 + -z / 50), o.r * 2 * (1 + -z / 50), c, 0.4 * (1 + z / 42));      // 面に ちぢむ輪(くぐる場所)
     }
     for (const o of picks) {
       const b = o.kind === 'heart' ? heartB : o.kind === 'gem' ? gemB : orbB, s = 1.5 + 0.15 * Math.sin(o.t * 8);

@@ -20,7 +20,7 @@ export const BOSS_INFO = {
   iwakoroDai: { name: 'イワコロ大', ch: 3, mid: true, text: 'まっすぐ ころがってくる おおきな いわ' },
   iwaOtoko: { name: 'イワオトコ', ch: 3, text: 'うでを ふりおろす いわの きょじん。じしん に ちゅうい' },
   yurei3: { name: 'ユウレイ3きょうだい', ch: 4, mid: true, text: 'なかよし 3にんぐみ。じゅんばんに ねらってくる' },
-  ghostLord: { name: 'ゴーストロード', ch: 4, text: 'おばけの おうさま。きえたり でたり する' },
+  ghostLord: { name: 'ゴーストロード', ch: 4, text: 'おばけの ぬし。きえたり でたり する' },
   hinotori: { name: 'ひのとり', ch: 5, mid: true, text: 'ほのおの とり。そらから とっしん してくる' },
   drago: { name: 'ドラゴ', ch: 5, text: 'かざんの りゅう。ほのおの いきは はしから じゅんに くる' },
   yukiOtoko: { name: 'ゆきおとこ', ch: 6, mid: true, text: 'ゆきだまを なげる ちからもち' },

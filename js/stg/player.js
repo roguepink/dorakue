@@ -170,7 +170,7 @@ export const Pl = {
     S.hp--; S.hits++; S.combo = 0; this.inv = C.INV; if (S.lv > 1) S.lv--;
     Engine.shake(0.9); Engine.hitStop(0.06); View.kickBack(1.6); Fx.flash('#ff3040', 0.4, 300); Sfx.play('hurt');
     Fx.burst(this.x, this.y, 0, '#ff8a8a', 12, 8, 0.9, 0.5);
-    S.hitBy[src] = (S.hitBy[src] || 0) + 1;
+    S.hitBy[src] = (S.hitBy[src] || 0) + 1; if (S.phase === 'boss' || S.phase === 'mid') { const k = S.phase === 'mid' ? 'mid' : 'b' + S.stageNo; S.bossHits[k] = (S.bossHits[k] || 0) + 1; }      // ボス戦だけの 当たり(確かめ用)
     if (this.onHurt) this.onHurt(src);
     if (S.hp <= 0 && this.onDead) this.onDead();
     return true;

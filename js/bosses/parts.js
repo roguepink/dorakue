@@ -23,9 +23,10 @@ export function ghostParts(c, o = {}) {
   ];
   if (o.cap) a.push(P(cone(0.7, 1.1, 7), o.cap, { p: [0.15, 4.1, 0], r: [0, 0, -0.25] }), P(sph(0.2, 5, 4), '#ffffff', { p: [0.42, 4.6, 0], shade: 1 }), P(cyl(0.78, 0.78, 0.2, 8), '#ffffff', { p: [0, 3.62, 0] }));
   if (o.crown) {
-    a.push(P(cyl(0.85, 0.95, 0.5, 8), '#ffd24a', { p: [0, 3.95, 0] }), P(sph(0.24, 6, 5), '#b04aff', { p: [0, 4.0, 0.92], shade: 1 }));
-    for (let i = 0; i < 6; i++) { const t = i / 6 * 6.283; a.push(P(cone(0.2, 0.6, 4), '#ffe06a', { p: [Math.cos(t) * 0.78, 4.5, Math.sin(t) * 0.78] })); }
-    a.push(P(box(3.4, 3.0, 0.14), '#5a2a9a', { p: [0, 2.0, -1.15], r: [0.12, 0, 0], shade: 0.6 }), P(box(3.6, 0.4, 0.3), '#ffd24a', { p: [0, 3.35, -1.0] }), ...brows(0.52, 3.05, 1.3, 1.1, '#5a2a9a'));
+    // あたまに ろうそくの 輪(6本。まん中の 前に むらさきの 石)
+    a.push(P(new THREE.TorusGeometry(1.12, 0.2, 5, 14), '#3a8a6a', { p: [0, 3.72, 0], r: [Math.PI / 2, 0, 0] }), P(sph(0.3, 7, 6), '#b04aff', { p: [0, 3.8, 1.3], shade: 1 }));
+    for (let i = 0; i < 6; i++) { const t = (i + 0.5) / 6 * 6.283 + 1.571, h = i % 2 ? 0.62 : 0.4, x = Math.cos(t) * 1.12, z = Math.sin(t) * 1.12; a.push(P(cyl(0.15, 0.17, h, 6), '#fff4e4', { p: [x, 3.85 + h / 2, z] }), P(cone(0.22, 0.66, 6), '#ffd23a', { p: [x, 4.2 + h, z], shade: 1 }), P(sph(0.21, 6, 5), '#ffa01a', { p: [x, 3.98 + h, z], shade: 1 })); }
+    a.push(P(box(3.4, 3.0, 0.14), '#2a4a7a', { p: [0, 2.0, -1.15], r: [0.12, 0, 0], shade: 0.6 }), P(box(3.6, 0.4, 0.3), '#d8f0ff', { p: [0, 3.35, -1.0] }), ...brows(0.52, 3.05, 1.3, 1.1, '#2a4a7a'));
   }
   return a;
 }

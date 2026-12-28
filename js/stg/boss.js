@@ -99,7 +99,7 @@ export const A = {
   clap(b, T = 1.7) { const h = { kind: 'h', c: S.py, hw: 1.9, t: T, T, follow: 0.6, silent: true, src: 'clap' }; haz.push(h); b.clap = { h, t: 0, T }; Sfx.play('warn'); },
   // 消えて、べつの場所から 出る
   warp(b, x) { b.warp = { t: 0, x }; Sfx.play('puff'); },
-  // 分身 2つ(本物だけ 王かんが 光る)
+  // 分身 2つ(本物だけ 石が 光る)
   clones(b, T = 6) {
     if (b.clones) return; b.clones = [];
     for (const k of [-1, 1]) { const m = BOSSES[b.def.src].build(b.mat); Engine.scene.add(m.group); const c = { m, k, hp: 200, life: T }; c.tg = Enemies.addTarget({ part: true, def: b.def, x: 0, y: 0, z: b.z, r: b.def.r * 0.7, lockable: true, mm: 2, onDamage: (d) => { c.hp -= d; } }); b.clones.push(c); }
@@ -155,7 +155,7 @@ export const BOSS_DEFS = {
     ],
   },
   kingPurun: {
-    name: 'プルンおやぶん', src: 'kingPurun', hp: 22000, scale: 3.15, r: 6.0, cy: 5.4, baseY: -2.5, hopH: 1.4, coreR: 2.3, shotMul: 0.35, slamR: 3.3, col: '#ffa08a', lit: [1.65, 1.6, 1.6], score: 10000, z: -23, sway: 3.5,
+    name: 'プルンおやぶん', src: 'kingPurun', tight: 0.2, oi: [4.6, 2], hp: 22000, scale: 3.15, r: 6.0, cy: 5.4, baseY: -2.5, hopH: 1.4, coreR: 2.3, shotMul: 0.35, slamR: 3.3, col: '#ffa08a', lit: [1.65, 1.6, 1.6], score: 10000, z: -23, sway: 3.5,
     intro: 'にげるぞ! おいかけろ!', tip: 'あたまの <b>きんの はな</b>に ねらいを かさねよう', kakuseiText: 'きんの はなが とびまわる!',
     weak: (b) => [b.cx, b.cy2, b.z + 0.6],
     attacks: [
@@ -181,7 +181,7 @@ export const BOSS_DEFS = {
   },
   // ---- 2面 もり: 羽の音のむれ → 大コウモリ(羽で 胸の宝石を かくす)
   mureOsa: {
-    name: 'バサリンのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, diveW: 2.3, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
+    name: 'バサリンのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, diveW: 2.3, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
     anim(b) { wing(b.model, Math.sin(b.life * 10) * 0.6); b.model.body.rotation.z = Math.sin(b.life * 2) * 0.08; },
     attacks: [
       function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b); yield 3.6; },
@@ -191,7 +191,7 @@ export const BOSS_DEFS = {
     ],
   },
   giantBasaky: {
-    name: 'ジャイアントバサリン', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
+    name: 'ジャイアントバサリン', src: 'giantBasaky', tight: 0.3, oi: [4.2, 2], move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
     intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
     weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
     anim(b, dt) {
@@ -227,7 +227,7 @@ export const BOSS_DEFS = {
     ],
   },
   iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', slow: 0.88, move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [3.0, 2.5, 2.3], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
+    name: 'イワオトコ', src: 'iwaOtoko', tight: 0.15, oi: [5.4, 2], slow: 0.88, move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [3.0, 2.5, 2.3], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -260,7 +260,7 @@ export const BOSS_DEFS = {
       ],
     },
   },
-  // ---- 4面 はかば: 3きょうだい → おばけの王さま(消える・分身)
+  // ---- 4面 はかば: 3きょうだい → おばけの ぬし(消える・分身)
   yurei3: {
     name: 'ユウレイ3きょうだい', src: 'yurei3', mid: true, move: 'float', hp: 11500, scale: 3.0, r: 4.6, cy: 3.4, baseY: 2.2, shotMul: 1, slamR: 2.7, halo: [0.55, 0.45, 1], col: '#d8d0ff', score: 4500, z: -22, skin: 'ghost', ghost: true, sx: 3, sy: 1.0,
     anim(b, dt) {      // 3人が 輪になって まわる。へるたびに 1人ずつ にげる
@@ -274,8 +274,8 @@ export const BOSS_DEFS = {
     ],
   },
   ghostLord: {
-    name: 'ゴーストロード', src: 'ghostLord', move: 'float', enter: 'fade', hp: 29000, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
-    intro: 'おばけの おうさまだ!', tip: '<b>おうかん</b>の ほうせきを ねらおう', kakuseiText: 'ぶんしん! おうかんが ひかる のが ほんもの',
+    name: 'ゴーストロード', src: 'ghostLord', tight: 0.25, oi: [4.8, 2], move: 'float', enter: 'fade', hp: 27500, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
+    intro: 'おばけの ぬしが でた!', tip: 'ろうそくの <b>むらさきの いし</b>を ねらおう', kakuseiText: 'ぶんしん! ひかる いしが ほんもの',
     weak: (b) => [b.x, b.y + 4.0 * b.def.scale, b.z + 1.2 * b.def.scale], open: (b) => b.vis > 0.5,
     anim(b, dt) {
       const m = b.model, sc = b.def.scale; m.body.rotation.z = Math.sin(b.life * 1.3) * 0.06;
@@ -296,7 +296,7 @@ export const BOSS_DEFS = {
     kakusei: {
       at: 0.55, tint: '#ffb8f0', glow: [0.18, 0.02, 0.2],
       attacks: [
-        function* (b) { A.say(b, 'ぶんしん! ひかる おうかんが ほんもの'); A.clones(b, 7); yield 1.4; A.fan(b, 3, 5); yield 1.6; A.snipe(b); yield 2.6; A.fan(b, 3, 5); yield 1.6; },
+        function* (b) { A.say(b, 'ぶんしん! ひかる いしが ほんもの'); A.clones(b, 7); yield 1.4; A.fan(b, 3, 5); yield 1.6; A.snipe(b); yield 2.6; A.fan(b, 3, 5); yield 1.6; },
         function* (b) { A.say(b, 'ひとだまの かべ 2れんぞく!'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 2.7; },
         function* (b) { A.warp(b, off(5)); yield 0.8; A.say(b, 'りょうてで はさむ!'); A.clap(b, 1.6); yield 2.6; },
         function* (b) { A.say(b, 'はんぶん! ひかる ほうへ'); A.half(b, S.px > 0 ? 1 : -1, 2.1); yield 1.4; A.warp(b, off(4)); yield 1.4; },
@@ -315,7 +315,7 @@ export const BOSS_DEFS = {
     ],
   },
   drago: {
-    name: 'かざんりゅう ドラゴ', src: 'drago', move: 'fly', hp: 25500, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.8, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.8, 0.32, 0.12], col: '#ff8a4a', score: 16000, z: -23, sway: 3.5, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
+    name: 'かざんりゅう ドラゴ', src: 'drago', tight: 0.35, oi: [3.4, 2], move: 'fly', hp: 25500, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.8, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.8, 0.32, 0.12], col: '#ff8a4a', score: 16000, z: -23, sway: 3.5, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
     intro: 'ようがんから りゅうが でた!', tip: 'むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'だい2けいたい! よわいのは くち!',
     weak: (b) => (b.phase === 2 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) {
@@ -354,7 +354,7 @@ export const BOSS_DEFS = {
     ],
   },
   iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', move: 'walk', hp: 36000, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
+    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.25, oi: [4.4, 2], move: 'walk', hp: 34000, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
     intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
     guard: { n: 4, hp: 170, r: 4.4, open: 9, s: 1.0, col: '#bff2ff' },
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
@@ -388,7 +388,7 @@ export const BOSS_DEFS = {
     ],
   },
   hellBird: {
-    name: 'ヘルバード', src: 'hellBird', move: 'fly', hp: 34000, scale: 3.15, r: 5.0, cy: 0.5, baseY: 6.4, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -23, sway: 3.5, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
+    name: 'ヘルバード', src: 'hellBird', tight: 0.4, oi: [3.1, 2], move: 'fly', hp: 34000, scale: 3.15, r: 5.0, cy: 0.5, baseY: 6.4, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -23, sway: 3.5, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
     intro: 'くもの したから くるぞ!', tip: 'きゅうこうかの あと <b>むねの いし</b>が ひらく!', kakuseiText: 'かぜが つよく なった!',
     weak: (b) => [b.x, b.y + 0.1, b.z + 2.0 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b) { const f = Math.sin(b.life * (b.phase > 1 ? 9 : 7)) * (b.openT > 0 && !b.dive ? 0.25 : 0.55); wing(b.model, f); if (Math.random() < 0.3) Fx.spark(b.x + rnd(-6, 6), b.y + rnd(-2, 2), b.z, '#c0a0ff', 1.6, 0.6, rnd(-2, 2), rnd(-5, 0), 10); },
@@ -420,7 +420,7 @@ export const BOSS_DEFS = {
     ],
   },
   blackDrago: {
-    name: 'ブラックドラゴ', src: 'blackDrago', slow: 0.86, move: 'fly', hp: 42000, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.6, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.6, 0.35, 1], col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -23, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
+    name: 'ブラックドラゴ', src: 'blackDrago', tight: 0.4, oi: [3.0, 3], slow: 0.86, move: 'fly', hp: 42000, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.6, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.6, 0.35, 1], col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -23, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
     intro: 'やみの なかに おおきな かげ…!', tip: 'どくの きりは <b>うえ</b>へ。むねの いしを ねらおう', kakuseiText: 'きりが ふかく なった! よわいのは くち!',
     weak: (b) => (b.phase > 1 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) { const m = b.model; wing(m, Math.sin(b.life * 5.4) * 0.5); const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase > 1 ? 0.7 : 0); m.head.position.z = 1.55 + b.hk * 0.6; const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5; if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#b07aff', 1.6, 0.7, rnd(-2, 2), rnd(1, 4), 4); },
@@ -452,7 +452,7 @@ export const BOSS_DEFS = {
     ],
   },
   yamiKishi: {
-    name: 'やみのきし', src: 'yamiKishi', move: 'float', gift: true, hp: 42000, scale: 2.2, r: 5.0, cy: 5.0, baseY: -0.4, coreR: 2.2, shotMul: 0.35, slamR: 3, halo: [0.7, 0.5, 1], col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -22, sway: 3, skin: 'dark', splash: '#e0d0ff', sx: 4, sy: 0.6,
+    name: 'やみのきし', src: 'yamiKishi', tight: 0.4, oi: [3.0, 3], move: 'float', gift: true, hp: 42000, scale: 2.2, r: 5.0, cy: 5.0, baseY: -0.4, coreR: 2.2, shotMul: 0.35, slamR: 3, halo: [0.7, 0.5, 1], col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -22, sway: 3, skin: 'dark', splash: '#e0d0ff', sx: 4, sy: 0.6,
     intro: 'もんの まえに きしが いる!', tip: 'けんを ふった あと <b>むねの いし</b>が ひらく!', kakuseiText: 'ほんきの けんだ!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.5 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 2.5 + Math.sin(b.life * 2.4) * 0.12; m.ar.rotation.z = c * 0.3; m.al.rotation.x = b.openT > 0 ? 0.6 : -0.5; m.body.position.y = Math.sin(b.life * 2) * 0.12; },
@@ -484,7 +484,7 @@ export const BOSS_DEFS = {
     ],
   },
   zolga: {
-    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 75000, hpD: [0.75, 1, 0.75], scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
+    name: 'まおうゾルガ', src: 'zolga', tight: 0.2, oi: [5.6, 2], move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 70000, hpD: [0.75, 1, 0.75], scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
     intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
     guard: { form: true, n: 4, hp: 130, r: 4.4, open: 10, s: 1.0, col: '#ff9ae0' },
     weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,
@@ -647,8 +647,11 @@ export const Boss = {
       while (b.wait <= 0 && guard++ < 10 && b.state === 'fight') {
         if (!b.script) { const fm = formOf(b), list = fm ? fm.attacks : def.attacks; b.script = list[b.ai++ % list.length](b); }
         const r = b.script.next();
-        if (r.done) { b.script = null; b.wait += def.mid ? 0.9 : 0.7; } else b.wait += r.value || 0;
+        const tg = def.tight || 0;      // tight = わざの あいだを つめる秒(前ぶれの 長さは 変えない)
+        if (r.done) { b.script = null; b.wait += def.mid ? 0.9 : 0.7 - Math.min(0.3, tg * 0.5); } else b.wait += (r.value || 0) >= 1.8 ? r.value - tg : r.value || 0;
       }
+      // おいうち(oi: [秒, 数]): わざの さいちゅうにも ねらい弾を うつ。よけながら よける = 道中より 手ごわく。かくせいで 少し ふえる
+      if (def.oi && !S.hush && !b.pass && !b.dive && !b.leap && b.vis > 0.6 && !(b.morph > 0)) { b.oiT = (b.oiT == null ? def.oi[0] : b.oiT) - dt * [0.55, 1, 1.35][S.diff] * (b.phase > 1 ? 1.2 : 1); if (b.oiT <= 0) { b.oiT = def.oi[0]; A.fan(b, def.oi[1], def.oi[2] || 3.4); } }
       if (def.mid && b.life > 45) { b.state = 'flee'; b.t = 0; b.body.dead = true; haz.length = 0; }
     } else if (b.state === 'dying') {
       if (Math.random() < dt * 16) { Fx.burst(b.x + rnd(-def.r, def.r), b.y + rnd(0, def.r * 2), b.z + rnd(-1, 2), def.col, 8, 9, 1.4, 0.6); Sfx.play('kill'); }
