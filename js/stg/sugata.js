@@ -10,7 +10,7 @@ import { BOSSES } from '../bosses/base.js';
 import { DEFS } from './enemy.js';
 import { BOSS_DEFS } from './boss.js';
 
-const SIZE = 144, done = {}, wait = [];
+const SIZE = 144, BIG = 560, done = {}, wait = [];
 let scene = null, cam = null, dark = null, box = null;
 
 function build(kind, id) {
@@ -20,7 +20,7 @@ function build(kind, id) {
   else { const d = BOSS_DEFS[id], m = BOSSES[d.src].build(lambert().clone()); g.add(m.group); g.rotation.y = 0.35; }
   return g;
 }
-function shoot(kind, id, isDark) {
+function shoot(kind, id, isDark, big) {
   const r = Engine.renderer; if (!r) return null;
   if (!scene) {
     scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, 1, 0.1, 200); box = new THREE.Box3();
@@ -34,10 +34,10 @@ function shoot(kind, id, isDark) {
   const D = h / 2 / Math.tan(13 * Math.PI / 180) + s.z * 0.5; cam.position.set(c.x, c.y + h * 0.12, c.z + D); cam.lookAt(c.x, c.y, c.z);
   scene.background = new THREE.Color(isDark ? 0x3a4478 : kind === 'hero' ? HERO_DEFS[id].chip : 0x6a86d8); if (!isDark) scene.background.lerp(new THREE.Color(0x1c2658), kind === 'hero' ? 0.45 : 0.2);
   scene.overrideMaterial = isDark ? dark : null;
-  const px = r.getPixelRatio(), n = Math.min(SIZE, Math.floor(Math.min(Engine.w, Engine.h) * px)), q = n / px;
+  const px = r.getPixelRatio(), n = Math.min(big ? BIG : SIZE, Math.floor(Math.min(Engine.w, Engine.h) * px)), q = n / px;
   r.setViewport(0, 0, q, q); r.setScissor(0, 0, q, q); r.setScissorTest(true); r.render(scene, cam);
-  const cv = document.createElement('canvas'); cv.width = cv.height = 112; const el = r.domElement;
-  cv.getContext('2d').drawImage(el, 0, el.height - n, n, n, 0, 0, 112, 112);
+  const cv = document.createElement('canvas'); const o = big ? Math.min(BIG, n) : 112; cv.width = cv.height = o; const el = r.domElement;
+  cv.getContext('2d').drawImage(el, 0, el.height - n, n, n, 0, 0, o, o);
   r.setScissorTest(false); r.setViewport(0, 0, Engine.w, Engine.h); scene.remove(g);
   if (kind === 'boss') g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose) o.material.dispose(); }); else if (kind === 'enemy') g.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
   return cv.toDataURL('image/jpeg', 0.86);
@@ -46,12 +46,13 @@ function shoot(kind, id, isDark) {
 export const Sugata = {
   // もう写してあれば その絵(無ければ null)
   get(kind, id) { return done[kind + ':' + id + ':'] || null; },
-  fill(host) { wait.length = 0; for (const el of host.querySelectorAll('img[data-pic]')) { const k = el.dataset.pic + ':' + (el.dataset.dark || ''); if (done[k]) el.src = done[k]; else wait.push([el, k]); } },
+  //   data-big = 大きい絵(ずかんで 押した時)。先に 小さい絵を出しておき、写せたら 入れかえる
+  fill(host, first) { if (first) { for (const el of host.querySelectorAll('img[data-big]')) { const k = el.dataset.pic + '::big'; const now = done[k] || done[el.dataset.pic + ':']; if (now) el.src = now; if (!done[k]) wait.unshift([el, k]); } return; } wait.length = 0; for (const el of host.querySelectorAll('img[data-pic]')) { const k = el.dataset.pic + ':' + (el.dataset.dark || ''); if (done[k]) el.src = done[k]; else wait.push([el, k]); } },
   // むらの毎コマ: 1つだけ写す
   step() {
     while (wait.length) {
       const [el, k] = wait.shift(); if (!el.isConnected) continue;
-      if (!done[k]) { const [kind, id, d] = k.split(':'); try { done[k] = shoot(kind, id, !!d); } catch (e) { console.warn('絵を 写せませんでした', k, e); continue; } }
+      if (!done[k]) { const [kind, id, d, g] = k.split(':'); try { done[k] = shoot(kind, id, !!d, g === 'big'); } catch (e) { console.warn('絵を 写せませんでした', k, e); continue; } }
       if (done[k]) el.src = done[k]; return;
     }
   },

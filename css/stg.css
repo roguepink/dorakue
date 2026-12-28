@@ -223,7 +223,37 @@ button.item { text-align: left; width: 100%; } button.item.on { background: rgba
 .item small, .zcell small, .zcell b, .note, .news p, #oSub, #tip, .card .desc { word-break: keep-all; overflow-wrap: anywhere; }
 .zcell u { display: block; color: #ffe06a; text-decoration: none; }
 .krow { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; font-size: 0.84rem; padding: 0.3rem 0.2rem; border-bottom: 0.06rem solid rgba(136, 144, 200, 0.4); white-space: nowrap; }
-.krow b { color: #ffe06a; } .krow .rk { margin: 0 0.35rem; } .md { color: #ffe06a; letter-spacing: 0.12em; } .md s { color: rgba(255, 255, 255, 0.25); text-decoration: none; }
+.krow b { color: #ffe06a; } .krow .rk { margin: 0 0.35rem; }
+
+/* かじや: 強くした時の 手ごたえ */
+.item { position: relative; } .item.kan { border-color: #ffe06a; animation: kjHit 0.45s ease-out; z-index: 1; }
+.item.kan::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, rgba(255, 240, 180, 0) 30%, rgba(255, 246, 200, 0.85) 50%, rgba(255, 240, 180, 0) 70%) 0 0 / 300% 100% no-repeat; animation: kjHikari 0.7s ease-out both; }
+.item .pips u { display: inline-block; text-decoration: none; color: #fff; } .item.kan .pips u { animation: kjPon 0.6s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+.forgeUp { position: absolute; right: 0.35rem; top: 50%; z-index: 2; pointer-events: none; white-space: nowrap; text-align: center; font-weight: 900; font-size: 1.12rem; line-height: 1.3; color: #ffe06a; background: rgba(20, 10, 50, 0.94); border: 0.12rem solid #ffe06a; border-radius: 0.6rem; padding: 0.3rem 0.9rem 0.4rem; box-shadow: 0 0 1rem rgba(255, 200, 80, 0.7); animation: kjUp 1.3s both; }
+.forgeUp small { display: block; font-size: 0.85rem; color: #fff; } .forgeUp small b { display: inline; color: #7affb0; font-size: 1.05rem; }
+.item > i.hibana { position: absolute; left: 50%; top: 50%; width: 0.4rem; height: 0.4rem; border: 0; margin: -0.2rem; pointer-events: none; background: var(--c); animation: kjHi 0.7s cubic-bezier(0.1, 0.7, 0.4, 1) both; }
+#mpGold.heru { animation: kjHeru 0.5s; }
+@keyframes kjHit { 0% { transform: scale(1); } 20% { transform: scale(0.96, 0.9); } 50% { transform: scale(1.04, 1.06); } 100% { transform: none; } }
+@keyframes kjHikari { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes kjPon { from { transform: scale(0); } 40% { transform: scale(2.6); } to { transform: scale(1); } }
+@keyframes kjUp { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 14% { opacity: 1; transform: translateY(-55%) scale(1.15); } 24% { transform: translateY(-50%) scale(1); } 80% { opacity: 1; transform: translateY(-50%); } 100% { opacity: 0; transform: translateY(-110%); } }
+@keyframes kjHi { from { opacity: 1; transform: none; } 70% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.3); } }
+@keyframes kjHeru { 0%, 100% { transform: none; color: #ffe06a; } 30% { transform: scale(1.18); color: #ff9a7a; } }
+/* ずかん: 押すと 大きい絵 */
+.zcell[data-a] { cursor: pointer; } .zcell[data-a]:active { background: rgba(90, 120, 240, 0.5); }
+.zcell .mg { flex: none; position: relative; width: 0.8rem; height: 0.8rem; border: 0.14rem solid #ffe06a; border-radius: 50%; margin: 0 0.35rem 0.25rem 0; } .zcell .mg::after { content: ''; position: absolute; right: -0.38rem; bottom: -0.22rem; width: 0.5rem; height: 0.14rem; background: #ffe06a; transform: rotate(45deg); }
+#zBig { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: center; background: rgba(4, 4, 20, 0.8); } #zBig.hidden { display: none; }
+#zBig .box { width: 19rem; max-width: 92%; box-sizing: border-box; padding: 0.8rem; text-align: center; color: #fff; background: #1c2658; border: 0.12rem solid #ffe06a; border-radius: 0.8rem; animation: zPon 0.28s cubic-bezier(0.2, 1.4, 0.5, 1); }
+.zpic { position: relative; width: 100%; height: 0; padding-top: 100%; border-radius: 0.5rem; overflow: hidden; background: #5a76c8 center / cover; } .zpic.keshiki { padding-top: 66%; } .zpic img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#zBig h3 { margin: 0.6rem 0 0.2rem; font-size: 1.4rem; color: #ffe06a; } #zBig p { margin: 0 0 0.7rem; font-size: 1rem; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; } #zBig u { display: block; text-decoration: none; color: #9ad8ff; font-size: 0.9rem; } #zBig .mbtn { width: 100%; box-sizing: border-box; padding: 0.6rem; }
+@keyframes zPon { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+/* きろくの 表 */
+.ksum { display: flex; gap: 0.5rem; margin-bottom: 0.3rem; } .ksum div { flex: 1; text-align: center; white-space: nowrap; font-size: 0.9rem; padding: 0.25rem; border-radius: 0.4rem; background: rgba(58, 85, 200, 0.3); border: 0.08rem solid #8890c8; } .ksum small { font-size: max(0.78rem, 12px); color: #c8d8ff; margin-right: 0.4rem; } .ksum b { font-size: 1.4rem; line-height: 1.1; color: #ffe06a; }
+.ktab { width: 100%; border-collapse: collapse; margin-bottom: 0.4rem; } .ktab td, .ktab th { padding: 0.16rem 0.1rem; border-bottom: 0.06rem solid rgba(136, 144, 200, 0.4); vertical-align: middle; } .kleg { margin: 0.1rem 0; white-space: nowrap; } .kleg .km { width: 1.3rem; margin-left: 0.3rem; }
+.ktab th { text-align: left; font-size: 0.88rem; line-height: 1.15; white-space: nowrap; width: 99%; padding-left: 0.4rem; } .ktab th small { display: block; font-weight: 400; font-size: max(0.75rem, 12px); color: #ffe06a; } .ktab tr.no th { color: #8890b8; } .ktab tr.no small { color: #8890b8; }
+.kbg { display: block; width: 2.4rem; height: 1.9rem; border-radius: 0.25rem; background: center / cover; } tr.no .kbg { filter: grayscale(1) brightness(0.45); }
+.kr { display: block; width: 1.9rem; margin: 0 0.25rem 0 0; font-style: normal; font-weight: 900; font-size: 1.25rem; line-height: 1.9rem; text-align: center; border-radius: 0.35rem; color: #fff; background: #3a4a8a; } .kr.rS { background: linear-gradient(#fff0a0, #ffb820); color: #8a3a00; box-shadow: 0 0 0.4rem rgba(255, 210, 80, 0.8); } .kr.rA { background: #e85a70; } .kr.rB { background: #3a7ad8; } .kr.rC { background: #7a6a58; } .kr.rno { background: rgba(255, 255, 255, 0.1); color: #8890b8; }
+.km { display: inline-block; width: 1.5rem; text-align: center; vertical-align: middle; } .kms { white-space: nowrap; } .km { font-style: normal; font-size: 1.15rem; line-height: 1; color: rgba(255, 255, 255, 0.16); } .km.c.on { color: #ffb878; } .km.n.on { color: #a8ecff; } .km.s.on { color: #ffe06a; text-shadow: 0 0 0.4rem rgba(255, 224, 106, 0.8); }
 
 /* ---- けっか・負けた */
 #rTitle span { display: inline-block; white-space: nowrap; }

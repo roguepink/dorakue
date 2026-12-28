@@ -15,13 +15,12 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const dots = (n, max, cls) => '<span class="' + cls + '">' + '●'.repeat(n) + '<s>' + '●'.repeat(Math.max(0, max - n)) + '</s></span>';
-const medals = (m) => '<span class="md">' + [m.clear, m.nohit, m.s].map((v) => (v ? '●' : '<s>●</s>')).join('') + '</span>';
 const bgOf = (n) => { const b = STAGES[n] && STAGES[n].theme && STAGES[n].theme.bg; return b || 'img/bg/ch' + String(n).padStart(2, '0') + '.jpg'; };
 export const SENS_NAME = ['ゆっくり', 'ふつう', 'はやい'];
 const TITLES = { go: 'ぼうけんに でる', kajiya: 'かじや', hensei: 'へんせい', zukan: 'ずかん', kiroku: 'きろく', settei: 'せってい' };
 const MODES = [['all', 'ぜんめん とおし', '1めんから つづけて とぶ'], ['rush', 'ボスラッシュ', 'ボスだけと つづけて たたかう']];
 
-let panel = null, tab = 'enemy', wipeStep = 0;
+let panel = null, tab = 'enemy', wipeStep = 0, goldT = 0;
 
 export const Mura = {
   onStage: null, onMode: null, onTitle: null, onSettings: null,
@@ -30,6 +29,7 @@ export const Mura = {
     for (const b of document.querySelectorAll('#muraMenu .mcell')) b.addEventListener('click', () => this.open(b.dataset.p));
     $('mpBack').addEventListener('click', () => { Sfx.play('cursor'); this.close(); });
     $('muraPanel').addEventListener('click', (e) => { if (e.target === $('muraPanel')) this.close(); });
+    $('zBig').addEventListener('click', () => { Sfx.play('cursor'); this.small(); });
   },
   scene(dt) { MuraScene.draw(dt); },
 
@@ -51,7 +51,7 @@ export const Mura = {
     // いま遊べる一番先の面が 見えるように
     if (p === 'go') { const el = $('mpBody').querySelector('.now'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
   },
-  close() { if (!panel) return false; panel = null; $('muraPanel').classList.add('hidden'); return true; },
+  close() { if (!panel) return false; if (this.small()) return true; panel = null; $('muraPanel').classList.add('hidden'); return true; },
 
   draw() {
     const body = $('mpBody'), top = body.scrollTop;
@@ -83,7 +83,7 @@ export const Mura = {
     let h = '';
     for (const f of FORGE) {
       const lv = d.forge[f.id], full = lv >= FORGE_MAX, cost = forgeCost(f, lv), can = !full && d.gold >= cost;
-      h += '<div class="item"><span class="txt"><b>' + f.name + dots(lv, FORGE_MAX, 'pips') + '</b><small>' + (full ? 'さいごまで きたえた!' : 'つぎ: ' + f.eff[lv]) + '</small></span>' +
+      h += '<div class="item" data-f="' + f.id + '"><span class="txt"><b>' + f.name + dots(lv, FORGE_MAX, 'pips') + '</b><small>' + (full ? 'さいごまで きたえた!' : 'つぎ: ' + f.eff[lv]) + '</small></span>' +
         '<button type="button" class="sbtn' + (can ? ' buy' : ' off') + '" data-a="forge" data-v="' + f.id + '">' + (full ? 'さいだい' : cost + ' G') + '</button></div>';
     }
     return h;
@@ -101,18 +101,18 @@ export const Mura = {
     h += '<p class="note">みつけた かず ' + seen + ' / ' + list.length + '</p><div class="zlist">';
     // 絵: まもの・ボス・なかまは 3D の姿(まだの物は 影絵)、ちからは しるし、みせばは 面の空の絵
     const pic = (x) => tab === 'power' ? '<span class="ico"><i class="' + (x.seen ? x.ico : 'q') + '" style="--c:' + (x.seen ? x.c : '#8890b0') + '"></i></span>' : tab === 'spot' ? '<i class="pic" style="background-image:' + (x.seen ? 'url(' + bgOf(+x.id.split('-')[0]) + ')' : 'none') + '"></i>' : '<img class="pic" data-pic="' + tab + ':' + x.id + '"' + (x.seen ? '' : ' data-dark="1"') + ' alt="">';
-    for (const x of list) h += '<div class="zcell' + (x.seen ? '' : ' no') + '">' + pic(x) + '<span class="txt"><b>' + (x.seen ? esc(x.name) : '???') + '</b><small>' + (x.seen ? (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) : esc(x.hint || 'まだ みつけていない')) + '</small></span></div>';
+    for (const x of list) h += '<div class="zcell' + (x.seen ? '' : ' no') + '"' + (x.seen && tab !== 'power' ? ' data-a="big" data-v="' + x.id + '" role="button"' : '') + '>' + pic(x) + '<span class="txt"><b>' + (x.seen ? esc(x.name) : '???') + '</b><small>' + (x.seen ? (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) : esc(x.hint || 'まだ みつけていない')) + '</small></span>' + (x.seen && tab !== 'power' ? '<i class="mg"></i>' : '') + '</div>';
     return h + '</div>';
   },
   p_kiroku(d) {
-    let h = '<p class="note">● クリア ・ ノーダメージ ・ ランクS</p>';
+    // 上に まとめ、下に 面ごとの表(むずかしさ3つの いちばん いい物)
+    const B = Stg.bests(); let sN = 0, md = 0, rows = '';
     for (let n = 1; n <= LAST; n++) {
-      if (!STAGES[n]) continue;
-      // むずかしさ3つを まとめて、いちばん いい物を出す
-      const m = {}; let best = 0, rank = '';
-      for (let i = 0; i < 3; i++) { const k = Stg.key(n, i); Object.assign(m, Object.fromEntries(Object.entries(d.medals[k] || {}).filter((x) => x[1]))); best = Math.max(best, d.best[k] || 0); const r = d.ranks[k]; if (r && (!rank || 'SABC'.indexOf(r) < 'SABC'.indexOf(rank))) rank = r; }
-      h += '<div class="krow"><span>' + n + '. ' + STAGE_NAMES[n] + '</span><span>' + (best ? '<b>' + fmt(best) + '</b>' : '') + (rank ? '<i class="rk">' + rank + '</i>' : '') + medals(m) + '</span></div>';
+      if (!STAGES[n]) continue; const m = B[n], M = (on, c, t) => '<i class="km ' + c + (on ? ' on' : '') + '">' + t + '</i>'; if (m.rank === 'S') sN++; md += !!m.clear + !!m.nohit + !!m.s;
+      rows += '<tr' + (m.rank ? '' : ' class="no"') + '><td><i class="kbg" style="background-image:url(' + bgOf(n) + ')"></i></td><th>' + n + '. ' + STAGE_NAMES[n] + '<small>' + (m.score ? fmt(m.score) + 'てん' : 'まだ') + '</small></th><td><i class="kr r' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i></td><td class="kms">' + M(m.clear, 'c', '★') + M(m.nohit, 'n', '★') + M(m.s, 's', '★') + '</td></tr>';
     }
+    let h = '<div class="ksum"><div><small>ランクS</small><b>' + sN + '</b> / ' + LAST + '</div><div><small>メダル</small><b>' + md + '</b> / ' + LAST * 3 + '</div></div>' +
+      '<p class="note kleg"><i class="km c on">★</i>クリア<i class="km n on">★</i>ノーダメージ<i class="km s on">★</i>ランクS</p><table class="ktab"><tbody>' + rows + '</tbody></table>';
     for (const [id, name] of MODES) { const b = Math.max(0, ...Object.values(d.modes[id]).map((x) => x.score || 0)); if (b) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(b) + '</b></div>'; }
     for (const [name, v] of [['いちばんの コンボ', d.stats.maxCombo], ['どうじ ロックオン', d.stats.maxLock], ['たおした かず', d.stats.kills], ['とんだ かず', d.plays]]) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(v) + '</b></div>';
     return h;
@@ -129,6 +129,24 @@ export const Mura = {
       '<p class="note">おまけ(べつの あそびかた)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div>';
   },
 
+  // かじや: 強くした所が 光って、●が1つ ぽんと ふえ、「こうげき +8%」が 大きく出る。G は 数えながら へる
+  forged(f, lv, from) {
+    const el = document.querySelector('#mpBody [data-f="' + f.id + '"]'); if (!el) return; el.classList.add('kan');
+    const pips = el.querySelector('.pips'); pips.innerHTML = '●'.repeat(lv - 1) + '<u>●</u><s>' + '●'.repeat(FORGE_MAX - lv) + '</s>';
+    const up = document.createElement('div'); up.className = 'forgeUp'; up.innerHTML = '<small>Lv' + (lv - 1) + ' ▶ <b>Lv' + lv + '</b></small>' + f.eff[lv - 1]; el.appendChild(up);
+    for (let i = 0; i < 12; i++) { const s = document.createElement('i'), a = (i / 12 + 0.04) * Math.PI * 2; s.className = 'hibana'; s.style.cssText = '--x:' + (Math.cos(a) * (5 + i % 3 * 2.2)).toFixed(1) + 'rem;--y:' + (Math.sin(a) * (2.4 + i % 2 * 1.6)).toFixed(1) + 'rem;--c:' + ['#ffe06a', '#ff9a3a', '#fff6d0'][i % 3]; el.appendChild(s); }
+    setTimeout(() => { if (up.isConnected) { el.classList.remove('kan'); up.remove(); for (const s of el.querySelectorAll('.hibana')) s.remove(); } }, 1300);
+    const to = Stg.d.gold, t0 = performance.now(), g = $('mpGold'), id = ++goldT, step = () => { if (id !== goldT || panel !== 'kajiya') return; const k = Math.min(1, (performance.now() - t0) / 500); g.textContent = fmt(from + (to - from) * k) + ' G'; if (k < 1) requestAnimationFrame(step); }; g.classList.remove('heru'); void g.offsetWidth; g.classList.add('heru'); step();
+  },
+  // ずかん: 大きい絵と 一言
+  big(id) {
+    const x = Zukan.list(tab).find((q) => q.id === id); if (!x || !x.seen) return;
+    const bg = tab === 'spot' ? bgOf(+id.split('-')[0]) : '';
+    $('zBig').innerHTML = '<div class="box"><div class="zpic' + (bg ? ' keshiki' : '') + '"' + (bg ? ' style="background-image:url(' + bg + ')"' : '') + '>' + (bg ? '' : '<img data-pic="' + tab + ':' + id + '" data-big="1" alt="">') + '</div><h3>' + esc(x.name) + '</h3><p>' + (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) + '</p><button type="button" class="mbtn">とじる</button></div>';
+    $('zBig').classList.remove('hidden'); Sugata.fill($('zBig'), true); Sfx.play('card');
+  },
+  small() { const el = $('zBig'); if (el.classList.contains('hidden')) return false; el.classList.add('hidden'); el.innerHTML = ''; return true; },
+
   // ---- 押した時
   act(a, v) {
     const d = Stg.d, s = Save.data.settings;
@@ -138,13 +156,15 @@ export const Mura = {
     else if (a === 'forge') {
       const f = FORGE.find((x) => x.id === v), lv = d.forge[v];
       if (!f || lv >= FORGE_MAX || d.gold < forgeCost(f, lv)) { Sfx.play('ng'); return; }
-      d.gold -= forgeCost(f, lv); d.forge[v] = lv + 1; Sfx.play('chest');
+      const from = d.gold; d.gold -= forgeCost(f, lv); d.forge[v] = lv + 1; Sfx.play('chest'); Sfx.play('slam');
+      Stg.save(); this.render(); this.forged(f, lv + 1, from); return;
     } else if (a === 'hero') {
       const i = d.party.indexOf(v); if (i === 0 || i === 1) { Sfx.play('ng'); return; }
       // 隊の人を押す = 前へ1つ / おやすみの人を押す = 4ばんめと 入れかえ。いつも4人
       if (i > 1) { d.party[i] = d.party[i - 1]; d.party[i - 1] = v; } else d.party[3] = v;
       d.party = Stg.fixParty(d.party); Sfx.play('cursor');
     } else if (a === 'tab') { tab = v; Sfx.play('cursor'); $('mpBody').scrollTop = 0; }
+    else if (a === 'big') { this.big(v); return; }
     else if (a === 'set') { s[v] = !s[v]; if (this.onSettings) this.onSettings(); Sfx.play('btn'); }
     else if (a === 'sens') { d.sens = (d.sens + 1) % 3; if (this.onSettings) this.onSettings(); Sfx.play('btn'); }
     else if (a === 'quality') { s.quality = s.quality === 'low' ? 'normal' : 'low'; if (this.onSettings) this.onSettings(); Sfx.play('btn'); }

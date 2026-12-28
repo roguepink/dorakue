@@ -100,6 +100,7 @@
       <button id="mpBack" class="mbtn" type="button">もどる</button>
     </div>
   </div>
+  <div id="zBig" class="hidden"></div>
 </div>
 
 <!-- エンディング(10面クリア。中身は js/stg/ending.js) -->
@@ -202,20 +203,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[#&]sw\b
   // はじめの画面(Google Play 風: インストール / このまま遊ぶ)。install.js が出す。#play / #auto / #noinstall では出ない
   window.INSTALL_GATE = {
     id: 'dorakue', name: 'ゆうしゃの たいれつ', icon: 'icon-192.png', color: '#3a6cf0',
-    tagline: '空を飛ぶ 3D シューティング',
-    badges: ['無料', '広告なし', '登録なし', 'スマホは縦向き'],
+    tagline: 'そらを とぶ 3D シューティング',
+    badges: ['むりょう', 'こうこくなし', 'とうろくなし', 'スマホは たてむき'],
     dev: 'NOBU',
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'],
-    desc: '勇者の隊が「そらとぶ マント」で空を飛びます。指をすべらせて 上下左右に動き、奥から来る敵を ねらい、弾や風車を すれすれで くぐり抜けます。ねらいを重ねて 指をはなすと、追いかける光が いっせいに飛ぶ「ロックオン」。クリアして もらった G で 隊を きたえ、まおうの しろを めざします。',
-    points: ['画面のどこでも 指をすべらせて動かす(こうげきは自動)', 'ねらいを重ねて ロックオン → まとめて当てると高得点', 'すばやく横にはらうと「くるりん」で弾をはじく', '「たいれつ」を たて・よこ・わ に切りかえて戦う', '電波がなくても遊べる(ホーム画面に入れたあと)'],
-    playLabel: '▶ このまま遊ぶ'
+    desc: 'ゆうしゃたちが「そらとぶ マント」で そらを とぶよ。ゆびを すべらせて うごき、とんでくる たまや ふうしゃを すれすれで よけよう。てきに ねらいを かさねて ゆびを はなすと、ひかりが いっせいに とんでいく「ロックオン」! もらった G で つよくなって、まおうの しろを めざそう。',
+    points: ['ゆびを すべらせて うごく(こうげきは じどう)', 'まとめて ロックオンすると てんが たかい', 'よこに さっと はらうと「くるりん」で たまを はじく', '「たいれつ」は たて・よこ・わ の 3つ', 'でんぱが なくても あそべる(ホームがめんに いれたあと)'],
+    playLabel: '▶ このまま あそぶ', laterLabel: 'あとで(このまま あそぶ)'
   };
 </script>
 <script src="install.js"></script>
 <script>
-  // はじめの画面の 作者名は 大文字の NOBU(install.js は みんなで使う部品なので 書きかえず、出たあとで ここで直す)
+  // はじめの画面の 作者名は 大文字の NOBU・みじかい文は ひらがなに(install.js は みんなで使う部品なので 書きかえず、出たあとで ここで直す)
   (function () {
-    function fix() { var d = document.querySelector('#igGate .ig-dev'); if (d) d.textContent = 'NOBU'; }
+    function put(q, t) { var d = document.querySelector('#igGate ' + q); if (d) d.textContent = t; }
+    function fix() { put('.ig-dev', 'NOBU'); put('.ig-note', 'インストールすると、ホームがめんから すぐ ひらけて、でんぱが なくても あそべます(むりょう)。'); put('#igHide', 'つぎから この がめんを ださない'); }
     fix(); document.addEventListener('DOMContentLoaded', fix);
     var G = window.InstallGate; if (G && G.show) { var show = G.show; G.show = function () { show.apply(G, arguments); fix(); }; }
   })();
