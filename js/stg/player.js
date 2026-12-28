@@ -63,7 +63,7 @@ export const In = {
 
 // 弾の見た目(色は cfg.js の SHOT)
 const members = [], shots = [], lasers = [], marks = [];
-const CY = [0.5, 0.95, 1], OR = [1, 0.62, 0.15], PINK = [1, 0.35, 0.55];
+const CY = [0.5, 0.95, 1], OR = [1, 0.62, 0.15], PINK = [1, 0.35, 0.55], OR2 = [1, 0.42, 0.05], HEAD = [1, 0.85, 0.5];
 const CAPE = { allen: [1.0, 0.24, 0.22], garudo: [0.25, 0.45, 1.0], mina: [0.75, 0.3, 1.0], clif: [0.4, 0.95, 0.65], leaf: [0.7, 1.0, 0.25], jin: [1.0, 0.66, 0.15], lulu: [1.0, 0.5, 0.78], drako: [0.95, 0.4, 0.1] };   // かぜのマントの色
 let rainT = 0, rainN = 0, ultT = 0, markT = 0, fullT = 0, lowT = 0, capeB = null;
 
@@ -154,7 +154,7 @@ export const Pl = {
     }
     marks.length = 0; markT = 0; fullT = 0;
     Sfx.play('stgfire'); View.kickBack(0.25 + n * 0.08);
-    Fx.g(this.x, this.y, -1, 5 + n, OR, 0.9);
+    Fx.g(this.x, this.y, -1, 5, OR, 0.6);
   },
   // さいごの光が当たった: 少しだけ時間が止まる・同時の数を 大きく出す
   volleyEnd(v) {
@@ -163,7 +163,7 @@ export const Pl = {
     Engine.hitStop(Math.min(0.12, L.stop + L.stopN * v.n)); Engine.shake(0.3 + v.n * 0.06);
     Fx.numAt(Engine.w / 2, Engine.h * 0.27, '×' + v.n + '!', 'chain');
     if (Sfx.chain) Sfx.chain(v.n);
-    Fx.flash('#ffe9a0', Math.min(0.3, 0.08 + v.n * 0.03), 160);
+    if (v.n >= 3) Fx.flash('#ffe9a0', Math.min(0.12, 0.04 + v.n * 0.01), 140);
     if (S.onVolley) S.onVolley(v);
   },
 
@@ -224,7 +224,7 @@ export const Pl = {
             gone = true; break;
           }
           Enemies.damage(e, s.dmg, s.ref ? 'reflect' : 'shot', { id: s.id });
-          Fx.spark(s.x, s.y, e.z + e.r, s.id === 'mina' ? '#ffb070' : '#ffffff', 1.3, 0.14); Sfx.play('stghit');
+          Fx.spark(s.x, s.y, e.z + e.r, s.id === 'mina' ? '#ffb070' : '#ffffff', e.part ? 0.9 : 1.3, 0.12); Sfx.play('stghit');
           if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = [])).push(e); }
           else if (s.bounce > 0) {      // しゅりけん: 近くの べつの敵へ はね返る
             s.bounce--; s.hit = [e]; let nb = null, bd = 900; for (const q of list) { if (q === e || q.dead || q.noShot || q.shield || q.z > -4) continue; const d = (q.x - s.x) ** 2 + (q.y - s.y) ** 2 + (q.z - e.z) ** 2; if (d < bd) { bd = d; nb = q; } }
@@ -247,7 +247,7 @@ export const Pl = {
       const dx = (e.x - this.x) / (F.rx + e.r * 0.5), dy = (e.y - this.y) / (F.ry + e.r * 0.5);
       if (dx * dx + dy * dy < 1) {
         e.lockT += dt;
-        if (e.lockT >= (e.marks > 0 ? 0.2 : L.time) * this.trait.lockTime) { e.lockT = 0; e.marks++; marks.push(e); markT = 0; Sfx.lock(marks.length); Fx.hg(e.x, e.y, e.z, e.r * 6, OR, 1); if (S.onMark) S.onMark(marks.length); if (marks.length >= S.lockMax) break; }
+        if (e.lockT >= (e.marks > 0 ? 0.2 : L.time) * this.trait.lockTime) { e.lockT = 0; e.marks++; marks.push(e); markT = 0; Sfx.lock(marks.length); Fx.hg(e.x, e.y, e.z, Math.min(e.r, 2) * 3, OR, 0.5); if (S.onMark) S.onMark(marks.length); if (marks.length >= S.lockMax) break; }
       } else e.lockT = 0;
     }
     for (let i = marks.length - 1; i >= 0; i--) if (marks[i].dead || marks[i].gone || marks[i].z > -2) { marks[i].marks = 0; marks.splice(i, 1); }
@@ -268,7 +268,8 @@ export const Pl = {
           Enemies.damage(e, L.dmg * this.trait.heavy * (S.songT > 0 ? 1.5 : 1) * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + C.WEAPON_LOCK * (S.lv - 1)), 'lock', { n: l.n, i: l.i });
           if (this.trait.burn && !e.dead) { e.burnT = this.trait.burnT; e.burn = this.trait.burn; }
           if (e.dead) v.kills++;
-          Sfx.lockHit(l.i); Fx.burst(l.tx, l.ty, l.tz, '#ffd070', 8, 9, 1.0, 0.35); Fx.g(l.tx, l.ty, l.tz, 6, OR, 0.6); Fx.r(l.tx, l.ty, l.tz, 6, 6, OR, 0.6); Engine.shake(0.12 + l.n * 0.03);
+          Sfx.lockHit(l.i); if (l.i < 4) Fx.burst(l.tx, l.ty, l.tz, '#ff9a3a', 6, 11, 0.8, 0.32); if (l.i < 2) Fx.r(l.tx, l.ty, l.tz, 5 + l.i, 5 + l.i, OR2, 0.6);      // 火花と輪は はじめの 何発かだけ(ボスを かくさない)
+          Engine.shake(0.12 + l.n * 0.03);
         }
         v.x = l.tx; v.y = l.ty; v.z = l.tz;
         lasers.splice(i, 1);
@@ -294,7 +295,7 @@ export const Pl = {
     if (ultT > 0) {
       const was = ultT; ultT -= dtReal;
       if (was > 1.0 && ultT <= 1.0) {
-        Sfx.play('ult'); Engine.shake(1.1); Fx.flash('#ffffff', 0.8, 500); EB.clear(true);
+        Sfx.play('ult'); Engine.shake(1.1); Fx.flash('#ffffff', 0.6, 420); EB.clear(true);
         let dmg = C.ULT.dmg, boss = C.ULT.boss, row = 0;
         for (const id of this.ids) {      // 隊の顔ぶれで 足される物
           const a = C.ULT_ADD[id]; if (!a) continue; dmg += a.dmg || 0; boss += a.boss || 0;
@@ -376,7 +377,7 @@ export const Pl = {
     // 印(敵の上)
     for (const e of Enemies.list) {
       if (e.dead || !e.lockable) continue;
-      if (e.marks > 0) { const s = Math.min(e.r, 2.5) * 3.2 + Math.sin(t * 12) * 0.3; Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1.2, 0.7, 0.15); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.35, s * 1.35, 1, 0, 0, -t * 2, 1.2, 0.5, 0.15); }
+      if (e.marks > 0) { const s = Math.min(e.r, 2.2) * 3.2 + Math.sin(t * 12) * 0.3; Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1, 0.5, 0.05); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.3, s * 1.3, 1, 0, 0, -t * 2, 0.6, 0.22, 0.02); }
       else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = Math.min(e.r, 2.5) * 3.2 * (2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
     }
     // 弾
@@ -390,10 +391,11 @@ export const Pl = {
     }
     // 追いかける光(大きく曲がる 長い尾。先は白く、尾は だいだい色で 細くなる)
     for (const l of lasers) {
+      const thin = l.n > 4 ? 0.8 : 1;      // 数が多い時は 1本ずつを 細く
       for (let k = 0; k < 16; k++) {
         const u = (l.t - k * 0.017) / C.LOCK.fly; if (u < 0 || u > 1) continue;
         const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u;
-        Fx.g(a * l.x0 + b * l.cx + d * l.tx, a * l.y0 + b * l.cy + d * l.ty, a * l.z0 + b * l.cz + d * l.tz, (2.6 - k * 0.13) * (0.6 + u), k === 0 ? WHITE : OR, 0.72 - k * 0.04);
+        Fx.g(a * l.x0 + b * l.cx + d * l.tx, a * l.y0 + b * l.cy + d * l.ty, a * l.z0 + b * l.cz + d * l.tz, (2.5 - k * 0.13) * (0.75 + 0.25 * Math.sin(u * 3.14)) * thin, k === 0 ? HEAD : OR2, (0.72 - k * 0.04) * (u > 0.8 ? 1 - (u - 0.8) * 3 : 1));      // 的の近くで 細く うすく
       }
     }
     // ひっさつ: ためている間の光

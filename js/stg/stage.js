@@ -116,6 +116,12 @@ export const Stage = {
     bend.value.x = damp(bend.value.x, cx, 1.5, dt); bend.value.y = damp(bend.value.y, cy, 1.5, dt);
     S.yMax = damp(S.yMax, S.yMaxTo || C.Y1, 2, dt);
   },
+  // 武器の めやす Lv: 中ボスの前で 3、ボスの前で 5(面の表の lv: [2・3・4・5 になる所] で 変えられる。中ボスまで = 0〜1、そのあと = 1〜2)
+  wantLv(t = S.t, d = def) {
+    if (!d) return C.WEAPON_MAX;
+    const at = (k) => { const e = d.events.find((x) => x[k]); return e ? e.t : null; }, b = at('boss') || d.length, m = at('mid') || b / 2, u = t <= m ? t / m : 1 + (t - m) / Math.max(1, b - m);
+    let n = 1; for (const q of d.lv || C.LV_AT) if (u >= q) n++; return n;
+  },
   // 面の進みぐあい(0〜1)
   progress() { return def ? clamp(S.t / def.length, 0, 1) : 0; },
 };

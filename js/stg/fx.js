@@ -4,6 +4,7 @@ import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine, Batch } from '../engine.js';
 import { canvasTex } from '../geo.js';
 import { S, bendy, View } from './core.js';
+import { C } from './cfg.js';
 
 const _col = new THREE.Color(), cache = {};
 export function rgb(hex) {
@@ -13,6 +14,9 @@ export function rgb(hex) {
 }
 export const WHITE = [1, 1, 1];
 
+// ---- 光の かさなりの 上限: 画面を ます目に分け、1ますに 足してよい明るさを LIT まで にする。
+//   先に描いた物(敵・弾・ボスの弱点)が 先に つかい、あとの物(自分たちの光・つぶ)は のこりだけ。→ ボスの体と 敵の弾が 白くとばない
+const LIT = 0.85, GN = 24, lit = new Float32Array(GN * GN), CELL = 0.075;
 const parts = [], waves = [];
 let numEls = [], numI = 0, flashEl = null;
 const MAXP = 320;
@@ -134,9 +138,16 @@ export const Fx = {
     for (let i = waves.length - 1; i >= 0; i--) { const r = waves[i]; r.life -= dt; r.z += dz; if (r.life <= 0) waves.splice(i, 1); }
   },
 
-  begin() { for (const b of this.all) b.begin(); const r = Engine.camera.rotation; this._ry = r.y; this._rx = r.x; this._rz = r.z; },
+  begin() { lit.fill(0); for (const b of this.all) b.begin(); const r = Engine.camera.rotation; this._ry = r.y; this._rx = r.x; this._rz = r.z; },
   // カメラに向いた光の玉
-  g(x, y, z, size, c, k = 1) { this.glow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
+  room(x, y, z, size, k) {
+    const D = Math.max(4, C.CAM.back - z), u = Math.floor((x - View.x) / D / CELL) + (GN >> 1), v = Math.floor((y - View.y) / D / CELL) + (GN >> 1) + 5;
+    if (u < 0 || v < 0 || u >= GN || v >= GN) return k;
+    const a = size / D / CELL, i = v * GN + u, w = Math.min(1, a * a) * 0.55, q = Math.min(1, Math.max(0, LIT - lit[i]) / (k * w + 1e-6)); k *= q; lit[i] += k * w;
+    if (a > 1.6) { const n = k * w * 0.5; if (u > 0) lit[i - 1] += n; if (u < GN - 1) lit[i + 1] += n; if (v > 0) lit[i - GN] += n; if (v < GN - 1) lit[i + GN] += n; }
+    return k;
+  },
+  g(x, y, z, size, c, k = 1) { k = this.room(x, y, z, size, k); if (k < 0.03) return; this.glow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
   hg(x, y, z, size, c, k = 1) { this.hglow.add(x, y, z, size, size, 1, this._ry, this._rx, 0, c[0] * k, c[1] * k, c[2] * k); },
   // 隊のいる面に平行な輪(sx, sy = 横・たての大きさ)
   r(x, y, z, sx, sy, c, k = 1, rz = 0) { this.ring.add(x, y, z, sx, sy, 1, 0, 0, rz, c[0] * k, c[1] * k, c[2] * k); },

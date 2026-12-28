@@ -41,6 +41,7 @@ export const C = {
     leaf: { lockTime: 0.5 }, jin: { roll: -0.5 }, lulu: { slow: 1.25 }, drako: { burn: 26, burnT: 2.5 },
   },
   WEAPON_MAX: 5,
+  LV_AT: [0.14, 0.6, 1.0, 1.45],      // ぶき Lv 2・3・4・5 に なってよい所(0〜1 中ボスまで、1〜2 ボスまで)。それより早い ちからの玉は ほうせき(点)に かわる
   WEAPON_DMG: 0.1,       // 武器 Lv が 1 上がるごとに 自動の弾 +10%
   WEAPON_LOCK: 0.1,      // 同じく ロックオンの光 +10%(育つほど ロックオンが たよりになる)
   ASSIST_R: 1.7,         // ねらいの近くの敵に 弾が少し寄る半径
@@ -62,6 +63,6 @@ export const C = {
     leaf: { name: 'やの あめ!', dmg: 30, boss: 40, arrows: 12 }, jin: { name: 'ぶんしん!', dmg: 20, boss: 30, clone: 6 }, lulu: { name: 'みんな 2ばい!', dmg: 20, boss: 30, song: 6 }, drako: { name: 'りゅうの ほのお!', dmg: 70, boss: 100, burn: 3 },
   },
   CLIF_SHARDS: 45,       // クリフの弾が この数 当たると ハート1つ
-  SCORE: { ring: 300, forkring: 500, graze: 20, orb: 200, heart: 500, low: 12, chain: 160, nomiss: 30000, miss: 6000 },      // chain = まとめて倒した数 × 数 × これ(5体で 4000)   // nomiss = 1回も当たらない時の ごほうび。1回 当たるごとに miss ずつ へる
+  SCORE: { ring: 300, forkring: 500, graze: 20, orb: 200, gem: 300, heart: 500, low: 12, chain: 160, nomiss: 30000, miss: 6000 },      // chain = まとめて倒した数 × 数 × これ(5体で 4000)   // nomiss = 1回も当たらない時の ごほうび。1回 当たるごとに miss ずつ へる
   COMBO_T: 3.0,
 };

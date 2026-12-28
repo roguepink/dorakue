@@ -146,21 +146,23 @@ const OBST = {
 
 const ringGeo = () => new THREE.TorusGeometry(1, 0.17, 6, 22);
 const orbGeo = () => merge([P(ico(0.42, 1), '#ffe06a', { shade: 0.9 }), P(ico(0.2, 0), '#ffffff', { p: [0.12, 0.14, 0.3], shade: 1 })]);
+const gemGeo = () => merge([P(cone(0.42, 0.36, 6), '#7ae8ff', { p: [0, 0.18, 0], shade: 0.95 }), P(cone(0.42, 0.52, 6), '#3aa8f0', { p: [0, -0.26, 0], r: [Math.PI, 0, 0], shade: 0.9 })]);      // ほうせき(点)
 const heartGeo = () => merge([P(sph(0.3, 7, 6), '#ff5a8a', { p: [-0.22, 0.14, 0], shade: 0.85 }), P(sph(0.3, 7, 6), '#ff5a8a', { p: [0.22, 0.14, 0], shade: 0.85 }), P(cone(0.46, 0.62, 4), '#ff5a8a', { p: [0, -0.3, 0], r: [Math.PI, 0.78, 0], s: [1, 1, 0.62], shade: 1 })]);
 
 const obs = [], rings = [], picks = [];
-const ob = {}; let bladeB = null, ringB = null, orbB = null, heartB = null;
+const ob = {}; let bladeB = null, ringB = null, orbB = null, heartB = null, gemB = null;
 const RED = [1, 0.25, 0.2], YEL = [1, 0.85, 0.3], GRN = [0.4, 1, 0.6], RINGC = { ring: rgb('#ffe06a'), a: rgb('#ff6a5a'), b: rgb('#5ac8ff'), heal: rgb('#ff8ab8') };
 
 export const Objs = {
   obs, rings, picks,
-  onHit: null, onRing: null, onPick: null, forkLabels: null,
+  lvCap: null, onHit: null, onRing: null, onPick: null, forkLabels: null,
 
   init() {
     this.need('tree');
     bladeB = new Batch(bladeGeo(), lam(), 5, { colors: false });
     ringB = new Batch(ringGeo(), bendy(new THREE.MeshBasicMaterial({ fog: false })), 24);
     orbB = new Batch(orbGeo(), bendy(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })), 24, { colors: false });
+    gemB = new Batch(gemGeo(), bendy(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })), 24, { colors: false });
     heartB = new Batch(heartGeo(), bendy(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })), 8, { colors: false });
   },
   // よける物の形を 先に作っておく(面を読みこんだ時に まとめて)
@@ -177,6 +179,7 @@ export const Objs = {
   addRing(x, y, lead, kind = 'ring', r = 1.9) { const it = { x, y, d: S.dist + lead * S.v, kind, r, passed: false }; rings.push(it); if (kind === 'ring') S.ringsAll++; return it; },
   addPick(kind, x, y, z, fix) {
     if (kind === 'heart' && !fix && Math.random() > 1 / S.K.care) kind = 'orb';      // 奥の面は ハートが 出にくい(面の表に 書いた物は かならず出る)
+    if (kind === 'orb') { let n = S.lv; for (const p of picks) if (p.kind === 'orb') n++; if (n >= (this.lvCap ? this.lvCap() : C.WEAPON_MAX)) kind = 'gem'; }      // ぶきは ゆっくり 育つ(まだ早い時は ほうせき)
     if (picks.length < 28) picks.push({ kind, x, y, z, t: 0 }); },
   // 風車の羽の向き(今から tt 秒後)
   bladeAngle(o, tt) { return o.a0 + o.spin * (S.time + tt); },
@@ -227,7 +230,7 @@ export const Objs = {
 
   draw(t, px, py) {
     for (const k in ob) ob[k].begin();
-    bladeB.begin(); ringB.begin(); orbB.begin(); heartB.begin();
+    bladeB.begin(); ringB.begin(); orbB.begin(); heartB.begin(); gemB.begin();
     for (const o of obs) {
       const z = o.z, d = o.def; if (z == null || z < C.SPAWN_Z - 20 || (d.zMax && z > d.zMax)) continue;
       const tt = Math.max(0, -z / Math.max(1, S.v)), H = d.hole && d.hole(o);
@@ -266,12 +269,12 @@ export const Objs = {
       if (z > -42 && z < 0) Fx.r(o.x, o.y, 0, o.r * 2 * (1 + -z / 50), o.r * 2 * (1 + -z / 50), c, 0.5 * (1 + z / 42));      // 面に ちぢむ輪(くぐる場所)
     }
     for (const o of picks) {
-      const b = o.kind === 'heart' ? heartB : orbB, s = 1.5 + 0.15 * Math.sin(o.t * 8);
+      const b = o.kind === 'heart' ? heartB : o.kind === 'gem' ? gemB : orbB, s = 1.5 + 0.15 * Math.sin(o.t * 8);
       b.add(o.x, o.y + Math.sin(o.t * 4) * 0.2, o.z, s, s, s, o.t * 3);
-      Fx.g(o.x, o.y, o.z, 2.6, o.kind === 'heart' ? RINGC.heal : YEL, 0.6);
+      Fx.g(o.x, o.y, o.z, 2.6, o.kind === 'heart' ? RINGC.heal : o.kind === 'gem' ? RINGC.b : YEL, o.kind === 'gem' ? 0.3 : 0.6);
       Fx.sh(o.x, o.z, 1.2, o.y);
     }
     for (const k in ob) ob[k].end();
-    bladeB.end(); ringB.end(); orbB.end(); heartB.end();
+    bladeB.end(); ringB.end(); orbB.end(); heartB.end(); gemB.end();
   },
 };

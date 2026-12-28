@@ -175,7 +175,7 @@ export const BOSS_DEFS = {
     ],
   },
   iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 36500, scale: 1.75, r: 4.6, cy: 4.6, baseY: -0.8, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c8c0e0', lit: [2.1, 1.8, 1.7], score: 12000, z: -27, sway: 5, skin: 'rock', splash: '#d8d0f0',
+    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 33500, scale: 1.75, r: 4.6, cy: 4.6, baseY: -0.8, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c8c0e0', lit: [2.1, 1.8, 1.7], score: 12000, z: -27, sway: 5, skin: 'rock', splash: '#d8d0f0',
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -263,7 +263,7 @@ export const BOSS_DEFS = {
     ],
   },
   drago: {
-    name: 'かざんりゅう ドラゴ', src: 'drago', move: 'fly', hp: 33000, scale: 1.9, r: 4.8, cy: 4.6, baseY: -1.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8a4a', score: 16000, z: -28, sway: 6, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
+    name: 'かざんりゅう ドラゴ', src: 'drago', move: 'fly', hp: 30500, scale: 1.9, r: 4.8, cy: 4.6, baseY: -1.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8a4a', score: 16000, z: -28, sway: 6, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
     intro: 'ようがんから りゅうが でた!', tip: 'むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'だい2けいたい! よわいのは くち!',
     weak: (b) => (b.phase === 2 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) {
@@ -318,7 +318,8 @@ export const Boss = {
 
   damage(b, d, src, info, weak) {
     if (b.state !== 'fight') return;
-    b.hp -= d; if (src !== 'shot' || weak) b.flash = 0.1; S.dmgBoss = (S.dmgBoss || 0) + d;
+    b.hp -= d; if ((src !== 'shot' || weak) && b.flash <= -0.16) b.flash = 0.08;      // 白く光るのは ときどきだけ(光りっぱなしに しない)
+    S.dmgBoss = (S.dmgBoss || 0) + d;
     if (weak && src === 'lock' && info && info.i === 0) { Fx.num(b.cx, b.cy2 + 1.5, b.z, 'じゃくてん!', 'nice'); Sfx.play('weak'); }
     if (this.onHurt) this.onHurt(b, d, src, info);
     const K = b.def.kakusei;
@@ -335,7 +336,7 @@ export const Boss = {
 
   update(dt) {
     const b = this.cur; if (!b) return;
-    const def = b.def; b.t += dt; b.life += dt; if (b.flash > 0) b.flash -= dt;
+    const def = b.def; b.t += dt; b.life += dt; if (b.flash > -1) b.flash -= dt;
     const hopQ = Math.abs(Math.sin(b.life * (b.phase === 2 ? 2.8 : 2.2)));
     let ryTo = 0;
     if (b.state === 'in') {
@@ -460,7 +461,7 @@ export const Boss = {
         Fx.g(hx, hy, hz, 5 + Math.sin(t * 20), [1, 0.6, 0.2], 0.8);
       }
       if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.4, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
-      const f = b.flash > 0 ? 0.16 : (b.kt > 0 ? 0.3 + 0.3 * Math.sin(t * 30) : 0), gl = b.phase === 2 && def.kakusei.glow ? def.kakusei.glow : [0, 0, 0];
+      const f = b.flash > 0 ? 0.06 : (b.kt > 0 ? 0.12 + 0.12 * Math.sin(t * 30) : 0), gl = b.phase === 2 && def.kakusei.glow ? def.kakusei.glow : [0, 0, 0];
       b.mat.emissive.setRGB(f + gl[0], f * 0.6 + gl[1], f * 0.6 + gl[2]);
       if (b.phase === 2 && def.kakusei.tint) b.mat.color.set(def.kakusei.tint); else if (def.lit) b.mat.color.setRGB(1, 1, 1);
       if (def.lit) { b.mat.color.r *= def.lit[0]; b.mat.color.g *= def.lit[1]; b.mat.color.b *= def.lit[2]; }      // 暗い面でも 体が はっきり

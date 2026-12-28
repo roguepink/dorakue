@@ -55,9 +55,9 @@ const Game = {
     Object.assign(S, {
       phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
-      hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, cont || t0 > 60 ? 3 : 1), ult: t0 > 60 ? 60 : 0, shards: 0,
+      hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 60 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 60 ? 60 : 0, shards: 0,
       lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.ROLL.cd + Pl.trait.roll, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
-      result: null, hitBy: {}, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {},
+      result: null, lvLog: null, bossLog: null, hitBy: {}, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {},
     });
     if (inRun && run.carry) { Object.assign(S, run.carry, { hp: Math.min(run.carry.hpMax, run.carry.hp + 1) }); }      // ハート・ぶき などは 引きつぐ(面のあいだで ハートが 1つ もどる)
     endT = -1; endKind = null; cardT = 0; dropN = 0; orbT = 0; View.low = View.lowTo = 0; lvWas = S.lv;
@@ -120,7 +120,7 @@ const Game = {
     S.v = v; S.dist += v * dt;
     if (S.phase === 'fly') S.t += dt;
     if (spots.length && S.t >= spots[0].t && live) find('spot', spots.shift().id);
-    lvWas = S.lv;
+    if (S.lv !== lvWas) (S.lvLog = S.lvLog || []).push(Math.round(S.t) + ':' + S.lv); lvWas = S.lv;      // 確かめ用: ぶきが 変わった秒
 
     let mv = In.take(dtReal);
     if (S.phase === 'title') mv = [(Math.sin(S.time * 0.7) * 3 - Pl.x) * dt * 2, (4.4 + Math.sin(S.time * 1.1) * 1.2 - Pl.y) * dt * 2];
@@ -253,8 +253,10 @@ function wire() {
     const center = how === 'center'; addScore(C.SCORE.ring * (center ? 2 : 1)); ultGain(C.ULT.ring);
     Sfx.play('ring'); Fx.num(o.x, o.y + 2.6, 0, center ? 'まんなか! +' + C.SCORE.ring * 2 : 'ナイス! +' + C.SCORE.ring, center ? 'big' : 'nice');
   };
+  Objs.lvCap = () => Stage.wantLv();
   Objs.onPick = (o) => {
     if (o.kind === 'heart') { if (!heal(1, Pl.x, Pl.y)) { addScore(C.SCORE.heart); Fx.num(Pl.x, Pl.y + 1.2, 0, '+' + C.SCORE.heart, 'nice'); Sfx.play('pick'); } return; }
+    if (o.kind === 'gem') { addScore(C.SCORE.gem); Sfx.play('pick'); Fx.num(Pl.x, Pl.y + 1.2, 0, '+' + C.SCORE.gem, 'pt'); ultGain(2); return; }
     if (S.lv < C.WEAPON_MAX) { S.lv++; Sfx.play('power'); Fx.num(Pl.x, Pl.y + 1.4, 0, 'パワーアップ! Lv' + S.lv, 'big'); Fx.g(Pl.x, Pl.y, 0, 8, [1, 0.9, 0.4], 1); }
     else { addScore(C.SCORE.orb); Sfx.play('pick'); Fx.num(Pl.x, Pl.y + 1.2, 0, '+' + C.SCORE.orb, 'pt'); }
     ultGain(3);
