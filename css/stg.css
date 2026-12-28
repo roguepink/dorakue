@@ -58,6 +58,7 @@ h1, h2, p { margin: 0; }
 #banner b { display: block; font-size: 1.7rem; color: #ffe9a0; text-shadow: 0 0.12rem 0 #5a3000, 0 0 0.6rem #000, 0 0 0.2rem #000; letter-spacing: 0.04em; }
 #banner span { display: block; font-size: 0.95rem; margin-top: 0.2rem; text-shadow: 0 0 0.4rem #000, 0 0.06rem 0.15rem #000; }
 #banner.warn b { color: #ff7a6a; }
+#bossBar:not(.hidden) ~ #banner { top: 25.5%; } #bossBar:not(.hidden) ~ #banner b { font-size: 1.4rem; }   /* ボスの頭に かからないよう 上に小さく */
 @keyframes bannerIn { 0% { opacity: 0; transform: scale(1.6); } 12% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-1rem); } }
 #tip { position: absolute; left: 50%; top: calc(6.4rem + env(safe-area-inset-top)); transform: translateX(-50%); padding: 0.45rem 0.8rem; font-size: 0.88rem; max-width: 92%; width: max-content; text-align: center; line-height: 1.45; box-sizing: border-box; }
 #tip b { color: #ffe06a; }

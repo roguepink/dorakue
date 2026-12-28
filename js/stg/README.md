@@ -1,6 +1,6 @@
-# js/stg/ — 3D シューティング版(ためしばん)
+# js/stg/ — 3D シューティング版
 
-入口は `stg.html`。走る版(`index.html`・`js/*.js`)のファイルは変えず、形や音を import して使っている。
+入口は `index.html`。走る版(`hashiru.html`・`js/*.js`)のファイルは変えず、形や音を import して使っている。
 
 | ファイル | 中身 |
 |---|---|
@@ -41,7 +41,7 @@
 ## 確かめ
 
 ```
-~/.local/venvs/ryokoshi/bin/python tools/playtest.py --page stg.html --hash "auto&noinstall" --secs 300 --until-result
+~/.local/venvs/ryokoshi/bin/python tools/playtest.py --hash "auto&noinstall" --secs 300 --until-result
 ```
 
 `#auto`(自動)`&rate=0.3`(へた)`&speed=3`(早回し)`&diff=0〜2` `&at=mid / river / boss / 秒` `&form=tate / yoko / wa`(たいれつを固定)`&stage=2` `&party=allen,leaf,jin,lulu`(隊) `&mute` `&noinstall`。ボスに かかった秒は `__game.S.bossLog`。
