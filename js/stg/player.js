@@ -142,6 +142,7 @@ export const Pl = {
   ult() {
     if (S.ult < 100 || ultT > 0 || S.phase === 'dead' || S.phase === 'clear') return false;
     // まず 0.3秒 止まる → 隊の みんなが 1人ずつ わざを出す(わざ名は 大きい字。main.js の S.onUlt)
+    S.ult = 0;                                        // ← 出したら ゲージを空に(これが無いと 出し放題になる)
     ultQ = this.ids.slice(); ultN = 0; ultAll = ultT = C.ULT.stop + C.ULT.each * ultQ.length + 0.35; this.inv = Math.max(this.inv, ultAll + 0.9);
     Sfx.play('ultcharge'); Engine.hitStop(C.ULT.stop); Engine.slow(0.5, ultAll); View.pullBack(1, ultAll); Fx.flash('#fff6c0', 0.2, 260); EB.clear(true); marks.length = 0; for (const e of Enemies.list) e.marks = 0;
     if (S.onUlt) S.onUlt(ultQ[0], (C.ULT_ADD[ultQ[0]] || C.ULT).name);
