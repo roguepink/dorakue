@@ -53,7 +53,7 @@ export const B = {
   // たての光線: x の列に 予告 → 光の柱が走る。follow を書くと その秒まで 先頭を追いかける(ねらいうち)
   beam(x, t, dmg, o = {}) {
     const hw = o.hw || 0.55, col = rgb(o.color || '#ffe06a');
-    return Zones.add({ shape: 'rect', x, z: -4.5, hw, hd: 11, t, dmg: D(dmg), follow: o.follow, off: o.off, quiet: true, onFire: (z) => {
+    return Zones.add({ shape: 'rect', x, z: -4.5, hw, hd: 11, t, dmg: D(dmg) * CONFIG.BEAM_MUL, follow: o.follow, off: o.off, quiet: true, onFire: (z) => {
       let life = 0.28; Sfx.play(o.sfx || 'thunder'); Engine.shake(0.35);
       addEffect((dt) => { life -= dt; const k = Math.max(0, life / 0.28); Fx.seg(z.x, 1.0, -16, z.x, 7, hw * 3.2 * k, col, 1.6); Fx.seg(z.x, 1.0, -16, z.x, 7, hw * 1.2 * k, [1, 1, 1], 1.4); return life > 0; });
     } });

@@ -33,16 +33,16 @@ defBoss('yamiKishi', {
     // けんの かぜ(たまの かべ 3かい。すきまが ずれる)
     function* (b) { let g = clamp(B.leaderX() + rnd(-2.5, 2.5), -3.6, 3.6); for (let i = 0; i < 3; i++) { B.warn(); b.swing = true; yield 0.35; B.wall(b, g, 2.4, 8.5, { dmg: 11, b: { color: '#d0b0ff' } }); b.swing = false; g = clamp(g + side() * rnd(2, 3.4), -3.6, 3.6); yield 0.6; } yield 1.0; },
     // とっしんぎり 2れんぞく
-    function* (b) { yield* B.charge(b, 1.5, 20, { t: 1.05 }); yield* B.charge(b, 1.5, 20, { t: 0.9 }); },
+    function* (b) { yield* B.charge(b, 1.5, 17, { t: 1.1 }); yield* B.charge(b, 1.5, 17, { t: 0.95 }); },
     // じゅうもんじ: ひだり → みぎ → まん中
-    function* (b) { const s = side(); b.swing = true; B.warn(); B.half(s, 1.0, 22); yield 0.55; B.half(-s, 1.0, 22); yield 0.6; B.beam(0, 0.95, 22, { hw: 1.5, color: '#d0b0ff' }); yield 1.0; b.swing = false; yield 0.7; },
+    function* (b) { const s = side(); b.swing = true; B.warn(); B.half(s, 1.1, 18); yield 0.7; B.half(-s, 1.1, 18); yield 0.75; B.beam(0, 1.0, 20, { hw: 1.5, color: '#d0b0ff' }); yield 1.0; b.swing = false; yield 0.7; },
     // しろの たいほう
     function* () { B.warn(); B.rain('cannon', 3, 1.2, 0.4); yield 2.9; },
   ],
   // 大わざ「やみの つるぎ」: よこの おび(すきまへ)+ ねらいうち → むねの ほうせき が じゃくてんに
   big: function* (b) {
     B.warn(); B.say(b, 'やみの つるぎ!'); b.swing = true; yield 0.6;
-    B.quake(clamp(B.leaderX() + rnd(-2.8, 2.8), -3.5, 3.5), 2.6, [-11, -7.5, -4, -0.5], 1.1, 0.28, 22);
+    B.quake(clamp(B.leaderX() + rnd(-2.8, 2.8), -3.5, 3.5), 2.6, [-11, -7.5, -4, -0.5], 1.2, 0.3, 18);
     yield 1.0; b.swing = false; B.snipe(1.0, 20, { color: '#d0b0ff' }); Engine.shake(1); yield 1.3;
   },
   kakusei: {

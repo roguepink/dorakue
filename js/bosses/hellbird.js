@@ -11,11 +11,11 @@ defBoss('kaminariGumo', {
   anim(b) { const m = b.model; m.body.scale.setScalar(1 + Math.sin(b.it * 3) * 0.04); m.b1.visible = Math.sin(b.it * 9) > -0.3; m.b2.visible = Math.sin(b.it * 9 + 2) > -0.3; },
   attacks: [
     // かみなり: 2れつ + ねらいうち
-    function* () { B.warn(); const xs = shuffle(LANE.slice()); B.beam(xs[0], 1.1, 17, { hw: 1.0 }); B.beam(xs[1], 1.35, 17, { hw: 1.0 }); yield 0.9; B.snipe(0.9, 17); yield 1.6; },
+    function* () { B.warn(); const xs = shuffle(LANE.slice()); B.beam(xs[0], 1.2, 16, { hw: 0.9 }); B.beam(xs[1], 1.45, 16, { hw: 0.9 }); yield 1.1; B.snipe(1.0, 16); yield 1.6; },
     // とっぷう + おうぎの たま
     function* (b) { B.gust(0, 4.6); yield 1.5; B.fan(b, 5, 1.1, 7.5, { dmg: 10, b: { color: '#fff06a' } }); yield 2.2; },
     // よこに うごきながら かみなりを おとす
-    function* (b) { const d = Math.random() < 0.5 ? 1 : -1; B.warn(); for (let i = 0; i < 4; i++) { const x = d * (-3.75 + i * 2.5); B.moveTo(b, x * 0.8, 7); B.beam(x, 0.9, 17, { hw: 1.0 }); yield 0.5; } B.moveTo(b, 0, 4); yield 1.2; },
+    function* (b) { const d = Math.random() < 0.5 ? 1 : -1; B.warn(); for (let i = 0; i < 4; i++) { const x = d * (-3.75 + i * 2.5); B.moveTo(b, x * 0.8, 7); B.beam(x, 1.05, 16, { hw: 0.9 }); yield 0.6; } B.moveTo(b, 0, 4); yield 1.2; },
   ],
 });
 

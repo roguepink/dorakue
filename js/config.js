@@ -93,12 +93,13 @@ export const CONFIG = {
   // ボスに 一気に大きなダメージを入れても 一瞬で終わらないように: 1秒あたり 最大HP の この割合 をこえた分は over 倍だけ通る(じゃくてん の間は 2倍まで通る)
   BOSS_CAP: { boss: 0.03, mid: 0.06, over: 0.35 },
   BOSS_LONG: { boss: 40, mid: 20, per: 0.04 },   // ボス戦が長びいたら(この秒をこえたら)1秒ごとに 与えるダメージ +4%(だれない ように)
+  BEAM_MUL: 0.75,             // たての光線のダメージに掛ける(たて の隊だと 1本で 何人も当たるので ひかえめ)
   BOSS_Z: -15,                // ボスが立つ奥行き
   WEAK_TIME: 3, WEAK_MUL: 2,  // 弱点の時間とダメージの倍率
 
   // ---- うらのせかい(10章クリア後)・どこまでも
   URA: { hp: 1.7, dmg: 1.3, count: 1.2, speed: 1.15, mp: 20, bossHp: 1.5 },
-  ENDLESS: { road: 26, hpPerLoop: 0.5, dmgPerLoop: 0.16, countPerLoop: 0.04, bossHpPerLoop: 0.35 },   // 1つの国(門→中ボス→ボス)ごとに敵が強くなる
+  ENDLESS: { road: 26, hpPerLoop: 0.9, dmgPerLoop: 0.25, countPerLoop: 0.05, bossHpPerLoop: 0.7 },   // 1つの国(門→中ボス→ボス)ごとに敵が強くなる
 
   // ---- 重さ
   MAX_ENEMIES: 70, MAX_PARTICLES: 360, MAX_NUMBERS: 26,

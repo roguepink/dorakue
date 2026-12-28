@@ -21,8 +21,8 @@ export default {
   },
   tint: { purun: [0.75, 0.75, 0.9], basaky: [0.6, 0.6, 0.75] },   // いしプルン・こうもりバサキー
   enemyNames: { purun: 'いしプルン', basaky: 'どうくつバサキー' },
-  mix: [{ purun: 3.5, basaky: 2.5, kozuchi: 2, yurei: 1.5 }, { purun: 2.5, basaky: 2.5, kozuchi: 2.5, yurei: 2.5, iwakoro: 1.5 }, { purun: 2.5, basaky: 2.5, kozuchi: 3, yurei: 3, iwakoro: 2, hanetori: 1 }],
-  density: [1.1, 1.2, 1.35],
+  mix: [{ purun: 4, basaky: 2.5, kozuchi: 1.5, yurei: 1 }, { purun: 2.5, basaky: 2.5, kozuchi: 2.5, yurei: 2.5, iwakoro: 1.5 }, { purun: 2.5, basaky: 2.5, kozuchi: 3, yurei: 3, iwakoro: 2, hanetori: 1 }],
+  density: [1.0, 1.15, 1.3],
   // 章のしかけ: 落石(赤い丸に 岩が落ちる)
   hazards: [{ kind: 'rock', gap: [5, 8], make: () => { const a = []; const n = 2 + (Math.random() < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) a.push([rnd(-4, 4), { z: -40 - i * 5 }]); return a; } }],
   events: [
