@@ -175,7 +175,7 @@ export const BOSS_DEFS = {
     ],
   },
   iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 40000, scale: 1.75, r: 4.6, cy: 4.6, baseY: -0.8, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c8c0e0', lit: [2.1, 1.8, 1.7], score: 12000, z: -27, sway: 5, skin: 'rock', splash: '#d8d0f0',
+    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 36500, scale: 1.75, r: 4.6, cy: 4.6, baseY: -0.8, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c8c0e0', lit: [2.1, 1.8, 1.7], score: 12000, z: -27, sway: 5, skin: 'rock', splash: '#d8d0f0',
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -481,6 +481,7 @@ export const Boss = {
     // 風: 流される向きへ 白い線
     if (b && b.gust) for (let i = 0; i < 12; i++) { const q = (t * 1.6 + i * 0.37) % 1, x = b.gust.dir * (-11 + 22 * q), y = 1 + (i * 2.7) % 9; Fx.l(x - 1.6, y, x + 1.6, y, -3 - (i % 4) * 3, 0.22, WHITE, 0.55 * Math.sin(q * 3.14)); }
     const safeBox = (q, k) => { Fx.box(q[0], q[2], q[1], q[3], 0, 0.34, SAFE, k); Fx.hg((q[0] + q[1]) / 2, clamp(S.py, q[2] + 0.5, q[3] - 0.5), 0, 1.6, GREEN, k); };
+    let first = null; for (const h of haz) if (h.kind === 'rects' && (!first || h.t < first.t)) first = h;      // かべが つづく時、目じるしは 次に来る 1まいだけ
     for (const h of haz) {
       const sk = SKIN[h.skin || (b && b.def.skin) || 'water'];
       if (h.kind === 'mark') { safeBox(h.safe, 0.6 + 0.3 * Math.sin(t * 10)); continue; }
@@ -505,11 +506,12 @@ export const Boss = {
         const z = h.z0 * (1 - k);
         for (const q of h.rects) {
           slabB.add((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, z, q[1] - q[0], q[3] - q[2], 1.6, 0, 0, 0, sk[0], sk[1], sk[2]);
-          if (h.skin === 'ghost') for (let x = q[0] + 1.2; x < q[1]; x += 2.6) for (let y = q[2] + 1.4; y < q[3]; y += 2.8) Fx.g(x + Math.sin(t * 3 + y) * 0.2, y, z + 1, 2.4, [0.6, 0.75, 1], 0.5);      // ひとだま
-          for (let y = Math.max(0.6, q[2] + 0.4); y < q[3]; y += 1.1) Fx.l(q[0], y, q[1], y, 0, 0.5, RED, a * 0.26);
+          if (h.skin === 'ghost') for (let x = q[0] + 1.2; x < q[1]; x += 2.6) for (let y = q[2] + 1.4; y < q[3]; y += 2.8) Fx.g(x + Math.sin(t * 3 + y) * 0.2, y, z + 1, 2.0, [0.6, 0.75, 1], 0.32);      // ひとだま
+          if (h !== first) continue;
+          for (let y = Math.max(0.6, q[2] + 0.4); y < q[3]; y += 1.5) Fx.l(q[0], y, q[1], y, 0, 0.5, RED, a * 0.26);
           Fx.box(q[0], q[2], q[1], q[3], 0, 0.2, RED, a * bl * 0.8);
         }
-        safeBox(h.safe, a * 1.1);
+        if (h === first) safeBox(h.safe, a * 1.1);
       } else if (h.kind === 'hole') {
         // なみの輪: 奥から 大きな輪が 来る。まん中の みどりの輪の中だけ 安全
         const z = h.z0 * (1 - k), d = h.r * 2;
