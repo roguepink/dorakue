@@ -38,7 +38,7 @@ js/bosses/ heroes.js geo.js engine.js audio.js sfx.js save.js util.js など   2
 hashiru.html          おまけ「はしる ばん」の入口(css/game.css・js/*.js・js/chapters/)
 classic/index.html    むかしの 2D 版
 sw.js                 電波がなくても遊べるようにする(要る物だけ先に覚え、音楽と絵は開いたときに覚える)
-docs/SPEC-shooter.md  設計書(シューティング) / docs/SPEC.md・chapter-guide.md 走る版 / docs/chousa.md 調査
+docs/SPEC-shooter.md  設計書(シューティング) / docs/SPEC.md・chapter-guide.md 走る版
 ```
 
 - セーブは端末の中(localStorage `yuusha3d_v1`)。むかしの版のセーブとは別です。外へは何も送りません。
