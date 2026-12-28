@@ -12,6 +12,7 @@ import { Enemies, EB } from './enemy.js';
 import { Sfx } from '../sfx.js';
 import { clamp, damp, rnd, TAU } from '../util.js';
 
+const e0 = (l) => !!(l.e && l.e.part);      // ボスへ 飛ぶ光か
 export const PARTY = ['allen', 'garudo', 'mina', 'clif'];       // はじめの4人(先頭は いつも アレン)。入れかえは Pl.setParty([...])
 
 // ---- 入力: 画面のどこでも 指をすべらせる(動かした分だけ動く)。すばやく横にはらうと くるりん
@@ -195,7 +196,7 @@ export const Pl = {
     // ---- 自動連射(たいれつで 出どころが変わる)
     const live = S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss';
     const dmgK = F.dmg * (1 + C.WEAPON_DMG * (S.lv - 1)) * (S.songT > 0 ? 2 : 1), reps = S.cloneT > 0 ? 2 : 1;
-    if (live && ultT <= 0) for (const m of members) {
+    if (live && !S.hush && ultT <= 0) for (const m of members) {
       if (m.away > 0) continue;
       m.cd -= dt; if (m.cd > 0) continue;
       const sh = m.shot; m.cd += 1 / sh.rate; m.n++;
@@ -224,7 +225,7 @@ export const Pl = {
             gone = true; break;
           }
           Enemies.damage(e, s.dmg, s.ref ? 'reflect' : 'shot', { id: s.id });
-          Fx.spark(s.x, s.y, e.z + e.r, s.id === 'mina' ? '#ffb070' : '#ffffff', e.part ? 0.9 : 1.3, 0.12); Sfx.play('stghit');
+          Fx.spark(s.x, s.y, e.z + e.r, s.id === 'mina' ? '#ffb070' : '#ffffff', e.part ? 0.55 : 1.3, 0.12); Sfx.play('stghit');
           if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = [])).push(e); }
           else if (s.bounce > 0) {      // しゅりけん: 近くの べつの敵へ はね返る
             s.bounce--; s.hit = [e]; let nb = null, bd = 900; for (const q of list) { if (q === e || q.dead || q.noShot || q.shield || q.z > -4) continue; const d = (q.x - s.x) ** 2 + (q.y - s.y) ** 2 + (q.z - e.z) ** 2; if (d < bd) { bd = d; nb = q; } }
@@ -244,10 +245,10 @@ export const Pl = {
     if (live && marks.length < S.lockMax) for (const e of list) {
       if (e.dead || !e.lockable || e.z > L.z1 || e.z < L.z0) continue;
       if (e.marks >= Math.min(e.mm || 1, S.lockMax)) continue;
-      const dx = (e.x - this.x) / (F.rx + e.r * 0.5), dy = (e.y - this.y) / (F.ry + e.r * 0.5);
+      const dx = (e.x - this.x) / (F.rx + e.r * (e.part ? 0.9 : 0.5)), dy = (e.y - this.y) / (F.ry + e.r * (e.part ? 0.9 : 0.5));
       if (dx * dx + dy * dy < 1) {
         e.lockT += dt;
-        if (e.lockT >= (e.marks > 0 ? 0.2 : L.time) * this.trait.lockTime) { e.lockT = 0; e.marks++; marks.push(e); markT = 0; Sfx.lock(marks.length); Fx.hg(e.x, e.y, e.z, Math.min(e.r, 2) * 3, OR, 0.5); if (S.onMark) S.onMark(marks.length); if (marks.length >= S.lockMax) break; }
+        if (e.lockT >= (e.marks > 0 ? 0.2 : L.time) * this.trait.lockTime) { e.lockT = 0; e.marks++; marks.push(e); markT = 0; Sfx.lock(marks.length); if (!e.part) Fx.hg(e.x, e.y, e.z, Math.min(e.r, 2) * 3, OR, 0.5); if (S.onMark) S.onMark(marks.length); if (marks.length >= S.lockMax) break; }
       } else e.lockT = 0;
     }
     for (let i = marks.length - 1; i >= 0; i--) if (marks[i].dead || marks[i].gone || marks[i].z > -2) { marks[i].marks = 0; marks.splice(i, 1); }
@@ -268,10 +269,10 @@ export const Pl = {
           Enemies.damage(e, L.dmg * F.lock * this.trait.heavy * (S.songT > 0 ? 1.5 : 1) * (e.part ? L.part : 1) * (1 + 0.15 * (l.n - 1)) * (1 + C.WEAPON_LOCK * (S.lv - 1)), 'lock', { n: l.n, i: l.i });
           if (this.trait.burn && !e.dead) { e.burnT = this.trait.burnT; e.burn = this.trait.burn; }
           if (e.dead) v.kills++;
-          Sfx.lockHit(l.i); if (l.i < 4) Fx.burst(l.tx, l.ty, l.tz, '#ff9a3a', 6, 11, 0.8, 0.32); if (l.i < 2) Fx.r(l.tx, l.ty, l.tz, 5 + l.i, 5 + l.i, OR2, 0.6);      // 火花と輪は はじめの 何発かだけ(ボスを かくさない)
+          Sfx.lockHit(l.i); if (e.part) { if (l.i < 3) Fx.burst(l.tx, l.ty, l.tz + 0.5, '#ff9a3a', 3, 7, 0.5, 0.26); } else { if (l.i < 4) Fx.burst(l.tx, l.ty, l.tz, '#ff9a3a', 6, 11, 0.8, 0.32); if (l.i < 2) Fx.r(l.tx, l.ty, l.tz, 5 + l.i, 5 + l.i, OR2, 0.6); }      // 火花と輪は はじめの 何発かだけ(ボスを かくさない)
           Engine.shake(0.12 + l.n * 0.03);
         }
-        v.x = l.tx; v.y = l.ty; v.z = l.tz;
+        v.x = l.tx + (e.part ? (l.tx > this.x ? 6 : -6) : 0); v.y = l.ty; v.z = l.tz;      // ボスの時は 点の字を 横へ(顔を かくさない)
         lasers.splice(i, 1);
         if (++v.done === v.n) this.volleyEnd(v);
       }
@@ -365,18 +366,25 @@ export const Pl = {
 
     // ---- ねらいの輪(近い輪と 遠い輪。2つを重ねた先に 弾が飛ぶ)
     const live = S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss';
-    if (live) {
+    if (live && !S.hush) {
       const hot = marks.length > 0, rc = hot ? OR : CY, full = marks.length >= S.lockMax;
+      const bz = S.aimZ, zf = bz || -28, bk = bz ? 0.45 : 1;      // ボスの時は うすく・ボスの奥行きに(姿を かくさない)
       const pul = 1 + (hot ? 0.08 * Math.sin(t * 18) : 0.03 * Math.sin(t * 5));
-      Fx.hr(this.x, this.y, -11, F.rx * 2 * 0.55, F.ry * 2 * 0.55, rc, 0.4);
-      Fx.hr(this.x, this.y, -28, F.rx * 2 * pul, F.ry * 2 * pul, rc, full ? 1.4 : 0.95);
-      Fx.hg(this.x, this.y, -28, 0.7, WHITE, 0.9);
+      if (!bz) Fx.hr(this.x, this.y, -11, F.rx * 2 * 0.55, F.ry * 2 * 0.55, rc, 0.4);
+      Fx.hr(this.x, this.y, zf, F.rx * 2 * pul, F.ry * 2 * pul, rc, (full ? 1.4 : 0.95) * bk);
+      Fx.hg(this.x, this.y, zf, 0.7, WHITE, 0.9 * (bz ? 0.6 : 1));
       // 印の数だけ、遠い輪のまわりに 小さな光
-      for (let i = 0; i < S.lockMax; i++) { const a = -Math.PI / 2 + (i - (S.lockMax - 1) / 2) * 0.42, on = i < marks.length; Fx.hg(this.x + Math.cos(a) * (F.rx + 0.7), this.y - Math.sin(a) * (F.ry + 0.7), -28, on ? 1.2 : 0.5, on ? OR : CY, on ? 1 : 0.45); }
+      for (let i = 0; i < S.lockMax; i++) { const a = -Math.PI / 2 + (i - (S.lockMax - 1) / 2) * 0.42, on = i < marks.length; Fx.hg(this.x + Math.cos(a) * (F.rx + 0.7), this.y - Math.sin(a) * (F.ry + 0.7), zf, on ? (bz ? 0.8 : 1.2) : 0.5, on ? OR : CY, on ? 1 : 0.45); }
     }
     // 印(敵の上)
     for (const e of Enemies.list) {
       if (e.dead || !e.lockable) continue;
+      if (e.part) {      // ボス: 弱点くらいの 小さな印を1つだけ。いくつ 付いたかは 下の 小さな点で
+        if (S.hush) continue; const z = e.z + 1;
+        if (e.marks > 0) { const s = 2.7 + Math.sin(t * 12) * 0.15; Fx.hmark.add(e.x, e.y, z, s, s, 1, 0, 0, t * 2.5, 1, 0.5, 0.05); const n = Math.min(e.marks, 10); for (let i = 0; i < n; i++) Fx.hr(e.x + (i - (n - 1) / 2) * 0.6, e.y - 1.9, z, 0.55, 0.55, OR, 1); }
+        else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = 2.7 * (1.8 - k * 0.8); Fx.hmark.add(e.x, e.y, z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
+        continue;
+      }
       if (e.marks > 0) { const s = Math.min(e.r, 2.2) * 3.2 + Math.sin(t * 12) * 0.3; Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1, 0.5, 0.05); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.3, s * 1.3, 1, 0, 0, -t * 2, 0.6, 0.22, 0.02); }
       else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = Math.min(e.r, 2.5) * 3.2 * (2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
     }
@@ -391,15 +399,15 @@ export const Pl = {
     }
     // 追いかける光(大きく曲がる 長い尾。先は白く、尾は だいだい色で 細くなる)
     for (const l of lasers) {
-      const thin = l.n > 4 ? 0.8 : 1;      // 数が多い時は 1本ずつを 細く
+      const bs = e0(l), thin = (l.n > 4 ? 0.8 : 1) * (bs ? 0.75 : 1);      // 数が多い時は 1本ずつを 細く
       for (let k = 0; k < 16; k++) {
         const u = (l.t - k * 0.017) / C.LOCK.fly; if (u < 0 || u > 1) continue;
         const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u;
-        Fx.g(a * l.x0 + b * l.cx + d * l.tx, a * l.y0 + b * l.cy + d * l.ty, a * l.z0 + b * l.cz + d * l.tz, (2.5 - k * 0.13) * (0.75 + 0.25 * Math.sin(u * 3.14)) * thin, k === 0 ? HEAD : OR2, (0.72 - k * 0.04) * (u > 0.8 ? 1 - (u - 0.8) * 3 : 1));      // 的の近くで 細く うすく
+        Fx.g(a * l.x0 + b * l.cx + d * l.tx, a * l.y0 + b * l.cy + d * l.ty, a * l.z0 + b * l.cz + d * l.tz, (2.5 - k * 0.13) * (0.75 + 0.25 * Math.sin(u * 3.14)) * thin, k === 0 ? HEAD : OR2, (0.72 - k * 0.04) * (bs ? Math.max(0.12, 1 - Math.max(0, u - 0.55) * 2.2) : u > 0.8 ? 1 - (u - 0.8) * 3 : 1));      // 的の近くで 細く うすく
       }
     }
     // ひっさつ: ためている間の光
-    if (ultT > 1.0) { const k = (1.5 - ultT) / 0.5; Fx.hg(this.x, this.y, -2, 3 + k * 7, [1, 0.8, 0.35], 0.6); Fx.hr(this.x, this.y, -2, 24 * (1 - k), 24 * (1 - k), [1, 0.9, 0.5], k); }
+    if (ultT > 1.0) { const k = (1.5 - ultT) / 0.5; Fx.hg(this.x, this.y, -2, 2.5 + k * 4, [1, 0.8, 0.35], 0.5); Fx.hr(this.x, this.y, -2, 24 * (1 - k), 24 * (1 - k), [1, 0.9, 0.5], k); }
     else if (ultT > 0) { const k = 1 - ultT; for (let i = 0; i < 4; i++) { const s = 6 + k * (40 + i * 26); Fx.r(this.x, this.y, -10 - i * 22, s, s, [1, 0.8, 0.35], (1 - k) * 0.6); } Fx.g(this.x, this.y, -30, 20 * (1 - k * 0.5), [1, 0.7, 0.3], (1 - k) * 0.45); }
   },
 };

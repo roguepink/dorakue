@@ -117,7 +117,7 @@ function armsFly(b, dt, X, Y, swing = 0.5, up = 0) {
   for (const [k, s, a] of [['l', -1, m.al], ['r', 1, m.ar]]) {
     const q = b.arms && b.arms[k]; let x = s * X, y = Y, z = 0.1, rx = Math.sin(st + (s > 0 ? 0 : 3.14)) * swing - up * 2.3, sc2 = 1;
     if (q) { q.t += dt; const p = q.t / q.T;
-      if (p < 0.45) { rx = -2.4 * smooth(p / 0.3); z = 0.6; } else if (p < 1) { const e = smooth((p - 0.45) / 0.55); rx = -1.57; x += ((q.h.x - b.x) / sc - x) * e; y += ((q.h.y - b.y) / sc - y) * e; z = 0.6 + ((-2 - b.z) / sc - 0.6) * e; }
+      if (p < 0.45) { rx = -2.4 * smooth(p / 0.3); z = 0.6; } else if (p < 1) { const e = smooth((p - 0.45) / 0.55); rx = -1.57; sc2 = 1 + (1.75 / sc - 1) * e; x += ((q.h.x - b.x) / sc - x) * e; y += ((q.h.y - b.y) / sc - y) * e; z = 0.6 + ((-2 - b.z) / sc - 0.6) * e; }
       else { const e = clamp((q.t - q.T - (b.def.armBack || 2.4)) / 0.8, 0, 1); sc2 = Math.max(0.01, e); y += (1 - e) * 6; if (e >= 1) b.arms[k] = null; } }
     a.position.set(x, y, z); a.rotation.x = rx; a.scale.setScalar(sc2);
   }
@@ -132,7 +132,7 @@ export function zigzag(x, k, z, y0 = 0, y1 = 17) { let px = x, py = y1; for (let
 const off = (a) => (Math.random() < 0.5 ? -1 : 1) * a;
 export const BOSS_DEFS = {
   ooPurun: {
-    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 9000, scale: 1.9, r: 4.0, cy: 3.3, baseY: 0.2, hopH: 3.2, shotMul: 1, slamR: 2.8, col: '#6ad0ff', score: 3000, z: -24,
+    name: 'おおプルン', src: 'ooPurun', mid: true, hp: 9000, scale: 3.0, r: 5.4, cy: 5.0, baseY: 0.2, hopH: 2.6, shotMul: 1, slamR: 2.8, col: '#6ad0ff', score: 3000, z: -22,
     attacks: [
       function* (b) { A.fan(b, 3, 4.6); yield 1.8; },
       function* (b) { A.say(b, 'のしかかり!'); yield* hop(b, 1); },
@@ -141,7 +141,7 @@ export const BOSS_DEFS = {
     ],
   },
   kingPurun: {
-    name: 'キングプルン', src: 'kingPurun', hp: 27000, scale: 2.7, r: 5.4, cy: 4.75, baseY: -2.2, hopH: 1.4, coreR: 1.9, shotMul: 0.35, slamR: 3.3, col: '#6ad0ff', score: 10000, z: -27, sway: 6,
+    name: 'キングプルン', src: 'kingPurun', hp: 22000, scale: 3.15, r: 6.0, cy: 5.4, baseY: -2.5, hopH: 1.4, coreR: 2.3, shotMul: 0.35, slamR: 3.3, col: '#6ad0ff', score: 10000, z: -23, sway: 3.5,
     intro: 'にげるぞ! おいかけろ!', tip: 'きんいろの <b>おうかん</b>に ねらいを かさねよう', kakuseiText: 'おうかんが とびまわる!',
     weak: (b) => [b.cx, b.cy2, b.z + 0.6],
     attacks: [
@@ -167,7 +167,7 @@ export const BOSS_DEFS = {
   },
   // ---- 2面 もり: 羽の音のむれ → 大コウモリ(羽で 胸の宝石を かくす)
   mureOsa: {
-    name: 'バサキーのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 1.75, r: 3.0, cy: 0.4, baseY: 5.6, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -24, skin: 'wind', sx: 5, sy: 1.8,
+    name: 'バサキーのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.4, r: 3.9, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#a87aff', score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
     anim(b) { wing(b.model, Math.sin(b.life * 10) * 0.6); b.model.body.rotation.z = Math.sin(b.life * 2) * 0.08; },
     attacks: [
       function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b); yield 3.6; },
@@ -177,7 +177,7 @@ export const BOSS_DEFS = {
     ],
   },
   giantBasaky: {
-    name: 'ジャイアントバサキー', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 2.7, r: 4.4, cy: 0.5, baseY: 6, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -27, sway: 6, skin: 'wind', sx: 5, sy: 1.6,
+    name: 'ジャイアントバサキー', src: 'giantBasaky', move: 'fly', enter: 'over', hp: 35000, scale: 3.0, r: 5.0, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#a87aff', score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
     intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
     weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
     anim(b, dt) {
@@ -203,7 +203,7 @@ export const BOSS_DEFS = {
   },
   // ---- 3面 どうくつ: 大岩 → 岩の巨人(うでを とばすと 胸が 開く)
   iwakoroDai: {
-    name: 'イワコロ大', src: 'iwakoroDai', mid: true, hp: 12500, scale: 2.1, r: 3.6, cy: 0, baseY: 3.6, hopH: 3.4, shotMul: 1, slamR: 2.9, col: '#c8c0e0', lit: [1.9, 1.65, 1.6], score: 4000, z: -24, skin: 'rock', splash: '#c8c0e0',
+    name: 'イワコロ大', src: 'iwakoroDai', mid: true, hp: 12500, scale: 3.3, r: 5.0, cy: 0, baseY: 5.4, hopH: 2.6, shotMul: 1, slamR: 2.9, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [1.9, 1.65, 1.6], score: 4000, z: -22, skin: 'rock', splash: '#c8c0e0',
     anim(b, dt) { b.model.ball.rotation.x += dt * (b.leap ? 14 : 5); b.model.ball.rotation.z = Math.sin(b.life) * 0.3; },
     attacks: [
       function* (b) { A.say(b, 'ころがり タックル!'); yield* hop(b, 1); },
@@ -213,7 +213,7 @@ export const BOSS_DEFS = {
     ],
   },
   iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 33500, scale: 1.75, r: 4.6, cy: 4.6, baseY: -0.8, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c8c0e0', lit: [2.1, 1.8, 1.7], score: 12000, z: -27, sway: 5, skin: 'rock', splash: '#d8d0f0',
+    name: 'イワオトコ', src: 'iwaOtoko', move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [3.0, 2.5, 2.3], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -222,7 +222,7 @@ export const BOSS_DEFS = {
         const q = b.arms && b.arms[k]; let x = s * 2.5, y = 4.4, z = 0, rx = Math.sin(st + (s > 0 ? 0 : 3.14)) * 0.5, sc2 = 1;
         if (q) {      // うでが とぶ: かまえる → 丸へ → 手前で くだけて もどる
           q.t += dt; const p = q.t / q.T;
-          if (p < 0.45) { rx = -2.4 * smooth(p / 0.3); z = 0.6; } else if (p < 1) { const e = smooth((p - 0.45) / 0.55); rx = -1.57; x += ((q.h.x - b.x) / sc - x) * e; y += ((q.h.y - b.y) / sc - y) * e; z = 0.6 + ((-2 - b.z) / sc - 0.6) * e; }
+          if (p < 0.45) { rx = -2.4 * smooth(p / 0.3); z = 0.6; } else if (p < 1) { const e = smooth((p - 0.45) / 0.55); rx = -1.57; sc2 = 1 + (1.75 / sc - 1) * e; x += ((q.h.x - b.x) / sc - x) * e; y += ((q.h.y - b.y) / sc - y) * e; z = 0.6 + ((-2 - b.z) / sc - 0.6) * e; }
           else { const e = clamp((q.t - q.T - 2.4) / 0.8, 0, 1); sc2 = Math.max(0.01, e); y += (1 - e) * 6; if (e >= 1) b.arms[k] = null; }
         }
         a.position.set(x, y, z); a.rotation.x = rx; a.scale.setScalar(sc2);
@@ -248,7 +248,7 @@ export const BOSS_DEFS = {
   },
   // ---- 4面 はかば: 3きょうだい → おばけの王さま(消える・分身)
   yurei3: {
-    name: 'ユウレイ3きょうだい', src: 'yurei3', mid: true, move: 'float', hp: 11500, scale: 2.3, r: 3.6, cy: 2.6, baseY: 2.4, shotMul: 1, slamR: 2.7, col: '#d8d0ff', score: 4500, z: -24, skin: 'ghost', ghost: true, sx: 3, sy: 1.0,
+    name: 'ユウレイ3きょうだい', src: 'yurei3', mid: true, move: 'float', hp: 11500, scale: 3.0, r: 4.6, cy: 3.4, baseY: 2.2, shotMul: 1, slamR: 2.7, halo: [0.55, 0.45, 1], col: '#d8d0ff', score: 4500, z: -22, skin: 'ghost', ghost: true, sx: 3, sy: 1.0,
     anim(b, dt) {      // 3人が 輪になって まわる。へるたびに 1人ずつ にげる
       const n = b.hp > b.maxHp * 0.66 ? 3 : b.hp > b.maxHp * 0.33 ? 2 : 1; b.gone = b.gone || [1, 1, 1];
       b.model.g.forEach((m, i) => { const a = b.life * 1.1 + i * 2.094, on = i < n ? 1 : 0; b.gone[i] = damp(b.gone[i], on, 4, dt); m.position.set(Math.cos(a) * 2.5, Math.sin(b.life * 3 + i * 2.1) * 0.3 + (1 - b.gone[i]) * 5, Math.sin(a) * 1.6); m.scale.setScalar(0.72 * Math.max(0.01, b.gone[i])); m.rotation.z = Math.sin(b.life * 2 + i) * 0.12; });
@@ -260,7 +260,7 @@ export const BOSS_DEFS = {
     ],
   },
   ghostLord: {
-    name: 'ゴーストロード', src: 'ghostLord', move: 'float', enter: 'fade', hp: 41000, scale: 2.15, r: 4.0, cy: 4.6, baseY: -0.4, coreR: 1.9, shotMul: 0.35, slamR: 3, col: '#c8a8ff', score: 13000, z: -26, sway: 5, skin: 'ghost', ghost: true, sx: 4.5, sy: 0.9,
+    name: 'ゴーストロード', src: 'ghostLord', move: 'float', enter: 'fade', hp: 29000, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
     intro: 'おばけの おうさまだ!', tip: '<b>おうかん</b>の ほうせきを ねらおう', kakuseiText: 'ぶんしん! おうかんが ひかる のが ほんもの',
     weak: (b) => [b.x, b.y + 4.0 * b.def.scale, b.z + 1.2 * b.def.scale], open: (b) => b.vis > 0.5,
     anim(b, dt) {
@@ -291,7 +291,7 @@ export const BOSS_DEFS = {
   },
   // ---- 5面 かざん: 火の鳥 → 赤い竜(第2形態は 口が 弱点)
   hinotori: {
-    name: 'ひのとり', src: 'hinotori', mid: true, move: 'fly', hp: 12500, scale: 1.7, r: 3.2, cy: 0.4, baseY: 5.8, shotMul: 1, slamR: 2.6, col: '#ffb04a', score: 5000, z: -24, skin: 'fire', sx: 5.5, sy: 2,
+    name: 'ひのとり', src: 'hinotori', mid: true, move: 'fly', hp: 12500, scale: 2.35, r: 4.2, cy: 0.5, baseY: 6.6, shotMul: 1, slamR: 2.6, halo: [0.9, 0.5, 0.2], col: '#ffb04a', score: 5000, z: -22, skin: 'fire', sx: 4.5, sy: 2,
     anim(b) { wing(b.model, Math.sin(b.life * 9) * 0.6); if (Math.random() < 0.4) Fx.spark(b.x + rnd(-3, 3), b.y + rnd(-1.5, 1.5), b.z, '#ffb04a', 1.6, 0.5, rnd(-2, 2), rnd(-4, 1), 12); },
     attacks: [
       function* (b) { A.say(b, 'ひの きゅうこうか! よこへ'); A.dive(b, 1.6); yield 2.9; A.dive(b, 1.5); yield 3.4; },
@@ -301,12 +301,12 @@ export const BOSS_DEFS = {
     ],
   },
   drago: {
-    name: 'かざんりゅう ドラゴ', src: 'drago', move: 'fly', hp: 30500, scale: 1.9, r: 4.8, cy: 4.6, baseY: -1.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8a4a', score: 16000, z: -28, sway: 6, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
+    name: 'かざんりゅう ドラゴ', src: 'drago', move: 'fly', hp: 25500, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.8, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.8, 0.32, 0.12], col: '#ff8a4a', score: 16000, z: -23, sway: 3.5, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
     intro: 'ようがんから りゅうが でた!', tip: 'むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'だい2けいたい! よわいのは くち!',
     weak: (b) => (b.phase === 2 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) {
       const m = b.model; wing(m, Math.sin(b.life * (b.phase === 2 ? 6.5 : 5)) * 0.5);
-      const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35 + Math.sin(b.life * 2) * 0.05; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase === 2 ? 0.7 : 0); m.head.position.z = 1.55 + b.hk * 0.6;
+      const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35 + Math.sin(b.life * 2) * 0.05; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase === 2 ? 1.2 : 0); m.head.position.z = 1.55 + b.hk * 0.6;
       const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5;
       if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#ff9a3a', 1.4, 0.6, rnd(-2, 2), rnd(2, 6), 10);
     },
@@ -318,7 +318,7 @@ export const BOSS_DEFS = {
       function* (b) { A.say(b, 'しっぽ! はんたいがわへ'); A.half(b, S.px > 0 ? 1 : -1, 2.0); yield 2.7; },
     ],
     kakusei: {
-      at: 0.4, heal: 0.2, grow: 1.18, tint: '#ffd0a0', glow: [0.42, 0.08, 0.0],
+      at: 0.4, heal: 0.2, grow: 1.18, tint: '#ffc0a0', glow: [0.22, 0.02, 0.0],
       attacks: [
         function* (b) { A.say(b, 'おうふく ひの いき!'); const d = S.px > 0 ? -1 : 1; A.breath(b, d, 1.6, 0.45); yield 3.1; A.breath(b, -d, 1.6, 0.45); yield 3.7; },
         function* (b) { A.say(b, 'ほのおの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.3, 2.1); yield 1.5; A.hole(b, S.px + off(3.4), S.py + off(1.8), 2.3, 2.1); yield 2.7; },
@@ -330,7 +330,7 @@ export const BOSS_DEFS = {
   },
   // ---- 6面 こおり: ゆきおとこ(大玉ころがし)→ アイスゴーレム(まわりの こおりを こわすと 胸の石が 開く)
   yukiOtoko: {
-    name: 'ゆきおとこ', src: 'yukiOtoko', mid: true, hp: 13500, scale: 1.75, r: 3.8, cy: 4.2, baseY: -0.2, hopH: 2.4, shotMul: 1, slamR: 3.0, col: '#dfeaff', score: 5500, z: -25, skin: 'ice', splash: '#f0faff',
+    name: 'ゆきおとこ', src: 'yukiOtoko', mid: true, hp: 13500, scale: 2.3, r: 4.8, cy: 5.4, baseY: -0.2, hopH: 2.4, shotMul: 1, slamR: 3.0, col: '#dfeaff', score: 5500, z: -22, skin: 'ice', splash: '#f0faff',
     anim(b, dt) { armsFly(b, dt, 2.1, 3.6, 0.3, casting(b, dt)); },
     attacks: [
       function* (b) { A.say(b, 'ゆきだま ころがし! よこか うえへ'); A.rollball(b, 2.0, 2.7); yield 1.5; A.rollball(b, 1.8, 2.5); yield 2.7; },
@@ -340,9 +340,9 @@ export const BOSS_DEFS = {
     ],
   },
   iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', move: 'walk', hp: 38500, scale: 1.7, r: 4.6, cy: 4.4, baseY: -0.6, coreR: 1.8, shotMul: 0.3, slamR: 3, col: '#9ae6ff', lit: [1.7, 1.6, 1.5], score: 17000, z: -27, sway: 5, skin: 'ice', splash: '#e8f8ff',
+    name: 'アイスゴーレム', src: 'iceGolem', move: 'walk', hp: 36000, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
     intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
-    guard: { n: 4, hp: 170, r: 3.4, open: 9, s: 1.0, col: '#bff2ff' },
+    guard: { n: 4, hp: 170, r: 4.4, open: 9, s: 1.0, col: '#bff2ff' },
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b, dt) { b.model.body.rotation.z = Math.sin(b.life * 6) * 0.05; b.model.body.rotation.x = b.openT > 0 ? -0.12 : 0; armsFly(b, dt, 2.55, 4.4, 0.5, casting(b, dt)); },
     attacks: [
@@ -364,7 +364,7 @@ export const BOSS_DEFS = {
   },
   // ---- 7面 てんくう: かみなりぐも → ヘルバード(きゅうこうかの あと 胸の石が 開く)
   kaminariGumo: {
-    name: 'かみなりぐも', src: 'kaminariGumo', mid: true, move: 'float', hp: 14500, scale: 2.7, r: 3.8, cy: 0.4, baseY: 6.4, shotMul: 1, slamR: 2.8, col: '#fff06a', score: 6000, z: -25, skin: 'bolt', sx: 5, sy: 1.4,
+    name: 'かみなりぐも', src: 'kaminariGumo', mid: true, move: 'float', hp: 14500, scale: 3.0, r: 4.4, cy: 0.4, baseY: 7.0, shotMul: 1, slamR: 2.8, col: '#fff06a', score: 6000, z: -22, skin: 'bolt', sx: 5, sy: 1.4,
     anim(b) { const m = b.model; m.body.scale.setScalar(1 + Math.sin(b.life * 3) * 0.05); m.b1.visible = Math.sin(b.life * 9) > -0.3; m.b2.visible = Math.sin(b.life * 9 + 2) > -0.3; },
     attacks: [
       function* (b) { A.say(b, 'かみなり! ひかった ところから でろ'); A.bolts(b, 3, 1.6, 0.55); yield 3.4; },
@@ -374,7 +374,7 @@ export const BOSS_DEFS = {
     ],
   },
   hellBird: {
-    name: 'ヘルバード', src: 'hellBird', move: 'fly', hp: 39000, scale: 2.5, r: 4.4, cy: 0.4, baseY: 5.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -28, sway: 6, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
+    name: 'ヘルバード', src: 'hellBird', move: 'fly', hp: 34000, scale: 2.9, r: 5.0, cy: 0.5, baseY: 6.4, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -23, sway: 3.5, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
     intro: 'くもの したから くるぞ!', tip: 'きゅうこうかの あと <b>むねの いし</b>が ひらく!', kakuseiText: 'かぜが つよく なった!',
     weak: (b) => [b.x, b.y + 0.1, b.z + 2.0 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b) { const f = Math.sin(b.life * (b.phase > 1 ? 9 : 7)) * (b.openT > 0 && !b.dive ? 0.25 : 0.55); wing(b.model, f); if (Math.random() < 0.3) Fx.spark(b.x + rnd(-6, 6), b.y + rnd(-2, 2), b.z, '#c0a0ff', 1.6, 0.6, rnd(-2, 2), rnd(-5, 0), 10); },
@@ -396,7 +396,7 @@ export const BOSS_DEFS = {
   },
   // ---- 8面 やみのもり: やみのマドウシ(きえる・きり)→ ブラックドラゴ(どくの きりの上から 角を ねらう)
   yamiMadoushi: {
-    name: 'やみのマドウシ', src: 'yamiMadoushi', mid: true, move: 'float', hp: 15000, scale: 1.7, r: 3.2, cy: 3.4, baseY: 0.6, shotMul: 1, slamR: 2.6, col: '#c08aff', lit: [1.7, 1.6, 1.8], score: 6500, z: -24, skin: 'dark', sx: 5, sy: 1.2,
+    name: 'やみのマドウシ', src: 'yamiMadoushi', mid: true, move: 'float', hp: 15000, scale: 1.95, r: 3.8, cy: 4.2, baseY: 0.4, shotMul: 1, slamR: 2.6, halo: [0.6, 0.4, 1], col: '#c08aff', lit: [1.7, 1.6, 1.8], score: 6500, z: -22, skin: 'dark', sx: 5, sy: 1.2,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 1.5 + Math.sin(b.life * 2) * 0.06; m.al.rotation.x = -c * 2.4 - Math.sin(b.life * 2) * 0.06; m.body.position.y = Math.sin(b.life * 1.6) * 0.12; },
     attacks: [
       function* (b) { A.warp(b, S.px > 0 ? -4 : 4); yield 1.0; A.fan(b, 5, 8); yield 1.7; },
@@ -406,7 +406,7 @@ export const BOSS_DEFS = {
     ],
   },
   blackDrago: {
-    name: 'ブラックドラゴ', src: 'blackDrago', move: 'fly', hp: 42000, scale: 1.95, r: 4.8, cy: 4.6, baseY: -1.0, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -28, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
+    name: 'ブラックドラゴ', src: 'blackDrago', move: 'fly', hp: 42000, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.6, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.6, 0.35, 1], col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -23, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
     intro: 'やみの なかに おおきな かげ…!', tip: 'どくの きりは <b>うえ</b>へ。むねの いしを ねらおう', kakuseiText: 'きりが ふかく なった! よわいのは くち!',
     weak: (b) => (b.phase > 1 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) { const m = b.model; wing(m, Math.sin(b.life * 5.4) * 0.5); const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase > 1 ? 0.7 : 0); m.head.position.z = 1.55 + b.hk * 0.6; const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5; if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#b07aff', 1.6, 0.7, rnd(-2, 2), rnd(1, 4), 4); },
@@ -428,7 +428,7 @@ export const BOSS_DEFS = {
   },
   // ---- 9面 しろのまえ: てつのもんばん → やみのきし(ぶきを ふった あとに 胸の石が 開く・分身・十字ぎり)
   tetsuMonban: {
-    name: 'てつのもんばん', src: 'tetsuMonban', mid: true, move: 'walk', hp: 17000, scale: 1.75, r: 3.8, cy: 3.6, baseY: -0.3, shotMul: 0.8, slamR: 2.8, col: '#d8e0ff', lit: [1.4, 1.4, 1.4], score: 7000, z: -25, skin: 'steel', sway: 4.5,
+    name: 'てつのもんばん', src: 'tetsuMonban', mid: true, move: 'walk', hp: 17000, scale: 1.9, r: 4.2, cy: 4.2, baseY: -0.3, shotMul: 0.8, slamR: 2.8, halo: [0.5, 0.65, 1], col: '#d8e0ff', lit: [1.4, 1.4, 1.4], score: 7000, z: -22, skin: 'steel', sway: 3,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 2.3 + Math.sin(b.life * 3) * 0.12; m.al.rotation.x = -0.25 + Math.sin(b.life * 3 + 3) * 0.1; m.body.position.y = Math.abs(Math.sin(b.life * 4)) * 0.12; },
     attacks: [
       function* (b) { A.say(b, 'たてぎり! よこへ'); A.snipe(b, 1.5, 1.7); yield 2.4; },
@@ -438,7 +438,7 @@ export const BOSS_DEFS = {
     ],
   },
   yamiKishi: {
-    name: 'やみのきし', src: 'yamiKishi', move: 'float', gift: true, hp: 42000, scale: 1.95, r: 4.4, cy: 4.2, baseY: -0.4, coreR: 1.8, shotMul: 0.35, slamR: 3, col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -27, sway: 5.5, skin: 'dark', splash: '#e0d0ff', sx: 5, sy: 0.6,
+    name: 'やみのきし', src: 'yamiKishi', move: 'float', gift: true, hp: 42000, scale: 2.2, r: 5.0, cy: 5.0, baseY: -0.4, coreR: 2.2, shotMul: 0.35, slamR: 3, halo: [0.7, 0.5, 1], col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -22, sway: 3, skin: 'dark', splash: '#e0d0ff', sx: 4, sy: 0.6,
     intro: 'もんの まえに きしが いる!', tip: 'けんを ふった あと <b>むねの いし</b>が ひらく!', kakuseiText: 'ほんきの けんだ!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.5 * b.def.scale * b.big], open: (b) => b.openT > 0,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 2.5 + Math.sin(b.life * 2.4) * 0.12; m.ar.rotation.z = c * 0.3; m.al.rotation.x = b.openT > 0 ? 0.6 : -0.5; m.body.position.y = Math.sin(b.life * 2) * 0.12; },
@@ -460,7 +460,7 @@ export const BOSS_DEFS = {
   },
   // ---- 10面 まおうのしろ: しにがみコヅチ → まおうゾルガ(3けいたい。今までの 面の わざも 出る)
   shinigamiKozuchi: {
-    name: 'しにがみコヅチ', src: 'shinigamiKozuchi', mid: true, hp: 15500, scale: 2.0, r: 3.8, cy: 3.2, baseY: 0, hopH: 3.4, shotMul: 1, slamR: 3.0, col: '#d08aff', lit: [1.7, 1.6, 1.8], score: 8000, z: -24, skin: 'dark',
+    name: 'しにがみコヅチ', src: 'shinigamiKozuchi', mid: true, hp: 15500, scale: 2.35, r: 4.6, cy: 4.0, baseY: 0, hopH: 2.6, shotMul: 1, slamR: 3.0, halo: [0.7, 0.4, 1], col: '#d08aff', lit: [1.7, 1.6, 1.8], score: 8000, z: -22, skin: 'dark',
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.al.rotation.x = -c * 2.3 + Math.sin(b.life * 3) * 0.2; m.ar.rotation.x = -c * 2.3 - Math.sin(b.life * 3) * 0.2; },
     attacks: [
       function* (b) { A.say(b, 'こづちが ふる! まるから でろ'); A.meteor(b, 5, 1.9, 1.7, 0.4); yield 3.4; },
@@ -470,9 +470,9 @@ export const BOSS_DEFS = {
     ],
   },
   zolga: {
-    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, hp: 56000, scale: 1.85, r: 4.4, cy: 4.0, baseY: -0.2, coreR: 1.9, shotMul: 0.35, slamR: 3.2, col: '#ff8ad5', lit: [1.8, 1.7, 1.9], score: 40000, z: -28, sway: 5, skin: 'dark', splash: '#ffd0f0', sx: 5, sy: 1.0,
+    name: 'まおうゾルガ', src: 'zolga', move: 'float', gift: true, hp: 56000, scale: 2.35, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [1.8, 1.7, 1.9], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
     intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
-    guard: { form: true, n: 4, hp: 130, r: 3.6, open: 10, s: 1.0, col: '#ff9ae0' },
+    guard: { form: true, n: 4, hp: 130, r: 4.4, open: 10, s: 1.0, col: '#ff9ae0' },
     weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,
     anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 1.7 + Math.sin(b.life * 2) * 0.06; m.al.rotation.x = -c * 2.4 - Math.sin(b.life * 2) * 0.06; m.body.position.y = Math.sin(b.life * 1.6) * 0.14; if (b.phase > 1) { m.wl.visible = m.wr.visible = true; const f = Math.sin(b.life * 4) * 0.28; m.wl.rotation.y = 0.3 + f; m.wr.rotation.y = -0.3 - f; } if (b.phase > 2 && Math.random() < 0.4) Fx.spark(b.x + rnd(-6, 6), rnd(0, 3), b.z + 2, '#ff8ad5', 2, 0.8, rnd(-1, 1), rnd(4, 9), 0); },
     attacks: [
@@ -489,7 +489,7 @@ export const BOSS_DEFS = {
           function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.6); yield 3.4; },
           function* (b) { A.say(b, 'こおりの まど! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 2.7; },
         ] },
-      { at: 0.36, grow: 1.32, tint: '#ffd8f0', glow: [0.1, 0.0, 0.07], on: (b) => makeGuard(b), text: 'さいごの すがた! まわりの いしを こわせ!',
+      { at: 0.36, grow: 1.35, tint: '#ffd8f0', glow: [0.1, 0.0, 0.07], on: (b) => makeGuard(b), text: 'さいごの すがた! まわりの いしを こわせ!',
         attacks: [
           function* (b) { A.say(b, 'ばってんぎり! うえ した よこへ'); A.slash(b, 0.8, 1.9, 1.15, { follow: 0.8 }); A.slash(b, -0.8, 1.9, 1.15, { follow: 0.8 }); yield 2.6; A.fan(b, 5, 8); yield 1.6; },
           function* (b) { A.say(b, 'どくの きり! うえで よけろ'); A.mist(b, 4.4, 6.0); yield 1.7; A.snipe(b, 1.4, 1.7); yield 1.9; A.bolts(b, 2, 1.6, 0.6); yield 2.8; },
@@ -506,18 +506,26 @@ const formOf = (b) => formsOf(b.def)[b.phase - 2] || null;
 const K2 = (b) => { const f = formOf(b); return (f && f.grow) || 0; };
 const def0 = (b) => b.def.cy + b.def.r;
 
+// 体のふちと 上がわが 光る(うしろから 光が当たった形)。暗い面でも 姿が はっきり見えるように。部品は 増えない
+function rimLit(mat, c, k) {
+  const f = mat.onBeforeCompile, u = { value: new THREE.Vector3(c[0] * k, c[1] * k, c[2] * k) };
+  mat.onBeforeCompile = (sh, r) => { f(sh, r); sh.uniforms.uRim = u; sh.fragmentShader = 'uniform vec3 uRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float rimK = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );\noutgoingLight += uRim * ( rimK * rimK * 0.9 + smoothstep( 0.35, 0.95, normal.y ) * 0.3 );\n#include <opaque_fragment>'); };
+  mat.customProgramCacheKey = () => 'stg-boss-rim';
+}
+
 export const Boss = {
   cur: null, haz,
   onDown: null, onHurt: null, onKakusei: null,
 
   init() { const flat = (e) => bendy(new THREE.MeshLambertMaterial({ flatShading: true, emissive: e })); gemB = new Batch(new THREE.OctahedronGeometry(1, 0), flat('#505060'), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), flat('#303040'), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, depthWrite: false, fog: false })), 16, { order: 4 }); },
-  reset() { if (this.cur) this.dispose(); haz.length = 0; S.gust = 0; S.mistTo = S.mist = -3; },
+  reset() { if (this.cur) this.dispose(); S.hush = false; S.aimZ = 0; haz.length = 0; S.gust = 0; S.mistTo = S.mist = -3; },
   dropClones(b) { if (!b.clones) return; for (const c of b.clones) { c.tg.dead = true; Engine.scene.remove(c.m.group); c.m.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } b.clones = null; },
-  dispose() { const b = this.cur; if (!b) return; this.dropClones(b); dropGuard(b); S.mistTo = -3; S.gust = 0; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; },
+  dispose() { const b = this.cur; if (!b) return; this.dropClones(b); dropGuard(b); S.mistTo = -3; S.gust = 0; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; S.hush = false; S.aimZ = 0; },
 
   start(id) {
     const def = BOSS_DEFS[id], src = BOSSES[def.src], z = def.z || -26;
     const mat = bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: !!def.ghost }));
+    rimLit(mat, def.halo || [0.75, 0.85, 1], def.halo ? 0.9 : 0.4);
     const model = src.build(mat); Engine.scene.add(model.group);
     const hp = def.hp * S.D.hp;
     const b = this.cur = { id, def, mat, model, x: 0, y: def.baseY, z: def.mid ? -165 : z - 8, zT: z, hp, maxHp: hp, t: 0, state: 'in', phase: 1, wait: 1.2, script: null, ai: 0, tx: 0, flash: 0, cx: 0, cy2: 0, orbit: 0, leap: null, pass: null, life: 0, ry: 0, splT: 0, vis: 1, big: 1, openT: 0, breathT: 0, clones: null, dive: null, gust: null, warp: null, clap: null };
@@ -525,6 +533,7 @@ export const Boss = {
     b.body = Enemies.addTarget({ part: true, def, x: 0, y: 0, z: 0, r: def.r, lockable: !def.weak, mm: 99, onDamage: (d, src2, info) => this.damage(b, d * (src2 === 'shot' ? def.shotMul : src2 === 'lock' && def.weak ? 0.6 : 1), src2, info, false) });
     if (def.weak) b.core = Enemies.addTarget({ part: true, def, x: 0, y: 0, z: 0, r: def.coreR || 1.5, lockable: true, mm: 99, onDamage: (d, src2, info) => this.damage(b, d * (src2 === 'lock' ? 1.6 : 1.2), src2, info, true) });
     if (def.guard && !def.guard.form) makeGuard(b);
+    S.hush = true;      // 登場の間は 照準・弾・光を 出さない(全身を 見せる)
     return b;
   },
 
@@ -532,7 +541,7 @@ export const Boss = {
     if (b.state !== 'fight') return;
     b.hp -= d; if ((src !== 'shot' || weak) && b.flash <= -0.16) b.flash = 0.08;      // 白く光るのは ときどきだけ(光りっぱなしに しない)
     S.dmgBoss = (S.dmgBoss || 0) + d;
-    if (weak && src === 'lock' && info && info.i === 0) { Fx.num(b.cx, b.cy2 + 1.5, b.z, 'じゃくてん!', 'nice'); Sfx.play('weak'); }
+    if (weak && src === 'lock' && info && info.i === 0) { Fx.num(b.cx + (S.px > 0 ? -7 : 7), b.cy2 + 1.5, b.z, 'じゃくてん!', 'nice'); Sfx.play('weak'); }
     if (this.onHurt) this.onHurt(b, d, src, info);
     const K = formsOf(b.def)[b.phase - 1];
     if (K && b.hp < b.maxHp * K.at) { b.phase++; b.ai = 0; b.hp = Math.max(b.hp, 1); if (K.name) b.name = K.name; if (K.on) K.on(b); b.script = null; b.wait = 2.2; b.kt = 2.0; if (!b.pass) { haz.length = 0; b.dive = b.gust = b.clap = null; b.breathT = 0; S.gust = 0; } if (K.heal) { b.hp = Math.min(b.maxHp, b.hp + b.maxHp * K.heal); Fx.num(b.x, b.y + def0(b), b.z, 'かいふく!', 'heal'); } EB.clear(true); if (this.onKakusei) this.onKakusei(b); }
@@ -562,7 +571,7 @@ export const Boss = {
       const lp = b.leap, ps = b.pass;
       if (ps) {
         // ---- 回りこみ: ①横へ寄る ②横を すりぬけて うしろへ ③頭の上を とびこえて 前へ ④ざぶん
-        ps.t += dt; const t = ps.t, sx = ps.side * 11;
+        ps.t += dt; const t = ps.t, sx = ps.side * 12.5;
         if (t < 0.7) { const q = smooth(t / 0.7); b.x = ps.x0 + (sx - ps.x0) * q; b.z = ps.z0; b.y = def.baseY + hopQ * def.hopH; }
         else if (t < 1.7) { const q = t - 0.7; b.x = sx; b.z = ps.z0 + (24 - ps.z0) * q * q; b.y = def.baseY + 0.6; if (Math.random() < dt * 40) Fx.spark(b.x + rnd(-3, 3), 0.4, b.z + rnd(-2, 2), '#dff6ff', 1.3, 0.5, rnd(-4, 4), rnd(5, 11), 20); }
         else if (t < 2.5) {
@@ -638,6 +647,13 @@ export const Boss = {
     if (b.guard) for (const c of b.guard) { if (c.out) continue; c.k = damp(c.k, 1, 3, dt); if (c.hit > 0) c.hit -= dt; const w = def.weak(b), a = c.a0 + b.life * 1.1, r = def.guard.r * c.k; c.tg.x = w[0] + Math.cos(a) * r; c.tg.y = w[1] + Math.sin(a) * r * 0.8; c.tg.z = w[2] + 0.8; c.tg.lockable = b.state === 'fight'; }
     if (b.core) { const w = def.weak(b); b.core.x = w[0]; b.core.y = w[1]; b.core.z = w[2]; }
 
+    // 登場: 出そろってから 少しの間(b.show 秒)は 照準も 光も 出さず、全身を 見せる
+    if (b.state === 'fight') { if (b.show == null) { b.show = def.mid ? 0.9 : 1.5; b.wait = Math.max(b.wait, b.show + 0.5); } else if (b.show > 0) b.show -= dt; }
+    S.hush = b.state === 'in' || b.show > 0;
+    if (S.hush) { b.body.noShot = true; b.body.lockable = false; if (b.core) { b.core.noShot = true; b.core.lockable = false; } if (b.guard) for (const c of b.guard) c.tg.lockable = false; }
+    else { if (!b.core) b.body.lockable = true; else if (!def.open) { b.core.noShot = false; b.core.lockable = true; } }
+    { const q = b.core || b.body; S.aimZ = b.state === 'fight' && !b.pass && !b.dive && !b.leap ? Math.min(-12, q.z) : -20; }      // ねらいの輪を ボスの奥行きに そろえる
+
     // ---- 前ぶれつきの こうげき
     for (let i = haz.length - 1; i >= 0; i--) {
       const h = haz[i]; h.t -= dt;
@@ -673,7 +689,7 @@ export const Boss = {
       if (b.clones) for (const c of b.clones) { if (c.out) continue; const a = b.life * 0.9 + (c.k > 0 ? 2.094 : 4.188); c.x = b.cloneSwap * 6.5 * Math.cos(a); c.y = b.y + Math.sin(a * 1.7) * 0.8; c.m.group.position.set(c.x, c.y, b.z - 1.5); c.m.group.scale.setScalar(sc * 0.94); if (def.anim) { c.m.al.position.set(-1.55, 2.5, 0.3); c.m.ar.position.set(1.55, 2.5, 0.3); } c.tg.x = c.x; c.tg.y = c.y + def.cy; c.tg.z = b.z - 1.5; }
       if (b.breathT > 0 && b.model.head) {      // 火のいき: 口から 当たる れつへ
         const hx = b.x, hy = b.y + b.model.head.position.y * sc, hz = b.z + 3 * sc; let nx = null; for (const h of haz) if (h.kind === 'v' && h.soft && (!nx || h.t < nx.t)) nx = h;
-        if (nx && nx.t < 0.7) for (let i = 0; i < 9; i++) { const q = (i / 9 + t * 2.4) % 1; Fx.g(hx + (nx.c - hx) * q + rnd(-0.4, 0.4), hy + (3.5 - hy) * q + rnd(-0.6, 0.6), hz * (1 - q), 2 + q * 5, def.skin !== 'fire' ? SKIN[def.skin] || BLUE : q < 0.4 ? [1, 0.85, 0.4] : [1, 0.45, 0.1], 0.75 * (1 - q * 0.5)); }
+        if (nx && nx.t < 0.7) for (let i = 0; i < 9; i++) { const q = (i / 9 + t * 2.4) % 1; Fx.g(hx + (nx.c - hx) * q + rnd(-0.4, 0.4), hy + (3.5 - hy) * q + rnd(-0.6, 0.6), hz * (1 - q), 2 + q * 5, def.skin !== 'fire' ? SKIN[def.skin] || BLUE : q < 0.4 ? [1, 0.85, 0.4] : [1, 0.45, 0.1], 0.55 * (1 - q * 0.5)); }
         Fx.g(hx, hy, hz, 5 + Math.sin(t * 20), def.skin !== 'fire' ? SKIN[def.skin] || BLUE : [1, 0.6, 0.2], 0.8);
       }
       if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y) / sc - 0.4, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
@@ -681,12 +697,12 @@ export const Boss = {
       b.mat.emissive.setRGB(f + gl[0], f * 0.6 + gl[1], f * 0.6 + gl[2]);
       if (fm && fm.tint) b.mat.color.set(fm.tint); else if (def.lit) b.mat.color.setRGB(1, 1, 1);
       if (def.lit) { b.mat.color.r *= def.lit[0]; b.mat.color.g *= def.lit[1]; b.mat.color.b *= def.lit[2]; }      // 暗い面でも 体が はっきり
+      if (def.halo && b.z < -6) { const hs = def.r * 5.2 * b.big, hk = 0.34 * clamp(b.vis, 0, 1); Fx.glow.add(b.x, b.y + def.cy * b.big, b.z - 4, hs, hs * 1.15, 1, Fx._ry, Fx._rx, 0, def.halo[0] * hk, def.halo[1] * hk, def.halo[2] * hk); }      // うしろの明るみ: 姿を 背景から うかせる
       if (b.z < 20) Fx.shadow.add(b.x, 0.08, b.z, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.05), 1, def.r * 2.8 / (1 + (b.y - def.baseY) * 0.05));
       // 弱点(王かん): 金色の光・輪・上にのびる光のすじ(遠くからでも 分かる)
-      if (b.core && b.isOpen && b.state === 'fight' && b.z < -4) {
-        const pu = Math.sin(t * 9);
-        Fx.g(b.core.x, b.core.y, b.core.z + 1, 4.4 + pu * 0.8, GOLD, 0.5); Fx.hr(b.core.x, b.core.y, b.core.z + 1, 3.8, 3.8, GOLD, 0.6 + 0.3 * pu, t);
-        Fx.l(b.core.x, b.core.y + 1.2, b.core.x, b.core.y + 8, b.core.z, 0.7, GOLD, 0.45 + 0.15 * pu);
+      if (b.core && b.isOpen && b.state === 'fight' && !S.hush && b.z < -4) {
+        const pu = Math.sin(t * 9), q = (t * 1.1) % 1;
+        Fx.g(b.core.x, b.core.y, b.core.z + 1, 2.4 + pu * 0.4, GOLD, 0.3); Fx.hr(b.core.x, b.core.y, b.core.z + 1, 2.7, 2.7, GOLD, 0.75 + 0.2 * pu, t); Fx.hr(b.core.x, b.core.y, b.core.z + 1, 2.7 + q * 2.2, 2.7 + q * 2.2, GOLD, 0.45 * (1 - q));
       }
       if (b.guard) for (const c of b.guard) { if (c.out) continue; const g2 = rgb(def.guard.col), f2 = c.hit > 0 ? 1.7 : 1.05, s2 = (def.guard.s || 1.1) * c.k; gemB.add(c.tg.x, c.tg.y, c.tg.z, s2, s2 * 1.7, s2, b.life * 2 + c.a0, 0, 0, g2[0] * f2, g2[1] * f2, g2[2] * f2); Fx.r(c.tg.x, c.tg.y, c.tg.z, s2 * 3, s2 * 3, g2, 0.35); }
       // うしろに いる間: 画面の下に「うしろ!」の しるし
