@@ -18,6 +18,7 @@ import { Pl, In } from './player.js';
 import { Boss } from './boss.js';
 import { Stage } from './stage.js';
 import { Hud } from './hud.js';
+import { ic, fade, more, show as uiShow } from './ui.js';
 import { Auto } from './auto.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
 import { Stg, JOIN, LAST } from './save.js';
@@ -30,7 +31,7 @@ import { Sugata } from './sugata.js';
 import { Ending } from './ending.js';
 
 const $ = (id) => document.getElementById(id);
-const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const show = (id, on) => uiShow($(id), on);
 const speedMul = clamp(Math.round(hashNum('speed', 1)), 1, 8);
 const SENS = [0.8, 1, 1.3];
 const HITS = [2, 4, 9];      // ランク S・A・B は 当たった数も ここまで(点の線は 面の表の rank)
@@ -347,11 +348,14 @@ function wire() {
   S.onUlt = (id, name) => Hud.ult(id, name);
 }
 
-function refreshTitle() { $('tStart').textContent = Save.data.stg.plays > 0 ? 'つづきから' : 'はじめる'; }
+// はじめての人は「はじめる」だけ。2回目からは「つづきから ◯めん」が 主、「むらへ」が 副
+function refreshTitle() { const again = Save.data.stg.plays > 0; $('tStart').innerHTML = again ? 'つづきから<small>' + Stg.nextNo() + 'めん</small>' : 'はじめる'; show('tMura', again); }
 function refreshPause() {
   $('pPow').innerHTML = Hud.powers();
   const s = Save.data.settings, d = Save.data.stg;
-  $('pBgm').textContent = 'おんがく: ' + (s.bgm ? 'あり' : 'なし'); $('pSfx').textContent = 'こうかおん: ' + (s.sfx ? 'あり' : 'なし'); $('pSens').textContent = 'うごき: ' + SENS_NAME[d.sens];
+  more($('pPow'));
+  const tile = (id, icon, name, v, off) => { const b = $(id); b.innerHTML = ic(icon) + name + '<b>' + v + '</b>'; b.classList.toggle('no', !!off); };
+  tile('pBgm', 'music', 'おんがく', s.bgm ? 'あり' : 'なし', !s.bgm); tile('pSfx', 'sound', 'こうかおん', s.sfx ? 'あり' : 'なし', !s.sfx); tile('pSens', 'speed', 'うごき', SENS_NAME[d.sens]);
 }
 function applySettings() {
   const s = Save.data.settings, d = Save.data.stg;
@@ -404,24 +408,25 @@ function boot() {
   const click = (id, fn) => $(id).addEventListener('click', () => { Sound.init(); Sfx.play('btn'); fn(); });
   click('pResume', () => Game.pause(false));
   const again = () => { if (run) Game.startRun(run.kind); else Game.start(0); };
-  click('pRetry', () => { Sound.resume(); again(); });
-  click('pMura', () => { Sound.resume(); Game.mura(); });
+  const go2 = (id, fn) => click(id, () => fade(fn));      // 画面が 切りかわる ボタン(短い暗転)
+  go2('pRetry', () => { Sound.resume(); again(); });
+  go2('pMura', () => { Sound.resume(); Game.mura(); });
   click('pBgm', () => { const s = Save.data.settings; s.bgm = !s.bgm; applySettings(); saveSave(); refreshPause(); });
   click('pSfx', () => { const s = Save.data.settings; s.sfx = !s.sfx; applySettings(); saveSave(); refreshPause(); });
   click('pSens', () => { const d = Save.data.stg; d.sens = (d.sens + 1) % 3; applySettings(); saveSave(); refreshPause(); });
-  // はじめての人は すぐ1面へ。2回目からは むらへ
-  const go = () => { if (Save.data.stg.plays > 0) Game.mura(); else Game.start(0, false, 1); };
-  click('tStart', go);
-  Mura.onStage = (n) => Game.start(0, false, n); Mura.onMode = (k) => Game.startRun(k); Mura.onTitle = () => Game.title(); Mura.onSettings = applySettings;
-  click('rNext', () => { const r = S.result; if (r && r.next) Game.start(0, false, r.next); else Game.mura(); });
-  click('rRetry', again); click('rMura', () => Game.mura());
-  click('oCont', () => Game.start(S.checkT, true)); click('oRetry', again); click('oMura', () => Game.mura());
+  // はじめての人は すぐ1面へ。2回目からは つづきの面へ(むらへは 下のボタン)
+  const go = () => Game.start(0, false, Save.data.stg.plays > 0 ? Stg.nextNo() : 1);
+  go2('tStart', go); go2('tMura', () => Game.mura());
+  Mura.onStage = (n) => fade(() => Game.start(0, false, n)); Mura.onMode = (k) => fade(() => Game.startRun(k)); Mura.onTitle = () => fade(() => Game.title()); Mura.onSettings = applySettings;
+  go2('rNext', () => { const r = S.result; if (r && r.next) Game.start(0, false, r.next); else Game.mura(); });
+  go2('rRetry', again); go2('rMura', () => Game.mura());
+  go2('oCont', () => Game.start(S.checkT, true)); go2('oRetry', again); go2('oMura', () => Game.mura());
   $('ending').addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) Ending.tap(); });
   click('endSkip', () => Ending.finish()); click('endSee', () => Ending.start()); click('endNo', () => Ending.finish());
   for (const id of ['rShare', 'oShare']) click(id, () => { Share.send().then((r) => { $(id).textContent = r === 'saved' ? 'えを ほぞんした' : r === 'none' ? 'もういちど おしてね' : 'おくる'; }); });
   In.onKey = (c) => {
     if (S.phase === 'ending') { if (Ending.waiting) { if (c === 'Enter') Ending.start(); } else Ending.tap(); return; }
-    if (S.phase === 'title') { if (c === 'Enter' || c === 'Space') go(); return; }
+    if (S.phase === 'title') { if (c === 'Enter' || c === 'Space') fade(go); return; }
     if (S.phase === 'mura') { if (c === 'Escape') Mura.close(); return; }
     if (c === 'Escape' || c === 'KeyP') { Game.pause(S.modal !== 'pause'); return; }
     if (!live()) return;

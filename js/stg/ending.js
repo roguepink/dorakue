@@ -101,7 +101,7 @@ function photo(i) {
 // ランクの まとめ(むずかしさ3つの いちばん いい物)。cur = いま クリアした面の分(まだ 書きこむ前)
 function matome(cur) {
   const a = Stg.bests(); if (cur) { const m = a[cur.no]; m.clear = true; m.nohit = m.nohit || cur.nohit; if (!m.rank || 'SABC'.indexOf(cur.rank) < 'SABC'.indexOf(m.rank)) m.rank = cur.rank; m.s = m.s || cur.rank === 'S'; }
-  let s = 0, md = 0, rk = ''; for (let n = 1; n <= LAST; n++) { const m = a[n]; if (m.rank === 'S') s++; md += !!m.clear + !!m.nohit + !!m.s; rk += '<i class="' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i>'; }
+  let s = 0, md = 0, rk = ''; for (let n = 1; n <= LAST; n++) { const m = a[n]; if (m.rank === 'S') s++; md += !!m.clear + !!m.nohit + !!m.s; rk += '<i class="kr r' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i>'; }
   $('endSum').innerHTML = '<div class="rks">' + rk + '</div><div><span>ランクS <b>' + s + '</b> / ' + LAST + '</span><span>メダル <b>' + md + '</b> / ' + LAST * 3 + '</span></div>';
 }
 

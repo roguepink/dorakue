@@ -10,11 +10,15 @@ import { STAGES, STAGE_NAMES } from './stages/index.js';
 import { Stg, FORGE, FORGE_MAX, forgeCost, LAST } from './save.js';
 import { Zukan, HERO_TEXT } from './zukan.js';
 import { Sugata } from './sugata.js';
+import { ic, more, show } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
-const dots = (n, max, cls) => '<span class="' + cls + '">' + '●'.repeat(n) + '<s>' + '●'.repeat(Math.max(0, max - n)) + '</s></span>';
+const pips = (n, max, fresh) => Array.from({ length: max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + (fresh && i === n - 1 ? ' new' : '') + '"></i>').join('');
+const dots = (n, max, cls) => '<span class="' + cls + '">' + pips(n, max) + '</span>';
+const medals = (m) => '<span class="md">' + [['clear', 'c'], ['nohit', 'n'], ['s', 's']].map(([k, c]) => ic('star', m && m[k] ? c : '')).join('') + '</span>';      // クリア・ノーダメージ・ランクS
+const FICO = { hp: 'heart', atk: 'sword', lock: 'mark', ult: 'bolt', weapon: 'star' };      // かじやの印
 const bgOf = (n) => { const b = STAGES[n] && STAGES[n].theme && STAGES[n].theme.bg; return b || 'img/bg/ch' + String(n).padStart(2, '0') + '.jpg'; };
 export const SENS_NAME = ['ゆっくり', 'ふつう', 'はやい'];
 const TITLES = { go: 'ぼうけんに でる', kajiya: 'かじや', hensei: 'へんせい', zukan: 'ずかん', kiroku: 'きろく', settei: 'せってい' };
@@ -41,15 +45,17 @@ export const Mura = {
     const t = !d.hints.forge && d.gold >= Math.min(...FORGE.map((f) => f.base)) ? 'G が たまった。「かじや」で つよくなれる'
       : !d.hints.hensei && Stg.owned().length > 4 ? 'なかまが ふえた。「へんせい」で えらべる' : '';
     tip.textContent = t; tip.classList.toggle('hidden', !t);
+    for (const b of document.querySelectorAll('#muraMenu .mcell')) b.classList.toggle('mite', !!t && b.dataset.p === (t[0] === 'G' ? 'kajiya' : 'hensei'));
     MuraScene.set(d.party, 'ken');
     if (panel) this.draw();
   },
   open(p) {
     panel = p; wipeStep = 0; Sfx.play('btn');
     const h = Stg.d.hints, k = { kajiya: 'forge', hensei: 'hensei' }[p]; if (k && !h[k] && !$('muraTip').classList.contains('hidden')) { h[k] = 1; Stg.save(); this.render(); }
-    $('muraPanel').classList.remove('hidden'); this.draw(); $('mpBody').scrollTop = 0;
+    $('muraPanel').dataset.p = p; show($('muraPanel'), true); this.draw(); $('mpBody').scrollTop = 0;
     // いま遊べる一番先の面が 見えるように
     if (p === 'go') { const el = $('mpBody').querySelector('.now'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+    more($('mpBody'));
   },
   close() { if (!panel) return false; if (this.small()) return true; panel = null; $('muraPanel').classList.add('hidden'); return true; },
 
@@ -57,8 +63,8 @@ export const Mura = {
     const body = $('mpBody'), top = body.scrollTop;
     $('mpTitle').textContent = TITLES[panel] || '';
     $('mpGold').textContent = panel === 'kajiya' ? fmt(Stg.d.gold) + ' G' : '';
-    body.innerHTML = this['p_' + panel](Stg.d);
-    body.scrollTop = top; Sugata.fill(body);
+    body.innerHTML = this['p_' + panel](Stg.d); $('muraPanel').classList.toggle('ask', panel === 'settei' && wipeStep > 0);
+    body.scrollTop = top; Sugata.fill(body); more(body);
     for (const el of body.querySelectorAll('[data-a]')) el.addEventListener('click', () => this.act(el.dataset.a, el.dataset.v));
   },
 
@@ -68,8 +74,8 @@ export const Mura = {
     const now = Stg.nextNo();
     for (let n = 1; n <= LAST; n++) {
       const ok = Stg.canPlay(n), k = Stg.key(n, d.diff), best = d.best[k], rank = d.ranks[k];
-      const sub = ok ? (best ? fmt(best) + 'てん' : 'まだ これから') : STAGES[n] ? 'まえを クリア' : 'じゅんびちゅう';
-      h += '<button type="button" class="stbtn' + (ok ? '' : ' lock') + (n === now ? ' now' : '') + '" data-a="stage" data-v="' + n + '"><em>' + n + '</em><span class="txt"><b>' + STAGE_NAMES[n] + '</b><small>' + sub + '</small></span>' + (rank ? '<i class="rk">' + rank + '</i>' : '') + '</button>';
+      const done = best || rank, next = n === now && !done, sub = done ? '<span class="r2">' + medals(d.medals[k]) + (rank ? '<i class="kr r' + rank + '">' + rank + '</i>' : '') + '</span>' : '<small>' + (!ok ? 'まだ' : next ? 'つぎは ここ!' : 'これから') + '</small>';
+      h += '<button type="button" class="stbtn' + (ok ? '' : ' lock') + (next ? ' now' : '') + '" data-a="stage" data-v="' + n + '"><em>' + (ok ? n : ic('lock')) + '</em><span class="txt"><b>' + STAGE_NAMES[n] + '</b>' + sub + '</span></button>';
     }
     h += '</div>';
     const open = Stg.modesOpen();
@@ -83,14 +89,14 @@ export const Mura = {
     let h = '';
     for (const f of FORGE) {
       const lv = d.forge[f.id], full = lv >= FORGE_MAX, cost = forgeCost(f, lv), can = !full && d.gold >= cost;
-      h += '<div class="item" data-f="' + f.id + '"><span class="txt"><b>' + f.name + dots(lv, FORGE_MAX, 'pips') + '</b><small>' + (full ? 'さいごまで きたえた!' : 'つぎ: ' + f.eff[lv]) + '</small></span>' +
-        '<button type="button" class="sbtn' + (can ? ' buy' : ' off') + '" data-a="forge" data-v="' + f.id + '">' + (full ? 'さいだい' : cost + ' G') + '</button></div>';
+      h += '<div class="item" data-f="' + f.id + '">' + ic(FICO[f.id] || 'star') + '<span class="txt"><b>' + f.name + dots(lv, FORGE_MAX, 'pips') + '</b><small>' + (full ? 'さいごまで きたえた!' : 'つぎ: ' + f.eff[lv]) + '</small></span>' +
+        '<button type="button" class="sbtn' + (can ? ' buy' : ' off') + '" data-a="forge" data-v="' + f.id + '">' + (full ? 'さいだい' : fmt(cost) + ' G') + '</button></div>';
     }
     return h;
   },
   p_hensei(d) {
     const own = Stg.owned(), rest = own.filter((x) => !d.party.includes(x));
-    const row = (id, mark, on) => { const f = HERO_DEFS[id]; return '<button type="button" class="item' + (on ? ' on' : '') + '" data-a="hero" data-v="' + id + '"><img class="pic" data-pic="hero:' + id + '" alt=""><span class="txt"><b>' + f.name + '</b><small>' + (HERO_TEXT[id] || f.role) + '</small></span><span class="mark">' + mark + '</span></button>'; };
+    const row = (id, mark, on) => { const f = HERO_DEFS[id]; return '<button type="button" class="item' + (on ? ' on' : '') + (mark === 'せんとう' ? ' fixed' : '') + '" data-a="hero" data-v="' + id + '"><img class="pic" data-pic="hero:' + id + '" alt=""><span class="txt"><b>' + f.name + '</b><small>' + (HERO_TEXT[id] || f.role) + '</small></span><span class="mark' + (on ? '' : ' off') + '">' + mark + '</span></button>'; };
     let h = d.party.map((id, i) => row(id, i ? i + 1 + 'ばんめ' : 'せんとう', true)).join('');
     h += rest.length ? '<p class="note">おすと 4ばんめの なかまと いれかわる</p>' + rest.map((id) => row(id, 'おやすみ', false)).join('') : '<p class="note">なかまは 3めん クリアから ふえる</p>';
     return h;
@@ -101,18 +107,18 @@ export const Mura = {
     h += '<p class="note">みつけた かず ' + seen + ' / ' + list.length + '</p><div class="zlist">';
     // 絵: まもの・ボス・なかまは 3D の姿(まだの物は 影絵)、ちからは しるし、みせばは 面の空の絵
     const pic = (x) => tab === 'power' ? '<span class="ico"><i class="' + (x.seen ? x.ico : 'q') + '" style="--c:' + (x.seen ? x.c : '#8890b0') + '"></i></span>' : tab === 'spot' ? '<i class="pic" style="background-image:' + (x.seen ? 'url(' + bgOf(+x.id.split('-')[0]) + ')' : 'none') + '"></i>' : '<img class="pic" data-pic="' + tab + ':' + x.id + '"' + (x.seen ? '' : ' data-dark="1"') + ' alt="">';
-    for (const x of list) h += '<div class="zcell' + (x.seen ? '' : ' no') + '"' + (x.seen && tab !== 'power' ? ' data-a="big" data-v="' + x.id + '" role="button"' : '') + '>' + pic(x) + '<span class="txt"><b>' + (x.seen ? esc(x.name) : '???') + '</b><small>' + (x.seen ? (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) : esc(x.hint || 'まだ みつけていない')) + '</small></span>' + (x.seen && tab !== 'power' ? '<i class="mg"></i>' : '') + '</div>';
+    for (const x of list) h += '<div class="zcell' + (x.seen ? '' : ' no') + '"' + (x.seen && tab !== 'power' ? ' data-a="big" data-v="' + x.id + '" role="button"' : '') + '>' + pic(x) + '<span class="txt"><b>' + (x.seen ? esc(x.name) : '???') + '</b><small>' + (x.seen ? (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) : esc(x.hint || 'まだ みつけていない')) + '</small></span>' + (x.seen && tab !== 'power' ? ic('mg', 'mg') : '') + '</div>';
     return h + '</div>';
   },
   p_kiroku(d) {
     // 上に まとめ、下に 面ごとの表(むずかしさ3つの いちばん いい物)
     const B = Stg.bests(); let sN = 0, md = 0, rows = '';
     for (let n = 1; n <= LAST; n++) {
-      if (!STAGES[n]) continue; const m = B[n], M = (on, c, t) => '<i class="km ' + c + (on ? ' on' : '') + '">' + t + '</i>'; if (m.rank === 'S') sN++; md += !!m.clear + !!m.nohit + !!m.s;
-      rows += '<tr' + (m.rank ? '' : ' class="no"') + '><td><i class="kbg" style="background-image:url(' + bgOf(n) + ')"></i></td><th>' + n + '. ' + STAGE_NAMES[n] + '<small>' + (m.score ? fmt(m.score) + 'てん' : 'まだ') + '</small></th><td><i class="kr r' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i></td><td class="kms">' + M(m.clear, 'c', '★') + M(m.nohit, 'n', '★') + M(m.s, 's', '★') + '</td></tr>';
+      if (!STAGES[n]) continue; const m = B[n]; if (m.rank === 'S') sN++; md += !!m.clear + !!m.nohit + !!m.s;
+      rows += '<tr' + (m.rank ? '' : ' class="no"') + '><td><i class="kbg" style="background-image:url(' + bgOf(n) + ')"></i></td><th>' + n + '. ' + STAGE_NAMES[n] + '<small>' + (m.score ? fmt(m.score) + 'てん' : 'まだ') + '</small></th><td><i class="kr r' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i></td><td>' + medals(m) + '</td></tr>';
     }
     let h = '<div class="ksum"><div><small>ランクS</small><b>' + sN + '</b> / ' + LAST + '</div><div><small>メダル</small><b>' + md + '</b> / ' + LAST * 3 + '</div></div>' +
-      '<p class="note kleg"><i class="km c on">★</i>クリア<i class="km n on">★</i>ノーダメージ<i class="km s on">★</i>ランクS</p><table class="ktab"><tbody>' + rows + '</tbody></table>';
+      '<p class="note kleg"><span>' + ic('star', 'c') + 'クリア</span><span>' + ic('star', 'n') + 'ノーダメージ</span><span>' + ic('star', 's') + 'ランクS</span></p><table class="ktab"><tbody>' + rows + '</tbody></table>';
     for (const [id, name] of MODES) { const b = Math.max(0, ...Object.values(d.modes[id]).map((x) => x.score || 0)); if (b) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(b) + '</b></div>'; }
     for (const [name, v] of [['いちばんの コンボ', d.stats.maxCombo], ['どうじ ロックオン', d.stats.maxLock], ['たおした かず', d.stats.kills], ['とんだ かず', d.plays]]) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(v) + '</b></div>';
     return h;
@@ -120,20 +126,20 @@ export const Mura = {
   p_settei(d) {
     if (wipeStep) {
       return '<p class="note warn">' + (wipeStep === 1 ? 'すすんだ めん・G・ずかん・きろくが<br>ぜんぶ きえます。けしますか?' : 'もとには もどせません。<br>ほんとうに けしますか?') + '</p>' +
-        '<div class="row2"><button type="button" class="mbtn" data-a="wipeNo">やめる</button><button type="button" class="sbtn" data-a="wipeYes">' + (wipeStep === 1 ? 'けす' : 'ぜんぶ けす') + '</button></div>';
+        '<div class="row2"><button type="button" class="mbtn" data-a="wipeNo">やめる</button><button type="button" class="sbtn kesu" data-a="wipeYes">' + (wipeStep === 1 ? 'けす' : 'ぜんぶ けす') + '</button></div>';
     }
-    const s = Save.data.settings, row = (name, a, v, text, on) => '<div class="item"><span class="txt"><b>' + name + '</b></span><button type="button" class="sbtn' + (on ? ' buy' : '') + '" data-a="' + a + '" data-v="' + v + '">' + text + '</button></div>';
-    return [['bgm', 'おんがく'], ['sfx', 'こうかおん'], ['shake', 'がめんの ゆれ']].map(([k, name]) => row(name, 'set', k, s[k] ? 'あり' : 'なし', s[k])).join('') +
-      row('うごきの はやさ', 'sens', '', SENS_NAME[d.sens]) + row('じの おおきさ', 'set', 'big', s.big ? 'おおきい' : 'ふつう', s.big) + row('がしつ', 'quality', '', s.quality === 'low' ? 'かるい' : 'ふつう') +
-      '<div class="row2"><button type="button" class="sbtn" data-a="title">タイトルへ</button><button type="button" class="sbtn" data-a="wipe">セーブを けす</button></div>' +
-      '<p class="note">おまけ(べつの あそびかた)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div>';
+    const s = Save.data.settings, row = (icon, name, a, v, text, on) => '<div class="item">' + ic(icon) + '<span class="txt"><b>' + name + '</b></span><button type="button" class="sbtn' + (on ? ' on' : '') + '" data-a="' + a + '" data-v="' + v + '">' + text + '</button></div>';
+    return [['bgm', 'おんがく', 'music'], ['sfx', 'こうかおん', 'sound'], ['shake', 'がめんの ゆれ', 'shake']].map(([k, name, i]) => row(i, name, 'set', k, s[k] ? 'あり' : 'なし', s[k])).join('') +
+      row('speed', 'うごきの はやさ', 'sens', '', SENS_NAME[d.sens]) + row('moji', 'じの おおきさ', 'set', 'big', s.big ? 'おおきい' : 'ふつう', s.big) + row('image', 'がしつ', 'quality', '', s.quality === 'low' ? 'かるい' : 'ふつう') +
+      '<button type="button" class="sbtn" data-a="title">タイトルへ</button>' +
+      '<p class="note">おまけ(べつの あそびかた)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div><button type="button" class="sbtn kesu" style="margin-top:1rem" data-a="wipe">セーブを けす</button>';
   },
 
   // かじや: 強くした所が 光って、●が1つ ぽんと ふえ、「こうげき +8%」が 大きく出る。G は 数えながら へる
   forged(f, lv, from) {
     const el = document.querySelector('#mpBody [data-f="' + f.id + '"]'); if (!el) return; el.classList.add('kan');
-    const pips = el.querySelector('.pips'); pips.innerHTML = '●'.repeat(lv - 1) + '<u>●</u><s>' + '●'.repeat(FORGE_MAX - lv) + '</s>';
-    const up = document.createElement('div'); up.className = 'forgeUp'; up.innerHTML = '<small>Lv' + (lv - 1) + ' ▶ <b>Lv' + lv + '</b></small>' + f.eff[lv - 1]; el.appendChild(up);
+    el.querySelector('.pips').innerHTML = pips(lv, FORGE_MAX, true);
+    const up = document.createElement('div'); up.className = 'forgeUp'; up.innerHTML = '<small>Lv' + (lv - 1) + ' → <b>Lv' + lv + '</b></small>' + f.eff[lv - 1]; el.appendChild(up);
     for (let i = 0; i < 12; i++) { const s = document.createElement('i'), a = (i / 12 + 0.04) * Math.PI * 2; s.className = 'hibana'; s.style.cssText = '--x:' + (Math.cos(a) * (5 + i % 3 * 2.2)).toFixed(1) + 'rem;--y:' + (Math.sin(a) * (2.4 + i % 2 * 1.6)).toFixed(1) + 'rem;--c:' + ['#ffe06a', '#ff9a3a', '#fff6d0'][i % 3]; el.appendChild(s); }
     setTimeout(() => { if (up.isConnected) { el.classList.remove('kan'); up.remove(); for (const s of el.querySelectorAll('.hibana')) s.remove(); } }, 1300);
     const to = Stg.d.gold, t0 = performance.now(), g = $('mpGold'), id = ++goldT, step = () => { if (id !== goldT || panel !== 'kajiya') return; const k = Math.min(1, (performance.now() - t0) / 500); g.textContent = fmt(from + (to - from) * k) + ' G'; if (k < 1) requestAnimationFrame(step); }; g.classList.remove('heru'); void g.offsetWidth; g.classList.add('heru'); step();
@@ -142,7 +148,7 @@ export const Mura = {
   big(id) {
     const x = Zukan.list(tab).find((q) => q.id === id); if (!x || !x.seen) return;
     const bg = tab === 'spot' ? bgOf(+id.split('-')[0]) : '';
-    $('zBig').innerHTML = '<div class="box"><div class="zpic' + (bg ? ' keshiki' : '') + '"' + (bg ? ' style="background-image:url(' + bg + ')"' : '') + '>' + (bg ? '' : '<img data-pic="' + tab + ':' + id + '" data-big="1" alt="">') + '</div><h3>' + esc(x.name) + '</h3><p>' + (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) + '</p><button type="button" class="mbtn">とじる</button></div>';
+    $('zBig').innerHTML = '<div class="win box"><h2>' + esc(x.name) + '</h2><div class="zpic' + (bg ? ' keshiki' : '') + '"' + (bg ? ' style="background-image:url(' + bg + ')"' : '') + '>' + (bg ? '' : '<img data-pic="' + tab + ':' + id + '" data-big="1" alt="">') + '</div><p>' + (x.tag ? '<u>' + esc(x.tag) + '</u>' : '') + esc(x.desc) + '</p><button type="button" class="sbtn back">もどる</button></div>';
     $('zBig').classList.remove('hidden'); Sugata.fill($('zBig'), true); Sfx.play('card');
   },
   small() { const el = $('zBig'); if (el.classList.contains('hidden')) return false; el.classList.add('hidden'); el.innerHTML = ''; return true; },

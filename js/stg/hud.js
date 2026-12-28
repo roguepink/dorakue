@@ -8,11 +8,14 @@ import { Pow } from './power.js';
 import { Sugata } from './sugata.js';
 import { HERO_DEFS } from '../heroes.js';
 import { Sfx } from '../sfx.js';
+import { ic, show } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
-const show = (el, on) => el.classList.toggle('hidden', !on);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const FORM_TOKUI = { tate: 'ボスむき', yoko: 'むれむき', wa: 'たまけし' };   // 隊列ボタンの下の字(得意なこと)
+const HEART = (c) => ic('heart', c);
+// 数の 小さな はね(つづけて 変わる時は 0.25秒に 1回だけ)
+const hop = (el, k) => { const now = performance.now(); if (!el.animate || now - (el._hop || 0) < 250) return; el._hop = now; el.animate([{ transform: 'scale(' + k + ')' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }); };
 let last = {}, tipT = 0, bannerT = 0, forkA = null, forkB = null;
 
 export const Hud = {
@@ -20,7 +23,7 @@ export const Hud = {
     forkA = $('forkA'); forkB = $('forkB');
     this.setForm(Pl.form);
   },
-  show(on) { show($('hud'), on); this.ult(null); $('banner').className = 'hidden'; bannerT = 0; S.bannerOn = false; if (on) last = {}; },
+  show(on) { show($('hud'), on); this.ult(null); $('banner').className = 'hidden'; bannerT = 0; S.bannerOn = false; $('hud').classList.remove('boss'); if (on) last = {}; },
   setForm(f) { const b = $('btnForm'); b.className = 'rbtn f-' + f; b.querySelector('b').textContent = C.FORMS[f].name; b.querySelector('small').textContent = FORM_TOKUI[f] || 'たいれつ'; },
 
   // ひっさつの わざ名(大きい字と 出した人の顔)。id = null で 消す
@@ -42,25 +45,25 @@ export const Hud = {
     if (bannerT > 0) { bannerT -= dtReal; if (bannerT <= 0) { $('banner').className = 'hidden'; S.bannerOn = false; } }
     // ハート
     const hk = S.hp + '/' + S.hpMax;
-    if (hk !== last.hk) { const pop = last.hp != null && S.hp > last.hp; last.hk = hk; let h = ''; for (let i = 0; i < S.hpMax; i++) h += '<i class="' + (i < S.hp ? (pop && i === S.hp - 1 ? 'pop' : '') : 'off') + '"></i>'; $('hearts').innerHTML = h; last.hp = S.hp; }
+    if (hk !== last.hk) { const pop = last.hp != null && S.hp > last.hp; last.hk = hk; const was = last.hp == null ? S.hp : last.hp; let h = ''; for (let i = 0; i < S.hpMax; i++) h += HEART(i < S.hp ? (pop && i >= was ? 'pop' : '') : i < was ? 'off lost' : 'off'); $('hearts').innerHTML = h; $('hearts').className = (S.hp === 1 && S.hpMax > 1 ? 'one ' : '') + (S.hpMax > 6 ? 'many' : ''); last.hp = S.hp; }
     const sc = Math.round(S.score / 10) * 10;
-    if (sc !== last.sc) { last.sc = sc; $('score').textContent = fmt(sc); }
+    if (sc !== last.sc) { const el = $('score'); if (last.sc != null && sc - last.sc >= 300) hop(el, 1.12); last.sc = sc; el.textContent = fmt(sc); }
     if (S.lv !== last.lv) { last.lv = S.lv; let h = 'ぶき'; for (let i = 1; i <= C.WEAPON_MAX; i++) h += '<i class="' + (i <= S.lv ? '' : 'off') + '"></i>'; $('lv').innerHTML = h; }
     // 持っている ちからの しるし(ぶきの下。点 = Lv)
-    let pk = ''; for (const k in S.pw) pk += k + S.pw[k]; if (pk !== last.pk) { last.pk = pk; $('pwRow').innerHTML = Pow.owned().map(({ p, lv }) => '<span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i>' + (p.max > 1 ? '<u>' + '<s></s>'.repeat(lv) + '</u>' : '') + '</span>').join(''); $('hud').style.setProperty('--pw2', $('pwRow').childElementCount && $('pwRow').offsetHeight > $('pwRow').firstElementChild.offsetHeight * 1.6 ? '1.45rem' : '0rem'); }
+    let pk = ''; for (const k in S.pw) pk += k + S.pw[k]; if (pk !== last.pk) { last.pk = pk; $('pwRow').innerHTML = Pow.owned().map(({ p, lv }) => '<span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i>' + (p.max > 1 ? '<u>' + '<s></s>'.repeat(lv) + '</u>' : '') + '</span>').join(''); }
     const cb = S.combo >= 2 ? S.combo : 0;
-    if (cb !== last.cb) { last.cb = cb; $('combo').innerHTML = cb ? '<small>コンボ</small>×' + cb : ''; }
+    if (cb !== last.cb) { if (cb > (last.cb || 0)) hop($('combo'), 1.18); last.cb = cb; $('combo').innerHTML = cb ? '<small>コンボ</small>×' + fmt(cb) : ''; }
     const pr = Math.round(Stage.progress() * 200);
-    if (pr !== last.pr) { last.pr = pr; $('prog').firstElementChild.style.width = (pr / 2) + '%'; }
+    if (pr !== last.pr) { last.pr = pr; $('prog').firstElementChild.style.setProperty('--w', pr / 200); }
     // ボタン
     const ug = Math.round(S.ult);
-    if (ug !== last.ug) { last.ug = ug; const b = $('btnUlt'); b.style.setProperty('--g', ug + '%'); b.classList.toggle('ready', ug >= 100); }
+    if (ug !== last.ug) { last.ug = ug; const b = $('btnUlt'); b.style.setProperty('--g', ug ? (0.1 + ug * 0.009).toFixed(3) : 0); b.classList.toggle('ready', ug >= 100); b.lastElementChild.textContent = ug >= 100 ? 'おせる!' : ug + '%'; }
     const rg = Math.round(100 * (1 - Math.max(0, Pl.rollCd) / S.rollCd));
-    if (rg !== last.rg) { last.rg = rg; const b = $('btnRoll'); b.style.setProperty('--g', rg + '%'); b.classList.toggle('wait', rg < 100); }
+    if (rg !== last.rg) { last.rg = rg; const b = $('btnRoll'); b.style.setProperty('--g', rg / 100); b.classList.toggle('wait', rg < 100); }
     // ボスの体力
     const b = Boss.cur, on = !!(b && b.state !== 'in');
-    if (on !== last.bossOn) { last.bossOn = on; show($('bossBar'), on); if (on) $('bossName').textContent = b.def.name; }
-    if (on) { const w = Math.round(100 * b.hp / b.maxHp); if (w !== last.bw) { last.bw = w; $('bossBar').querySelector('i').style.width = w + '%'; } const nm = b.name || b.def.name; if (nm !== last.nm) { last.nm = nm; $('bossName').textContent = nm; } const k2 = b.phase > 1; if (k2 !== last.k2) { last.k2 = k2; $('bossBar').classList.toggle('k2', k2); } }
+    if (on !== last.bossOn) { last.bossOn = on; show($('bossBar'), on); $('hud').classList.toggle('boss', on); if (on) $('bossName').textContent = b.def.name; }
+    if (on) { const w = Math.round(100 * b.hp / b.maxHp); if (w !== last.bw) { last.bw = w; $('bossBar').lastElementChild.style.setProperty('--w', w / 100); } const nm = b.name || b.def.name; if (nm !== last.nm) { last.nm = nm; $('bossName').textContent = nm; } const k2 = b.phase > 1; if (k2 !== last.k2) { last.k2 = k2; $('bossBar').classList.toggle('k2', k2); } }
   },
 
   // わかれ道の札(輪の上に出す)
@@ -93,12 +96,12 @@ export const Hud = {
     show($('rRank'), !r.mode); show($('rMedals'), !r.mode);
     $('rRank').innerHTML = '<small>ランク</small><b class="r' + r.rank + '">' + r.rank + '</b>' + (r.best ? '<em>しん<br>きろく!</em>' : '');
     // つぎの ランクまで: 「あと 12,300てんで S」「あたり 2かいまで」
-    const w = r.want, wt = !w ? '' : [w.score ? 'あと <b>' + fmt(w.score) + '</b>てん' : '', w.hits >= 0 ? 'あたり <b>' + w.hits + '</b>かいまで' : ''].filter(Boolean).join('・'); $('rWant').innerHTML = wt ? 'ランク<b>' + w.rank + '</b>: ' + wt : ''; show($('rWant'), !!wt);
+    const w = r.want, wt = !w ? '' : [w.score ? '<span>あと <b>' + fmt(w.score) + '</b>てん</span>' : '', w.hits >= 0 ? '<span>あたり <b>' + w.hits + '</b>かいまで</span>' : ''].filter(Boolean).join('・ '); $('rWant').innerHTML = wt ? 'つぎは <b>' + w.rank + '</b>: ' + wt : ''; show($('rWant'), !!wt);
     const md = [['クリア', true], ['ノーダメージ', r.hits === 0], ['ランク S', r.rank === 'S']];
     $('rMedals').innerHTML = md.map((m) => '<div class="medal' + (m[1] ? ' on' : '') + '"><i></i>' + m[0] + '</div>').join('');
-    const rows = [scoreRow(r), ['さいだい コンボ', '×' + r.maxCombo]];
-    if (!r.mode) rows.push(['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたり', r.hits + ' かい' + (r.bonus ? '<span class="new">+' + fmt(r.bonus) + '</span>' : '')]);
-    rows.push(['ロックオン', 'どうじ ×' + r.maxLock], goldRow(r));
+    $('rScore').innerHTML = score(r, !!r.mode); $('rGold').innerHTML = gold(r);
+    const rows = [['さいだい コンボ', '×' + fmt(r.maxCombo)], ['ロックオン', 'どうじ ×' + r.maxLock]];
+    if (!r.mode) rows.push(['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたり', r.hits + ' かい' + (r.bonus ? '<span class="plus">+' + fmt(r.bonus) + '</span>' : '')]);
     $('rStats').innerHTML = table(rows); $('rNews').innerHTML = news(r);
     $('rNext').textContent = r.next ? 'つぎの めんへ' : 'むらへ'; show($('rMura'), !!r.next); $('rShare').textContent = 'おくる';
     show($('result'), true); Goku.play(r);
@@ -106,7 +109,7 @@ export const Hud = {
   over(r, canContinue) {
     $('oTitle').textContent = r.mode ? r.head : 'やられた…';
     $('oSub').textContent = r.mode ? (r.cleared ? r.cleared + 'めん クリア!' : 'つぎは もっと すすもう') : canContinue ? 'とちゅうから もういちど できます' : '';
-    $('oStats').innerHTML = table([scoreRow(r), ['さいだい コンボ', '×' + r.maxCombo], goldRow(r)]); $('oNews').innerHTML = news(r);
+    $('oScore').innerHTML = score(r, true); $('oGold').innerHTML = gold(r); $('oStats').innerHTML = table([['さいだい コンボ', '×' + fmt(r.maxCombo)], ['ロックオン', 'どうじ ×' + r.maxLock]]); $('oNews').innerHTML = news(r);
     show($('oCont'), canContinue); show($('oShare'), !!r.mode); $('oShare').textContent = 'おくる';
     show($('over'), true);
   },
@@ -131,7 +134,7 @@ const Goku = {
   end() { cancelAnimationFrame(this.id); this.id = 0; this.evs.length = 0; this.put(1); this.el.classList.remove('play'); },
 };
 const up = (n, pre = '') => '<span class="num0" data-n="' + Math.round(n) + '" data-pre="' + pre + '">' + pre + fmt(n) + '</span>';
-const table = (rows) => rows.map((x) => '<span>' + x[0] + '</span><b>' + x[1] + '</b>').join('');
-const scoreRow = (r) => ['てん', up(r.score) + (r.best ? '<span class="new">しんきろく!</span>' : '')];
-const goldRow = (r) => ['もらった G', up(r.gold || 0, '+') + ' G'];
+const table = (rows) => rows.map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
+const score = (r, tag) => up(r.score) + '<small>てん</small>' + (tag && r.best ? '<em>しんきろく!</em>' : '');
+const gold = (r) => 'もらった G<b>' + up(r.gold || 0, '+') + ' G</b>';
 const news = (r) => (r.news || []).map((n) => '<p class="' + n[0] + '">' + n[1] + '</p>').join('');

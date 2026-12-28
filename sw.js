@@ -15,7 +15,7 @@ const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/stg
   'js/bosses/icegolem.js', 'js/bosses/hellbird.js', 'js/bosses/blackdrago.js', 'js/bosses/yamikishi.js', 'js/bosses/zolga.js', 'js/stg/stage.js', 'js/stg/hud.js',
   'js/stg/auto.js', 'js/stg/stages/index.js', 'js/stg/stages/st01.js', 'js/stg/stages/st02.js', 'js/stg/stages/st03.js', 'js/stg/stages/st04.js',
   'js/stg/stages/st05.js', 'js/stg/stages/st06.js', 'js/stg/stages/st07.js', 'js/stg/stages/st08.js', 'js/stg/stages/st09.js', 'js/stg/stages/st10.js',
-  'js/stg/save.js', 'js/stg/mura.js', 'js/murascene.js', 'js/stg/zukan.js', 'js/stg/power.js', 'js/stg/sugata.js', 'js/stg/ending.js', 'js/stg/waza.js', 'js/bosses/index.js', 'js/stg/share.js',
+  'js/stg/save.js', 'js/stg/mura.js', 'js/murascene.js', 'js/stg/zukan.js', 'js/stg/power.js', 'js/stg/sugata.js', 'js/stg/ending.js', 'js/stg/waza.js', 'js/stg/ui.js', 'js/bosses/index.js', 'js/stg/share.js',
   'img/title.jpg', 'img/bg/mura.jpg', 'img/bg/ch01.jpg', 'img/bg/ch02.jpg', 'img/bg/ch03.jpg', 'img/bg/ch04.jpg', 'img/bg/ch05.jpg', 'img/bg/ch06.jpg', 'img/bg/ch07.jpg', 'img/bg/ch08.jpg', 'img/bg/ch09.jpg', 'img/bg/ch10.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
   'classic/', 'classic/index.html'];
 

@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="css/stg.css">
 </head>
 <body>
+<!-- 印(ぜんぶ 同じ 太さの線)。js は ui.js の ic("名前") -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-mg" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol><symbol id="i-roll" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4v5h-5"/></symbol><symbol id="i-hammer" viewBox="0 0 24 24"><path d="M13.5 4.5l6 6-3 3-6-6zM11.7 9.3L4 17l3 3 7.7-7.7"/></symbol><symbol id="i-party" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c0-3.5 2.6-5.7 6-5.7s6 2.2 6 5.7M15.8 5.4a2.9 2.9 0 0 1 0 5.6M17.6 14.2c2.1.7 3.4 2.5 3.4 5.3"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10 5.1 7 4.6 4 5v13.4c3-.4 6 .1 8 1.6 2-1.5 5-2 8-1.6V5c-3-.4-6 .1-8 1.6zM12 6.6V20"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M8.6 13.4L7 21l5-2.7L17 21l-1.6-7.6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z" fill="currentColor"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.8C5 15 3.5 11.7 3.5 8.9c0-2.5 1.9-4.3 4.2-4.3 1.8 0 3.4 1 4.3 2.7.9-1.7 2.5-2.7 4.3-2.7 2.3 0 4.2 1.8 4.2 4.3 0 2.8-1.5 6.1-8.5 10.9z"/></symbol><symbol id="i-sword" viewBox="0 0 24 24"><path d="M19.8 4.2h-4.3L7.3 12.4l4.3 4.3 8.2-8.2zM5.6 12.8l5.6 5.6M8.2 15.8L4.2 19.8"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.6"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 3L5 13.6h6L10.4 21 19 10.2h-6.2z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.800-4.2 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.2-4.1 5.8-.800z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.8V6.2l10-2v11.6"/><circle cx="6.6" cy="17.8" r="2.4"/><circle cx="16.6" cy="15.8" r="2.4"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.6v4.8h3.4L12 18.4V5.6L7.4 9.6zM15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol><symbol id="i-shake" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.8 8.5L3 12l1.8 3.5M19.2 8.5L21 12l-1.8 3.5"/></symbol><symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 7l5 5-5 5M12 7l5 5-5 5M20.5 6v12"/></symbol><symbol id="i-moji" viewBox="0 0 24 24"><path d="M5 8V5h14v3M12 5v14M9 19h6"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l5-4.5 3 2.5 3-3 4.5 4"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6 10v9.5h12V10M10 19.5V14h4v5.5"/></symbol></svg>
 <div id="app"></div>
 <div id="touch"></div>
 <div id="labels"><div id="forkA" class="flabel a hidden">てき いっぱい</div><div id="forkB" class="flabel b hidden">たから</div></div>
@@ -33,21 +35,23 @@
 
 <!-- あそんでいる間の表示(上: ハート・点・ちゅうだん / 下: ボタン3つだけ) -->
 <div id="hud" class="hidden">
-  <div id="top">
-    <div id="hearts"></div>
-    <div id="scoreBox"><b id="score">0</b><small>てん</small></div>
-    <button id="btnPause" type="button" aria-label="ちゅうだん">II</button>
-  </div>
-  <div id="sub"><span id="lv"></span><span id="combo"></span></div>
-  <div id="pwRow"></div>
   <div id="prog"><i></i></div>
-  <div id="bossBar" class="hidden"><span id="bossName"></span><div class="bar"><i></i></div></div>
+  <!-- 上は 積み重ね(ハートや ちからが ふえても 下の物と 重ならない) -->
+  <div id="hudTop">
+    <div id="top">
+      <div id="tl"><div id="hearts"></div><div id="lv"></div></div>
+      <div id="tr"><div id="scoreBox"><b id="score">0</b><small>てん</small></div><div id="combo"></div></div>
+      <button id="btnPause" type="button" aria-label="ちゅうだん"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg></button>
+    </div>
+    <div id="pwRow"></div>
+    <div id="bossBar" class="hidden"><span id="bossName"></span><div class="bar"><i></i></div></div>
+    <div id="tip" class="hidden"></div>
+  </div>
   <div id="banner" class="hidden"><b></b><span></span></div>
   <div id="ultName" class="hidden"></div>
-  <div id="tip" class="win hidden"></div>
   <button id="btnForm" class="rbtn" type="button"><span class="fico"><i></i><i></i><i></i><i></i></span><b>たて</b><small>たいれつ</small></button>
-  <button id="btnUlt" class="rbtn" type="button"><i class="fill"></i><b>ひっさつ</b></button>
-  <button id="btnRoll" class="rbtn" type="button"><i class="fill"></i><b>くるりん</b></button>
+  <button id="btnUlt" class="rbtn" type="button"><i class="fill"></i><b>ひっさつ</b><small>0%</small></button>
+  <button id="btnRoll" class="rbtn" type="button"><i class="fill"></i><svg class="i rico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-roll"/></svg><b>くるりん</b><small>はじく</small></button>
 </div>
 
 <!-- 3つから1つ えらぶ(時間が止まる) -->
@@ -64,9 +68,9 @@
   <div class="win box">
     <h2>ちゅうだん</h2>
     <div id="pPow"></div>
-    <button id="pResume" class="mbtn big" type="button">▶ つづける</button>
+    <button id="pResume" class="mbtn big" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>つづける</button>
     <div class="row2"><button id="pRetry" class="mbtn" type="button">さいしょから</button><button id="pMura" class="mbtn" type="button">むらへ</button></div>
-    <div class="toggles"><button id="pBgm" class="sbtn" type="button"></button><button id="pSfx" class="sbtn" type="button"></button><button id="pSens" class="sbtn" type="button"></button></div>
+    <div class="row2"><button id="pBgm" class="sbtn tile" type="button"></button><button id="pSfx" class="sbtn tile" type="button"></button><button id="pSens" class="sbtn tile" type="button"></button></div>
     <p class="keys">キーボード: やじるし うごく ・ C たいれつ<br>X くるりん ・ スペース ひっさつ</p>
   </div>
 </div>
@@ -75,8 +79,8 @@
 <div id="title" class="overlay hidden">
   <div id="tArt"><div class="art"></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="logo"><h1><span class="l1">ゆうしゃの</span><span class="l2">たいれつ</span></h1><small>そらを とぶ 3D シューティング</small></div>
-  <div class="title-btns"><button id="tStart" class="mbtn big" type="button">はじめる</button></div>
-  <p class="credit">むりょう・こうこく なし・とうろく なし ・ NOBU</p>
+  <div class="title-btns"><button id="tStart" class="mbtn big" type="button">はじめる</button><button id="tMura" class="mbtn hidden" type="button">むらへ</button></div>
+  <p class="credit">むりょう ・ こうこくなし ・ とうろくなし ・ NOBU</p>
 </div>
 
 <!-- むら(うしろは 3D: 夕方の村と たき火を かこむ隊。中身は js/stg/mura.js) -->
@@ -86,18 +90,18 @@
     <p id="muraTip" class="hidden"></p>
     <button id="mGo" class="mbtn big" type="button">ぼうけんに でる</button>
     <div class="mrow">
-      <button class="mcell" type="button" data-p="kajiya"><i class="mi-kajiya"></i>かじや</button>
-      <button class="mcell" type="button" data-p="hensei"><i class="mi-hensei"></i>へんせい</button>
-      <button class="mcell" type="button" data-p="zukan"><i class="mi-zukan"></i>ずかん</button>
-      <button class="mcell" type="button" data-p="kiroku"><i class="mi-kiroku"></i>きろく</button>
-      <button class="mcell" type="button" data-p="settei"><i class="mi-settei"></i>せってい</button>
+      <button class="mcell" type="button" data-p="kajiya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hammer"/></svg>かじや</button>
+      <button class="mcell" type="button" data-p="hensei"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-party"/></svg>へんせい</button>
+      <button class="mcell" type="button" data-p="zukan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>ずかん</button>
+      <button class="mcell" type="button" data-p="kiroku"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-medal"/></svg>きろく</button>
+      <button class="mcell" type="button" data-p="settei"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg>せってい</button>
     </div>
   </div>
   <div id="muraPanel" class="hidden">
     <div class="win box wide">
       <h2><span id="mpTitle"></span><span id="mpGold"></span></h2>
       <div id="mpBody"></div>
-      <button id="mpBack" class="mbtn" type="button">もどる</button>
+      <button id="mpBack" class="sbtn back" type="button">もどる</button>
     </div>
   </div>
   <div id="zBig" class="hidden"></div>
@@ -119,11 +123,13 @@
     <h2 id="rTitle">クリア!</h2>
     <div id="rRank"></div>
     <p id="rWant" class="hidden"></p>
+    <div id="rScore" class="score"></div>
     <div id="rMedals"></div>
-    <div id="rStats"></div>
+    <div id="rStats" class="stats"></div>
+    <div id="rGold" class="gold"></div>
     <div id="rNews" class="news"></div>
     <button id="rNext" class="mbtn big" type="button">つぎの めんへ</button>
-    <div class="row2 row3"><button id="rRetry" class="mbtn" type="button">もういちど</button><button id="rMura" class="mbtn" type="button">むらへ</button><button id="rShare" class="mbtn" type="button">おくる</button></div>
+    <div class="row2"><button id="rRetry" class="mbtn" type="button">もういちど</button><button id="rMura" class="mbtn" type="button">むらへ</button><button id="rShare" class="mbtn" type="button">おくる</button></div>
   </div>
 </div>
 
@@ -132,15 +138,19 @@
   <div class="win box">
     <h2 id="oTitle">やられた…</h2>
     <p id="oSub"></p>
-    <div id="oStats"></div>
+    <div id="oScore" class="score"></div>
+    <div id="oStats" class="stats"></div>
+    <div id="oGold" class="gold"></div>
     <div id="oNews" class="news"></div>
-    <button id="oCont" class="mbtn big" type="button">つづきから(あと1かい)</button>
-    <div class="row2 row3"><button id="oRetry" class="mbtn" type="button">さいしょから</button><button id="oMura" class="mbtn" type="button">むらへ</button><button id="oShare" class="mbtn" type="button">おくる</button></div>
+    <button id="oCont" class="mbtn big" type="button">つづきから<small>あと 1かい</small></button>
+    <div class="row2"><button id="oRetry" class="mbtn" type="button">さいしょから</button><button id="oMura" class="mbtn" type="button">むらへ</button><button id="oShare" class="mbtn" type="button">おくる</button></div>
   </div>
 </div>
 
 <!-- よみこみ中(js/stg/main.js が始まったら消える) -->
-<div id="loading" class="overlay"><p>よみこみちゅう…</p></div>
+<div id="loading" class="overlay"><i></i><p>よみこみちゅう</p></div>
+<!-- 画面の切りかえの 短い暗転(js/stg/ui.js の fade) -->
+<div id="fade"></div>
 
 <!-- 3D が動かないときの代わりの画面 -->
 <div id="fallback" class="overlay hidden">
@@ -208,8 +218,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[#&]sw\b
     dev: 'NOBU',
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'],
     desc: 'ゆうしゃたちが「そらとぶ マント」で そらを とぶよ。ゆびを すべらせて うごき、とんでくる たまや ふうしゃを すれすれで よけよう。てきに ねらいを かさねて ゆびを はなすと、ひかりが いっせいに とんでいく「ロックオン」! もらった G で つよくなって、まおうの しろを めざそう。',
-    points: ['ゆびを すべらせて うごく(こうげきは じどう)', 'まとめて ロックオンすると てんが たかい', 'よこに さっと はらうと「くるりん」で たまを はじく', '「たいれつ」は たて・よこ・わ の 3つ', 'でんぱが なくても あそべる(ホームがめんに いれたあと)'],
-    playLabel: '▶ このまま あそぶ', laterLabel: 'あとで(このまま あそぶ)'
+    points: ['ゆびを すべらせて うごく(こうげきは じどう)', 'まとめて ロックオンすると てんが たかい', 'よこに さっと はらうと「くるりん」で たまを はじく', '「たいれつ」は たて・よこ・わ の 3つ', 'ホームがめんに いれると でんぱが なくても あそべる'],
+    playLabel: 'このまま あそぶ', installLabel: 'インストール', laterLabel: 'あとで(このまま あそぶ)'
   };
 </script>
 <script src="install.js"></script>
