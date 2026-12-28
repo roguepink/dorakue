@@ -50,7 +50,7 @@ function slabGeo(r, w, h0, h1, depth, col, rim, pointed) {
   const sh = new THREE.Shape(); sh.moveTo(-w, -h0); sh.lineTo(w, -h0); sh.lineTo(w, h1); sh.lineTo(-w, h1); sh.lineTo(-w, -h0);
   const p = new THREE.Path();
   if (pointed) { p.moveTo(-r, -h0 + 0.01); p.lineTo(-r, 0.4); p.quadraticCurveTo(-r * 0.9, r * 1.1, 0, r * 1.5); p.quadraticCurveTo(r * 0.9, r * 1.1, r, 0.4); p.lineTo(r, -h0 + 0.01); p.lineTo(-r, -h0 + 0.01); }
-  else p.absarc(0, 0, r, 0, 6.283, true);
+  else p.absarc(0, 0, r, 0, Math.PI * 2, true);
   sh.holes.push(p);
   const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 9 }); g.translate(0, 0, -depth / 2);
   const parts = [P(g, col, { shade: 0.75 })];
