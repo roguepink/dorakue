@@ -388,13 +388,14 @@ export const Enemies = {
       if (e.z < 0 && e.vzN > 8 && !e.hit) { const tt = -e.z / e.vzN; if (tt < 0.9) { const rr = e.r * 0.7 + C.HIT_R, hit = Math.hypot(e.x - px, e.y - py) < rr + 0.4, s2 = rr * 2 * (1 + tt * 1.4); Fx.r(e.x, e.y, 0, s2, s2, hit ? RED : d.rimC, (1 - tt * 0.8) * (hit ? 1.3 : 0.6)); if (hit) Fx.r(e.x, e.y, 0, rr * 2, rr * 2, RED, 0.9); } }
     }
     for (const q of corpses) {
-      const b = batches[q.type], tn = tint[q.type], u = q.t / q.T; let sx = q.s, sy = q.s, f = q.t < 0.07 ? 2.4 : 1.15;
+      const cn = clamp((3 - q.z) / 9, 0, 1) * Math.min(1, (14.5 - q.z) * 0.13 / (q.r * 1.95)); if (cn < 0.05) continue;      // 手前で たおれた体は 小さく(画面の 下を ふさがない)
+      const b = batches[q.type], tn = tint[q.type], u = q.t / q.T; let sx = q.s * cn, sy = q.s * cn, f = q.t < 0.07 ? 2.4 : 1.15;
       if (q.kind === 'jelly') { if (u < 0.4) { const k = u / 0.4; sy *= 1 - 0.62 * k; sx *= 1 + 0.6 * k; } else { const k = (u - 0.4) / 0.6; sy *= 0.38 + 1.25 * k; sx *= 1.6 - 0.95 * k; } }
       else if (q.kind === 'hard') { const k = 1 - u * 0.7; sx *= k; sy *= k; f = 2; }
       else if (q.kind === 'ghost') { sx *= Math.max(0.02, (1 - u) ** 1.5) * (1 + 0.25 * Math.sin(u * 22)); sy *= 1 + 1.1 * u; f = 1.3 + u; }
       else if (q.kind === 'fluff') { sx *= 1 + 0.35 * u; sy *= 1 + 0.35 * u; f = 2; }
       else { const k = u > 0.55 ? 1 - (u - 0.55) / 0.45 : 1; sx *= Math.max(0.02, k); sy *= Math.max(0.02, k); }
-      const sz = q.kind === 'fly' ? sx : Math.min(sx, q.s); b.add(q.x, q.y, q.z, sx, sy, sz, q.ry, q.rx, q.rz, f * (tn ? tn[0] : 1), f * (tn ? tn[1] : 1), f * (tn ? tn[2] : 1));
+      const sz = q.kind === 'fly' ? sx : Math.min(sx, q.s * cn); b.add(q.x, q.y, q.z, sx, sy, sz, q.ry, q.rx, q.rz, f * (tn ? tn[0] : 1), f * (tn ? tn[1] : 1), f * (tn ? tn[2] : 1));
       const rc = q.d.rimC; hulls[q.type].add(q.x, q.y, q.z, sx * 1.1, sy * 1.1, sz * 1.1, q.ry, q.rx, q.rz, rc[0], rc[1], rc[2]);
     }
     for (const k in batches) { batches[k].end(); hulls[k].end(); if (subs[k]) subs[k].end(); }

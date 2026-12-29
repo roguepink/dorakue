@@ -4,7 +4,7 @@ export default {
   no: 6, name: 'こおりのどうくつ', bgm: 'fire', length: 150,
   rank: [366000, 240000, 165000],
   k: { hp: 1.4, shoot: 1.75, tt: 0.85, care: 3 },
-  kn: { care: 4, aim: 0.5 },      // 「ふつう」「むずかしい」だけの 上のせ
+  kn: { care: 4, aim: 0.7 },      // 「ふつう」「むずかしい」だけの 上のせ
   hard: 1.0,
   lv: [0.2, 0.7, 1.0, 1.5],
   spots: [{ t: 31, name: 'たおれる こおり', desc: 'おおきな こおりが ななめに たおれる' }, { t: 89, name: 'オーロラの そら', desc: 'よぞらに ひかりの まくが ゆれる' }, { t: 110, name: 'こおりの りゅう', desc: 'ねむる りゅうの せなかを とぶ' }],
@@ -97,13 +97,13 @@ export default {
     { t: 131, speed: 1 },
     // 山: たおれる つらら。ななめの 線を よけながら、ふぶきの ぬしと ペンギンを ねらう
     { t: 129.4, banner: 'つららが たおれる!', sub: 'かたむく むきを みて よけよう' },
-    { t: 132.4, obst: ['icefall', 1], o: { c: -2 } }, { t: 134.4, obst: ['icefall', -1], o: { c: 2 } }, { t: 136.2, obst: ['cryst', 0] }, { t: 137.8, obst: ['icefall', 1], o: { c: -1 } }, { t: 139.6, obst: ['icefall', -1], o: { c: 1.6 } }, { t: 141.2, obst: ['cryst', -3] }, { t: 141.2, obst: ['cryst', 3] },
+    { t: 132.2, obst: ['icefall', 1], o: { c: -2.4 } }, { t: 133.9, obst: ['icefall', -1], o: { c: 2.4 } }, { t: 135.6, obst: ['icefall', 1], o: { c: 0.6 } }, { t: 137.3, obst: ['icefall', -1], o: { c: -0.6 } }, { t: 139.0, obst: ['icefall', 1], o: { c: -2.6 } }, { t: 140.7, obst: ['icefall', -1], o: { c: 2.6 } }, { t: 142.2, obst: ['cryst', -3.2] }, { t: 142.2, obst: ['cryst', 3.2] },
     { t: 131.4, fn: (W) => W.fubuki(2, { T: 8 }) },
     { t: 134.6, fn: (W) => { W.pengin(4); W.kozu(3); } },
     { t: 138, fn: (W) => W.hover(5, { y: 6.4, e: { fan: 3 }, T: 4 }) },
     { t: 138, pick: 'orb', x: 2, y: 5 },
     { t: 139.8, pick: 'heart', x: 0, y: 5 },
-    { t: 142.6, check: true },
+    { t: 143, check: true },
     { t: 143.4, banner: 'こおりの はら', sub: 'じめんが ゆれている…!' },
     { t: 146, boss: 'iceGolem' },
   ],
