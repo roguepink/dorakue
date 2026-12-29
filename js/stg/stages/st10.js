@@ -5,10 +5,11 @@ export default {
   rank: [480000, 345000, 210000],
   k: { hp: 1.55, shoot: 2.3, tt: 0.77, care: 3 },
   kn: { care: 8, aim: 1, tt: 0.72, tight: 0.4, shoot: 2.55, oi: 1.5 },
+  pace: 10,      // 流れ合わせの めやす(ふつうの人の 当たり回数。stage.js の flow)
   hard: 0.8,
   lv: [0.2, 0.7, 1.0, 1.4],
   spots: [{ t: 14.6, name: 'おにの かいろう', desc: 'ふりこの おのが ゆれる' }, { t: 29.8, name: 'うごく かべ', desc: 'すきまが みぎへ ひだりへ' }, { t: 106.8, name: 'ぎょくざの ま', desc: 'まおうの へやへ とうちゃく' }],
-  theme: { eb: { rim: '#ffffff', glow: 0.35, aim: '#ff5ad0' },
+  theme: { redRim: true, eb: { rim: '#ffffff', glow: 0.35, aim: '#ff5ad0' },
     bg: 'img/bg/ch10.jpg', horizon: 0.3, fog: '#6a2a3c', near: 65, far: 195, top: '#2a0c18', grad: ['#3a1020', '#9a2c2c', '#ff9a5a'], hemi: 1.65, hemiC: '#ffe0e0', hemiG: '#8a4a6a', sun: 1.25, sunC: '#ffd0b0',
     ground: { base: '#5c4258', dark: '#4c3448', light: '#70546c', crack: '#c0503a' }, road: { base: '#a03450', dark: '#8a2844', light: '#e0a84a', edge: '#e8b84a', neat: 1 }, river: { edge: '#5a2a2a', a: '#ff7a2a', b: '#e85a1a', foam: '#ffe07a', crust: '#6a2a2a', flow: 0.3, glow: '#5a1a00' },
     shell: { church: { base: '#5c4272', dark: '#4a335e', light: '#76588e', crack: '#c89a4a', cn: 3, dots: ['#ffb07a', '#ff7a8a'], beam: '#80607c' }, hall: { base: '#54386c', dark: '#432a58', light: '#6e4e88', crack: '#d89a5a', cn: 4, dn: 16, dots: ['#b8809a', '#a86a9a', '#b89a8a'] } },

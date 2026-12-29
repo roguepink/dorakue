@@ -14,6 +14,7 @@ import { PROPS } from '../world.js';
 import { C } from './cfg.js';
 import { S, bendy, lam } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
+import { redBox } from './enemy.js';
 import { Sfx } from '../sfx.js';
 import { clamp } from '../util.js';
 
@@ -310,9 +311,14 @@ export const Objs = {
 
   // 面(z=0)に「もうすぐ ここを通る」形を 線で出す(k = 濃さ)
   ghost(o, k, tt = 0) {
+    if (o.kind === 'icefall') {      // たおれる先: 太い 赤い帯 1本(半とうめい)と 両がわの線
+      const a = fallA(o), c = o.c || 0, sx = Math.sin(a), cy = Math.cos(a), L = 9, n = 1.35, x0 = c - sx * L, y0 = 5.2 - cy * L, x1 = c + sx * L, y1 = 5.2 + cy * L;
+      const q = 0.45 + 0.55 * k; for (const s of [-0.9, 0, 0.9]) Fx.hl(x0 + cy * s, y0 - sx * s, x1 + cy * s, y1 - sx * s, 0, 1.3, RED, q * 0.42); for (const s of [-n, n]) { Fx.hl(x0 + cy * s, y0 - sx * s, x1 + cy * s, y1 - sx * s, 0, 0.32, RED, q); Fx.hl(x0 + cy * s, y0 - sx * s, x1 + cy * s, y1 - sx * s, 0, 0.12, WHITE, q * 0.8); }
+      return;
+    }
     const H = o.def.hole && o.def.hole(o);
     if (H) { Fx.r(H.x, H.y, 0, H.r * 2, H.r * 2, GRN, k * 1.2); Fx.r(H.x, H.y, 0, H.r * 2.5, H.r * 2.5, RED, k * 0.8); return; }
-    for (const q of (o.def.dyn ? o.def.dyn(o, tt) : o.rects)) Fx.box(Math.max(q[0], -12), Math.max(q[2], 0.1), Math.min(q[1], 12), Math.min(q[3], 13), 0, 0.16, RED, k);
+    for (const q of (o.def.dyn ? o.def.dyn(o, tt) : o.rects)) redBox(Math.max(q[0], -12), Math.max(q[2], 0.1), Math.min(q[1], 12), Math.min(q[3], 13), 0, 0.16, k);
     const bl = o.def.blades;
     if (bl) { const a = this.bladeAngle(o, Math.max(0, -o.z / Math.max(1, S.v))); for (let i = 0; i < 4; i++) { const t = a + i * Math.PI / 2, c = Math.cos(t), s = Math.sin(t); Fx.l(o.x + c * bl.r0, bl.y + s * bl.r0, o.x + c * bl.len, bl.y + s * bl.len, 0, bl.w * 0.9, RED, k * 0.8); } }
   },
@@ -324,7 +330,7 @@ export const Objs = {
     for (const o of obs) {
       const z = o.z, d = o.def; if (z == null || z < C.SPAWN_Z - 20 || (d.zMax && z > d.zMax)) continue;
       const tt = Math.max(0, -z / Math.max(1, S.v)), H = d.hole && d.hole(o);
-      const p = d.pose ? d.pose(o, tt) : null, nr = z > NEAR && obN[o.kind], b = nr || ob[o.kind]; if (nr && z > nz) nz = z;
+      const p = d.pose ? d.pose(o, tt) : null, nr = z > NEAR && obN[o.kind]; if (nr && z > 4.5) continue; const b = nr || ob[o.kind]; if (nr && z > nz) nz = z;
       // 通りすぎた 木や 柱は、カメラの前を ふさがないように 横へ すばやく よける(見た目だけ)
       const yk = z > 0 && !H && !d.pass && !d.wideShadow && !d.quiet && !d.twin && !d.open ? ((p ? p.x : o.x) < px ? -1 : 1) * (0.4 + 0.1 * z) * z : 0;
       if (d.open) { const g = d.open(o, tt); b.add(o.x + g, 0, z, 1, 1, 1); b.add(o.x - g, 0, z, 1, 1, 1, Math.PI); }      // しまる門(2まい)
@@ -339,10 +345,10 @@ export const Objs = {
         // 当たる高さ・位置に 色の線(いまの高さのまま進むと ぶつかる所は 赤)
         const zz = z + (o.kind === 'bridge' ? 1.9 : o.kind === 'mill' ? 2.1 : 1.0);
         const danger = this.hits(o, px, py, C.HIT_R + 0.3, tt);
-        if (d.quiet && !H) { if (danger && z > -40) for (const q of o.def.dyn(o, tt)) Fx.box(Math.max(q[0], -9), Math.max(q[2], 0.1), Math.min(q[1], 9), Math.min(q[3], 12), z + 3, 0.22, RED, 0.7); }
+        if (d.quiet && !H) { if (danger && z > -40) for (const q of o.def.dyn(o, tt)) redBox(Math.max(q[0], -9), Math.max(q[2], 0.1), Math.min(q[1], 9), Math.min(q[3], 12), z + 3, 0.22, 0.7); }
         else if (d.quiet) { if (danger && z > -30) Fx.r(H.x, H.y, z + 2, H.r * 2, H.r * 2, RED, 0.5); }
         else if (H) { const c = danger ? YEL : GRN; Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 1); if (z > -60) Fx.r(H.x, H.y, z + 2, H.r * 2.05, H.r * 2.05, c, 0.6, t); }      // 穴のふちを 光らせる
-        else for (const q of (d.dyn ? d.dyn(o, 0) : o.rects)) {
+        else if (o.kind !== 'icefall') for (const q of (d.dyn ? d.dyn(o, 0) : o.rects)) {
           const x0 = Math.max(q[0], -9), x1 = Math.min(q[1], 9), y0 = Math.max(q[2], 0.2), y1 = Math.min(q[3], 12);
           if (py > y0 && py < y1 && x1 - x0 < 8) Fx.l(x0 - 0.2, py, x1 + 0.2, py, zz, 0.3, danger ? RED : YEL, 1);
           else if (px > x0 && px < x1 && x1 - x0 < 8) Fx.l(px, y0, px, Math.min(y1, y0 + (y1 - y0 > 6 ? 1.2 : 9)), zz, 0.3, danger ? RED : YEL, 1);
@@ -354,8 +360,8 @@ export const Objs = {
       }
     }
     for (const o of rings) {
-      const z = o.z; if (z < C.SPAWN_Z - 10 || o.got) continue;
-      const nb = o.born == null ? 1 : clamp((S.time - o.born) * 4, 0, 1); if (nb <= 0) continue; const c = RINGC[o.kind], pu = nb * (1 + 0.06 * Math.sin(t * 6 + o.d));
+      const z = o.z; if (z < C.SPAWN_Z - 10 || o.got || z > 4) continue;      // 隊を 通りすぎた輪は すぐ 小さく(下のボタンに かぶらない)
+      const nb = o.born == null ? 1 : clamp((S.time - o.born) * 4, 0, 1); if (nb <= 0) continue; const c = RINGC[o.kind], pu = nb * (z > 0 ? 1 - z / 4.4 : 1) * (1 + 0.06 * Math.sin(t * 6 + o.d));
       ringB.add(o.x, o.y, z, o.r * pu, o.r * pu, o.r, 0, 0, t * 0.6, c[0], c[1], c[2]);
       if (z < -34) Fx.g(o.x, o.y, z, o.r * 2.4, c, 0.14);      // 光は 遠くだけ・うすく(明るい空で 白くとばない)
       Fx.sh(o.x, z, o.r * 2, o.y);

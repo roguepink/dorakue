@@ -261,6 +261,8 @@ const SHADOW_R = 2.4, RED = [1, 0.03, 0.04], EYE = [1, 0.95, 0.45], SHC = [0.6, 
 // ---- やられ方: ゼリー(つぶれて のびて はじける)/ かたい(ひびいて かけらに)/ おばけ(すーっと のびて きえる)/ ふわふわ(ほどける)/ とぶ(くるくる とばされる)
 const DIE = { purun: 'jelly', kinokon: 'jelly', medaman: 'jelly', iwakoro: 'hard', yoroi: 'hard', tatehei: 'hard', kazangame: 'hard', fubukin: 'hard', yurei: 'ghost', chochin: 'ghost', kagebo: 'ghost', madoushi: 'ghost', watage: 'fluff', kumokko: 'fluff' };
 const DIE_T = { jelly: 0.27, hard: 0.13, ghost: 0.5, fluff: 0.16, fly: 0.42 };
+// あぶない所の 赤い わく。溶岩・赤いじゅうたん・夕やけの面(theme.redRim)では、赤が 地面に まぎれるので 外に 白い ふちを付ける
+export function redBox(x0, y0, x1, y1, z, w, k) { if (S.redRim) { const o = w * 0.5 + 0.1; Fx.box(x0 - o, y0 - o, x1 + o, y1 + o, z, 0.13, WHITE, k * 0.8); } Fx.box(x0, y0, x1, y1, z, w, RED, k); }
 const corpses = [];
 const backOut = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
 
@@ -443,13 +445,14 @@ export const EB = {
   // ---- 弾ではない こうげき: kind 'v' = かみなり(たての帯) / 'dot' = 光の線の 丸。T 秒後に おちる。follow 秒前まで 追いかける
   traps, trap(o) { if (traps.length < 8) traps.push(Object.assign({ t: o.T }, o)); },
   // 地面を すべってくる物の 通り道(赤い わく)
-  box(x0, y0, x1, y1, k) { Fx.box(x0, y0, x1, y1, 0, 0.26, RED, k); Fx.l((x0 + x1) / 2, y0, (x0 + x1) / 2, y1, 0, 0.5, RED, k * 0.35); },
+  box(x0, y0, x1, y1, k) { if (Math.abs((x0 + x1) / 2 - S.px) > 3.4) return;      // 隊から 遠い 通り道は 出さない(細い わくが ならぶと 読みにくい)
+    redBox(x0, y0, x1, y1, 0, 0.26, k); Fx.l((x0 + x1) / 2, y0, (x0 + x1) / 2, y1, 0, 0.5, RED, k * 0.35); },
   // ねらいの線(e から 着く所まで。奥行きの ある線は 点を つなぐ)
   sight(e, tx, ty, r, k, c = RED) { for (let i = 1; i < 12; i++) { const q = i / 12; Fx.g(e.x + (tx - e.x) * q, e.y + (ty - e.y) * q, e.z * (1 - q), 0.9 + (1 - q) * 1.6, c, k); } Fx.tr(tx, ty, 0, r * 2, r * 2, RED); Fx.tr(tx, ty, 0, r * 0.8, r * 0.8, RED); },
   clear(fx) { traps.length = 0; if (fx) for (const b of bullets) Fx.burst(b.x, b.y, b.z, '#ffffff', 3, 4, 0.6, 0.3); bullets.length = 0; },
   updTraps(dt) {
     for (let i = traps.length - 1; i >= 0; i--) {
-      const h = traps[i]; h.t -= dt; if (h.t > 0 && h.e && h.e.dead) { traps.splice(i, 1); continue; }      // うつ前に たおせば 止まる
+      const h = traps[i]; h.t -= S.diff === 2 ? dt * 1.25 : dt; if (h.t > 0 && h.e && h.e.dead) { traps.splice(i, 1); continue; }      // うつ前に たおせば 止まる
       if (h.t > h.follow) { if (h.kind === 'v') h.c = damp(h.c, S.px, 6, dt); else { h.x = damp(h.x, S.px, 6, dt); h.y = damp(h.y, S.py, 6, dt); } }
       if (h.t <= 0 && !h.done) { h.done = true; const hit = h.kind === 'v' ? Math.abs(S.px - h.c) < h.hw + C.HIT_R * 0.5 : Math.hypot(S.px - h.x, S.py - h.y) < h.r + C.HIT_R * 0.5; if (hit && this.onHit) this.onHit(h); Sfx.play(h.kind === 'v' ? 'thunder' : 'whoosh'); }
       if (h.t < -0.24) traps.splice(i, 1);
@@ -460,7 +463,7 @@ export const EB = {
       const k = clamp(1 - h.t / h.T, 0, 1), bl = 0.75 + 0.25 * Math.sin(t * 22), q = h.done ? 1 + h.t / 0.24 : 0;
       if (h.kind === 'v') {
         if (h.done) { let x = h.c, y = 17; for (let i = 1; i <= 7; i++) { const ny = 17 - i * 2.4, nx = h.c + (i === 7 ? 0 : (((i * 7919 + Math.floor(q * 9) * 131) % 100) / 50 - 1) * 1.1); Fx.l(x, y, nx, ny, 0, 1.2 * q + 0.2, YEL2, q); Fx.l(x, y, nx, ny, 0, 0.36, WHITE, q); x = nx; y = ny; } continue; }
-        Fx.box(h.c - h.hw, 0.2, h.c + h.hw, 12, 0, 0.24, RED, (0.3 + 0.7 * k) * bl); for (let x = h.c - h.hw + 0.5; x < h.c + h.hw; x += 0.75) Fx.l(x, 0.2, x, 12, 0, 0.42, YEL2, 0.12 + 0.24 * k);
+        redBox(h.c - h.hw, 0.2, h.c + h.hw, 12, 0, 0.24, (0.3 + 0.7 * k) * bl); for (let x = h.c - h.hw + 0.5; x < h.c + h.hw; x += 0.75) Fx.l(x, 0.2, x, 12, 0, 0.42, YEL2, 0.12 + 0.24 * k);
       } else if (h.done) { const e = h.e; for (let i = 0; i < 16; i++) { const u = i / 16; Fx.g(e.x + (h.x - e.x) * u, e.y + (h.y - e.y) * u, e.z * (1 - u), 3.2 * q + 0.5, [0.4, 1, 0.75], q); } Fx.g(h.x, h.y, 0, h.r * 4 * q, WHITE, q); }
       else { this.sight(h.e, h.x, h.y, h.r, 0.35 + 0.65 * k, [0.4, 1, 0.75]); Fx.tr(h.x, h.y, 0, h.r * (2 + h.t * 1.2), h.r * (2 + h.t * 1.2), RED); }
     }
@@ -483,7 +486,7 @@ export const EB = {
     this.drawTraps(t); bulletB.begin(); rimB.begin(); const RM = LOOK.rim;
     const px = S.px, py = S.py;
     for (const b of bullets) {
-      const c = b.c, pu = 1 + 0.12 * Math.sin(t * 16 + b.t * 9);
+      if (b.z > 2.4) continue; const c = b.c, pu = (1 + 0.12 * Math.sin(t * 16 + b.t * 9)) * (b.z > 0 ? 1 - b.z / 2.8 : 1);      // 隊を 通りすぎた弾は すぐ ちぢんで 消える
       bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + LOOK.body, c[1] * 0.85 + LOOK.body, c[2] * 0.85 + LOOK.body);
       const rk = b.r * pu * (1.2 + clamp(-b.z / 70, 0, 1) * 0.22); rimB.add(b.x, b.y, b.z, rk, rk, rk, 0, 0, 0, RM[0], RM[1], RM[2]);
       Fx.g(b.x, b.y, b.z, b.r * 2.6, c, LOOK.glow); Fx.g(b.x, b.y, b.z, b.r * 0.9, WHITE, 0.5);
@@ -497,7 +500,8 @@ export const EB = {
         if (tt < 1.2) {
           const lx = b.x + b.vx * tt, ly = Math.max(b.r, b.y + b.vy * tt - (b.g ? 0.5 * b.g * tt * tt : 0)), rr = b.r + C.HIT_R, dd = Math.hypot(lx - px, ly - py), hit = dd < rr + 0.35, s = rr * 2 * (1 + tt * 0.8), k = 1 - tt * 0.7;
           // ほそい線の輪だけ(赤い面は ぬらない = 重なっても すきまが 見える)。当たる弾は 赤・ちかくを通る弾は 白
-          if (hit) { Fx.tr(lx, ly, 0, s, s, RED); Fx.tr(lx, ly, 0, rr * 2, rr * 2, RED); } else if (dd < 4.5 && tt < 0.7) Fx.tr(lx, ly, 0, rr * 2, rr * 2, WHITE);
+          if (ly < C.Y0 - 1.4 || Math.abs(lx) > C.X + 2.2) continue;      // 隊が 行けない所の 輪は 出さない(下のボタンに かぶる)
+          if (hit) { Fx.tr(lx, ly, 0, s, s, RED); Fx.tr(lx, ly, 0, rr * 2, rr * 2, RED); if (S.redRim) Fx.tr(lx, ly, 0, rr * 2.35, rr * 2.35, WHITE); } else if (dd < 4.5 && tt < 0.7) Fx.tr(lx, ly, 0, rr * 2, rr * 2, WHITE);
         }
       }
     }

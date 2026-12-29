@@ -76,6 +76,7 @@ export default {
     { t: 79, route: 'b', pick: 'heart', x: 1, y: 5 },
     { t: 79.5, route: 'b', fn: (W) => W.spiral(7) },
     { t: 82, route: 'b', pick: 'orb', x: -2, y: 5 },
+    { t: 83.4, check: true },      // 中ボスで 負けても、ここから
     { t: 86, mid: 'mureOsa' },
     { t: 86.5, check: true },
     // ---- 見せ場3: ひかる キノコの たに(かさの 下か 上を)
