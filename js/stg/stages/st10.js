@@ -4,7 +4,7 @@ export default {
   no: 10, name: 'まおうのしろ', bgm: 'castle', bossBgm: 'maou', length: 121.4,
   rank: [480000, 345000, 210000],
   k: { hp: 1.55, shoot: 2.3, tt: 0.77, care: 3 },
-  kn: { care: 8, aim: 1, tt: 0.72, tight: 0.4 },
+  kn: { care: 8, aim: 1, tt: 0.72, tight: 0.3, shoot: 2.45, oi: 1.3 },
   hard: 0.8,
   lv: [0.2, 0.7, 1.0, 1.4],
   spots: [{ t: 14.6, name: 'おにの かいろう', desc: 'ふりこの おのが ゆれる' }, { t: 29.8, name: 'うごく かべ', desc: 'すきまが みぎへ ひだりへ' }, { t: 106.8, name: 'ぎょくざの ま', desc: 'まおうの へやへ とうちゃく' }],

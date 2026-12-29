@@ -671,7 +671,7 @@ export const Boss = {
         if (r.done) { b.script = null; b.wait += def.mid ? 0.9 : 0.7 - Math.min(0.3, tg * 0.5); } else b.wait += (r.value || 0) >= 1.8 ? r.value - tg : r.value || 0;
       }
       // おいうち(oi: [秒, 数]): わざの さいちゅうにも ねらい弾を うつ。よけながら よける = 道中より 手ごわく。かくせいで 少し ふえる
-      if (def.oi && b.mb !== 1 && !S.hush && !b.pass && !b.dive && !b.leap && b.vis > 0.6 && !(b.morph > 0)) { b.oiT = (b.oiT == null ? def.oi[0] : b.oiT) - dt * [0.55, 1, 1.35][S.diff] * (1 + 0.3 * (S.K.aim || 0)) * (b.phase > 1 ? 1.2 : 1); if (b.oiT <= 0 && !(def.calm2 && b.phase > 1 && (haz.length || b.mistT > 0))) { b.oiT = def.oi[0]; A.fan(b, def.oi[1], def.oi[2] || 3.4); } }
+      if (def.oi && b.mb !== 1 && !S.hush && !b.pass && !b.dive && !b.leap && b.vis > 0.6 && !(b.morph > 0)) { b.oiT = (b.oiT == null ? def.oi[0] : b.oiT) - dt * [0.55, 1, 1.35][S.diff] * (1 + 0.3 * (S.K.aim || 0)) * (S.K.oi || 1) * (b.phase > 1 ? 1.2 : 1); if (b.oiT <= 0 && !(def.calm2 && b.phase > 1 && (haz.length || b.mistT > 0))) { b.oiT = def.oi[0]; A.fan(b, def.oi[1], def.oi[2] || 3.4); } }
       if (def.mid && b.life > 45) { b.state = 'flee'; b.t = 0; b.body.dead = true; haz.length = 0; }
     } else if (b.state === 'dying') {
       if (Math.random() < dt * 16) { Fx.burst(b.x + rnd(-def.r, def.r), b.y + rnd(0, def.r * 2), b.z + rnd(-1, 2), def.col, 8, 9, 1.4, 0.6); Sfx.play('kill'); }
