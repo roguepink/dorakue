@@ -358,8 +358,8 @@ export const Enemies = {
       if (e.def.sub && e.z < 5) { const q = e.def.sub; for (let i = 0; i < (q.n || 1); i++) { const m = q.pose(e, i, t); if (m) { const f = (m[9] || 1) * (e.flash > 0 ? 1.6 : 1); subs[e.type].add(m[0], m[1], m[2], m[3], m[4], m[5], m[6] || 0, m[7] || 0, m[8] || 0, f, f, f); } } }
       if (e.y < -3 || e.hide) continue;
       // カメラ(z = 14.5)の すぐ前まで 来た敵は、横へ それながら 小さく(画面が 1色に ならないように。見た目だけ)
-      // 画面の高さの 4分の1 より 大きくは 見せない(近いほど 体を 小さく)+ z 0〜6 で 消える
-      const nz = clamp((6 - e.z) / 6, 0, 1) * Math.min(1, (14.5 - e.z) * 0.15 / (e.r * 1.95)); if (nz <= 0) continue; const X = e.x + (e.z > -4 ? (e.x < View.x ? -1 : 1) * (e.z + 4) * 0.5 : 0);
+      // 画面の高さの 2割より 大きくは 見せない(近いほど 体を 小さく)。隊を 通りすぎたら すぐ 上と横へ ぬけて 消える(下の ボタンと 隊を かくさない)
+      const nz = clamp((3.5 - e.z) / 3, 0, 1) * Math.min(1, (14.5 - e.z) * 0.13 / (e.r * 1.95)); if (nz <= 0) continue; const past = Math.max(0, e.z - 0.6), X = e.x + (e.x < View.x ? -1 : 1) * past * 1.2, Y = e.y + past * 1.4;
       const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
       // こうげきの前の ため(ふくらんで 光る)→ うった 反動(ちぢむ)。当たると のけぞる。出てくる時は ぽんと 大きく
       const cw = charge(e) * nz, rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = nz * (e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1);
@@ -369,10 +369,10 @@ export const Enemies = {
       if (e.grow != null) { sy *= Math.max(0.05, e.grow); }
       const tn = tint[e.type]; if (cw > 0.15) Fx.g(e.x, e.y, e.z + e.r * 0.8, e.r * (2.6 - 1.3 * cw), BC.aim, 0.5 * cw);      // 光が あつまる
       if (e.vis != null && e.vis < 1) { const v = 0.35 + 0.65 * e.vis; sx *= v; sy *= v; }
-      if (e.vis == null || e.vis > 0.3) { if (tn) b.add(X, e.y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(X, e.y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f, f, f); }
+      if (e.vis == null || e.vis > 0.3) { if (tn) b.add(X, Y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(X, Y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f, f, f); }
       // ふち: 遠いほど 太く(小さく見える時も 色で分かる)。印がついた敵は だいだい色
       const far = clamp(-e.z / 120, 0, 1), hk = 1 + (0.08 + rimW + far * (0.08 + rimW * 1.1)) * clamp((e.z + 112) / 22, 0, 1) * clamp((4 - e.z) / 10, 0.35, 1), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
-      if (hk > 1.001) hulls[e.type].add(X, e.y, e.z, sx * hk, sy * hk, e.s * hk * nz, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
+      if (hk > 1.001) hulls[e.type].add(X, Y, e.z, sx * hk, sy * hk, e.s * hk * nz, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
       if (e.z > -130 && e.z < 1) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), d.colC, 0.32);
       // 光る目(正面を向いている時)
       if (d.eye && Math.abs(e.ry) < 0.4 && e.z < 1 && e.z > -110 && e.grow == null) { const ex = d.eye[0] * sx, ey = (d.eye[1] - d.off) * sy, ez = d.eye[2] * e.s + 0.15, es = 0.34 * e.s * (0.8 + 0.2 * Math.sin(t * 9 + e.ph)); Fx.g(e.x - ex, e.y + ey, e.z + ez, es, EYE, 1); Fx.g(e.x + ex, e.y + ey, e.z + ez, es, EYE, 1); }
@@ -417,6 +417,7 @@ const BC = { aim: [...rgb('#ff5a9a')], ring: rgb('#ffb03a'), big: rgb('#c86aff')
 // 弾の 見た目(面の表の theme.eb で 変えられる): rim ふち / glow まわりの光 / body 白っぽさ(0 = こい) / aim ふつうの弾の色。明るい面は こい ふち・暗い面は 白い ふち
 const LOOK = { rim: [1, 1, 1], glow: 0.45, body: 0.2 };
 let rimB = null;
+let aimN = 0;      // 3回に1回は 速い弾(速さの だん)
 export const EB = {
   list: bullets, onHit: null, onGraze: null,
   init() { bulletB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false })), 80); rimB = new Batch(new THREE.IcosahedronGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide })), 80); },
@@ -431,7 +432,7 @@ export const EB = {
   // 隊を ねらって撃つ。動いている先を 少し読む(lead)。def.fan = 横に ならんだ弾の数
   aim(e, o = {}) { if (e.calm) return;
     if (e.z > -14 || e.z < -125 || S.phase === 'clear' || S.phase === 'dead') return;
-    const tt = (o.tt || S.D.tt * S.K.tt) * (0.6 + -e.z / 110), lead = (o.lead == null ? rnd(0.2, 0.9) : o.lead) * S.D.lead;
+    const tt = (o.tt || S.D.tt * S.K.tt) * (0.6 + -e.z / 110) * (S.K.aim && (aimN = (aimN + 1) % 3) === 0 ? 1 - 0.18 * S.K.aim : 1), ak = S.K.aim || 0, lead = (o.lead == null ? rnd(0.2 + 0.5 * ak, 0.9 + 0.1 * ak) : o.lead) * S.D.lead;      // aim(0〜1)= 奥の面の ねらいの正確さ。弾の数は ふやさない
     const tx = clamp(S.px + (S.pvx || 0) * tt * lead + (o.dx || 0), -C.X, C.X), ty = clamp(S.py + (S.pvy || 0) * tt * lead + (o.dy || 0), C.Y0, S.yMax);
     const n = o.fan || e.fan || (e.def && e.def.fan) || 1, gap = o.gap || 2.3;
     const ob = o.b || (e.big ? { r: 1.25, c: BC.big, small: false } : undefined);

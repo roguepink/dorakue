@@ -124,7 +124,7 @@ export const Stage = {
     // 「着く時間」で書いてある物(よける物・輪・ひろう物・景色)は、LEAD 秒早く 奥に出す
     //   rep: n, every: 秒 と書くと 同じ物を n 回(x の動きは xs: [..] で1つずつ変えられる)
     Enemies.setTint(d.theme && d.theme.tint, d.theme && d.theme.rimW); EB.look(d.theme && d.theme.eb);
-    S.K = Object.assign({ hp: 1, shoot: 1, tt: 1, care: 1 }, d.k);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ・care ハートの 戻りにくさ)
+    S.K = Object.assign({ hp: 1, shoot: 1, tt: 1, care: 1 }, d.k, S.diff > 0 ? d.kn : null);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ・care ハートの 戻りにくさ)
     if (S.diff === 2) { const h = d.hard || 1; S.K.shoot *= h; S.K.tt *= h > 1 ? 1 - (h - 1) * 0.22 : 1 + (1 - h) * 0.35; }      // hard = 「むずかしい」の時だけの かげん(1面から 10面へ 右上がりに なるように)
     evs = [];
     for (const e of d.events) for (let i = 0; i < (e.rep || 1); i++) {

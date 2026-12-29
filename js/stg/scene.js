@@ -193,7 +193,7 @@ const ZONES = {
     ['dtree', 22, 10, 36, 1.2, 2.3], ['dtree2', 14, 12, 42, 1.4, 2.8], ['eyes', 12, 9, 24, 1.6, 2.8, [1, 5]], ['vmush', 16, 4.6, 16, 0.9, 1.9], ['fern', 14, 4.6, 14, 0.9, 1.6],
   ] },
   swamp: { strip: 'river', air: ['#a0ffb0', 1.0, 0.6], mood: { fog: '#2c4a4c', near: 45, far: 150 }, props: [
-    ['dtree', 18, 11, 34, 1.3, 2.4], ['eyesR', 10, 10.5, 24, 1.4, 2.4, [0, 4]], ['vmush', 16, 10.2, 18, 1.1, 2.3], ['webS', 7, 10.5, 16, 1.0, 1.8, [4, 9]],
+    ['dtree', 18, 11, 34, 1.3, 2.4], ['eyesR', 10, 10.5, 24, 1.4, 2.4, [0, 4]], ['vmush', 16, 10.2, 18, 1.1, 2.3], ['webS', 3, 15, 24, 1.0, 1.7, [5, 10]],
   ] },
   eyewood: { strip: 'road', air: ['#ffe04a', 0.3, 0.4], mood: { fog: '#141026', near: 26, far: 105, hemi: 0.95, sun: 0.35, sky: '#4a4468', ground: '#8078a0' }, props: [
     ['dtree2', 18, 10.5, 32, 1.4, 2.6], ['eyes', 34, 8.5, 26, 2.0, 4.2, [1, 9]], ['eyesR', 20, 8.5, 26, 2.0, 3.8, [1, 9]], ['vmush', 8, 4.6, 14, 0.9, 1.6],
@@ -359,7 +359,7 @@ export const Scene = {
     capM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bendy(new THREE.MeshBasicMaterial({ fog: false }))); capM.frustumCulled = false; capM.visible = false; E.scene.add(capM);
     // どくの きり(むらさきの 波)
     const mg = new THREE.PlaneGeometry(120, 220, 1, 26); mg.rotateX(-Math.PI / 2);
-    mistM = new THREE.Mesh(mg, bendy(new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#8a4ac0'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { const x = Math.random() * w, y = Math.random() * h, s = 8 + Math.random() * 18; for (const dx of [0, x > w / 2 ? -w : w]) for (const dy of [0, y > h / 2 ? -h : h]) { c.globalAlpha = 0.4; c.fillStyle = ['#b478e8', '#6a32a4', '#9ae88a'][i % 7 === 0 ? 2 : i % 2]; c.beginPath(); c.ellipse(x + dx, y + dy, s, s * 0.55, 0, 0, 6.283); c.fill(); } } }, { repeat: true }), transparent: true, opacity: 0.8, depthWrite: false, fog: true })));
+    mistM = new THREE.Mesh(mg, bendy(new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#2e1c58'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { const x = Math.random() * w, y = Math.random() * h, s = 8 + Math.random() * 18; for (const dx of [0, x > w / 2 ? -w : w]) for (const dy of [0, y > h / 2 ? -h : h]) { c.globalAlpha = 0.4; c.fillStyle = ['#4c3080', '#241448', '#4a7a5a'][i % 7 === 0 ? 2 : i % 2]; c.beginPath(); c.ellipse(x + dx, y + dy, s, s * 0.55, 0, 0, 6.283); c.fill(); } } }, { repeat: true }), transparent: true, opacity: 0.8, depthWrite: false, fog: true })));
     mistM.material.map.repeat.set(6, 11); mistM.position.z = -96; mistM.renderOrder = 3; mistM.frustumCulled = false; mistM.visible = false; E.scene.add(mistM);
     // 地面(奥行きに こまかく分けて、曲がる世界に ついていけるように)
     const gg = new THREE.PlaneGeometry(680, 440, 1, 30); gg.rotateX(-Math.PI / 2);
