@@ -291,7 +291,7 @@ export const BOSS_DEFS = {
   },
   ghostLord: {
     name: 'ゴーストロード', src: 'ghostLord', tight: 0.2, oi: [6.0, 2], move: 'float', enter: 'fade', hp: 27500, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
-    *miseba(b) { A.say(b, 'おばけの ぎょうれつ! すきまへ'); const d = S.px > 0 ? -1 : 1; for (let i = 0; i < 3; i++) { A.curtain(b, d * [2.8, 0.2, -2.4][i], [5, 6, 4.8][i], 2.8, 2.6); yield 2.2; } yield 1.5; },
+    *miseba(b) { A.say(b, 'おばけの ぎょうれつ! すきまへ'); const d = S.px > 0 ? -1 : 1; for (let i = 0; i < 3; i++) { A.curtain(b, d * [2.6, 0.2, -2.2][i], [5, 5.8, 5][i], 3.3, 2.7); yield 2.8; } yield 1.5; },
     intro: 'おばけの ぬしが でた!', tip: 'ろうそくの <b>むらさきの いし</b>を ねらおう', kakuseiText: 'ぶんしん! ひかる いしが ほんもの',
     weak: (b) => [b.x, b.y + 4.0 * b.def.scale, b.z + 1.2 * b.def.scale], open: (b) => b.vis > 0.5,
     anim(b, dt) {
