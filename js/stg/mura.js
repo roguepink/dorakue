@@ -17,6 +17,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const pips = (n, max, fresh) => Array.from({ length: max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + (fresh && i === n - 1 ? ' new' : '') + '"></i>').join('');
 const dots = (n, max, cls) => '<span class="' + cls + '">' + pips(n, max) + '</span>';
+const KLEG = '<p class="note kleg">' + ['クリア', 'ノーダメージ', 'ランクS'].map((t) => '<span>' + ic('star', 'on') + t + '</span>').join('') + '</p>';      // ★3つの 意味(面えらび・きろく)
 const medals = (m) => '<span class="md">' + ['clear', 'nohit', 's'].map((k) => ic('star', m && m[k] ? 'on' : '')).join('') + '</span>';      // 左から クリア・ノーダメージ・ランクS。取った★は 金、まだは 線だけ
 const FICO = { hp: 'heart', atk: 'sword', lock: 'mark', ult: 'bolt', weapon: 'star' };      // かじやの印
 const bgOf = (n) => { const b = STAGES[n] && STAGES[n].theme && STAGES[n].theme.bg; return b || 'img/bg/ch' + String(n).padStart(2, '0') + '.jpg'; };
@@ -78,7 +79,7 @@ export const Mura = {
 
   // ---- 窓の中身
   p_go(d) {
-    let h = '<div class="seg">' + C.DIFF.map((f, i) => '<button type="button" class="' + (d.diff === i ? 'on' : '') + '" data-a="diff" data-v="' + i + '">' + f.name + '</button>').join('') + '</div><div id="stList">';
+    let h = '<div class="seg">' + C.DIFF.map((f, i) => '<button type="button" class="' + (d.diff === i ? 'on' : '') + '" data-a="diff" data-v="' + i + '">' + f.name + '</button>').join('') + '</div>' + (d.cleared ? KLEG : '') + '<div id="stList">';
     const now = Stg.nextNo();
     for (let n = 1; n <= LAST; n++) {
       const ok = Stg.canPlay(n), k = Stg.key(n, d.diff), best = d.best[k], rank = d.ranks[k];
@@ -126,7 +127,7 @@ export const Mura = {
       rows += '<tr' + (m.rank ? '' : ' class="no"') + '><td><i class="kbg" style="background-image:url(' + bgOf(n) + ')"></i></td><th>' + n + '. ' + STAGE_NAMES[n] + '<small>' + (m.score ? fmt(m.score) + 'てん' : 'まだ') + '</small></th><td><i class="kr r' + (m.rank || 'no') + '">' + (m.rank || '-') + '</i></td><td>' + medals(m) + '</td></tr>';
     }
     let h = '<div class="ksum"><div><small>ランクS</small><b>' + sN + '</b> / ' + LAST + '</div><div><small>メダル</small><b>' + md + '</b> / ' + LAST * 3 + '</div></div>' +
-      '<p class="note kleg"><span>' + ic('star', 'on') + 'クリア・ノーダメージ・ランクS</span></p><table class="ktab"><tbody>' + rows + '</tbody></table>';
+      KLEG + '<table class="ktab"><tbody>' + rows + '</tbody></table>';
     for (const [id, name] of MODES) { const b = Math.max(0, ...Object.values(d.modes[id]).map((x) => x.score || 0)); if (b) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(b) + '</b></div>'; }
     for (const [name, v] of [['いちばんの コンボ', d.stats.maxCombo], ['どうじ ロックオン', d.stats.maxLock], ['たおした かず', d.stats.kills], ['とんだ かず', d.plays]]) h += '<div class="krow"><span>' + name + '</span><b>' + fmt(v) + '</b></div>';
     return h;

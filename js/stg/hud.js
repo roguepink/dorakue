@@ -119,7 +119,7 @@ export const Hud = {
   over(r, canContinue) {
     $('oTitle').textContent = r.mode ? r.head : 'やられた…';
     $('oSub').textContent = r.mode ? (r.cleared ? r.cleared + 'めん クリア!' : 'つぎは もっと すすもう') : canContinue ? 'とちゅうから もういちど できます' : '';
-    $('oScore').innerHTML = score(r, true); $('oGold').innerHTML = gold(r); $('oStats').innerHTML = table([['さいだい コンボ', '×' + fmt(r.maxCombo)], ['ロックオン', 'どうじ ×' + r.maxLock]]); $('oNews').innerHTML = news(r);
+    $('oScore').innerHTML = score(r, true); $('oGold').innerHTML = gold(r); $('oStats').innerHTML = table([['さいだい コンボ', '×' + fmt(r.maxCombo)], ['ロックオン', 'どうじ ×' + r.maxLock]]); $('oNews').innerHTML = news(r); $('oTip').innerHTML = jogen(S.hitBy);
     show($('oCont'), canContinue); show($('oShare'), !!r.mode); $('oRetry').parentElement.classList.toggle('san', !!r.mode); $('oShare').textContent = 'おくる';
     this.ura(true); show($('over'), true);
   },
@@ -144,6 +144,14 @@ const Goku = {
   put(k) { for (const e of this.nums) e.textContent = (e.dataset.pre || '') + fmt(+e.dataset.n * k); },
   end() { cancelAnimationFrame(this.id); this.id = 0; this.evs.length = 0; this.put(1); this.el.classList.remove('play'); },
 };
+// やられた時の ひとこと: いちばん 多く 当たった物に 合わせる(S.hitBy。名前は player.js の WHY と 同じ)
+const TAIATARI = ['たいあたり', 'くるりんで よけよう'], WAZANI = ['わざに', 'あかい わくの そとへ'], JOGEN = {
+  bullet: ['たまに', 'くるりんで はじこう'], enemy: ['てきに', 'よこに よけよう'], bolt: ['かみなり', 'あかい わくの そとへ'], meteor: ['おちた ものに', 'くるりんで よけよう'], mist: ['どくの きりに', 'うえへ とぼう'], rects: ['かべに', 'みどりの わくの なかへ'], hole: ['わの そとで', 'わの なかへ'],
+  pass: TAIATARI, dive: TAIATARI, rollball: TAIATARI, punch: TAIATARI, clap: TAIATARI, slam: ['ふみつけ', 'くるりんで よけよう'], slash: WAZANI, wall: WAZANI, drago: ['ほのおに', 'あかい わくの そとへ'], hinotori: ['ほのおに', 'あかい わくの そとへ'], zolga: WAZANI };
+function jogen(by) {
+  const n = {}; let top = null; for (const k in by || {}) { const j = JOGEN[k] || ['しかけに', 'はやめに よけよう'], q = n[j[0]] = n[j[0]] || { j, n: 0 }; q.n += by[k]; if (!top || q.n > top.n) top = q; }
+  return top ? '<span>' + top.j[0] + ' <b>' + top.n + '</b>かい →</span> <span>' + top.j[1] + '</span>' : '<span>かじやで ハートを</span> <span>ふやせるよ</span>';
+}
 const up = (n, pre = '') => '<span class="num0" data-n="' + Math.round(n) + '" data-pre="' + pre + '">' + pre + fmt(n) + '</span>';
 const table = (rows) => rows.map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
 const score = (r, tag) => up(r.score) + '<small>てん</small>' + (tag && r.best ? '<em>しんきろく!</em>' : '');

@@ -159,7 +159,7 @@ export const Pl = {
   // ひとりぶんの わざ
   strike(id) {
     const a = C.ULT_ADD[id] || C.ULT, m = members.find((q) => q.id === id), list = Enemies.list;
-    strikes.push({ id, m, t: 0, x: this.x, y: this.y });
+    strikes.push({ id, m, t: 0, x: this.x, y: this.y, first: ultN === 1 });
     EB.clear(true); Engine.shake(id === 'garudo' ? 1.2 : 0.7);
     Sfx.play({ allen: 'ult', garudo: 'slam', mina: 'fire', clif: 'heal', leaf: 'arrow', jin: 'slash', lulu: 'join', drako: 'explode' }[id] || 'ult');
     if (a.barrier) this.barrier = a.barrier + 1; if (a.heal && S.hp < S.hpMax) { S.hp = Math.min(S.hpMax, S.hp + a.heal); Fx.num(this.x, this.y + 1.5, 0, 'かいふく!', 'heal'); }
