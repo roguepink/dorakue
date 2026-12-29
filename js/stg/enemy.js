@@ -358,7 +358,8 @@ export const Enemies = {
       if (e.def.sub && e.z < 5) { const q = e.def.sub; for (let i = 0; i < (q.n || 1); i++) { const m = q.pose(e, i, t); if (m) { const f = (m[9] || 1) * (e.flash > 0 ? 1.6 : 1); subs[e.type].add(m[0], m[1], m[2], m[3], m[4], m[5], m[6] || 0, m[7] || 0, m[8] || 0, f, f, f); } } }
       if (e.y < -3 || e.hide) continue;
       // カメラ(z = 14.5)の すぐ前まで 来た敵は、横へ それながら 小さく(画面が 1色に ならないように。見た目だけ)
-      const nz = clamp((9.5 - e.z) / 7, 0, 1); if (nz <= 0) continue; const X = e.x + (e.z > 0 ? (e.x < View.x ? -1 : 1) * e.z * 0.55 : 0);
+      // 画面の高さの 4分の1 より 大きくは 見せない(近いほど 体を 小さく)+ z 0〜6 で 消える
+      const nz = clamp((6 - e.z) / 6, 0, 1) * Math.min(1, (14.5 - e.z) * 0.15 / (e.r * 1.6)); if (nz <= 0) continue; const X = e.x + (e.z > -4 ? (e.x < View.x ? -1 : 1) * (e.z + 4) * 0.5 : 0);
       const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
       // こうげきの前の ため(ふくらんで 光る)→ うった 反動(ちぢむ)。当たると のけぞる。出てくる時は ぽんと 大きく
       const cw = charge(e) * nz, rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = nz * (e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1);
@@ -370,7 +371,7 @@ export const Enemies = {
       if (e.vis != null && e.vis < 1) { const v = 0.35 + 0.65 * e.vis; sx *= v; sy *= v; }
       if (e.vis == null || e.vis > 0.3) { if (tn) b.add(X, e.y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(X, e.y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f, f, f); }
       // ふち: 遠いほど 太く(小さく見える時も 色で分かる)。印がついた敵は だいだい色
-      const far = clamp(-e.z / 120, 0, 1), hk = 1 + (0.08 + rimW + far * (0.08 + rimW * 1.1)) * clamp((e.z + 112) / 22, 0, 1), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
+      const far = clamp(-e.z / 120, 0, 1), hk = 1 + (0.08 + rimW + far * (0.08 + rimW * 1.1)) * clamp((e.z + 112) / 22, 0, 1) * clamp((4 - e.z) / 10, 0.35, 1), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
       if (hk > 1.001) hulls[e.type].add(X, e.y, e.z, sx * hk, sy * hk, e.s * hk * nz, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
       if (e.z > -130 && e.z < 1) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), d.colC, 0.32);
       // 光る目(正面を向いている時)

@@ -57,7 +57,7 @@ export function lam() { return _lam || (_lam = bendy(new THREE.MeshLambertMateri
 //   隊が動くと 景色ごと かたむく(roll)・行く方を のぞきこむ(lean, pit)。はやい所は 視野が広がる(fov)。
 //   橋の下・木のトンネルでは 低くかまえる(lowTo = 1。main.js が決める)
 export const View = {
-  x: 0, y: 4, roll: 0, lean: 0, pit: 0, shake: 0, pull: 0, pullTo: 0, pullT: 0, kick: 0, low: 0, lowTo: 0, fov: C.CAM.fov,
+  x: 0, y: 4, roll: 0, lean: 0, pit: 0, shake: 0, pull: 0, pullTo: 0, pullT: 0, kick: 0, low: 0, lowTo: 0, fov: C.CAM.fov, hi: 0,
   perPxX: 0.07, perPxY: 0.058,
   _l: new THREE.Vector3(),
   fit() {
@@ -76,8 +76,10 @@ export const View = {
     if (this.pullT > 0) { this.pullT -= dtReal; this.pull = damp(this.pull, this.pullTo, 5, dtReal); } else this.pull = damp(this.pull, 0, 3, dtReal);
     this.kick = damp(this.kick, 0, 6, dtReal);
     this.low = damp(this.low, this.lowTo, 3.2, dtReal);
+    // ボス戦は 少し 上から: 隊が 下に見えて、ボスの 顔と 弱点が 隊に かくれない(見た目だけ。ねらい・当たりは 同じ)
+    this.hi = damp(this.hi, S.phase === 'boss' ? 1.35 : S.phase === 'mid' ? 1.0 : 0, 1.6, dtReal);
     const up = K.up + (K.lowUp - K.up) * this.low, fy = K.fy + (K.lowFy - K.fy) * this.low;
-    this.x = px * K.fx; this.y = up + py * fy;
+    this.x = px * K.fx; this.y = up + py * fy + this.hi;
     // 動く向き・カーブの向きに かたむく。行く方を 少し のぞきこむ(よわない程度に)
     this.roll = damp(this.roll, clamp(-vx * 0.012, -0.17, 0.17) - clamp(bend.value.x * 55, -0.12, 0.12), 7, dtReal);
     this.lean = damp(this.lean, clamp(vx * 0.075, -1.5, 1.5), 5, dtReal);
@@ -93,7 +95,7 @@ export const View = {
       Engine.shakeAmt = damp(Engine.shakeAmt, 0, 9, dtReal);
     }
     cam.position.set(cx, cy, cz);
-    this._l.set(cx * 0.82 + this.lean, cy - K.drop * (1 - 0.4 * this.low) + this.pit, -40);
+    this._l.set(cx * 0.82 + this.lean, cy - (K.drop + this.hi * 2) * (1 - 0.4 * this.low) + this.pit, -40);
     cam.lookAt(this._l);
     cam.rotation.z += this.roll;
   },
