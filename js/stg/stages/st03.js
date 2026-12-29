@@ -60,6 +60,7 @@ export default {
     { t: 45.5, speed: 1.55 }, { t: 46, low: true },
     { t: 48, obst: ['crock', -2.8] }, { t: 49, obst: ['crock', 3.2] }, { t: 50, obst: ['stal', 0], o: { y: 3.4 } }, { t: 51, obst: ['crock', -4.8] }, { t: 51, obst: ['crock', 4.8] }, { t: 52.2, obst: ['stal', -2.6], o: { y: 3 } }, { t: 52.2, obst: ['stal', 3.4], o: { y: 3 } },
     { t: 53.4, obst: ['crock', 0.4] }, { t: 54.6, obst: ['rockhole', 0], o: { y: 4 } }, { t: 54.6, rings: [[0, 4]] }, { t: 56, obst: ['drop', -2] }, { t: 56.8, obst: ['drop', 2.6] }, { t: 58, obst: ['crock', -3.4] }, { t: 58.8, obst: ['crock', 2] }, { t: 60, obst: ['stal', -0.6], o: { y: 3.2 } }, { t: 61.2, obst: ['crock', 4.2] },
+    { t: 48.6, fn: (W) => W.vee(4, { y: 6.4 }) }, { t: 55.4, fn: (W) => W.spiral(5, { y: 6 }) },      // 川の 上の コウモリ(弱い)。撃つ物が ない 時間を 作らない
     { t: 50, rings: [[-3, 1.8]] }, { t: 57.4, rings: [[0, 2]] },
     { t: 61.6, pick: 'orb', x: 0, y: 4 },
     { t: 62.2, speed: 1 }, { t: 62.6, low: false },

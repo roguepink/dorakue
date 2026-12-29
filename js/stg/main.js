@@ -34,9 +34,9 @@ const $ = (id) => document.getElementById(id);
 const show = (id, on) => uiShow($(id), on);
 const speedMul = clamp(Math.round(hashNum('speed', 1)), 1, 8);
 const SENS = [0.8, 1, 1.3];
-const HITS = [2, 4, 9];      // ランク S・A・B は 当たった数も ここまで(点の線は 面の表の rank)
+const HITS = [2, 4, 9];      // ランク S・A・B は 当たった数も ここまで(点の線は 面の表の rank)。1回も 当たらなければ 点に かかわらず S
 // 点と 当たりの数から ランク(勝った時だけ)
-const rankOf = (sc) => { const R = stage.rank || [60000, 40000, 22000]; for (let i = 0; i < 3; i++) if (sc >= R[i] && S.hits <= HITS[i]) return 'SAB'[i]; return 'C'; };
+const rankOf = (sc) => { if (S.hits === 0) return 'S'; const R = stage.rank || [60000, 40000, 22000]; for (let i = 0; i < 3; i++) if (sc >= R[i] && S.hits <= HITS[i]) return 'SAB'[i]; return 'C'; };
 let playN = 0;
 let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, tipT0 = -99, moved = 0, dropN = 0, drawT = 0, orbT = 0;
 // run = 'ぜんめん とおし'・'ボスラッシュ' の いま { kind, list 面の番号, i, score, gold, cleared, carry }(ふつうの面では null)

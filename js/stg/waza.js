@@ -112,7 +112,7 @@ const ASP = () => hw / hh;
 const WAZA = {
   // 大きな 光の剣が ふりおろされる
   allen(T, end) {
-    const up = out(T / 0.24), sw = seg(T, 0.24, 0.46), a = -0.5 + (sw * sw * (3 - 2 * sw)) * 2.45, L = 1.75 * up, w = 0.44 * up, u0 = 0.5, v0 = -0.2;
+    const up = out(T / 0.24), sw = seg(T, 0.24, 0.46), a = -0.5 + (sw * sw * (3 - 2 * sw)) * 2.45, L = 1.75 * up, w = 0.44 * up, u0 = 0.32, v0 = -0.2;
     if (sw > 0) for (let i = 5; i > 0; i--) { const b = a - i * 0.17 * (1 - seg(T, 0.5, 0.75)); if (b > -0.5) put('sword', u0, v0, w, L, b, 0.36 * (1 - i / 6.5) * end, 0, -0.42); }
     put('sword', u0, v0, w, L, a, end, 0, -0.42);
     if (T > 0.4 && hiku < 0.5) { const q = seg(T, 0.4, 1); put('kiri', -0.05, 0.18, 2.6 * out(q * 3), 0.34 * (1 - q), 2.1, 1 - q * q); for (let i = 0; i < 9; i++) { const g = i / 9 * TAU + 0.3, r = 0.2 + out(q, 3) * 0.75; Fx.star.add(O.x + (Math.cos(g) * r - 0.1) * hh * R.x, O.y + (Math.sin(g) * r + 0.12) * hh, O.z, 1.7 * (1 - q), 1.7 * (1 - q), 1, 0, 0, g + T * 6, 1 - q, 0.88 * (1 - q), 0.35 * (1 - q)); } }
@@ -198,7 +198,7 @@ export const Waza = {
   draw(u) {
     const T = u.t / 0.95, f = WAZA[u.id], cam = Engine.camera; if (!f || !B.veil) return;
     cam.updateMatrixWorld(); cam.matrixWorld.extractBasis(R, U, F); const D = cam.position.z + BACK; hh = Math.tan(cam.fov * Math.PI / 360) * D; hw = hh * cam.aspect; O.copy(cam.position).addScaledVector(F, -D);
-    const end = Math.min(1, (1 - T) / 0.24); hiku = 0; hiku = smooth(clamp(u.first ? (u.t - 0.24) / 0.14 : 0.72 + u.t * 2, 0, 1)); put('veil', 0, 0, 3 * hw / hh, 3, 0, 0.3 * Math.min(1, T * 8) * end); tatemono(u, T);
+    const end = Math.min(1, (1 - T) / 0.24); hiku = 0; hiku = smooth(clamp(u.first ? (u.t - 0.42) / 0.14 : 0.72 + u.t * 2, 0, 1)); put('veil', 0, 0, 3 * hw / hh, 3, 0, 0.3 * Math.min(1, T * 8) * end); tatemono(u, T);
     f(T, end, { u: clamp((u.x - O.x) / hw, -0.8, 0.8), v: clamp((u.y - O.y) / hh, -0.6, 0.6) });
   },
 };

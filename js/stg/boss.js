@@ -583,7 +583,7 @@ export const Boss = {
     const mat = bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: !!def.ghost }));
     rimLit(mat, def.halo || [0.75, 0.85, 1], def.halo ? 0.9 : 0.4);
     const model = src.build(mat); Engine.scene.add(model.group);
-    const hp = def.hp * S.D.hp * (def.hpD ? def.hpD[S.diff] : 1);      // hpD = むずかしさ別の かけ算
+    const hp = def.hp * S.D.hp * (def.hpD ? def.hpD[S.diff] : 1) * (def.mid ? 1 : 1.05);      // hpD = むずかしさ別の かけ算
     const b = this.cur = { id, def, mat, model, x: 0, y: def.baseY, z: def.mid ? -165 : z - 8, zT: z, hp, maxHp: hp, t: 0, state: 'in', phase: 1, wait: 1.2, script: null, ai: 0, tx: 0, flash: 0, cx: 0, cy2: 0, orbit: 0, leap: null, pass: null, life: 0, ry: 0, splT: 0, vis: 1, big: 1, openT: 0, breathT: 0, clones: null, dive: null, gust: null, warp: null, clap: null };
     // 的: 体(弱点が無いボスは 体が ロックオンの的)と、弱点。mm = つけられる印の数(いくつでも)
     b.body = Enemies.addTarget({ part: true, def, x: 0, y: 0, z: 0, r: def.r, lockable: !def.weak, mm: 99, onDamage: (d, src2, info) => this.damage(b, d * (src2 === 'shot' ? def.shotMul : src2 === 'lock' && def.weak ? 0.6 : 1), src2, info, false) });
@@ -596,7 +596,7 @@ export const Boss = {
   damage(b, d, src, info, weak) {
     if (b.state !== 'fight' || b.morph > 0) return;
     // ひっさつ: ボスの体力の わりあいで けずる(4人で 8〜9%)。弱点と体に 二重に 当てない
-    if (src === 'ult') { if (weak) return; d = b.maxHp * 0.055 * (d / C.ULT.boss); if (d > b.maxHp * 0.03) { Fx.num(b.cx, b.cy2 + 3, b.z, 'だいダメージ!', 'big'); b.flash = 0.08; } }
+    if (src === 'ult') { if (weak) return; d = b.maxHp * 0.085 * (d / C.ULT.boss); if (d > b.maxHp * 0.03) { Fx.num(b.cx, b.cy2 + 3, b.z, 'だいダメージ!', 'big'); b.flash = 0.08; } }
     b.hp -= d; if (b.def.miseba && b.phase > 1 && b.mb !== 2) b.hp = Math.max(b.hp, b.maxHp * 0.22);      // 見せ場の わざが おわるまでは たおれない
     if ((src !== 'shot' || weak) && b.flash <= -0.16) b.flash = 0.08;      // 白く光るのは ときどきだけ(光りっぱなしに しない)
     S.dmgBoss = (S.dmgBoss || 0) + d;

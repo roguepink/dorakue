@@ -486,7 +486,7 @@ export const EB = {
     this.drawTraps(t); bulletB.begin(); rimB.begin(); const RM = LOOK.rim;
     const px = S.px, py = S.py;
     for (const b of bullets) {
-      if (b.z > 2.4) continue; const c = b.c, pu = (1 + 0.12 * Math.sin(t * 16 + b.t * 9)) * (b.z > 0 ? 1 - b.z / 2.8 : 1);      // 隊を 通りすぎた弾は すぐ ちぢんで 消える
+      if (b.z > 1.1) continue; const c = b.c, pu = (1 + 0.12 * Math.sin(t * 16 + b.t * 9)) * (b.z > 0 ? 1 - b.z / 1.2 : 1);      // 隊を 通りすぎた弾は すぐ ちぢんで 消える
       bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + LOOK.body, c[1] * 0.85 + LOOK.body, c[2] * 0.85 + LOOK.body);
       const rk = b.r * pu * (1.2 + clamp(-b.z / 70, 0, 1) * 0.22); rimB.add(b.x, b.y, b.z, rk, rk, rk, 0, 0, 0, RM[0], RM[1], RM[2]);
       Fx.g(b.x, b.y, b.z, b.r * 2.6, c, LOOK.glow); Fx.g(b.x, b.y, b.z, b.r * 0.9, WHITE, 0.5);

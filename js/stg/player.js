@@ -427,6 +427,7 @@ export const Pl = {
       for (let i = 0; i < S.lockMax; i++) { const a = -Math.PI / 2 + (i - (S.lockMax - 1) / 2) * 0.42, on = i < marks.length; Fx.hg(this.x + Math.cos(a) * (F.rx + 0.7), this.y - Math.sin(a) * (F.ry + 0.7), zf, on ? (bz ? 0.8 : 1.2) : 0.5, on ? OR : CY, on ? 1 : 0.45); }
     }
     // 印(敵の上)
+    let nMure = 0; for (const e of Enemies.list) if (!e.dead && !e.part && (e.marks > 0 || e.lockT > 0)) nMure++; const mure = nMure >= 4 ? 0.66 : 1;      // 印が 多い時は 輪を 小さく(敵の 顔を かくさない)
     for (const e of Enemies.list) {
       if (e.dead || !e.lockable) continue;
       if (e.part) {      // ボス: 弱点くらいの 小さな印を1つだけ。いくつ 付いたかは 下の 小さな点で
@@ -436,8 +437,8 @@ export const Pl = {
         continue;
       }
       const nr = clamp((8 - e.z) / 26, 0.5, 1);      // 目の前まで 来た敵の印は 小さく(画面を ふさがない)
-      if (e.marks > 0) { const s = nr * (Math.min(e.r, 2.2) * 3.2 + Math.sin(t * 12) * 0.3); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, 1, 0.5, 0.05); if (e.marks > 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.3, s * 1.3, 1, 0, 0, -t * 2, 0.6, 0.22, 0.02); }
-      else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = nr * Math.min(e.r, 2.5) * 3.2 * (2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
+      if (e.marks > 0) { const s = mure * nr * (Math.min(e.r, 2.2) * 3.2 + Math.sin(t * 12) * 0.3), q = mure < 1 ? 0.8 : 1; Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, t * 2.5, q, 0.5 * q, 0.05); if (e.marks > 1 && mure === 1) Fx.hmark.add(e.x, e.y, e.z, s * 1.3, s * 1.3, 1, 0, 0, -t * 2, 0.6, 0.22, 0.02); }
+      else if (e.lockT > 0) { const k = Math.min(1, e.lockT / (C.LOCK.time * this.trait.lockTime)), s = mure * nr * Math.min(e.r, 2.5) * 3.2 * (mure < 1 ? 1.3 - k * 0.3 : 2.2 - k * 1.2); Fx.hmark.add(e.x, e.y, e.z, s, s, 1, 0, 0, k * 2, 0.6, 0.9, 1); }
     }
     // 弾。look(ぶき Lv)で 形と色が かわる: 0 = 細い光 / 1 = 三日月・わっか つき / 2 = 金色の 大きな形
     const GOLD = [1, 0.84, 0.3], spear = Pow.lv('pierce'), split = Pow.lv('wakare');

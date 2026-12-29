@@ -120,7 +120,7 @@ h1, h2, h3, p { margin: 0; }
 #banner.warn b { color: #fff; --fuchidori: 0.1em 0em 0 #b0182c, -0.1em 0em 0 #b0182c, 0em 0.1em 0 #b0182c, 0em -0.1em 0 #b0182c, 0.07em 0.07em 0 #b0182c, -0.07em 0.07em 0 #b0182c, 0.07em -0.07em 0 #b0182c, -0.07em -0.07em 0 #b0182c, 0 0.2em 0.25em rgba(0, 0, 0, 0.65); }      /* ボスの名前: どの面の 空の色でも 読めるように 白い字+こい赤の ふち */
 #hud.boss #banner { top: 26%; } #hud.boss #banner b { font-size: 1.375rem; }   /* ボスの頭に かからないよう 上に小さく */
 /* まおうの かくせい: ほかのボスより 大きく */
-#hud #banner.huge { top: 24%; padding: 0.7rem 0 0.8rem; background: linear-gradient(90deg, rgba(60, 0, 20, 0), rgba(60, 0, 20, 0.85) 25%, rgba(60, 0, 20, 0.85) 75%, rgba(60, 0, 20, 0)); }
+#hud #banner.huge { top: 15%; transform-origin: 50% 0; animation-name: bannerHuge; padding: 0.7rem 0 0.8rem; background: linear-gradient(90deg, rgba(60, 0, 20, 0), rgba(60, 0, 20, 0.85) 25%, rgba(60, 0, 20, 0.85) 75%, rgba(60, 0, 20, 0)); }
 #hud #banner.huge b { font-size: min(2.875rem, 10.2vw); white-space: nowrap; color: #ff5a4a; text-shadow: 0 0.16rem 0 #3a0010, 0 0 1rem #ff2a4a, 0 0 0.3rem #000; } #banner.huge span { font-size: 1.1875rem; color: var(--midashi); }
 /* ひっさつの わざ名: 帯+出した人の顔+大きい字 */
 #ultName { position: absolute; left: 0; right: 0; top: 23%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.35rem 0.4rem; background: linear-gradient(90deg, rgba(8, 8, 30, 0), rgba(8, 8, 30, 0.86) 14%, rgba(8, 8, 30, 0.86) 86%, rgba(8, 8, 30, 0)); border-top: 0.16rem solid var(--c); border-bottom: 0.16rem solid var(--c); animation: ultIn 0.16s ease-out, ultHiku 0.18s ease-in 0.34s forwards; } @keyframes ultHiku { to { transform: translateY(-2.75rem) scale(0.62); opacity: 0.88; } }      /* どん と 出て、すぐ 上へ 小さく 引く(ボスを かくさない) */
@@ -128,6 +128,7 @@ h1, h2, h3, p { margin: 0; }
 #ultName small { display: block; font-size: var(--f4); color: #fff; } #ultName b { display: block; font-size: 1.75rem; line-height: 1.15; white-space: nowrap; color: #fff3a0; letter-spacing: -0.01em; text-shadow: 0 0.12rem 0 #5a3000, 0 0 0.7rem var(--c), 0 0 0.2rem #000; }
 @keyframes ultIn { from { transform: translateX(3rem) scale(1.12); opacity: 0.2; } to { transform: none; opacity: 1; } }
 #hud.ulting #tip, #hud.ulting #banner { visibility: hidden; }
+@keyframes bannerHuge { 0% { opacity: 0; transform: scale(1.4); } 10% { opacity: 1; transform: scale(1); } 40% { transform: scale(1); } 50% { opacity: 1; transform: scale(0.68); } 85% { opacity: 1; transform: scale(0.68); } 100% { opacity: 0; transform: scale(0.68); } }
 @keyframes bannerIn { 0% { opacity: 0; transform: scale(1.6); } 12% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-1rem); } }
 
 /* ---- 下のボタン3つ(左 たいれつ / まん中 ひっさつ / 右 くるりん)。下の線を そろえる */
