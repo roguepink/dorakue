@@ -160,6 +160,7 @@ export const Fx = {
     // 見出しの 出ている所・いま出たばかりの字とは 重ねない(下へ ずらす)
     const now = performance.now(), H = Engine.h, u = Engine.fontMul * H / 667, ch = cls.startsWith('chain');
     if (!el0 && !ch) {
+      if (S.numMin && sy < S.numMin) sy = S.numMin;      // ボスの間: 名前・体力の帯・わざの予告に かからない
       if (S.bannerOn && sy > H * 0.2 && sy < H * 0.43) sy = H * 0.44;
       for (let i = 0; i < 6; i++) { const q = busy.find((b) => b.el !== el && now - b.t < b.ms && Math.abs(b.x - sx) < 110 * u && Math.abs(b.y - sy) < 24 * u); if (!q) break; sy = q.y + 25 * u; }
     }
@@ -167,6 +168,7 @@ export const Fx = {
     const bi = busy.findIndex((b) => b.el === el); if (bi >= 0) busy.splice(bi, 1); busy.push({ el, ch, x: sx, y: sy, t: now, ms: ch ? 750 : 420 });
     el.textContent = text; if (sub) { const q = document.createElement('small'); q.textContent = sub; el.appendChild(q); } el.className = 'num ' + cls;
     el.style.left = Math.max(Engine.w * 0.2, Math.min(Engine.w * 0.8, sx)).toFixed(0) + 'px'; el.style.top = Math.max(70, sy).toFixed(0) + 'px';
+    const nagai = text === 'だいダメージ!';      // ひっさつが ボスに 当たった字は 長く 残す
     const big = cls === 'big' || cls === 'lock' || cls === 'just', chain = cls.startsWith('chain');
     if (chain) {      // 同時ロックオンの数(画面のまん中に 大きく)
       el.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-8deg)', opacity: 0.6 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)', opacity: 1, offset: 0.16 }, { transform: 'translate(-50%,-50%) scale(1.08) rotate(-8deg)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%,-90%) scale(1.2) rotate(-8deg)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
@@ -174,9 +176,9 @@ export const Fx = {
     }
     el.animate([
       { transform: 'translate(-50%,-50%) scale(' + (big ? 1.5 : 1.3) + ')', opacity: 1 },
-      { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: 0.3 },
+      { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: nagai ? 0.12 : 0.3 }, ...(nagai ? [{ transform: 'translate(-50%,-130%) scale(1)', opacity: 1, offset: 0.78 }] : []),
       { transform: 'translate(-50%,-200%) scale(0.9)', opacity: 0 },
-    ], { duration: big ? 950 : 650, easing: 'ease-out', fill: 'forwards' });
+    ], { duration: nagai ? 1400 : big ? 950 : 650, easing: 'ease-out', fill: 'forwards' });
     return el;
   },
   flash(color = '#fff', alpha = 0.5, ms = 220) {

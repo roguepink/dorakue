@@ -113,7 +113,7 @@ h1, h2, h3, p { margin: 0; }
 #bossBar.pika .bar { animation: barPika 0.5s ease-out; } #bossBar.pika .bar::after { animation: hikari 0.6s ease-out; } @keyframes barPika { 30% { transform: scale(1.03, 1.7); } }      /* 形が 変わった時 1回 光る */
 #hud.boss #pwRow { display: none; } #hud.boss #tip { margin-top: 0; padding-top: 0.25rem; padding-bottom: 0.25rem; line-height: 1.35; }      /* ボスの間は ちからの しるしを しまい、帯と案内を 上へ(ボスの頭に かからないように)。ちからは ちゅうだんで 見られる */
 #bossBar.k2 .bar i { background: linear-gradient(180deg, #ff6ab8, #b82af0); }
-#tip { align-self: center; margin-top: 0.1875rem; padding: 0.375rem var(--s3); font-size: var(--f3); line-height: 1.45; max-width: 100%; box-sizing: border-box; text-align: center; background: rgba(10, 11, 36, 0.82); border: var(--b1) solid var(--kin); border-radius: var(--r2); animation: ovIn 0.2s ease-out; } #tip b { color: var(--ki); } #hud.midashi #tip { opacity: 0; animation: none; }   /* 見出しが 出ている間は しまう */
+#tip { align-self: center; margin-top: 0.1875rem; padding: 0.375rem var(--s3); font-size: var(--f3); line-height: 1.45; max-width: 100%; box-sizing: border-box; text-align: center; background: rgba(10, 11, 36, 0.82); border: var(--b1) solid var(--kin); border-radius: var(--r2); animation: ovIn 0.2s ease-out; } #tip b { color: var(--ki); } #hud.midashi #tip, #hud.yokoku #tip { opacity: 0; animation: none; }   /* 見出しが 出ている間は しまう */
 #banner { position: absolute; left: 0; right: 0; top: 29%; text-align: center; animation: bannerIn 2.6s ease-out forwards; }
 #banner b { display: block; font-size: 1.6875rem; line-height: 1.25; color: var(--midashi); text-shadow: var(--fuchidori); letter-spacing: 0.05em; --fuchidori: 0.09em 0em 0 #4a2600, -0.09em 0em 0 #4a2600, 0em 0.09em 0 #4a2600, 0em -0.09em 0 #4a2600, 0.063em 0.063em 0 #4a2600, -0.063em 0.063em 0 #4a2600, 0.063em -0.063em 0 #4a2600, -0.063em -0.063em 0 #4a2600, 0 0.18em 0.25em rgba(0, 0, 0, 0.6); }
 #banner span { display: block; font-size: var(--f3); margin-top: 0.125rem; text-shadow: var(--kage), 0 0 0.4rem #000; }
@@ -139,8 +139,8 @@ h1, h2, h3, p { margin: 0; }
 #btnRoll { right: var(--s3); } #btnRoll .fill { transform: scaleY(var(--g, 0)); background: linear-gradient(180deg, rgba(90, 190, 255, 0.62), rgba(40, 104, 232, 0.62)); } #btnRoll .rico { width: 1.375rem; height: 1.375rem; }
 #btnRoll.wait { border-color: var(--fuchi); } #btnRoll.wait b, #btnRoll.wait small, #btnRoll.wait .rico { opacity: 0.6; }
 /* ひっさつ: たまるほど 左から 明るくなり、下に % 。いっぱいで 金色に光り「おせる!」 */
-#btnUlt { left: 50%; margin-left: -3.25rem; width: 6.5rem; height: max(2.875rem, 44px); border-radius: 9rem; background: rgba(14, 16, 44, 0.42); }      /* 低く・うすく: 隊の 4人目を かくさない */
-#btnUlt .fill { transform-origin: 0 0; transform: scaleX(var(--g, 0)); background: linear-gradient(180deg, rgba(255, 176, 60, 0.85), rgba(240, 84, 36, 0.85)); }
+#btnUlt { left: 50%; margin-left: -3.25rem; width: 6.5rem; height: max(2.875rem, 44px); border-radius: 9rem; background: rgba(14, 16, 44, 0.3); }      /* 低く・うすく: 隊の 4人目を かくさない */
+#btnUlt .fill { transform-origin: 0 0; transform: scaleX(var(--g, 0)); background: linear-gradient(180deg, rgba(255, 176, 60, 0.55), rgba(240, 84, 36, 0.55)); }
 #btnUlt.ready { border-color: #fff; box-shadow: 0 0 0.75rem rgba(255, 200, 80, 0.75); animation: ultPon 0.4s ease-out, ultReady 1.5s ease-in-out 0.4s infinite alternate; } #btnUlt.ready .fill { background: linear-gradient(180deg, #f8a41e, #dc5a10); } #btnUlt.ready small { color: #fff8c8; font-size: max(0.9375rem, 13px); text-shadow: 0 0.0625rem 0.125rem #7a2a00, 0 0 0.25rem #7a2a00; } #btnUlt.ready b { text-shadow: 0 0.0625rem 0.125rem #7a2a00; }
 #btnUlt.ready::after { content: ""; position: absolute; left: 0; top: 0; width: 45%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0)); opacity: 0; animation: ultSweep 0.6s ease-in 0.1s; }
 @keyframes ultPon { 0% { transform: none; } 40% { transform: scale(1.2); } 100% { transform: none; } } @keyframes ultReady { from { transform: none; } to { transform: scale(1.04); } } @keyframes ultSweep { from { opacity: 1; transform: translateX(-120%); } to { opacity: 1; transform: translateX(260%); } }      /* たまった時 1回 光り、あとは ゆっくり 呼吸 */
@@ -156,7 +156,12 @@ h1, h2, h3, p { margin: 0; }
 .num.chain.sm { font-size: 1.35rem; }
 .num.chain small { display: block; text-align: center; font-size: 0.48em; letter-spacing: 0; color: #fff; text-shadow: 0 0.08rem 0 #a84a00, 0 0 0.3rem #5a2000, 0 0 0.15rem #000; } .num.chain.sm small { font-size: max(0.68em, 13px); }
 .num.just { color: #fff06a; font-size: 1.7rem; font-style: italic; text-shadow: 0 0.12rem 0 #c04a00, 0 0 0.7rem #ff9a1a, 0 0 0.2rem #5a2000; }
+.bossSay { top: var(--sayY, 17%) !important; }      /* わざの予告: いつも ボスの体力の帯の すぐ下(ボスの顔・弱点に かけない)。高さは hud.js の yokoku() が はかる */
 .num.heal { color: #7affb0; } .num.hurt { color: #ff6a5a; font-size: 1.15rem; } .num.pt { color: #dfe6ff; font-size: var(--f4); }
+@media (max-width: 359px) {      /* 小さい画面: 世界の字を 2割 小さく(敵を かくさない)。ボタンは 少し下へ */
+  .num.big { font-size: 13px; } .num.chain { font-size: 1.84rem; } .num.lock, .num.chain.sm { font-size: 1.08rem; } .num.chain small, .num.chain.sm small { font-size: 13px; } .num.just { font-size: 1.36rem; }
+  .rbtn { bottom: calc(0.375rem + var(--ab)); }
+}
 .flabel { position: absolute; left: 0; top: 0; padding: 0.1875rem var(--s2); border-radius: var(--r1); border: var(--b1) solid #fff; font-size: var(--f3); white-space: nowrap; transform: translate(-50%, -100%); } .flabel.a { background: rgba(214, 48, 60, 0.92); } .flabel.b { background: rgba(36, 110, 230, 0.92); }
 
 /* ---- 3つから1つ */

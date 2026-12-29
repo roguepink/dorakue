@@ -38,15 +38,26 @@ export const Hud = {
   // 持っている ちから(ちゅうだん画面)
   powers() { const own = Pow.owned(); return own.length ? own.map(({ p, lv }) => '<div class="pchip"><span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i></span><span><b>' + p.name + (p.max > 1 ? '<em>Lv' + lv + '</em>' : '') + '</b><small>' + p.desc[lv - 1] + '</small></span></div>').join('') : ''; },
   // huge = まおうの かくせい(ほかのボスより 大きく)
-  banner(a, b, warn, huge) { const el = $('banner'); for (const q of document.querySelectorAll('.bossSay')) for (const m of q.getAnimations ? q.getAnimations() : []) m.cancel();      // 先に 出ていた わざの予告は 消す(かくせいで その わざは とりやめに なっている。見出しの間に 来た 予告は boss.js が 見出しの 下に 出す)
+  banner(a, b, warn, huge) { const el = $('banner'); for (const q of document.querySelectorAll('.bossSay, .num')) for (const m of q.getAnimations ? q.getAnimations() : []) m.cancel();      // 先に 出ていた わざの予告は 消す(かくせいで その わざは とりやめに なっている。飛んでいる字も 消す。見出しの間に 来た 予告は yokoku() が 見る)
      el.className = (warn ? 'warn' : '') + (huge ? ' huge' : ''); S.bannerOn = true; el.querySelector('b').textContent = a; el.querySelector('span').textContent = b || ''; void el.offsetWidth; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; bannerT = 2.6; },
   // 案内(html で <b> が使える)。sec = 出しておく秒(0 = 消すまで)
   glowForm() { const b = $('btnForm'); b.classList.remove('glow'); void b.offsetWidth; b.classList.add('glow'); },      // たいれつボタンを 光らせる(案内の時)
   tip(html, sec = 3.5) { const el = $('tip'); if (!html) { show(el, false); tipT = 0; return; } el.innerHTML = html; show(el, true); tipT = sec || 1e9; },
 
+  // ボスの わざの予告(boss.js の .bossSay)。いつも 体力の帯の すぐ下(css の --sayY)に 1つだけ。見出しの下の 小さい字と 同じ文なら 出さない。出ている間は 案内を しまい、時間も 止める
+  yokoku(on) {
+    if (!on) S.numMin = 0;
+    else if (!S.numMin || last.sayH !== innerWidth + '/' + innerHeight) {
+      const r = $('bossBar').getBoundingClientRect(), em = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      if (r.height) { last.sayH = innerWidth + '/' + innerHeight; document.documentElement.style.setProperty('--sayY', (r.bottom + em * 1.5).toFixed(0) + 'px'); S.numMin = r.bottom + em * 5; }
+    }
+    const q = on ? document.querySelector('.bossSay') : null; let an = q && q.getAnimations ? q.getAnimations() : [];
+    if (an.length && S.bannerOn && q.textContent === $('banner').querySelector('span').textContent) { for (const m of an) m.cancel(); an = []; }
+    if (!!an.length !== !!last.yo) { last.yo = !!an.length; $('hud').classList.toggle('yokoku', last.yo); }
+  },
   update(dtReal, t) {
     if (S.bannerOn !== last.bn) { last.bn = S.bannerOn; $('hud').classList.toggle('midashi', !!S.bannerOn); }      // 見出しの間は 案内を しまい、時間も 止めておく
-    if (tipT > 0 && !S.bannerOn) { tipT -= dtReal; if (tipT <= 0) show($('tip'), false); }
+    if (tipT > 0 && !S.bannerOn && !last.yo) { tipT -= dtReal; if (tipT <= 0) show($('tip'), false); }
     if (bannerT > 0) { bannerT -= dtReal; if (bannerT <= 0) { $('banner').className = 'hidden'; S.bannerOn = false; } }
     // ハート
     const hk = S.hp + '/' + S.hpMax;
@@ -69,6 +80,7 @@ export const Hud = {
     const b = Boss.cur, on = !!(b && b.state !== 'in');
     if (on !== last.bossOn) { last.bossOn = on; show($('bossBar'), on); $('hud').classList.toggle('boss', on); if (on) $('bossName').textContent = b.def.name; }
     if (on) { const w = Math.round(100 * b.hp / b.maxHp); if (w !== last.bw) { last.bw = w; $('bossBar').lastElementChild.style.setProperty('--w', w / 100); } const nm = b.name || b.def.name; if (nm !== last.nm) { last.nm = nm; $('bossName').textContent = nm; } if (b.phase !== last.ph) { const el = $('bossBar'); el.classList.toggle('k2', b.phase > 1); if (b.phase > 1) once(el, 'pika'); last.ph = b.phase; } }
+    this.yokoku(on);
   },
 
   // わかれ道の札(輪の上に出す)
