@@ -359,7 +359,7 @@ export const Enemies = {
       if (e.y < -3 || e.hide) continue;
       // カメラ(z = 14.5)の すぐ前まで 来た敵は、横へ それながら 小さく(画面が 1色に ならないように。見た目だけ)
       // 画面の高さの 4分の1 より 大きくは 見せない(近いほど 体を 小さく)+ z 0〜6 で 消える
-      const nz = clamp((6 - e.z) / 6, 0, 1) * Math.min(1, (14.5 - e.z) * 0.15 / (e.r * 1.6)); if (nz <= 0) continue; const X = e.x + (e.z > -4 ? (e.x < View.x ? -1 : 1) * (e.z + 4) * 0.5 : 0);
+      const nz = clamp((6 - e.z) / 6, 0, 1) * Math.min(1, (14.5 - e.z) * 0.15 / (e.r * 1.95)); if (nz <= 0) continue; const X = e.x + (e.z > -4 ? (e.x < View.x ? -1 : 1) * (e.z + 4) * 0.5 : 0);
       const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
       // こうげきの前の ため(ふくらんで 光る)→ うった 反動(ちぢむ)。当たると のけぞる。出てくる時は ぽんと 大きく
       const cw = charge(e) * nz, rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = nz * (e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1);

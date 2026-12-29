@@ -429,7 +429,7 @@ export const BOSS_DEFS = {
   },
   blackDrago: {
     name: 'ブラックドラゴ', src: 'blackDrago', tight: 0.4, oi: [3.0, 3], slow: 0.86, move: 'fly', hp: 42000, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.6, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.6, 0.35, 1], col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -23, sway: 6, skin: 'dark', splash: '#d0b0ff', sx: 4.8, sy: 1.4,
-    intro: 'やみの なかに おおきな かげ…!', tip: 'どくの きりは <b>うえ</b>へ。むねの いしを ねらおう', kakuseiText: 'きりが ふかく なった! よわいのは くち!',
+    intro: 'やみの なかに おおきな かげ…!', tip: 'どくの きりは <b>うえ</b>へ。むねの いしを ねらおう', kakuseiText: 'よわいのは くち! ねらおう',
     weak: (b) => (b.phase > 1 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
     anim(b, dt) { const m = b.model; wing(m, Math.sin(b.life * 5.4) * 0.5); const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase > 1 ? 0.7 : 0); m.head.position.z = 1.55 + b.hk * 0.6; const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5; if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#b07aff', 1.6, 0.7, rnd(-2, 2), rnd(1, 4), 4); },
     attacks: [
@@ -504,14 +504,14 @@ export const BOSS_DEFS = {
       function* (b) { A.say(b, 'やみの かべ! うえか したへ'); A.wall(b, 'h', S.py, 1.8, 1.8); yield 1.3; A.snipe(b, 1.4, 1.6); yield 2.3; },
     ],
     forms: [
-      { at: 0.68, grow: 1.1, tint: '#ffe8d8', glow: [0.08, 0.02, 0.0], text: 'だい2けいたい! つばさが はえた!',
+      { at: 0.68, grow: 1.1, tint: '#ffe8d8', glow: [0.08, 0.02, 0.0], text: 'つばさが はえた! よけて うとう',
         attacks: [
           function* (b) { A.say(b, 'ひの いき! ひかる れつへ'); A.breath(b, S.px > 0 ? -1 : 1, 1.6, 0.48); yield 3.8; },
           function* (b) { A.say(b, 'かみなり! うごきつづけろ'); A.bolts(b, 4, 1.6, 0.5); yield 3.8; },
           function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.6); yield 3.4; },
           function* (b) { A.say(b, 'こおりの まど! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 2.7; },
         ] },
-      { at: 0.36, grow: 1.28, tint: '#ffd8f0', glow: [0.1, 0.0, 0.07], on: (b) => makeGuard(b), text: 'さいごの すがた! まわりの いしを こわせ!',
+      { at: 0.36, grow: 1.28, tint: '#ffd8f0', glow: [0.1, 0.0, 0.07], on: (b) => makeGuard(b), text: 'まわりの いしを こわそう!',
         attacks: [
           // いままでの 面の わざが 1面から じゅんばんに 出る
           function* (b) { A.say(b, 'プルンの なみの わ! まんなかへ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.4, 2.0); yield 2.5; },
@@ -547,7 +547,7 @@ export const Boss = {
   onDown: null, onHurt: null, onKakusei: null,
 
   init() { const flat = (e) => bendy(new THREE.MeshLambertMaterial({ flatShading: true, emissive: e })); gemB = new Batch(new THREE.OctahedronGeometry(1, 0), flat('#505060'), 8); ballB = new Batch(new THREE.IcosahedronGeometry(1, 1), flat('#303040'), 6); slabB = new Batch(new THREE.BoxGeometry(1, 1, 1), bendy(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false, fog: false })), 16, { order: 4 }); },
-  reset() { if (this.cur) this.dispose(); S.hush = false; S.aimZ = 0; haz.length = 0; S.gust = 0; S.mistTo = S.mist = -3; },
+  reset() { if (this.cur) this.dispose(); S.hush = false; S.tall = 0; S.aimZ = 0; haz.length = 0; S.gust = 0; S.mistTo = S.mist = -3; },
   dropClones(b) { if (!b.clones) return; for (const c of b.clones) { c.tg.dead = true; Engine.scene.remove(c.m.group); c.m.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } b.clones = null; },
   dispose() { sayOff(); const b = this.cur; if (!b) return; this.dropClones(b); dropGuard(b); S.mistTo = -3; S.gust = 0; Engine.scene.remove(b.model.group); b.model.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); b.mat.dispose(); this.cur = null; S.hush = false; S.aimZ = 0; },
 
@@ -666,7 +666,10 @@ export const Boss = {
       b.z = damp(b.z, b.zT, 2, dt); b.y = damp(b.y, def.baseY, 3, dt);
       if (def.dieT) { const q = b.t / def.dieT; b.y += dt * 1.6 * q; Engine.shake(0.15 + 0.4 * q); if (Math.random() < dt * (6 + 16 * q)) { const a2 = rnd(0, 6.28); Fx.spark(b.x, b.y + def.cy, b.z + 3, Math.random() < 0.5 ? '#fff0b0' : '#ffb0e0', 2.2, 0.6, Math.cos(a2) * 22, Math.sin(a2) * 22, 0); } if (b.t > (b.dn || 0)) { b.dn = b.t + 0.5; Fx.wave(b.x, b.z, 2, 12, 0.6, '#ffd98a'); Sfx.play('boom'); } }      // さいごの ボスは 光が もれながら ゆっくり
       if (b.t > (def.dieT || (def.mid ? 0.9 : 1.8))) {
-        Fx.flash('#ffffff', 0.75, 500); Engine.shake(1.2); Sfx.play(def.mid ? 'bigkill' : 'bossdown');
+        // ぷくっと ふくらんで → 体の色の かけらと 星と 2重の輪に はじける(白くしすぎると 見えないので 光は 半分に)
+        Fx.flash('#ffffff', 0.4, 320); Engine.shake(1.2); const dy = b.y + def.cy, dz = b.z + 2, dr = def.r;
+        Fx.shards(b.x, dy, dz, def.col, def.mid ? 10 : 18, 24, dr * 0.34, 1.15); Fx.shards(b.x, dy, dz, '#fff2c0', def.mid ? 5 : 9, 17, dr * 0.22, 1.0); Fx.puffs(b.x, dy, dz, '#ffffff', def.mid ? 4 : 7, 14, dr * 0.9, 0.8);
+        Fx.pop(b.x, dy, dz, dr * 0.8, dr * 6.4, 0.55, def.col, 1); Fx.pop(b.x, dy, dz, dr * 0.4, dr * 4.2, 0.4, '#ffffff', 1); Fx.wave(b.x, b.z, 3, dr * 4.5, 0.8, '#ffd98a'); Sfx.play(def.mid ? 'bigkill' : 'bossdown');
         for (let i = 0; i < (def.dieT ? 11 : 5); i++) Fx.burst(b.x + rnd(-3, 3), b.y + rnd(1, 6), b.z, ['#ffffff', def.col, '#ffe06a'][i % 3], 12, 16, 2.2, 0.9);
         const cb = this.onDown; const bb = b; this.dispose(); if (cb) cb(bb, true);
         return;
@@ -692,7 +695,7 @@ export const Boss = {
 
     // 登場: 出そろってから 少しの間(b.show 秒)は 照準も 光も 出さず、全身を 見せる
     if (b.state === 'fight') { if (b.show == null) { b.show = def.mid ? 0.9 : 1.5; b.wait = Math.max(b.wait, b.show + 0.5); } else if (b.show > 0) b.show -= dt; }
-    S.hush = b.state === 'in' || b.show > 0 || b.morph > 0;
+    S.hush = b.state === 'in' || b.show > 0 || b.morph > 0; S.tall = b.big > 1.2 ? 1 : 0;
     if (S.hush) { b.body.noShot = true; b.body.lockable = false; if (b.core) { b.core.noShot = true; b.core.lockable = false; } if (b.guard) for (const c of b.guard) c.tg.lockable = false; }
     else { if (!b.core) b.body.lockable = true; else if (!def.open) { b.core.noShot = false; b.core.lockable = true; } }
     { const q = b.core || b.body; S.aimZ = b.state === 'fight' && !b.pass && !b.dive && !b.leap ? Math.min(-12, q.z) : -20; }      // ねらいの輪を ボスの奥行きに そろえる
@@ -724,7 +727,7 @@ export const Boss = {
     slabB.begin(); gemB.begin(); ballB.begin();
     const b = this.cur;
     if (b) {
-      const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1) * clamp((S.hush ? 6 - b.z : 9 - b.z) / 16, 0.001, 1), sq = b.sq || 1;      // カメラの すぐ前では 小さく(つばさや 体で 画面が ふさがらない)
+      const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) * (1 + 0.34 * Math.pow(clamp(1 - ((def.dieT || (def.mid ? 0.9 : 1.8)) - b.t) / 0.28, 0, 1), 2)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1) * clamp((S.hush ? 6 - b.z : 7 - b.z) / (S.hush ? 16 : 19), 0.001, 1), sq = b.sq || 1;      // カメラの すぐ前では 小さく(つばさや 体で 画面が ふさがらない)
       const kv = KAMAE[def.src] || REST, kq = b.kq || 0, lu = b.lunge > 0 ? Math.sin(b.lunge / 0.25 * Math.PI) : 0, br = Math.sin(b.life * 2.1), sh = kv[5] * kq * Math.sin(t * 52);
       g.position.set(b.x + sh, b.y + (def.lift || 0) + kv[2] * kq + (def.move === 'float' ? 0.16 * br : 0), b.z + lu * 0.9); g.scale.set(sc * (1 - 0.008 * br + kv[3] * kq), sc * (1 + 0.018 * br + (def.move ? kv[4] * kq : 0)), sc * (1 + kv[3] * kq)); g.rotation.y = b.ry + (b.lk || 0) + kv[6] * kq * (S.px < b.x ? 1 : -1);
       g.rotation.x = kv[0] * kq - Math.sign(kv[0] || -1) * 0.07 * lu; if (b.model.head) b.model.head.rotation.y = (b.lk || 0) * 2.6;

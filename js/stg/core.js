@@ -95,7 +95,7 @@ export const View = {
       Engine.shakeAmt = damp(Engine.shakeAmt, 0, 9, dtReal);
     }
     cam.position.set(cx, cy, cz);
-    this._l.set(cx * 0.82 + this.lean, cy - (K.drop + this.hi * 2) * (1 - 0.4 * this.low) + this.pit, -40);
+    this._l.set(cx * 0.82 + this.lean, cy - (K.drop + this.hi * (S.tall ? 0.4 : 2)) * (1 - 0.4 * this.low) + this.pit, -40);
     cam.lookAt(this._l);
     cam.rotation.z += this.roll;
   },

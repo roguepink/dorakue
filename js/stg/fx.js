@@ -111,7 +111,7 @@ export const Fx = {
 
   // ---- 手ごたえの つぶ: かけら(はねて ころがる)・しずく(ぷるんと とぶ)・もや(ふわっと ほどける)
   chip(k, x, y, z, hex, n, speed, size, life, up = 0) {
-    const c = rgb(hex);
+    const c = rgb(hex); size *= Math.min(1.7, Math.max(1, 1 + (-z - 18) / 60));      // 遠くで はじけた時も 種類が 見分けられる 大きさに
     for (let i = 0; i < n && chips.length < 150; i++) {
       const a = (i + Math.random()) / n * 6.283, s = speed * (0.55 + Math.random() * 0.7), q = 0.75 + Math.random() * 0.4;
       chips.push({ k, x: x + Math.cos(a) * size * 0.6, y: y + Math.sin(a) * size * 0.6, z, vx: Math.cos(a) * s, vy: Math.sin(a) * s + up, vz: (Math.random() - 0.4) * s * 0.7, g: k === 's' ? 34 : k === 'd' ? 26 : -3, r: Math.random() * 6.28, w: (Math.random() - 0.5) * 22, life: life * (0.75 + Math.random() * 0.4), max: life, size: size * (0.6 + Math.random() * 0.7), c0: c[0] * q, c1: c[1] * q, c2: c[2] * q });
