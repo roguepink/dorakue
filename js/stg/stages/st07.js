@@ -87,7 +87,11 @@ export default {
     { t: 131, fn: (W) => { W.side(4, 1, { y: 6 }); W.side(4, -1, { y: 4 }); } },
     { t: 134, zone: 'skysea' },
     { t: 135, fn: (W) => { W.popup(7, { jump: 11, gap: 2.4 }); W.hover(4, { y: 7, e: { fan: 3 }, T: 4 }); } },
-    { t: 139.4, fn: (W) => { W.spiral(8, { y: 5.4 }); W.behind(4); } },
+    // 山: うごく かみなりの はしら。すきまを おいかけながら、ゴロと むれを ねらう
+    { t: 134.6, banner: 'かみなりの はしら!', sub: 'すきまを おいかけて うとう' },
+    { t: 137.4, obst: ['tcloud', -3.4], o: { amp: 1.8, w: 1.3 } }, { t: 137.4, obst: ['tcloud', 3.6], o: { amp: 1.8, w: 1.3 } }, { t: 139.4, obst: ['tcloud', 0], o: { amp: 3.6, w: 1.5 } }, { t: 141.4, obst: ['tcloud', -4.2], o: { amp: 2, w: 1.4 } }, { t: 141.4, obst: ['tcloud', 2.6], o: { amp: 2, w: 1.4 } },
+    { t: 138.4, fn: (W) => { W.goro(2, { T: 7 }); W.behind(4); } },
+    { t: 141.4, fn: (W) => W.spiral(7, { y: 5.4 }) },
     { t: 143.4, obst: ['tcloud', -4.4] }, { t: 144.6, rings: [[1.4, 4], [3.4, 6]], gap: 1.0 }, { t: 146, obst: ['tcloud', 0] },
     { t: 143, pick: 'orb', x: 0, y: 6 }, { t: 145, pick: 'heart', x: 0, y: 4.6 },
     { t: 147, check: true },

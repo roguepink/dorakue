@@ -31,6 +31,7 @@ const RED = [1, 0.03, 0.04], HOT = [1, 0.16, 0.12], BLUE = [0.45, 0.8, 1], GREEN
 const SKIN = { water: [0.54, 0.85, 1], fire: [1, 0.48, 0.12], ghost: [0.72, 0.5, 1], rock: [0.78, 0.72, 0.9], wind: [0.65, 1, 0.7], ice: [0.62, 0.9, 1], dark: [0.62, 0.35, 0.95], steel: [0.85, 0.88, 1], shade: [0.16, 0.05, 0.26], bolt: [1, 0.9, 0.35] };      // かべの色
 const strikes = [];       // いま 光っている かみなり
 const haz = [];           // 前ぶれつきの こうげき(水のかべ・なみの輪・のしかかり・回りこみ)
+const TINT0 = new THREE.Color(1, 1, 1);      // かくせいの色を うすめる 白
 let slabB = null, gemB = null, ballB = null;
 
 // ---- わざの名前: 黒い帯に 白い字(赤いボス・紫の空でも 読める)。見出し・案内と 重ならない高さへ よける
@@ -205,7 +206,7 @@ export const BOSS_DEFS = {
     ],
   },
   giantBasaky: {
-    name: 'ジャイアントバサリン', src: 'giantBasaky', tight: 0.15, oi: [6.0, 2], move: 'fly', enter: 'over', hp: 35000, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
+    name: 'ジャイアントバサリン', src: 'giantBasaky', tight: 0.15, oi: [6.0, 2], move: 'fly', enter: 'over', hp: 37500, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
     *miseba(b) { A.say(b, 'もりの おおたつまき! みどりへ'); let s = S.px < -2 ? 0 : S.px > 2 ? 2 : 1; for (const T of [2.6, 2.6, 2.5, 2.5]) { s = s === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1; A.lanes(b, s, T); Engine.shake(0.4); yield 1.75; } yield 1.6; },
     intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
     weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
@@ -311,7 +312,7 @@ export const BOSS_DEFS = {
       function* (b) { A.warp(b, -b.x); yield 0.9; A.shield(b, 'yurei', 5, { s: 2.7, r: 1.6, hp: 45 }); yield 2.6; },
     ],
     kakusei: {
-      at: 0.55, tint: '#ffb8f0', glow: [0.18, 0.02, 0.2],
+      at: 0.55, tint: '#c494e4', glow: [0.18, 0.02, 0.2],
       attacks: [
         function* (b) { A.say(b, 'ぶんしん! ひかる いしが ほんもの'); A.clones(b, 7); yield 1.4; A.fan(b, 3, 5); yield 1.6; A.snipe(b); yield 2.6; A.fan(b, 3, 5); yield 1.6; },
         function* (b) { A.say(b, 'ひとだまの かべ 2れんぞく!'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 2.7; },
@@ -332,7 +333,7 @@ export const BOSS_DEFS = {
     ],
   },
   drago: {
-    name: 'かざんりゅう ドラゴ', src: 'drago', tight: 0.35, oi: [3.4, 2], move: 'fly', hp: 25500, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.8, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.8, 0.32, 0.12], col: '#ff8a4a', score: 16000, z: -23, sway: 3.5, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
+    name: 'かざんりゅう ドラゴ', src: 'drago', tight: 0.35, oi: [3.4, 2], move: 'fly', hp: 27500, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.8, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.8, 0.32, 0.12], col: '#ff8a4a', score: 16000, z: -23, sway: 3.5, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
     *miseba(b) { A.say(b, 'だいふんか! はんたいがわへ'); let d = S.px > 0 ? 1 : -1; for (let i = 0; i < 4; i++) { A.half(b, d, 2.3); d = -d; Engine.shake(0.6); for (let n = 0; n < 10; n++) Fx.spark(b.x + rnd(-6, 6), 0.4, b.z + rnd(-4, 2), n % 2 ? '#ffb04a' : '#ff6a2a', 2.4, 0.9, rnd(-5, 5), rnd(14, 26), 16); yield 1.85; } yield 1.4; },
     intro: 'ようがんから りゅうが でた!', tip: 'むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'だい2けいたい! よわいのは くち!',
     weak: (b) => (b.phase === 2 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
@@ -372,7 +373,7 @@ export const BOSS_DEFS = {
     ],
   },
   iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.2, oi: [5.8, 2], move: 'walk', hp: 34000, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
+    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.2, oi: [5.8, 2], move: 'walk', hp: 36500, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
     intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
     guard: { n: 4, hp: 170, r: 4.4, open: 9, s: 1.0, col: '#bff2ff' },
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
@@ -755,9 +756,9 @@ export const Boss = {
         Fx.g(hx, hy, hz, 5 + Math.sin(t * 20), def.skin !== 'fire' ? SKIN[def.skin] || BLUE : [1, 0.6, 0.2], 0.8);
       }
       if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y - (def.lift || 0)) / sc - 0.74 - 0.2 * b.orbit, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
-      const f = b.flash > 0 ? 0.06 : (b.kt > 0 ? 0.12 + 0.12 * Math.sin(t * 30) : 0), fm = formOf(b), gl = fm && fm.glow ? fm.glow : [0, 0, 0];
-      b.mat.emissive.setRGB(f + gl[0], f * 0.6 + gl[1], f * 0.6 + gl[2]);
-      if (fm && fm.tint) b.mat.color.set(fm.tint); else if (def.lit) b.mat.color.setRGB(1, 1, 1);
+      const GK = 0.38, f = b.flash > 0 ? 0.06 : (b.kt > 0 ? 0.12 + 0.12 * Math.sin(t * 30) : 0), fm = formOf(b), gl = fm && fm.glow ? fm.glow : [0, 0, 0];
+      b.mat.emissive.setRGB(f + gl[0] * GK, f * 0.6 + gl[1] * GK, f * 0.6 + gl[2] * GK);      // GK: 光らせすぎると 暗い所まで 同じ色に なって 形が つぶれる
+      if (fm && fm.tint) b.mat.color.set(fm.tint).lerp(TINT0, 0.5); else if (def.lit) b.mat.color.setRGB(1, 1, 1);      // 色は 半分だけ(もとの 色わけを 残す)
       if (def.lit) { b.mat.color.r *= def.lit[0]; b.mat.color.g *= def.lit[1]; b.mat.color.b *= def.lit[2]; }      // 暗い面でも 体が はっきり
       if (def.halo && b.z < -6) { const hs = def.r * 5.2 * b.big, hk = 0.34 * clamp(b.vis, 0, 1); Fx.glow.add(b.x, b.y + def.cy * b.big, b.z - 4, hs, hs * 1.15, 1, Fx._ry, Fx._rx, 0, def.halo[0] * hk, def.halo[1] * hk, def.halo[2] * hk); }      // うしろの明るみ: 姿を 背景から うかせる
       if (b.z < 20) { const hh = Math.max(0, b.y + (def.move === 'fly' ? 1 : 0)), q = clamp(1.15 - hh * 0.05, 0.45, 1), w = def.r * 2.9 / (1 + Math.max(0, b.y - def.baseY) * 0.06); Fx.shadow.add(b.x, 0.08, b.z, w, 1, w * 0.8, 0, 0, 0, q, q, q); Fx.shadow.add(b.x, 0.09, b.z, w * 0.55, 1, w * 0.45, 0, 0, 0, q, q, q); }

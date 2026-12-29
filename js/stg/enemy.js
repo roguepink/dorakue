@@ -359,7 +359,7 @@ export const Enemies = {
       if (e.y < -3 || e.hide) continue;
       // カメラ(z = 14.5)の すぐ前まで 来た敵は、横へ それながら 小さく(画面が 1色に ならないように。見た目だけ)
       // 画面の高さの 2割より 大きくは 見せない(近いほど 体を 小さく)。隊を 通りすぎたら すぐ 上と横へ ぬけて 消える(下の ボタンと 隊を かくさない)
-      const nz = clamp((3.5 - e.z) / 3, 0, 1) * Math.min(1, (14.5 - e.z) * 0.13 / (e.r * 1.95)); if (nz <= 0) continue; const past = Math.max(0, e.z - 0.6), X = e.x + (e.x < View.x ? -1 : 1) * past * 1.2, Y = e.y + past * 1.4;
+      const nz = clamp((2.6 - e.z) / 2.2, 0, 1) * (1 - 0.22 * clamp((e.z + 7) / 7, 0, 1)) * Math.min(1, (14.5 - e.z) * 0.13 / (e.r * 1.95)); if (nz <= 0) continue; const past = Math.max(0, e.z - 0.6), X = e.x + (e.x < View.x ? -1 : 1) * past * 1.2, Y = e.y + past * 2.2;
       const b = batches[e.type], d = e.def, f = e.flash > 0 ? 2.2 : e.tink > 0 ? 1.6 : e.lit === 0 ? 0.62 : e.lit ? 1.5 : 1 + 0.45 * charge(e), sc = e.s / d.s;
       // こうげきの前の ため(ふくらんで 光る)→ うった 反動(ちぢむ)。当たると のけぞる。出てくる時は ぽんと 大きく
       const cw = charge(e) * nz, rc2 = e.rec > 0 ? e.rec / 0.18 : 0, kk = e.kick > 0 ? Math.min(1, e.kick / 0.12) : 0, ap = nz * (e.t < 0.34 ? Math.max(0.02, backOut(e.t / 0.34)) : 1);

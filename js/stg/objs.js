@@ -233,7 +233,8 @@ const heartGeo = () => merge([P(sph(0.3, 7, 6), '#ff5a8a', { p: [-0.22, 0.14, 0]
 
 const obs = [], rings = [], picks = [], suck = [], bursts = [];      // suck = 取った物(隊へ すいこまれる) / bursts = くぐった輪(はじける)
 const SUCKC = { heart: '#ff8ab8', gem: '#7ae8ff', orb: '#ffe06a' };
-const ob = {}; let bladeB = null, ringB = null, orbB = null, heartB = null, gemB = null;
+const NEAR = -12;      // ここより 手前の よける物は だんだん 半とうめい(0.35)に: 隊と 道の先を ふさがない
+const ob = {}, obN = {}; let nearL = null, nearF = null, bladeB = null, ringB = null, orbB = null, heartB = null, gemB = null;
 const RED = [1, 0.03, 0.04], YEL = [1, 0.85, 0.3], GRN = [0.12, 1, 0.35], RINGC = { ring: rgb('#ffe06a'), a: rgb('#ff6a5a'), b: rgb('#5ac8ff'), heal: rgb('#ff8ab8') };
 
 export const Objs = {
@@ -249,7 +250,10 @@ export const Objs = {
     heartB = new Batch(heartGeo(), bendy(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })), 8, { colors: false });
   },
   // よける物の形を 先に作っておく(面を読みこんだ時に まとめて)
-  need(kind) { const d = OBST[kind]; if (d && !ob[kind]) ob[kind] = new Batch(d.geo(), d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : lam(), d.max * (d.twin != null ? 2 : 1), { colors: false }); },
+  need(kind) { const d = OBST[kind]; if (d && !ob[kind]) ob[kind] = new Batch(d.geo(), d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : lam(), d.max * (d.twin != null ? 2 : 1), { colors: false });
+    // カメラの すぐ前に 来た時だけ つかう 半とうめい版(見た目だけ。当たりは そのまま)
+    if (d && !d.quiet && !obN[kind]) { const lit = d.mat === 'lit'; if (lit) nearF = nearF || bendy(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); else nearL = nearL || bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: true, depthWrite: false }));
+      obN[kind] = new Batch(ob[kind].mesh ? ob[kind].mesh.geometry : d.geo(), lit ? nearF : nearL, 8, { colors: false }); } },
   reset() { obs.length = 0; rings.length = 0; picks.length = 0; suck.length = 0; bursts.length = 0; },
 
   // lead 秒あとに 隊の所へ来るように置く
@@ -314,12 +318,13 @@ export const Objs = {
   },
 
   draw(t, px, py) {
-    for (const k in ob) ob[k].begin();
+    for (const k in ob) ob[k].begin(); for (const k in obN) obN[k].begin();
+    let nz = -99;      // いちばん 手前の よける物(半とうめいの こさは これで 決める)
     bladeB.begin(); ringB.begin(); orbB.begin(); heartB.begin(); gemB.begin();
     for (const o of obs) {
       const z = o.z, d = o.def; if (z == null || z < C.SPAWN_Z - 20 || (d.zMax && z > d.zMax)) continue;
       const tt = Math.max(0, -z / Math.max(1, S.v)), H = d.hole && d.hole(o);
-      const p = d.pose ? d.pose(o, tt) : null, b = ob[o.kind];
+      const p = d.pose ? d.pose(o, tt) : null, nr = z > NEAR && obN[o.kind], b = nr || ob[o.kind]; if (nr && z > nz) nz = z;
       // 通りすぎた 木や 柱は、カメラの前を ふさがないように 横へ すばやく よける(見た目だけ)
       const yk = z > 0 && !H && !d.pass && !d.wideShadow && !d.quiet && !d.twin && !d.open ? ((p ? p.x : o.x) < px ? -1 : 1) * (0.4 + 0.1 * z) * z : 0;
       if (d.open) { const g = d.open(o, tt); b.add(o.x + g, 0, z, 1, 1, 1); b.add(o.x - g, 0, z, 1, 1, 1, Math.PI); }      // しまる門(2まい)
@@ -370,7 +375,8 @@ export const Objs = {
       Fx.g(o.x, o.y, o.z, 2.6, o.kind === 'heart' ? RINGC.heal : o.kind === 'gem' ? RINGC.b : YEL, o.kind === 'gem' ? 0.3 : 0.6);
       Fx.sh(o.x, o.z, 1.2, o.y);
     }
-    for (const k in ob) ob[k].end();
+    for (const k in ob) ob[k].end(); for (const k in obN) obN[k].end();
+    const no = 1 - 0.65 * clamp((nz - NEAR) / 7, 0, 1); if (nearL) nearL.opacity = no; if (nearF) nearF.opacity = no;
     bladeB.end(); ringB.end(); orbB.end(); heartB.end(); gemB.end();
   },
 };

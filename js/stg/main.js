@@ -48,7 +48,7 @@ const saveSave = () => Stg.save();
 // ずかんに 見つけた物を足す(けっかの画面で 知らせる)
 function find(kind, id) { if (id && Zukan.see(kind, id)) finds.push([kind, id]); }
 
-function addScore(n) { S.score += n; }
+function addScore(n) { S.score += Math.round(n); }
 // 最初の案内: 前の字を 消して 1.2秒 あけてから 次を 出す
 function tutSay(html) { const k = tut, n = S.time; Hud.tip(''); setTimeout(() => { if (tut === k && S.time >= n) Hud.tip(html, 0); }, 1200); }
 function ultGain(n) { n *= pow.ult * Pow.ultK(); if (!Pl.ulting()) { const was = S.ult; S.ult = Math.min(100, S.ult + n); if (was < 100 && S.ult >= 100) { Sfx.play('ultready'); if (!S.ultTip && !tut) { S.ultTip = 1; tipT0 = S.time; Hud.tip('<b>ひっさつ</b> が つかえる!', 2.2); } } } }
