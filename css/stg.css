@@ -113,9 +113,9 @@ h1, h2, h3, p { margin: 0; }
 #bossBar.k2 .bar i { background: linear-gradient(180deg, #ff6ab8, #b82af0); }
 #tip { align-self: center; margin-top: 0.1875rem; padding: 0.375rem var(--s3); font-size: var(--f3); line-height: 1.45; max-width: 100%; box-sizing: border-box; text-align: center; background: rgba(10, 11, 36, 0.82); border: var(--b1) solid var(--kin); border-radius: var(--r2); animation: ovIn 0.2s ease-out; } #tip b { color: var(--ki); } #hud.midashi #tip { opacity: 0; animation: none; }   /* 見出しが 出ている間は しまう */
 #banner { position: absolute; left: 0; right: 0; top: 29%; text-align: center; animation: bannerIn 2.6s ease-out forwards; }
-#banner b { display: block; font-size: 1.6875rem; line-height: 1.25; color: var(--midashi); text-shadow: 0 0.12rem 0 #5a3000, 0 0 0.5rem #000, 0 0 0.2rem #000; letter-spacing: 0.04em; }
+#banner b { display: block; font-size: 1.6875rem; line-height: 1.25; color: var(--midashi); text-shadow: var(--fuchidori); letter-spacing: 0.05em; --fuchidori: 0.09em 0em 0 #4a2600, -0.09em 0em 0 #4a2600, 0em 0.09em 0 #4a2600, 0em -0.09em 0 #4a2600, 0.063em 0.063em 0 #4a2600, -0.063em 0.063em 0 #4a2600, 0.063em -0.063em 0 #4a2600, -0.063em -0.063em 0 #4a2600, 0 0.18em 0.25em rgba(0, 0, 0, 0.6); }
 #banner span { display: block; font-size: var(--f3); margin-top: 0.125rem; text-shadow: var(--kage), 0 0 0.4rem #000; }
-#banner.warn b { color: #ff8474; }
+#banner.warn b { color: #fff; --fuchidori: 0.1em 0em 0 #b0182c, -0.1em 0em 0 #b0182c, 0em 0.1em 0 #b0182c, 0em -0.1em 0 #b0182c, 0.07em 0.07em 0 #b0182c, -0.07em 0.07em 0 #b0182c, 0.07em -0.07em 0 #b0182c, -0.07em -0.07em 0 #b0182c, 0 0.2em 0.25em rgba(0, 0, 0, 0.65); }      /* ボスの名前: どの面の 空の色でも 読めるように 白い字+こい赤の ふち */
 #hud.boss #banner { top: 26%; } #hud.boss #banner b { font-size: 1.375rem; }   /* ボスの頭に かからないよう 上に小さく */
 /* まおうの かくせい: ほかのボスより 大きく */
 #hud #banner.huge { top: 24%; padding: 0.7rem 0 0.8rem; background: linear-gradient(90deg, rgba(60, 0, 20, 0), rgba(60, 0, 20, 0.85) 25%, rgba(60, 0, 20, 0.85) 75%, rgba(60, 0, 20, 0)); }
