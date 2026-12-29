@@ -181,6 +181,7 @@ export const Fx = {
   },
   flash(color = '#fff', alpha = 0.5, ms = 220) {
     if (!flashEl || !flashEl.animate) return;
+    if (S.bannerOn) alpha = Math.min(alpha, 0.2);      // 見出しの間(かくせい など)は 字が 読めるように 光を うすく
     flashEl.style.background = color;
     flashEl.animate([{ opacity: alpha }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
   },

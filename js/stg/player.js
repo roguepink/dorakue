@@ -85,7 +85,7 @@ const CY = [0.5, 0.95, 1], OR = [1, 0.62, 0.15], PINK = [1, 0.35, 0.55], OR2 = [
 const CAPE = { allen: [1.0, 0.24, 0.22], garudo: [0.25, 0.45, 1.0], mina: [0.75, 0.3, 1.0], clif: [0.4, 0.95, 0.65], leaf: [0.7, 1.0, 0.25], jin: [1.0, 0.66, 0.15], lulu: [1.0, 0.5, 0.78], drako: [0.95, 0.4, 0.1] };   // そらとぶ マントの色
 // ひっさつの いま: ultQ = 順番に わざを出す人 / ultN = つぎの人 / strikes = いま見えている わざ [{ id, m, t }]
 // ghost = 印をつけた後、放つ前に ちから(ほし・わかれた弾など)が 倒した敵の数。つぎの斉射の 数に 入れる(印は むだにならない)
-let m2 = 0, ghost = 0, just = 0, ultQ = [], ultN = 0, ultAll = 0; const strikes = [];
+let m2 = 0, ghost = 0, just = 0, ultQ = [], ultN = 0, ultAll = 0, ultUse = 0; const strikes = [];      // ultUse = この面で 何回目の ひっさつか
 let rainT = 0, rainN = 0, ultT = 0, markT = 0, fullT = 0, lowT = 0, capeB = null;
 
 export const Pl = {
@@ -121,7 +121,7 @@ export const Pl = {
   },
   reset() {
     this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0; this.hurtT = this.land = this.was = this.hurtX = 0;
-    shots.length = 0; lasers.length = 0; marks.length = 0; ghost = 0; strikes.length = 0; ultT = 0; S.volPts = 0; S.nice = 0; markT = 0; fullT = 0; rainT = 0; S.cloneT = S.songT = 0; S.slowEB = this.trait.slow;
+    shots.length = 0; lasers.length = 0; marks.length = 0; ghost = 0; strikes.length = 0; ultT = 0; ultUse = 0; S.volPts = 0; S.nice = 0; markT = 0; fullT = 0; rainT = 0; S.cloneT = S.songT = 0; S.slowEB = this.trait.slow;
     for (const m of members) { m.x = 0; m.y = this.y; m.z = m.i * 1.2; m.away = 0; m.outer.visible = true; }
     S.px = this.x; S.py = this.y;
   },
@@ -149,7 +149,7 @@ export const Pl = {
   ult() {
     if (S.ult < 100 || ultT > 0 || S.phase === 'dead' || S.phase === 'clear') return false;
     // まず 0.3秒 止まる → 隊の みんなが 1人ずつ わざを出す(わざ名は 大きい字。main.js の S.onUlt)
-    S.ult = 0;                                        // ← 出したら ゲージを空に(これが無いと 出し放題になる)
+    ultUse++; S.ult = 0;                              // ← 出したら ゲージを空に(これが無いと 出し放題になる)
     ultQ = this.ids.slice(); ultN = 0; ultAll = ultT = C.ULT.stop + C.ULT.each * ultQ.length + 0.35; this.inv = Math.max(this.inv, ultAll + 0.9);
     Sfx.play('ultcharge'); Engine.hitStop(C.ULT.stop); Engine.slow(0.5, ultAll); View.pullBack(1, ultAll); Fx.flash('#fff6c0', 0.2, 260); EB.clear(true); marks.length = 0; ghost = 0; for (const e of Enemies.list) e.marks = 0;
     if (S.onUlt) S.onUlt(ultQ[0], (C.ULT_ADD[ultQ[0]] || C.ULT).name);
@@ -213,7 +213,7 @@ export const Pl = {
     const s0 = S.score; const more = S.onVolley ? S.onVolley(v) || 0 : 0; if (v.self) this.selfBonus(s0);
     // 「×5!」と この1回の点を 1つに まとめて出す。見出しが 出ている間は 横の下へ
     const sum = add + Math.round(more * (v.self ? 1 + C.LOCK.self : 1) / 10) * 10, tx = '×' + v.n + '!', sub = sum ? '+' + sum.toLocaleString('en-US') : '';
-    if (S.bannerOn || ultT > 0) Fx.numAt(Engine.w * 0.8, Engine.h * 0.46, tx, 'chain sm', sub); else if (S.phase === 'boss' || S.phase === 'mid') Fx.numAt(Engine.w * 0.82, Engine.h * 0.33, tx, 'chain sm', sub); else Fx.numAt(Engine.w / 2, Engine.h * 0.27, tx, 'chain', sub);
+    if (S.bannerOn || ultT > 0) Fx.numAt(Engine.w * 0.8, Engine.h * 0.52, tx, 'chain sm', sub); else if (S.phase === 'boss' || S.phase === 'mid') Fx.numAt(Engine.w * 0.82, Engine.h * 0.33, tx, 'chain sm', sub); else Fx.numAt(Engine.w / 2, Engine.h * 0.27, tx, 'chain', sub);
   },
 
   update(dt, dtReal, mv) {
@@ -353,7 +353,7 @@ export const Pl = {
     // ---- ひっさつ(止まったあと、1人ずつ じゅんばんに)
     if (ultT > 0) {
       ultT -= dtReal; const at = Math.floor((ultAll - ultT - C.ULT.stop) / C.ULT.each);
-      while (ultN < ultQ.length && ultN <= at) { const id = ultQ[ultN++]; if (ultN > 1 && S.onUlt) S.onUlt(id, (C.ULT_ADD[id] || C.ULT).name); this.strike(id); }
+      while (ultN < ultQ.length && ultN <= at) { const id = ultQ[ultN++]; if (ultN > 1 && S.onUlt) { if (ultUse <= 2) S.onUlt(id, (C.ULT_ADD[id] || C.ULT).name); else if (ultN === 2) S.onUlt(null); } this.strike(id); }      // 3回目からは 先頭の 帯だけ
       if (ultT <= 0 && S.onUlt) S.onUlt(null);
     }
     for (let i = strikes.length - 1; i >= 0; i--) { strikes[i].t += dtReal; if (strikes[i].t > 0.95) strikes.splice(i, 1); }

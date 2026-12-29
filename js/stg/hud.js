@@ -38,7 +38,8 @@ export const Hud = {
   // 持っている ちから(ちゅうだん画面)
   powers() { const own = Pow.owned(); return own.length ? own.map(({ p, lv }) => '<div class="pchip"><span class="ico"><i class="' + p.ico + '" style="--c:' + p.c + '"></i></span><span><b>' + p.name + (p.max > 1 ? '<em>Lv' + lv + '</em>' : '') + '</b><small>' + p.desc[lv - 1] + '</small></span></div>').join('') : ''; },
   // huge = まおうの かくせい(ほかのボスより 大きく)
-  banner(a, b, warn, huge) { const el = $('banner'); el.className = (warn ? 'warn' : '') + (huge ? ' huge' : ''); S.bannerOn = true; el.querySelector('b').textContent = a; el.querySelector('span').textContent = b || ''; void el.offsetWidth; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; bannerT = 2.6; },
+  banner(a, b, warn, huge) { const el = $('banner'); for (const q of document.querySelectorAll('.bossSay')) for (const m of q.getAnimations ? q.getAnimations() : []) m.cancel();      // 先に 出ていた わざの予告は 消す(かくせいで その わざは とりやめに なっている。見出しの間に 来た 予告は boss.js が 見出しの 下に 出す)
+     el.className = (warn ? 'warn' : '') + (huge ? ' huge' : ''); S.bannerOn = true; el.querySelector('b').textContent = a; el.querySelector('span').textContent = b || ''; void el.offsetWidth; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; bannerT = 2.6; },
   // 案内(html で <b> が使える)。sec = 出しておく秒(0 = 消すまで)
   glowForm() { const b = $('btnForm'); b.classList.remove('glow'); void b.offsetWidth; b.classList.add('glow'); },      // たいれつボタンを 光らせる(案内の時)
   tip(html, sec = 3.5) { const el = $('tip'); if (!html) { show(el, false); tipT = 0; return; } el.innerHTML = html; show(el, true); tipT = sec || 1e9; },
