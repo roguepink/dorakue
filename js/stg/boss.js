@@ -206,7 +206,7 @@ export const BOSS_DEFS = {
     ],
   },
   giantBasaky: {
-    name: 'ジャイアントバサリン', src: 'giantBasaky', tight: 0.15, oi: [6.0, 2], move: 'fly', enter: 'over', hp: 37500, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
+    name: 'ジャイアントバサリン', src: 'giantBasaky', tight: 0.15, oi: [6.0, 2], move: 'fly', enter: 'over', hp: 37800, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
     *miseba(b) { A.say(b, 'もりの おおたつまき! みどりへ'); let s = S.px < -2 ? 0 : S.px > 2 ? 2 : 1; for (const T of [2.6, 2.6, 2.5, 2.5]) { s = s === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1; A.lanes(b, s, T); Engine.shake(0.4); yield 1.75; } yield 1.6; },
     intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
     weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
@@ -373,7 +373,7 @@ export const BOSS_DEFS = {
     ],
   },
   iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.2, oi: [5.8, 2], move: 'walk', hp: 36500, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
+    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.3, oi: [4.6, 2], move: 'walk', hp: 36500, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
     intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
     guard: { n: 4, hp: 170, r: 4.4, open: 9, s: 1.0, col: '#bff2ff' },
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
