@@ -147,7 +147,8 @@ export const Stage = {
     const pace = !def || S.diff < 1 ? 0 : S.diff === 2 ? def.paceH || (def.pace ? def.pace + 1 : 0) : def.pace; if (!pace) return;      // paceH = むずかしい だけの めやす
     if (S.phase === 'boss') { if (!bossAt) bossAt = S.time; } else bossAt = 0;
     const p = Math.min(1, S.t / endAt) * 0.65 + (bossAt ? 0.35 * clamp((S.time - bossAt) / 60, 0, 1) : 0);
-    flowQ = damp(flowQ, clamp((pace * p - S.hits) / 1.5, -1, 1), 1, dt);
+    const top = S.hp <= 2 ? -1 : S.hp === 3 ? 0 : bossAt ? 0.6 : 1;      // ハートが 少ない時は 強めない(つづけて 当たって 負けるのを ふせぐ)
+    flowQ = damp(flowQ, clamp((pace * p - S.hits) / 1.5, -1, top), top <= 0 && flowQ > top ? 4 : 1, dt);
     const q = S.flowQ = flowQ;
     S.K.shoot = K0.shoot * (1 + (q > 0 ? 0.75 : 0.65) * q); S.K.tt = K0.tt * (1 - (q > 0 ? 0.2 : 0.35) * q); S.K.aim = clamp((K0.aim || 0) + (q > 0 ? 0.5 : 1) * q, 0, 1.3); S.K.care = K0.care * (1 + 0.6 * q); S.K.tight = (K0.tight || 0) + 0.5 * q; S.K.oi = (K0.oi || 1) * (1 + 0.75 * q); S.K.hp = K0.hp * (1 + (q > 0 ? 0.4 : 0.25) * q);
   },
