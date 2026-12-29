@@ -69,7 +69,7 @@ export const Mura = {
 
   draw() {
     const body = $('mpBody'), top = body.scrollTop;
-    $('mpTitle').textContent = TITLES[panel] || '';
+    $('mpTitle').textContent = panel === 'settei' && wipeStep ? 'セーブを けす' : TITLES[panel] || ''; for (const u of document.querySelectorAll('.forgeUp')) u.remove();
     $('mpGold').textContent = panel === 'kajiya' ? fmt(Stg.d.gold) + ' G' : '';
     body.innerHTML = this['p_' + panel](Stg.d); $('muraPanel').classList.toggle('ask', panel === 'settei' && wipeStep > 0);
     body.scrollTop = top; Sugata.fill(body); more(body);
@@ -134,7 +134,7 @@ export const Mura = {
   p_settei(d) {
     if (wipeStep) {
       return '<p class="note warn">' + (wipeStep === 1 ? 'すすんだ めん・G・ずかん・きろくが<br>ぜんぶ きえます。けしますか?' : 'もとには もどせません。<br>ほんとうに けしますか?') + '</p>' +
-        '<div class="row2"><button type="button" class="mbtn" data-a="wipeNo">やめる</button><button type="button" class="sbtn kesu" data-a="wipeYes">' + (wipeStep === 1 ? 'けす' : 'ぜんぶ けす') + '</button></div>';
+        '<div class="row2"><button type="button" class="mbtn" data-a="wipeNo">やめる</button><button type="button" class="mbtn kesu" data-a="wipeYes">' + (wipeStep === 1 ? 'けす' : 'ぜんぶ けす') + '</button></div>';
     }
     // 6つの 設定は ちゅうだん画面と 同じ 札(小さい画面でも スクロールなしで ぜんぶ 見える)
     const s = Save.data.settings, tile = (icon, name, a, v, text, off) => '<button type="button" class="sbtn tile' + (off ? ' no' : '') + '" data-a="' + a + '" data-v="' + v + '">' + ic(icon) + name + '<b>' + text + '</b></button>';
@@ -149,9 +149,11 @@ export const Mura = {
   forged(f, lv, from) {
     const el = document.querySelector('#mpBody [data-f="' + f.id + '"]'); if (!el) return; el.classList.add('kan');
     el.querySelector('.pips').innerHTML = pips(lv, FORGE_MAX, true);
-    const up = document.createElement('div'); up.className = 'forgeUp'; up.innerHTML = '<small>Lv' + (lv - 1) + ' → <b>Lv' + lv + '</b></small>' + f.eff[lv - 1]; el.appendChild(up);
+    const up = document.createElement('div'); up.className = 'forgeUp'; up.innerHTML = '<small>Lv' + (lv - 1) + ' → <b>Lv' + lv + '</b></small>' + f.eff[lv - 1];
+    // 行の すぐ上に 出す(名前・●・ねだんを かくさない)。中身の わくで 切れないように 窓の方へ 入れる
+    const box = $('mpBody').parentElement; up.style.top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + 'px'; box.appendChild(up);
     for (let i = 0; i < 12; i++) { const s = document.createElement('i'), a = (i / 12 + 0.04) * Math.PI * 2; s.className = 'hibana'; s.style.cssText = '--x:' + (Math.cos(a) * (5 + i % 3 * 2.2)).toFixed(1) + 'rem;--y:' + (Math.sin(a) * (2.4 + i % 2 * 1.6)).toFixed(1) + 'rem;--c:' + ['#ffe06a', '#ff9a3a', '#fff6d0'][i % 3]; el.appendChild(s); }
-    setTimeout(() => { if (up.isConnected) { el.classList.remove('kan'); up.remove(); for (const s of el.querySelectorAll('.hibana')) s.remove(); } }, 1300);
+    setTimeout(() => { up.remove(); el.classList.remove('kan'); for (const s of el.querySelectorAll('.hibana')) s.remove(); }, 1300);
     const to = Stg.d.gold, t0 = performance.now(), g = $('mpGold'), id = ++goldT, step = () => { if (id !== goldT || panel !== 'kajiya') return; const k = Math.min(1, (performance.now() - t0) / 500); g.textContent = fmt(from + (to - from) * k) + ' G'; if (k < 1) requestAnimationFrame(step); }; g.classList.remove('heru'); void g.offsetWidth; g.classList.add('heru'); step();
   },
   // ずかん: 大きい絵と 一言

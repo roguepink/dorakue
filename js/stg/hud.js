@@ -111,14 +111,16 @@ export const Hud = {
     const rows = [['さいだい コンボ', '×' + fmt(r.maxCombo)], ['ロックオン', 'どうじ ×' + r.maxLock]];
     if (!r.mode) rows.push(['くぐった わっか', r.rings + ' / ' + r.ringsAll], ['あたり', r.hits + ' かい' + (r.bonus ? '<span class="plus">+' + fmt(r.bonus) + '</span>' : '')]);
     $('rStats').innerHTML = table(rows); $('rNews').innerHTML = news(r);
-    $('rNext').textContent = r.next ? 'つぎの めんへ' : 'むらへ'; show($('rMura'), !!r.next); $('rShare').textContent = 'おくる';
-    this.ura(true); show($('result'), true); Goku.play(r);
+    $('rNext').textContent = r.next ? 'つぎの めんへ' : 'むらへ'; show($('rMura'), !!r.next); $('rRetry').parentElement.classList.toggle('san', !!r.next); $('rShare').textContent = 'おくる';
+    this.ura(true); const el = $('result'), bx = el.querySelector('.box'); el.classList.remove('sema'); show(el, true);
+    if (bx.scrollHeight > bx.clientHeight + 1) el.classList.add('sema');      // 1画面に 入りきらない時(大きい字・小さい画面)だけ すき間を つめる
+    Goku.play(r);
   },
   over(r, canContinue) {
     $('oTitle').textContent = r.mode ? r.head : 'やられた…';
     $('oSub').textContent = r.mode ? (r.cleared ? r.cleared + 'めん クリア!' : 'つぎは もっと すすもう') : canContinue ? 'とちゅうから もういちど できます' : '';
     $('oScore').innerHTML = score(r, true); $('oGold').innerHTML = gold(r); $('oStats').innerHTML = table([['さいだい コンボ', '×' + fmt(r.maxCombo)], ['ロックオン', 'どうじ ×' + r.maxLock]]); $('oNews').innerHTML = news(r);
-    show($('oCont'), canContinue); show($('oShare'), !!r.mode); $('oShare').textContent = 'おくる';
+    show($('oCont'), canContinue); show($('oShare'), !!r.mode); $('oRetry').parentElement.classList.toggle('san', !!r.mode); $('oShare').textContent = 'おくる';
     this.ura(true); show($('over'), true);
   },
 };

@@ -110,7 +110,7 @@ export const Ending = {
   // ask = 2回目から(みる / とばす を 先に聞く)
   play(done, ask, res) {
     on = true; cb = done; t = 0; line = -1; cut = fin = false; picN = 0; now = null; look.x = 0; look.y = 2.3; look.d = 16.4; boomT = 0; $('endPics').innerHTML = ''; matome(res); for (const n of PICS) if (STAGES[n]) new Image().src = STAGES[n].theme.bg; load(); makeBlocks(); if (!scene) build();
-    const el = $('ending'); el.className = 'overlay' + (ask ? ' ask' : ''); $('endText').innerHTML = ''; $('endFin').className = 'hidden'; $('endPics').className = ''; $('endAsk').classList.toggle('hidden', !ask); $('endSkip').classList.add('hidden');
+    const el = $('ending'); el.className = 'overlay' + (ask ? ' ask' : ''); $('endText').innerHTML = ''; $('endFin').className = 'hidden'; $('endPics').className = ''; $('endAsk').classList.toggle('hidden', !ask); $('endSkip').classList.add('hidden'); $('endSkip').textContent = 'とばす';
     this.first = !ask; this.waiting = !!ask; castle(0);
   },
   start() { this.waiting = false; $('ending').className = 'overlay'; $('endAsk').classList.add('hidden'); },
@@ -125,7 +125,7 @@ export const Ending = {
     if (!cut && t >= CUT) { cut = true; $('ending').className = 'overlay asa'; Sound.bgm('mura'); }
     if (picN < PICS.length && t >= PIC + PEACH * picN) photo(picN++);
     if (!fin && t >= FIN - 0.35) { fin = true; $('endPics').classList.add('bye'); }
-    if (t >= FIN && $('endFin').className) { $('endFin').className = ''; Sfx.play('clear'); }
+    if (t >= FIN && $('endFin').className) { $('endFin').className = ''; $('endSkip').textContent = 'けっかへ'; Sfx.play('clear'); }
     if (t < CUT) { castle(dt); Engine.tick(dt); } else morning(dt);
     if (t >= END) this.finish();
   },

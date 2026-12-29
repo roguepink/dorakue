@@ -181,7 +181,7 @@ const Game = {
   gift(n) {
     got = n; if (!Pow.pick3().length) return;         // 全部 最大なら 出さない
     S.modal = 'choice'; cardT = 0; Sfx.play('levelup');
-    Hud.cards(n, (p, lv) => { S.modal = null; Pl.inv = Math.max(Pl.inv, 1.5); Sfx.play('card'); if (Zukan.see('power', p.id)) finds.push(['power', p.id]); if (n < 2) Hud.banner(p.name, lv > 1 ? 'Lv' + lv + ' に つよくなった!' : 'を てにいれた!'); last = performance.now(); });
+    Hud.ura(true); Hud.cards(n, (p, lv) => { S.modal = null; Hud.ura(false); Pl.inv = Math.max(Pl.inv, 1.5); Sfx.play('card'); if (Zukan.see('power', p.id)) finds.push(['power', p.id]); if (n < 2) Hud.banner(p.name, lv > 1 ? 'Lv' + lv + ' に つよくなった!' : 'を てにいれた!'); last = performance.now(); });
   },
   // 勝ち負けが 決まった: 10面を クリアしたら エンディングを はさむ(自動プレイの時は はさまない)
   ended() {
