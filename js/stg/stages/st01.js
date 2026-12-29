@@ -46,7 +46,7 @@ export default {
     { t: 7.5, fn: (W) => W.hop(4) },
     { t: 10.0, fn: (W) => W.swarm(8, { y: 6 }) },
     { t: 11, pick: 'orb', x: 2, y: 5 },
-    { t: 13.2, fn: (W) => W.line(5, { y: 2.0 }) },
+    { t: 13.2, fn: (W) => W.line(3, { y: 3.4 }) },
     { t: 16.0, fn: (W) => W.line(5, { y: 8.8 }) },
     { t: 18.5, obst: ['tree', -2.8] }, { t: 20.0, obst: ['tree', 3.0] }, { t: 21.4, obst: ['tree', -0.6] },
     { t: 17.5, fn: (W) => W.sprout(3) },

@@ -578,6 +578,8 @@ export const Boss = {
 
   damage(b, d, src, info, weak) {
     if (b.state !== 'fight' || b.morph > 0) return;
+    // ひっさつ: ボスの体力の わりあいで けずる(4人で 8〜9%)。弱点と体に 二重に 当てない
+    if (src === 'ult') { if (weak) return; d = b.maxHp * 0.055 * (d / C.ULT.boss); if (d > b.maxHp * 0.03) { Fx.num(b.cx, b.cy2 + 3, b.z, 'だいダメージ!', 'big'); b.flash = 0.08; } }
     b.hp -= d; if (b.def.miseba && b.phase > 1 && b.mb !== 2) b.hp = Math.max(b.hp, b.maxHp * 0.22);      // 見せ場の わざが おわるまでは たおれない
     if ((src !== 'shot' || weak) && b.flash <= -0.16) b.flash = 0.08;      // 白く光るのは ときどきだけ(光りっぱなしに しない)
     S.dmgBoss = (S.dmgBoss || 0) + d;
