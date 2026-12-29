@@ -4,7 +4,7 @@ export default {
   no: 9, name: 'しろのまえ', bgm: 'fire', length: 156,
   rank: [560000, 340000, 215000],
   k: { hp: 1.55, shoot: 2.2, tt: 0.77, care: 3 },
-  kn: { care: 6, aim: 0.8 },
+  kn: { care: 6, aim: 1, tt: 0.74, tight: 0.2 },
   hard: 0.8,
   lv: [0.2, 0.7, 1.0, 1.4],
   spots: [{ t: 8, name: 'やの あめ', desc: 'れつの すきまを さがそう' }, { t: 58, name: 'はねばし', desc: 'あがりきる まえに とびこえる' }, { t: 100, name: 'しまる もん', desc: 'うえ した うえ と ぬける' }],

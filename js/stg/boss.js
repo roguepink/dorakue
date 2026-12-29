@@ -243,7 +243,7 @@ export const BOSS_DEFS = {
   },
   iwaOtoko: {
     name: 'イワオトコ', src: 'iwaOtoko', tight: 0.15, oi: [5.4, 2], slow: 0.88, move: 'walk', hp: 33500, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [2.0, 1.75, 1.65], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
-    *miseba(b) { A.say(b, 'だいじしん! うえへ にげろ'); for (let i = 0; i < 4; i++) { A.wall(b, 'h', 1.8 + i * 0.35, 2.6 + i * 0.35, 2.3); Engine.shake(0.5 + i * 0.15); Fx.wave(b.x, b.z, 2, 16, 0.7, '#d8d0f0'); Sfx.play('slam'); yield 1.5; } yield 1.6; },
+    *miseba(b) { A.say(b, 'だいじしん! うえへ にげろ'); for (let i = 0; i < 5; i++) { A.wall(b, 'h', 1.8 + i * 0.28, 2.6 + i * 0.28, 2.3); Engine.shake(0.5 + i * 0.15); Fx.wave(b.x, b.z, 2, 16, 0.7, '#d8d0f0'); Sfx.play('slam'); yield 1.5; } yield 1.6; },
     intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
     weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
     anim(b, dt) {
@@ -291,7 +291,7 @@ export const BOSS_DEFS = {
   },
   ghostLord: {
     name: 'ゴーストロード', src: 'ghostLord', tight: 0.2, oi: [6.0, 2], move: 'float', enter: 'fade', hp: 27500, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
-    *miseba(b) { A.say(b, 'おばけの ぎょうれつ! すきまへ'); const d = S.px > 0 ? -1 : 1; for (let i = 0; i < 4; i++) { A.curtain(b, d * [3.4, 0.6, -2.4, 0.4][i], [5, 6.4, 5, 3.8][i], 2.4, 2.4); yield 1.7; } yield 1.5; },
+    *miseba(b) { A.say(b, 'おばけの ぎょうれつ! すきまへ'); const d = S.px > 0 ? -1 : 1; for (let i = 0; i < 3; i++) { A.curtain(b, d * [2.8, 0.2, -2.4][i], [5, 6, 4.8][i], 2.8, 2.6); yield 2.2; } yield 1.5; },
     intro: 'おばけの ぬしが でた!', tip: 'ろうそくの <b>むらさきの いし</b>を ねらおう', kakuseiText: 'ぶんしん! ひかる いしが ほんもの',
     weak: (b) => [b.x, b.y + 4.0 * b.def.scale, b.z + 1.2 * b.def.scale], open: (b) => b.vis > 0.5,
     anim(b, dt) {
@@ -578,7 +578,7 @@ export const Boss = {
 
   damage(b, d, src, info, weak) {
     if (b.state !== 'fight' || b.morph > 0) return;
-    b.hp -= d; if (b.def.miseba && b.phase > 1 && b.mb !== 2) b.hp = Math.max(b.hp, b.maxHp * 0.16);      // 見せ場の わざが おわるまでは たおれない
+    b.hp -= d; if (b.def.miseba && b.phase > 1 && b.mb !== 2) b.hp = Math.max(b.hp, b.maxHp * 0.22);      // 見せ場の わざが おわるまでは たおれない
     if ((src !== 'shot' || weak) && b.flash <= -0.16) b.flash = 0.08;      // 白く光るのは ときどきだけ(光りっぱなしに しない)
     S.dmgBoss = (S.dmgBoss || 0) + d;
     if (weak && src === 'lock' && info && info.i === 0) { Fx.num(b.cx + (S.px > 0 ? -7 : 7), b.cy2 + 1.5, b.z, 'じゃくてん!', 'nice'); Sfx.play('weak'); }
@@ -667,11 +667,11 @@ export const Boss = {
         if (!b.script && def.miseba && !b.mb && b.phase > 1 && b.hp < b.maxHp * 0.34) { b.mb = 1; b.script = showOff(b); }
         if (!b.script) { const fm = formOf(b), list = fm ? fm.attacks : def.attacks; b.script = list[b.ai++ % list.length](b); }
         const r = b.script.next();
-        const tg = def.tight || 0;      // tight = わざの あいだを つめる秒(前ぶれの 長さは 変えない)
+        const tg = (def.tight || 0) + (S.K.tight || 0);      // tight = わざの あいだを つめる秒(前ぶれの 長さは 変えない)
         if (r.done) { b.script = null; b.wait += def.mid ? 0.9 : 0.7 - Math.min(0.3, tg * 0.5); } else b.wait += (r.value || 0) >= 1.8 ? r.value - tg : r.value || 0;
       }
       // おいうち(oi: [秒, 数]): わざの さいちゅうにも ねらい弾を うつ。よけながら よける = 道中より 手ごわく。かくせいで 少し ふえる
-      if (def.oi && b.mb !== 1 && !S.hush && !b.pass && !b.dive && !b.leap && b.vis > 0.6 && !(b.morph > 0)) { b.oiT = (b.oiT == null ? def.oi[0] : b.oiT) - dt * [0.55, 1, 1.35][S.diff] * (b.phase > 1 ? 1.2 : 1); if (b.oiT <= 0 && !(def.calm2 && b.phase > 1 && (haz.length || b.mistT > 0))) { b.oiT = def.oi[0]; A.fan(b, def.oi[1], def.oi[2] || 3.4); } }
+      if (def.oi && b.mb !== 1 && !S.hush && !b.pass && !b.dive && !b.leap && b.vis > 0.6 && !(b.morph > 0)) { b.oiT = (b.oiT == null ? def.oi[0] : b.oiT) - dt * [0.55, 1, 1.35][S.diff] * (1 + 0.3 * (S.K.aim || 0)) * (b.phase > 1 ? 1.2 : 1); if (b.oiT <= 0 && !(def.calm2 && b.phase > 1 && (haz.length || b.mistT > 0))) { b.oiT = def.oi[0]; A.fan(b, def.oi[1], def.oi[2] || 3.4); } }
       if (def.mid && b.life > 45) { b.state = 'flee'; b.t = 0; b.body.dead = true; haz.length = 0; }
     } else if (b.state === 'dying') {
       if (Math.random() < dt * 16) { Fx.burst(b.x + rnd(-def.r, def.r), b.y + rnd(0, def.r * 2), b.z + rnd(-1, 2), def.col, 8, 9, 1.4, 0.6); Sfx.play('kill'); }
