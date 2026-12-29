@@ -127,7 +127,8 @@ export const Hud = {
 const Goku = {
   t0: 0, cut: 0, id: 0, evs: [], el: null,
   play(r) {
-    const el = this.el = $('result'); if (!el._goku) { el._goku = true; el.addEventListener('pointerdown', () => { if (this.id) { this.end(); this.cut = performance.now(); } }, true); el.addEventListener('click', (e) => { if (performance.now() - this.cut < 400) { e.stopPropagation(); e.preventDefault(); } }, true); }
+    const el = this.el = $('result'); if (!el._goku) { el._goku = true; el.addEventListener('pointerdown', () => { if (this.id) { const t = performance.now(); if (t - this.t0 < 1250) this.cut = t; this.end(); } }, true);      // メダルまで 出た あとの さわりは そのまま ボタンに とどく
+    el.addEventListener('click', (e) => { if (performance.now() - this.cut < 400) { e.stopPropagation(); e.preventDefault(); } }, true); }
     this.nums = [...el.querySelectorAll('[data-n]')]; el.classList.remove('play', 'rec'); void el.offsetWidth; el.classList.add('play'); el.classList.toggle('rec', !!r.best);
     $('rKira').innerHTML = r.best || r.rank === 'S' ? Array.from({ length: 22 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;--d:' + ((r.mode ? 0.5 : 0.8) + (i % 7) * 0.09).toFixed(2) + 's;--x:' + (((i * 53) % 9) - 4) + 'rem;--c:' + ['#ffe06a', '#ff8ac0', '#7ae8ff', '#9affa0'][i % 4] + '"></i>').join('') : '';
     this.evs = r.mode ? [] : [[0.78, 'slam']].concat([true, r.hits === 0, r.rank === 'S'].map((v, i) => v && [1.16 + i * 0.15, 'pick']).filter(Boolean)); if (r.best) this.evs.push([r.mode ? 0.95 : 1.82, 'levelup']);
