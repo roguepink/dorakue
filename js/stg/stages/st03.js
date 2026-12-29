@@ -62,6 +62,7 @@ export default {
     { t: 53.4, obst: ['crock', 0.4] }, { t: 54.6, obst: ['rockhole', 0], o: { y: 4 } }, { t: 54.6, rings: [[0, 4]] }, { t: 56, obst: ['drop', -2] }, { t: 56.8, obst: ['drop', 2.6] }, { t: 58, obst: ['crock', -3.4] }, { t: 58.8, obst: ['crock', 2] }, { t: 60, obst: ['stal', -0.6], o: { y: 3.2 } }, { t: 61.2, obst: ['crock', 4.2] },
     { t: 48.6, fn: (W) => W.vee(4, { y: 6.4 }) }, { t: 55.4, fn: (W) => W.spiral(5, { y: 6 }) },      // 川の 上の コウモリ(弱い)。撃つ物が ない 時間を 作らない
     { t: 50, rings: [[-3, 1.8]] }, { t: 57.4, rings: [[0, 2]] },
+    { t: 60.4, fn: (W) => W.vee(5, { y: 6.4 }) },
     { t: 61.6, pick: 'orb', x: 0, y: 4 },
     { t: 62.2, speed: 1 }, { t: 62.6, low: false },
     { t: 63.5, zone: 'cavein' },
@@ -106,6 +107,7 @@ export default {
     { t: 114.5, banner: 'ふかい ところへ!', sub: 'はやいぞ! とまらず ぬけろ' },
     { t: 116.5, speed: 1.5 },
     { t: 119, obst: ['stag', -2.6], o: { y: 6 } }, { t: 120, obst: ['stal', 2.4], o: { y: 4 } }, { t: 121, obst: ['rockhole', -2.4], o: { y: 4.4 } }, { t: 122.8, obst: ['rockhole', 2.2], o: { y: 5.8 } }, { t: 124.4, obst: ['drop', 0] }, { t: 125.6, obst: ['drop', -3.4] }, { t: 125.6, obst: ['drop', 3.4] }, { t: 126.8, obst: ['stag', 0.6], o: { y: 6.4 } }, { t: 128, obst: ['stal', -3], o: { y: 3.6 } }, { t: 129.2, obst: ['rockhole', 0], o: { y: 5 } },
+    { t: 119.4, fn: (W) => W.vee(4, { y: 6.6 }) }, { t: 125, fn: (W) => W.spiral(5, { y: 6 }) }, { t: 129.4, fn: (W) => W.vee(5, { y: 6.6 }) },      // 川の 上の コウモリ
     { t: 121, rings: [[-2.4, 4.4]] }, { t: 122.8, rings: [[2.2, 5.8]] }, { t: 129.2, rings: [[0, 5]] },
     { t: 130.8, pick: 'orb', x: 0, y: 5 },
     { t: 131.5, speed: 1 },

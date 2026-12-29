@@ -152,13 +152,13 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---- 飛ぶ字・わかれ道の札 */
 .num { position: absolute; left: 0; top: 0; font-size: 1rem; font-weight: 900; color: #fff; white-space: nowrap; opacity: 0; text-shadow: -0.06rem -0.06rem 0 #20204a, 0.06rem -0.06rem 0 #20204a, -0.06rem 0.06rem 0 #20204a, 0.06rem 0.06rem 0 #20204a, 0 0.12rem 0.1rem rgba(0, 0, 0, 0.5); will-change: transform, opacity; }
-.num.nice { color: #ffe04a; font-size: max(0.92rem, 13px); } .num.big { color: #ffb03a; font-size: 1.05rem; } .num.lock { color: #ffb03a; font-size: 1.35rem; text-shadow: 0 0 0.5rem #ff7a1a, 0 0.1rem 0 #5a2a00, 0 0 0.2rem #000; }
+.num.nice { color: #fff08a; font-size: max(0.98rem, 14px); } .num.big { color: #ffb03a; font-size: 1.05rem; } .num.lock { color: #ffb03a; font-size: 1.35rem; text-shadow: 0 0 0.5rem #ff7a1a, 0 0.1rem 0 #5a2a00, 0 0 0.2rem #000; }
 .num.chain { color: #fff3a0; font-size: 2.3rem; font-style: italic; letter-spacing: 0.02em; text-shadow: 0 0.16rem 0 #a84a00, 0 0 1rem #ff8a1a, 0 0 0.3rem #5a2000; }
 .num.chain.sm { font-size: 1.35rem; }
 .num.chain small { display: block; text-align: center; font-size: 0.48em; letter-spacing: 0; color: #fff; text-shadow: 0 0.08rem 0 #a84a00, 0 0 0.3rem #5a2000, 0 0 0.15rem #000; } .num.chain.sm small { font-size: max(0.68em, 13px); }
 .num.just { color: #fff06a; font-size: 1.7rem; font-style: italic; text-shadow: 0 0.12rem 0 #c04a00, 0 0 0.7rem #ff9a1a, 0 0 0.2rem #5a2000; }
 .bossSay { top: var(--sayY, 17%) !important; }      /* わざの予告: いつも ボスの体力の帯の すぐ下(ボスの顔・弱点に かけない)。高さは hud.js の yokoku() が はかる */
-.num.heal { color: #7affb0; } .num.hurt { color: #ff6a5a; font-size: 1.15rem; } .num.pt { color: #dfe6ff; font-size: var(--f4); }
+.num.heal { color: #7affb0; } .num.hurt { color: #ff6a5a; font-size: 1.15rem; } .num.pt { color: #fff; font-size: var(--f4); }
 @media (max-width: 359px) {      /* 小さい画面: 世界の字を 2割 小さく(敵を かくさない)。ボタンは 少し下へ */
   .num.big { font-size: 13px; } .num.chain { font-size: 1.84rem; } .num.lock, .num.chain.sm { font-size: 1.08rem; } .num.chain small, .num.chain.sm small { font-size: 13px; } .num.just { font-size: 1.36rem; }
   .rbtn { bottom: calc(0.375rem + var(--ab)); }
@@ -173,6 +173,8 @@ h1, h2, h3, p { margin: 0; }
 .card:nth-child(2) { animation-delay: 0.05s; } .card:nth-child(3) { animation-delay: 0.1s; }
 .card .txt { flex: 1; min-width: 0; } .card b { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s2); font-size: 1.125rem; line-height: 1.3; } .card .desc { display: block; font-size: var(--fs); color: var(--usui); font-weight: 400; margin-top: 0.125rem; line-height: 1.4; }
 .card em, .pchip em { font-style: normal; font-size: var(--f4); line-height: 1.35; padding: 0 0.4rem; border-radius: var(--r1); background: rgba(255, 224, 106, 0.16); color: var(--ki); white-space: nowrap; } .card.up { border-color: #7affb0; } .card.up em { background: rgba(122, 255, 176, 0.18); color: #9affc4; }
+.card > * { position: relative; } .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(100deg, var(--c), rgba(0, 0, 0, 0) 70%); opacity: 0.5; pointer-events: none; }      /* ちからの 色 */
+.card .ico { width: 3.75rem; height: 3.75rem; border-color: var(--c); box-shadow: 0 0 0.75rem rgba(0, 0, 0, 0.45) inset; } .card .ico i { width: 2.25rem; height: 2.25rem; }
 .card.magic .ico { background: linear-gradient(180deg, #6e3cc8, #3a1f80); }
 .ico { flex: none; width: 2.75rem; height: 2.75rem; border-radius: var(--r2); background: rgba(0, 0, 0, 0.35); border: var(--b1) solid rgba(255, 255, 255, 0.35); box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 .ico i { display: block; width: 1.5rem; height: 1.5rem; background: var(--c, #fff); }

@@ -373,7 +373,7 @@ export const Enemies = {
       if (e.vis != null && e.vis < 1) { const v = 0.35 + 0.65 * e.vis; sx *= v; sy *= v; }
       if (e.vis == null || e.vis > 0.3) { if (tn) b.add(X, Y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f * tn[0], f * tn[1], f * tn[2]); else b.add(X, Y, e.z, sx, sy, e.s * nz, e.ry, rx, rz, f, f, f); }
       // ふち: 遠いほど 太く(小さく見える時も 色で分かる)。印がついた敵は だいだい色
-      const far = clamp(-e.z / 120, 0, 1), hk = 1 + (0.08 + rimW + far * (0.08 + rimW * 1.1)) * clamp((e.z + 112) / 22, 0, 1) * clamp((4 - e.z) / 10, 0.35, 1), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
+      const far = clamp(-e.z / 120, 0, 1), hk = 1 + (0.08 + rimW + far * (0.08 + rimW * 1.1)) * (S.mure ? 0.5 : 1) * clamp((e.z + 112) / 22, 0, 1) * clamp((4 - e.z) / 10, 0.35, 1), rc = e.marks > 0 ? OR2 : e.tink > 0 ? WHITE : d.rimC, pu = 1.15 + 0.2 * Math.sin(t * 7 + e.ph);
       if (hk > 1.001) hulls[e.type].add(X, Y, e.z, sx * hk, sy * hk, e.s * hk * nz, e.ry, rx, rz, rc[0] * pu, rc[1] * pu, rc[2] * pu);
       if (e.z > -130 && e.z < 1) Fx.g(e.x, e.y, e.z - 0.6, e.r * (3.6 + far * 2), d.colC, 0.32);
       // 光る目(正面を向いている時)
@@ -486,10 +486,10 @@ export const EB = {
     this.drawTraps(t); bulletB.begin(); rimB.begin(); const RM = LOOK.rim;
     const px = S.px, py = S.py;
     for (const b of bullets) {
-      if (b.z > 1.1) continue; const c = b.c, pu = (1 + 0.12 * Math.sin(t * 16 + b.t * 9)) * (b.z > 0 ? 1 - b.z / 1.2 : 1);      // 隊を 通りすぎた弾は すぐ ちぢんで 消える
-      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + LOOK.body, c[1] * 0.85 + LOOK.body, c[2] * 0.85 + LOOK.body);
+      if (b.z > 1.1) continue; const c = b.c, pu = (1 + 0.12 * Math.sin(t * 16 + b.t * 9)) * (b.z > 0 ? 1 - b.z / 1.2 : 1), tk = clamp((-b.z - 6) / 26, 0, 1);      // tk = 遠さ(0 = 目の前)      // 隊を 通りすぎた弾は すぐ ちぢんで 消える
+      bulletB.add(b.x, b.y, b.z, b.r * pu, b.r * pu, b.r * pu, 0, 0, 0, c[0] * 0.85 + LOOK.body * tk, c[1] * 0.85 * (0.55 + 0.45 * tk) + LOOK.body * tk, c[2] * 0.85 * (0.55 + 0.45 * tk) + LOOK.body * tk);
       const rk = b.r * pu * (1.2 + clamp(-b.z / 70, 0, 1) * 0.22); rimB.add(b.x, b.y, b.z, rk, rk, rk, 0, 0, 0, RM[0], RM[1], RM[2]);
-      Fx.g(b.x, b.y, b.z, b.r * 2.6, c, LOOK.glow); Fx.g(b.x, b.y, b.z, b.r * 0.9, WHITE, 0.5);
+      Fx.g(b.x, b.y, b.z, b.r * 2.6, c, LOOK.glow); if (tk > 0.4) Fx.g(b.x, b.y, b.z, b.r * 0.9, WHITE, 0.5); else Fx.g(b.x - b.r * 0.34, b.y + b.r * 0.36, b.z + b.r, b.r * 0.8, WHITE, 0.9);
       if (b.arrow) { const q = 0.09; Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.95, [1, 0.5, 0.3], 1); Fx.l(b.x, b.y, b.x - b.vx * q * 2.2, b.y - b.vy * q * 2.2, b.z, 0.32, WHITE, 1); }
       if (b.fire) for (let q = 1; q < 5; q++) Fx.g(b.x - b.vx * q * 0.035, b.y - b.vy * q * 0.035, b.z - b.vz * q * 0.035, b.r * (3 - q * 0.45), c, 0.8 - q * 0.15);
       Fx.sh(b.x, b.z, b.r * 2.4, b.y);

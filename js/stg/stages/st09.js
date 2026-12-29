@@ -69,6 +69,7 @@ export default {
     { t: 54, obst: ['dbridge', 0], o: { h: 4.6 } }, { t: 54, rings: [[0, 7.4]] }, { t: 57.4, obst: ['dbridge', 0], o: { h: 5.6 } }, { t: 57.4, rings: [[2, 8]] }, { t: 60.8, obst: ['dbridge', 0], o: { h: 5.8 } }, { t: 60.8, rings: [[-2, 8.2]] },
     { t: 52, fn: (W) => W.hover(3, { y: 8 }) }, { t: 56, fn: (W) => W.side(3, 1, { y: 8 }) }, { t: 60, fn: (W) => W.swarm(8, { y: 7 }) },
     { t: 63, pick: 'orb', x: 0, y: 6 },
+    { t: 63.4, check: true },      // 中ボスで 負けても、ここから
     { t: 66, mid: 'tetsuMonban' },
     { t: 66.5, check: true },
     { t: 68, fn: (W) => { W.side(4, -1, { y: 5 }); W.side(4, 1, { y: 7 }); } },

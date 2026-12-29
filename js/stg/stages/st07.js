@@ -62,6 +62,7 @@ export default {
     { t: 63, pick: 'orb', x: 3, y: 5 },
     { t: 63.6, fn: (W) => { W.goro(3, { T: 7 }); } },
     { t: 68, fn: (W) => { W.side(4, -1, { y: 4 }); W.vee(5, { y: 8 }); } },
+    { t: 70.4, check: true },      // 中ボスで 負けても、ここから
     { t: 73, mid: 'kaminariGumo' },
     { t: 73.5, check: true },
     // ---- 見せ場2: 追い風。にじを くぐって まっすぐ とぶ(はやい・輪を つなぐ)

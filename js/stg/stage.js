@@ -26,7 +26,7 @@ export const W = {
   // たて一列で 同じ横の場所を来る(左右へ よける)
   column(n = 4, o = {}) { const g = Enemies.group(), x = o.x || 0; for (let i = 0; i < n; i++) Enemies.spawn(o.type || 'basaky', { beh: 'come', g, x, y: 1.8 + i * (7.4 / Math.max(1, n - 1)), z: -150 - (i % 2) * 3, vz: o.vz || 34, ax: 0.25, ay: 0, ph: i }); },
   // むれ: 小さいのが たくさん、うねりながら来る(ロックオンで まとめて)
-  swarm(n = 8, o = {}) { const g = Enemies.group(), gph = rnd(0, 6.28); for (let i = 0; i < n; i++) { const a = i / n * 6.283, q = 0.5 + (i % 3) * 0.35; Enemies.spawn('basaky', { beh: 'flock', g, s: 2.9, r: 1.35, hp: 30, x: (o.x || 0) + Math.cos(a) * 2.6 * q, y: (o.y || 5.5) + Math.sin(a) * 1.8 * q, z: -150 - (i % 4) * 4, vz: o.vz || 25, gph, gx: o.gx == null ? 3 : o.gx, gy: o.gy == null ? 1.6 : o.gy }); } },
+  swarm(n = 8, o = {}) { const g = Enemies.group(), gph = rnd(0, 6.28); for (let i = 0; i < n; i++) { const a = i / n * 6.283, q = 0.5 + (i % 3) * 0.35; Enemies.spawn('basaky', { beh: 'flock', g, s: 2.9, r: 1.35, hp: 30, x: (o.x || 0) + Math.cos(a) * 3.6 * q, y: (o.y || 5.5) + Math.sin(a) * 2.4 * q, z: -150 - (i % 4) * 4, vz: o.vz || 25, gph, gx: o.gx == null ? 3 : o.gx, gy: o.gy == null ? 1.6 : o.gy }); } },
   // 奥から来て とどまり、撃つ。そのあと つっこんで来る
   hover(n = 3, o = {}) { const g = Enemies.group(), x = o.x || 0, y = o.y || 5.5; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; Enemies.spawn(o.type || 'basaky', Object.assign({ beh: 'hover', g, x: x + k * (o.gap || Math.min(4.2, 11 / Math.max(1, n - 1))), y: y + (i % 2) * (o.zig == null ? 1.4 : o.zig), z: -150 - i * 6, zh: (o.zh || -22) - (i % 2) * 6, T: o.T || 5, shoot: o.shoot, si: o.si }, o.e || {})); } },
   // 横から入ってきて 横切る(dir: 1 = 左から右、-1 = 右から左)

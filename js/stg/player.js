@@ -415,19 +415,21 @@ export const Pl = {
 
     // ---- ねらいの輪(近い輪と 遠い輪。2つを重ねた先に 弾が飛ぶ)
     const live = S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss';
+    let nMure = 0; for (const e of Enemies.list) if (!e.dead && !e.part && (e.marks > 0 || e.lockT > 0)) nMure++;
+    S.mure = nMure >= 4;      // 群れを ねらっている(輪・ふちを うすくして 敵の 形を 見せる)
     if (live && !S.hush) {
       const hot = marks.length > 0, rc = hot ? OR : CY, full = marks.length + ghost >= S.lockMax;
       const bz = S.aimZ, zf = bz || -28, bk = bz ? 0.45 : 1;      // ボスの時は うすく・ボスの奥行きに(姿を かくさない)
       const pul = 1 + (hot ? 0.08 * Math.sin(t * 18) : 0.03 * Math.sin(t * 5));
-      if (!bz) Fx.hr(this.x, this.y, -11, F.rx * 2 * 0.55, F.ry * 2 * 0.55, rc, 0.4);
-      Fx.hr(this.x, this.y, zf, F.rx * 2 * pul, F.ry * 2 * pul, rc, (full ? 1.4 : 0.95) * bk);
+      if (!bz) Fx.hr(this.x, this.y, -11, F.rx * 2 * 0.55, F.ry * 2 * 0.55, rc, S.mure ? 0.15 : 0.4);
+      Fx.hr(this.x, this.y, zf, F.rx * 2 * pul, F.ry * 2 * pul, rc, (full ? 1.4 : 0.95) * bk * (S.mure ? 0.45 : 1));
       Fx.hg(this.x, this.y, zf, 0.7, WHITE, 0.9 * (bz ? 0.6 : 1));
       if (full && !S.auto && fullT > 0) { const q = clamp(fullT / C.LOCK.full, 0, 1), w = 1.9 - q * 0.9; Fx.hr(this.x, this.y, zf, F.rx * 2 * w, F.ry * 2 * w, [1, 0.9, 0.2], 1); }      // 満タン: 輪が ちぢみきる前に はなすと「ナイス!」
       // 印の数だけ、遠い輪のまわりに 小さな光
       for (let i = 0; i < S.lockMax; i++) { const a = -Math.PI / 2 + (i - (S.lockMax - 1) / 2) * 0.42, on = i < marks.length; Fx.hg(this.x + Math.cos(a) * (F.rx + 0.7), this.y - Math.sin(a) * (F.ry + 0.7), zf, on ? (bz ? 0.8 : 1.2) : 0.5, on ? OR : CY, on ? 1 : 0.45); }
     }
     // 印(敵の上)
-    let nMure = 0; for (const e of Enemies.list) if (!e.dead && !e.part && (e.marks > 0 || e.lockT > 0)) nMure++; const mure = nMure >= 4 ? 0.66 : 1;      // 印が 多い時は 輪を 小さく(敵の 顔を かくさない)
+    const mure = S.mure ? 0.66 : 1;      // 印が 多い時は 輪を 小さく(敵の 顔を かくさない)
     for (const e of Enemies.list) {
       if (e.dead || !e.lockable) continue;
       if (e.part) {      // ボス: 弱点くらいの 小さな印を1つだけ。いくつ 付いたかは 下の 小さな点で

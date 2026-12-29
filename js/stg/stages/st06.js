@@ -56,6 +56,7 @@ export default {
     { t: 49.4, rings: [[0, 5], [3, 6.6], [-3, 3.6]], gap: 0.8 },
     { t: 49, fn: (W) => W.roll(2, { x: -3 }) },
     // ---- 中ボスは 早い(ここから 後ろが 長い)
+    { t: 52.4, check: true },      // 中ボスで 負けても、ここから
     { t: 55, mid: 'yukiOtoko' },
     { t: 55.5, check: true },
     { t: 57, fn: (W) => { W.vee(5, { y: 7 }); W.pengin(3); } },

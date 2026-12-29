@@ -51,6 +51,7 @@ export default {
     { t: 36, fn: (W) => W.swarm(8, { y: 6 }) },
     { t: 33, pick: 'orb', x: 0, y: 5 },
     // ---- 中ボスは 早い(火の雨の ぬし)。たおすと 溶岩の川へ
+    { t: 37.6, check: true },      // 中ボスで 負けても、ここから
     { t: 40.2, mid: 'hinotori' },
     { t: 40.4, check: true },
     // 溶岩の川: とび出す プルン・黒い岩

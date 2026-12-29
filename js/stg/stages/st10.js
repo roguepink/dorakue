@@ -63,6 +63,7 @@ export default {
     { t: 31.8, fn: (W) => W.behind(5) }, { t: 34.2, pick: 'orb', x: 0, y: 5 }, { t: 34.6, fn: (W) => W.drop(5) },
     { t: 40.6, pick: 'heart', x: 0, y: 5 },
     { t: 41.2, rings: [[-2.2, 5], [0, 6.4], [2.2, 5]], gap: 0.7 },
+    { t: 41, check: true },      // 中ボスで 負けても、ここから
     { t: 43.6, mid: 'shinigamiKozuchi' },
     { t: 44.1, check: true },
     { t: 45.6, tip: 'わかれみち! すきな わっかを くぐろう' },

@@ -102,7 +102,7 @@ export const Hud = {
     const pool = Pow.pick3(), host = $('cardsList'); $('banner').className = 'hidden'; bannerT = 0; S.bannerOn = false;
     host.innerHTML = ''; $('cardsSub').textContent = n > 1 ? 'つぎは ボス! 1つ えらぼう' : '3つから 1つ えらぼう';
     pool.forEach((r) => {
-      const el = document.createElement('button'), lv = Pow.lv(r.id); el.type = 'button'; el.className = 'card' + (lv ? ' up' : '') + (r.magic ? ' magic' : '');
+      const el = document.createElement('button'), lv = Pow.lv(r.id); el.type = 'button'; el.className = 'card' + (lv ? ' up' : '') + (r.magic ? ' magic' : ''); el.style.setProperty('--c', r.c);
       el.innerHTML = '<span class="ico"><i class="' + r.ico + '" style="--c:' + r.c + '"></i></span><span class="txt"><b>' + r.name + (lv ? '<em>Lv' + lv + ' → ' + (lv + 1) + '</em>' : '') + '</b><span class="desc">' + r.desc[lv] + '</span></span>';
       el.onclick = () => { show($('cards'), false); cb(r, Pow.take(r.id)); };
       host.appendChild(el);

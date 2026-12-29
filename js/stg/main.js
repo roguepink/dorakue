@@ -65,10 +65,11 @@ const Game = {
     if (no && STAGES[no] && STAGES[no] !== stage) { stage = STAGES[no]; if (Scene.setTheme) Scene.setTheme(stage.theme); }
     S.stageNo = stage.no;
     S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
+    if (inRun && run && run.kind === 'all' && run.i) S.D = Object.assign({}, S.D, { hp: S.D.hp * (1 + 0.05 * run.i), shoot: S.D.shoot * (1 + 0.04 * run.i) });      // とおし: ちからが たまる分、面が 進むほど 敵も 少し 強く
     Object.assign(S, {
       mist: -3, mistTo: -3, wind: 0, phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
       score: 0, combo: 0, comboT: 0, maxCombo: 0, kills: 0, hits: cont ? S.hits : 0, rings: 0, ringsAll: 0, maxLock: 0, graze: 0, passes: 0,
-      hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 60 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 60 ? 60 : 0, shards: 0,
+      hp: C.HEARTS[S.diff] + pow.hearts, hpMax: C.HEARTS[S.diff] + pow.hearts, lv: Math.max(pow.lv, t0 > 30 ? Math.max(3, Stage.wantLv(t0, stage) - 1) : 1), ult: t0 > 30 ? 60 : 0, shards: 0,
       lockMax: C.LOCK.max + Pl.trait.lock + pow.lock, rollCd: C.ROLL.cd + Pl.trait.roll, pierce: 0, extra: 0, route: null, continued: cont, checkT: cont ? t0 : 0,
       result: null, lvLog: null, bossLog: null, hitBy: {}, bossHits: {}, fillN: 0, lowBonus: false, lowN: 0, reflects: 0, blocks: 0, dmgBoss: 0, flat: false, wipes: 0, lockKills: 0, volleys: 0, chains: 0, chainPts: 0, maxChain: 0, tipSeen: {}, ultTip: 0, volPts: 0, bannerOn: false,
     });
@@ -306,7 +307,7 @@ function wire() {
   Pl.onDead = () => { if (endKind) return; S.phase = 'dead'; endKind = 'lose'; endT = 1.5; Engine.slow(0.3, 1.5); Sound.bgm(null); Sfx.play('over'); };
   Boss.onHit = (src) => { Pl.hurt(src); };
   Boss.onHurt = (b, d, src) => { addScore(d * 2); if (src === 'shot') ultGain(C.ULT.hit * 0.6); };
-  Boss.onKakusei = (b) => { if (b.def.gift) for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax && (S.diff < 1 || S.diff < 2 && !(b.def.forms && b.phase > 2)) ? 'heart' : 'orb', -3.4 + i * 3.4, 4.8, -46 - i * 8); Hud.banner('かくせい!', ((b.def.forms || [])[b.phase - 2] || {}).text || b.def.kakuseiText || '', true, !!b.def.forms); if (b.def.forms) { Engine.hitStop(0.25); View.pullBack(1, 2); } Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.18, 420); };
+  Boss.onKakusei = (b) => { Hud.tip(''); if (b.def.gift) for (let i = 0; i < 3; i++) Objs.addPick(i === 1 && S.hp < S.hpMax && (S.diff < 1 || S.diff < 2 && !(b.def.forms && b.phase > 2)) ? 'heart' : 'orb', -3.4 + i * 3.4, 4.8, -46 - i * 8); Hud.banner('かくせい!', ((b.def.forms || [])[b.phase - 2] || {}).text || b.def.kakuseiText || '', true, !!b.def.forms); if (b.def.forms) { Engine.hitStop(0.25); View.pullBack(1, 2); } Sfx.play('bossin'); Engine.shake(1); Fx.flash('#ff6aa0', 0.18, 420); };
   Boss.onDown = (b, killed) => {
     if (endKind) return;                              // やられた後・クリアの後は 何もしない(相打ちで 負けたのにクリア、を防ぐ)
     if (b.def.mid) {
