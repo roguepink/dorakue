@@ -5,7 +5,7 @@ export default {
   rank: [366000, 240000, 165000],
   k: { hp: 1.4, shoot: 1.75, tt: 0.85, care: 3 },
   kn: { care: 4, aim: 0.85, shoot: 1.88 },      // 「ふつう」「むずかしい」だけの 上のせ
-  hard: 1.0,
+  paceH: 7, hard: 1.0,
   lv: [0.2, 0.7, 1.0, 1.5],
   spots: [{ t: 31, name: 'たおれる こおり', desc: 'おおきな こおりが ななめに たおれる' }, { t: 89, name: 'オーロラの そら', desc: 'よぞらに ひかりの まくが ゆれる' }, { t: 110, name: 'こおりの りゅう', desc: 'ねむる りゅうの せなかを とぶ' }],
   theme: { eb: { rim: '#3a0a5a', glow: 0.3, aim: '#ff3a9a' },

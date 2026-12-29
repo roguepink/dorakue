@@ -128,7 +128,7 @@ export const Stage = {
     S.K = Object.assign({ hp: 1, shoot: 1, tt: 1, care: 1 }, d.k, S.diff > 0 ? d.kn : null);      // 面ごとの 強さ(敵の体力・撃つ回数・弾の速さ・care ハートの 戻りにくさ)
     if (S.diff === 2) { const h = d.hard || 1; S.K.shoot *= h; S.K.tt *= h > 1 ? 1 - (h - 1) * 0.22 : 1 + (1 - h) * 0.35; }      // hard = 「むずかしい」の時だけの かげん(1面から 10面へ 右上がりに なるように)
     S.redRim = !!(d.theme && d.theme.redRim); if (S.diff === 2) { S.K.tt *= 0.88; S.K.aim = Math.max(S.K.aim || 0, 0.8); }      // むずかしい: 弾が 速く、ねらいも 正確
-    K0 = Object.assign({}, S.K); flowQ = 0; bossAt = 0; { const bv = d.events.find((x) => x.boss); endAt = bv ? bv.t : 150; }
+    K0 = Object.assign({}, S.K); flowQ = S.flowQ = 0; bossAt = 0; { const bv = d.events.find((x) => x.boss); endAt = bv ? bv.t : 150; }
     evs = [];
     for (const e of d.events) for (let i = 0; i < (e.rep || 1); i++) {
       const q = Object.assign({}, e, { t: e.t + i * (e.every || 0) });
@@ -144,11 +144,12 @@ export const Stage = {
 
   // 流れ合わせ(8〜10面・ふつうから上): 当たった数が 面の めやす(def.pace)より 多ければ 敵の攻めを ゆるめ、少なければ 強める。運で 難しさが ぶれすぎないように
   flow(dt) {
-    if (!def || !def.pace || S.diff < 1) return;
+    const pace = !def || S.diff < 1 ? 0 : S.diff === 2 ? def.paceH || (def.pace ? def.pace + 1 : 0) : def.pace; if (!pace) return;      // paceH = むずかしい だけの めやす
     if (S.phase === 'boss') { if (!bossAt) bossAt = S.time; } else bossAt = 0;
     const p = Math.min(1, S.t / endAt) * 0.65 + (bossAt ? 0.35 * clamp((S.time - bossAt) / 60, 0, 1) : 0);
-    flowQ = damp(flowQ, clamp(((def.pace + (S.diff === 2 ? 1 : 0)) * p - S.hits) / 1.5, -1, 1), 1, dt);
-    S.K.shoot = K0.shoot * (1 + 0.5 * flowQ); S.K.tt = K0.tt * (1 - 0.15 * flowQ); S.K.aim = clamp((K0.aim || 0) + 0.5 * flowQ, 0, 1.3); S.K.care = K0.care * (1 + 0.5 * flowQ); S.K.tight = (K0.tight || 0) + 0.4 * flowQ; S.K.oi = (K0.oi || 1) * (1 + 0.6 * flowQ);
+    flowQ = damp(flowQ, clamp((pace * p - S.hits) / 1.5, -1, 1), 1, dt);
+    const q = S.flowQ = flowQ;
+    S.K.shoot = K0.shoot * (1 + (q > 0 ? 0.75 : 0.65) * q); S.K.tt = K0.tt * (1 - (q > 0 ? 0.2 : 0.35) * q); S.K.aim = clamp((K0.aim || 0) + (q > 0 ? 0.5 : 1) * q, 0, 1.3); S.K.care = K0.care * (1 + 0.6 * q); S.K.tight = (K0.tight || 0) + 0.5 * q; S.K.oi = (K0.oi || 1) * (1 + 0.75 * q); S.K.hp = K0.hp * (1 + (q > 0 ? 0.4 : 0.25) * q);
   },
 
   update(dt) {

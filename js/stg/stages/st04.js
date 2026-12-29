@@ -4,7 +4,7 @@ export default {
   no: 4, name: 'はかば', bgm: 'dungeon', length: 150,
   rank: [358000, 250000, 175000],
   k: { hp: 1.3, shoot: 1.4, tt: 0.85, care: 3 },
-  hard: 1.1,
+  paceH: 6, hard: 1.1,
   spots: [{ t: 12, name: 'せりあがる ぼせき', desc: 'じめんから にゅっと でてくる おはか' }, { t: 38, name: 'おばけの ぎょうれつ', desc: 'ちょうちんの みちを おばけが すすむ' }, { t: 96, name: 'こわれた きょうかい', desc: 'いろガラスの まどから つきが みえる' }],
   theme: {
     bg: 'img/bg/ch04.jpg', horizon: 0.31, fog: '#3e4c82', near: 60, far: 175, top: '#2a2456', grad: ['#241e4c', '#3e3478', '#6a5aa8'], hemi: 1.5, hemiC: '#d4c8ff', hemiG: '#5a6a80', sun: 1.1, sunC: '#d8e0ff',

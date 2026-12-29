@@ -548,7 +548,7 @@ const def0 = (b) => b.def.cy + b.def.r;
 // 体のふちと 上がわが 光る(うしろから 光が当たった形)。暗い面でも 姿が はっきり見えるように。部品は 増えない
 function rimLit(mat, c, k) {
   const f = mat.onBeforeCompile, u = { value: new THREE.Vector3(c[0] * k, c[1] * k, c[2] * k) }, aw = mat.userData.aw = { value: 0 };      // aw = かくせい(0〜1)。りんかくだけ 赤く光る
-  mat.onBeforeCompile = (sh, r) => { f(sh, r); sh.uniforms.uRim = u; sh.uniforms.uAw = aw; sh.fragmentShader = 'uniform vec3 uRim;\nuniform float uAw;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float rimK = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );\noutgoingLight += uRim * ( rimK * rimK * 0.9 + smoothstep( 0.35, 0.95, normal.y ) * 0.3 ) * ( 1.0 - 0.5 * uAw );\noutgoingLight += vec3( 1.7, 0.1, 0.12 ) * ( uAw * rimK * rimK * rimK * rimK );\n#include <opaque_fragment>'); };
+  mat.onBeforeCompile = (sh, r) => { f(sh, r); sh.uniforms.uRim = u; sh.uniforms.uAw = aw; sh.fragmentShader = 'uniform vec3 uRim;\nuniform float uAw;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float rimK = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );\noutgoingLight += uRim * ( rimK * rimK * 0.9 + smoothstep( 0.35, 0.95, normal.y ) * 0.3 ) * ( 1.0 - 0.5 * uAw );\noutgoingLight += vec3( 1.35, 0.06, 0.08 ) * ( uAw * rimK * rimK * rimK * rimK );\n#include <opaque_fragment>'); };
   mat.customProgramCacheKey = () => 'stg-boss-rim';
 }
 
@@ -733,7 +733,7 @@ export const Boss = {
 
     // ---- 前ぶれつきの こうげき
     for (let i = haz.length - 1; i >= 0; i--) {
-      const h = haz[i]; h.t -= S.diff === 2 && !h.silent && h.kind !== 'slam' && h.kind !== 'mark' ? dt * 1.25 : dt;      // むずかしい: 前ぶれが 0.8倍(体の動きと 合わせる わざは そのまま)
+      const h = haz[i]; h.t -= !h.silent && h.kind !== 'slam' && h.kind !== 'mark' ? dt * (S.diff === 2 ? 1.25 : 1) * (1 + 0.18 * (S.flowQ || 0)) : dt;      // むずかしい: 前ぶれが 0.8倍(体の動きと 合わせる わざは そのまま)
       if (h.follow && h.t > h.follow && h.kind === 'v') h.c = damp(h.c, S.px, 6, dt);
       if (h.follow && h.t > h.follow && h.kind === 'h') h.c = damp(h.c, S.py, 6, dt);
       if (h.kind === 'd' && h.t > h.follow) { h.cx = damp(h.cx, S.px, 6, dt); h.cy = damp(h.cy, S.py, 6, dt); }
@@ -773,7 +773,7 @@ export const Boss = {
       }
       if (b.model.crown) { const c = b.model.crown; c.position.set((b.cx - b.x) / sc, (b.cy2 - b.y - (def.lift || 0)) / sc - 0.74 - 0.2 * b.orbit, b.orbit * 2.4); c.rotation.y = b.orbit * b.life * 3; c.scale.setScalar(1 + b.orbit * 0.5); }
       // かくせいの 色: 体は 元の色のまま。光るのは 目・弱点・りんかくだけ(体ぜんぶが 光るのは かわる瞬間の 0.3秒)
-      const f = b.flash > 0 ? 0.06 : 0, aw = b.phase > 1 && b.state !== 'dying' ? 1 : 0, bang = aw ? clamp((b.kt - (def.morph || 2) + 0.3) / 0.3, 0, 1) : 0;
+      const f = b.flash > 0 ? (b.phase > 1 ? 0.02 : 0.045) : 0, aw = b.phase > 1 && b.state !== 'dying' ? 1 : 0, bang = aw ? clamp((b.kt - (def.morph || 2) + 0.3) / 0.3, 0, 1) : 0;
       b.mat.emissive.setRGB(f + bang * 0.6, f * 0.6 + bang * 0.25, f * 0.6 + bang * 0.28);
       b.mat.userData.aw.value = damp(b.mat.userData.aw.value, aw * (0.85 + 0.15 * Math.sin(t * 5)), 5, 1 / 60); b.mat.color.setRGB(1, 1, 1);
       if (aw && b.vis > 0.5) { redEyes(b); const es = sc * 0.95; for (const e of b.eyes) { e.o.localToWorld(EV.copy(e.p)); Fx.g(EV.x, EV.y, EV.z, es * (1 + 0.15 * Math.sin(t * 7)), RED, 0.75); }

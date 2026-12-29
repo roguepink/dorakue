@@ -5,7 +5,7 @@ export default {
   rank: [385000, 240000, 170000],
   k: { hp: 1.4, shoot: 1.5, tt: 0.84, care: 3 },
   kn: { care: 4, aim: 0.25 },      // 「ふつう」「むずかしい」だけの 上のせ
-  hard: 0.9,
+  paceH: 6, hard: 1.0,
   lv: [0.35, 0.8, 1.22, 1.6],
   spots: [{ t: 12, name: 'ようがんの はしら', desc: 'じめんから ひの はしらが ふきだす' }, { t: 32, name: 'ひのたまの あめ', desc: 'かざんから ひのたまが ふってくる' }, { t: 98, name: 'かこうへ ダイブ', desc: 'もえる やまの なかへ とびこむ' }],
   theme: { redRim: true, eb: { rim: '#ffffff', glow: 0.3, aim: '#ff4ac8' },

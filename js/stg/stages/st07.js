@@ -5,7 +5,7 @@ export default {
   rank: [360000, 255000, 165000],
   k: { hp: 1.45, shoot: 1.85, tt: 0.81, care: 3 },
   kn: { care: 5, aim: 0.5 },      // 「ふつう」「むずかしい」だけの 上のせ(ハートの 戻りにくさ・ねらいの 正確さ)
-  hard: 0.8,
+  paceH: 8, hard: 1.0,
   lv: [0.18, 0.6, 1.0, 1.4],
   spots: [{ t: 24, name: 'そらの しま', desc: 'うかぶ しまの あいだを ぬける' }, { t: 88, name: 'おいかぜの にじ', desc: 'にじを くぐって まっすぐ とぶ' }, { t: 116, name: 'かみなりぐも', desc: 'ひかる くもの あいだを ぬう' }],
   theme: { redRim: true, eb: { rim: '#3a0a5a', glow: 0.16, body: 0.02, aim: '#ff1440' },
