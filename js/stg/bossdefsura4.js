@@ -28,7 +28,7 @@ export function uraDefs4({ A, jidou, koe, ude, kagi, tubasa, hinoko, okoru, hasi
     },
     yamiYusha: {
       name: 'やみに おちた ゆうしゃ', src: 'yamiYusha', ura: 1, kata: true, tight: 0.1, oi: [9, 2], move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 66000, hpD: [0.75, 1, 0.8], scale: 1.5, r: 5.2, cy: 5.2, baseY: 0.2, coreR: 2.2, shotMul: 0.35, slamR: 3, halo: [1.0, 0.3, 0.35], col: '#ff7a8a', lit: [1.4, 1.4, 1.5], score: 34000, z: -22, sway: 3, skin: 'dark', splash: '#8ad8ff', sx: 3.8, sy: 0.7,
-      desc: 'まおうに まけて やみに のまれた、もう ひとりの ゆうしゃ。むねの いしだけは まだ あおい', intro: 'きみも… ここまで きたのか', tip: 'けんを ふった あと、むねの <b>あおい いし</b>が ひかる!', kakuseiText: 'こころを やみに くわせた!',
+      desc: 'まおうに まけて やみに のまれた、もう ひとりの ゆうしゃ。むねの いしだけは まだ あおい', intro: 'きみも… ここまで きたのか', owari: '…ありがとう。やっと ねむれる', tip: 'けんを ふった あと、むねの <b>あおい いし</b>が ひかる!', kakuseiText: 'こころを やみに くわせた!',
       guard: { form: true, n: 4, hp: 150, r: 4.6, open: 10, s: 1.0, col: '#ff6a7a' }, weak: wk, open: aku,
       *miseba(b) { A.say(b, 'まけた ひの おうぎ! 8れんぞく'); for (let i = 0; i < 8; i++) { if (i % 4 === 3) pose(b, 'yoko', A.zan(b, 'h', 1.4, 1.35), i & 2 ? 1 : -1, 0.2); else if (i % 4 === 1) pose(b, 'tate', A.zan(b, 'v', 1.4, 1.35), 1, 0.2); else kiru(b, i % 4 ? 0.75 : -0.75, 1.35, 1.1); yield 0.95; } yield 1.4; aite(b, 5); yield 1.5; },
       anim(b, dt) {

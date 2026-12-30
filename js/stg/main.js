@@ -221,7 +221,7 @@ const Game = {
         const m = d.medals[key] || (d.medals[key] = {});
         m.clear = true; if (S.hits === 0) m.nohit = true; if (rank === 'S') m.s = true;
         // はじめて クリアした面: 仲間が ふえる・あそび方が ふえる
-        if (stage.ura) { if (!d.ura[omoteOf(stage.no)]) { d.ura[omoteOf(stage.no)] = 1; res.news.push(['hero', menName(stage.no) + 'を せいは した!']); } }
+        if (stage.ura) { if (!d.ura[omoteOf(stage.no)]) { const was = Stg.uraOpen(LAST); d.ura[omoteOf(stage.no)] = 1; res.news.push(['hero', stage.no === URA_NO + LAST ? 'うらステージを ぜんぶ せいは した!' : menName(stage.no) + 'を せいは した!']); if (stage.no === URA_NO + LAST) res.news.push(['hero', 'もう ひとりの ゆうしゃは ひかりに かえった']); else if (!was && Stg.uraOpen(LAST)) res.news.push(['hero', '「うら' + LAST + 'めん」が ひらいた…']); } }
         else if (stage.no > d.cleared) {
           const id = JOIN[stage.no]; d.cleared = stage.no;
           if (id && Stg.hasHero(id)) { res.news.push(['hero', HERO_DEFS[id].name + 'が なかまに なった!']); d.hints.hensei = 0; }

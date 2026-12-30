@@ -17,7 +17,7 @@ const BOSS = {
   6: { name: 'いてつく のど', mid: 'tsuraraMajo', boss: 'honeRyu', rank: [420000, 280000, 190000] },
   7: { name: 'まがつ くも', mid: 'arashiMedama', boss: 'daTenshi', rank: [420000, 290000, 190000] },
   8: { name: 'ひとみの もり', mid: 'jorouGumo', boss: 'mitsukubi', rank: [460000, 290000, 200000] },
-  9: { name: 'もうじゃの しろみち', mid: 'yoroiMouja', boss: 'dokuroKishi', rank: [580000, 370000, 240000] },
+  9: { name: 'もうじゃの みち', mid: 'yoroiMouja', boss: 'dokuroKishi', rank: [580000, 370000, 240000] },
   10: { name: 'やみの ぎょくざ', mid: 'maouBourei', boss: 'yamiYusha', rank: [520000, 380000, 240000] },
 };
 const NIGHT = {
