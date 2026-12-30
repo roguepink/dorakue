@@ -9,6 +9,15 @@ export const URA_HP = 1.3;
 // mid / boss = おもての ボスの かわりに 出る あくま
 const BOSS = {
   1: { name: 'めだまの そうげん', mid: 'noroiMedama', boss: 'yagiAkuma', rank: [430000, 300000, 220000] },
+  2: { name: 'ひとくい もり', mid: 'hitokuiJu', boss: 'yoruKomori', rank: [430000, 300000, 210000] },
+  3: { name: 'きばの どうくつ', mid: 'honeMukade', boss: 'ishiAkuma', rank: [380000, 270000, 190000] },
+  4: { name: 'ささやく はかば', mid: 'hirakuKanoke', boss: 'nagekiHanayome', rank: [420000, 290000, 200000] },
+  5: { name: 'じごくの かま', mid: 'jigokuGama', boss: 'youganOni', rank: [420000, 280000, 200000] },
+  6: { name: 'いてつく のど', mid: 'tsuraraMajo', boss: 'honeRyu', rank: [420000, 280000, 190000] },
+  7: { name: 'まがつ くも', mid: 'arashiMedama', boss: 'daTenshi', rank: [420000, 290000, 190000] },
+  8: { name: 'ひとみの もり', mid: 'jorouGumo', boss: 'mitsukubi', rank: [460000, 290000, 200000] },
+  9: { name: 'もうじゃの しろみち', mid: 'yoroiMouja', boss: 'dokuroKishi', rank: [580000, 370000, 240000] },
+  10: { name: 'やみの ぎょくざ', mid: 'maouBourei', boss: 'yamiYusha', rank: [520000, 380000, 240000] },
 };
 const NIGHT = {
   bg: '', grad: ['#0b0618', '#34123e', '#96304a'], top: '#0b0618', fog: '#4c2040', near: 55, far: 165, hemi: 1.35, hemiC: '#d8c0ff', hemiG: '#5a3a5a', sun: 1.15, sunC: '#ffb890', sky: '#ffffff', night: 0, moon: true, ura: true,

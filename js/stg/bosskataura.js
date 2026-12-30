@@ -6,7 +6,7 @@ import { G, hari, tsubasa, GOLD } from './katabuhin.js';
 const HONE = '#e2d3ae', HONE2 = '#a8926a', KURO = '#1a0f1e', HA = '#fff0cc';
 
 // ほねの 長い うで + かぎづめの 手(4本ゆび)。だらんと 下に のびた形
-function honeUde(mat, body, s, { x, y, z = 0, up, lo, r, c, tsume = HONE, te = 1 }) {
+export function honeUde(mat, body, s, { x, y, z = 0, up, lo, r, c, tsume = HONE, te = 1 }) {
   const a = G(s * x, y, z), f = G(s * 0.25, -up, 0), h = G(0, -lo, 0.05); a.add(f); f.add(h); body.add(a); const add = hari(mat); let q = new Kata();
   q.ball(r * 1.7, c, { n: 12 }); q.bone([0, 0, 0], [s * 0.25, -up, 0], r, r * 0.62, c, { n: 9 }); for (let i = 0; i < 3; i++) q.tsuno([[s * r * 0.8, 0.35 - i * 0.5, -0.1], [s * (r + 0.55), 0.75 - i * 0.5, -0.25], [s * (r + 0.7), 1.25 - i * 0.55, -0.35]], r * 0.42, 0.01, tsume, { seg: 5 }); add(a, q);
   q = new Kata(); q.ball(r * 0.95, tsume, { n: 10 }); q.tsuno([[0, 0.1, -r * 0.6], [0, 0.35, -r * 1.7], [0, 0.95, -r * 2.2]], r * 0.45, 0.01, tsume, { seg: 5 }); q.bone([0, 0, 0], [0, -lo, 0.05], r * 0.8, r * 0.5, c, { n: 9 }); add(f, q);

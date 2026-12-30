@@ -8,6 +8,9 @@ import { Engine } from '../engine.js';
 import { Sfx } from '../sfx.js';
 import { pose, ude, kiseki } from './kamae.js';
 import { uraDefs } from './bossdefsura.js';
+import { uraDefs2 } from './bossdefsura2.js';
+import { uraDefs3 } from './bossdefsura3.js';
+import { uraDefs4 } from './bossdefsura4.js';
 import { rnd, clamp, damp, smooth } from '../util.js';
 import * as THREE from '../../vendor/three/build/three.module.js';
 
@@ -56,9 +59,13 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
   const tame = (T, hp, name, ng) => function* (b) { A.say(b, 'ちからを ためている! うちまくれ!'); b.openT = Math.max(b.openT, b.def.open ? T + 0.5 : 0); yield* A.tame(b, { T, hp, name, ng }); yield 0.6; };
   const aite = (b, T) => { b.openT = T; sayBand('いまだ! じゃくてんを うて', '#ffe85a'); };
 
+  // うらの あくま: かぎづめの うで + 手くび(model に hl・hr が いる)
+  const kagi = (b, dt) => { jidou(b); ude(b, dt); const m = b.model, u = b.act && b.act.e > 0 ? 1 : 0; b.tk = damp(b.tk || 0, u, u ? 22 : 6, dt); for (const [h, s] of [[m.hl, -1], [m.hr, 1]]) h.rotation.set(-0.35 + b.tk * 0.9 + 0.08 * Math.sin(b.life * 3 + s), 0, s * 0.1); };
+
   const L = [1.2, 1.2, 1.2];
+  const TU = { A, haz, hop, makeGuard, armsFly, sayBand, jidou, koe, ude, kagi, tori, hito, aruku, kyojin, tobira, ryu, tubasa, hinoko, okoru, hasiru, oikake, juuji, donut, kago, rane, nami, tame, aite, P, wk, aku, off, side, L };
   return {
-    ...uraDefs({ A, jidou, koe, ude, tubasa, hinoko, okoru, hasiru, oikake, juuji, donut, kago, rane, nami, tame, aite, P, wk, aku, off, L }),      // うらステージ
+    ...uraDefs(TU), ...uraDefs2(TU), ...uraDefs3(TU), ...uraDefs4(TU),      // うらステージ
     // ================================================ 2面 もり: コウモリ
     mureOsa: {
       name: 'バサリンのおさ', src: 'basaOsa', kata: true, mid: true, move: 'fly', hp: 12000, scale: 1.42, r: 4.0, diveW: 2.3, cy: 0.6, baseY: 6.2, shotMul: 1, slamR: 2.6, col: '#5ad0c8', lit: L, score: 3500, z: -22, skin: 'wind', sx: 4.6, sy: 1.6, kakuseiText: 'おこった! むれを よぶぞ',

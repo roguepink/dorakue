@@ -6,9 +6,7 @@ import { Engine } from '../engine.js';
 import { pose } from './kamae.js';
 import { clamp, damp } from '../util.js';
 
-export function uraDefs({ A, jidou, koe, ude, tubasa, hinoko, okoru, hasiru, oikake, juuji, donut, kago, rane, nami, tame, aite, P, wk, aku, off, L }) {
-  // かぎづめの うで + 手くび
-  const kagi = (b, dt) => { jidou(b); ude(b, dt); const m = b.model, u = b.act && b.act.e > 0 ? 1 : 0; b.tk = damp(b.tk || 0, u, u ? 22 : 6, dt); for (const [h, s] of [[m.hl, -1], [m.hr, 1]]) h.rotation.set(-0.35 + b.tk * 0.9 + 0.08 * Math.sin(b.life * 3 + s), 0, s * 0.1); };
+export function uraDefs({ A, jidou, koe, ude, kagi, tubasa, hinoko, okoru, hasiru, oikake, juuji, donut, kago, rane, nami, tame, aite, P, wk, aku, off, L }) {
   return {
     noroiMedama: {
       name: 'のろいの おおめだま', src: 'noroiMedama', ura: 1, kata: true, mid: true, move: 'float', hp: 15500, scale: 1.62, r: 4.3, cy: 0.4, baseY: 6.0, coreR: 2.0, shotMul: 0.7, slamR: 2.7, halo: [0.85, 0.4, 0.75], col: '#ff7a8a', lit: L, score: 6000, z: -22, skin: 'ghost', sx: 3.6, sy: 1.3,
