@@ -57,7 +57,7 @@ const GEO = {
 //   geo = ここで作る形(src の代わり) / sub = べつに動く部品 { geo, max, n 1体に いくつ, pose(e, i, t) → [x,y,z, sx,sy,sz, ry,rx,rz, 明るさ] か null } / desc 図かんの ひとこと
 //   mm = つけられる印の数(かたい敵は 2つ)。高さ: 地面 = purun, iwakoro, yoroi / 中空 = basaky / 上空 = hanetori
 export const DEFS = {
-  purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#ffa08a', rim: '#fff4c0', max: 40 },
+  purun: { src: 'purun', name: 'プルン', s: 3.8, r: 2.0, off: 0.44, hp: 60, score: 100, col: '#ffa08a', rim: '#fff4c0', max: 64 },
   basaky: { src: 'basaky', name: 'バサリン', s: 4.4, r: 2.0, off: 0, hp: 55, score: 120, col: '#b08aff', rim: '#f4d0ff', max: 44, flap: 12, eye: [0.14, 0.06, 0.34] },
   hanetori: { src: 'hanetori', name: 'ハネトリ', s: 4.2, r: 2.1, off: 0, hp: 120, score: 220, col: '#ffc04a', rim: '#fff4a8', max: 16, flap: 9, fan: 3, eye: [0.12, 0.32, 0.68] },
   iwakoro: { src: 'iwakoro', name: 'イワコロ', s: 3.3, r: 2.9, off: 0, hp: 180, score: 500, col: '#d8d0c0', rim: '#ffffff', max: 8, hard: true, mm: 2 },
@@ -123,6 +123,8 @@ export const BEH = {
     if (g > 0 && g < 1 && Math.random() < dt * 20) Fx.spark(e.x + rnd(-1, 1), 0.3, e.z, '#b08a58', 0.5, 0.4, rnd(-2, 2), rnd(3, 6), 0);
     if (!e.shot && e.z > -70 && e.z < -30) { e.shot = true; EB.aim(e); }
   },
+  // 走る場面の 大ぐん: 足なみを そろえて おしよせる。近づくと 少し こちらへ よる
+  march(e, dt) { e.z += (S.v + e.vz) * dt; if (e.z > -34) e.x += clamp(S.px - e.x, -0.9 * dt, 0.9 * dt); const q = Math.abs(Math.sin(e.t * 6.5 + e.ph)); e.y = e.r * 0.82 + q * (e.oo ? 0.9 : 0.5); e.sq = q; e.rz = Math.sin(e.t * 6.5 + e.ph) * 0.09; },
   // 地面を 転がってくる(かたい)
   roll(e, dt) { e.z += (S.v * 0.5 + 16) * dt; e.x += clamp(S.px - e.x, -1.4 * dt, 1.4 * dt); e.y = e.r; e.rx = (e.rx || 0) + dt * 6; },
   // むれ: みんなで うねりながら来る(1つずつは弱い。ロックオンで まとめて倒すと 気持ちいい)
@@ -290,7 +292,7 @@ export const Enemies = {
 
   spawn(type, o = {}) {
     const d = DEFS[type]; if (!d) { console.warn('敵の名前が ちがいます:', type); return null; }
-    if (list.length > 60) return null;
+    if (list.length > 74) return null;
     const e = Object.assign({ type, def: d, x: 0, y: 5, z: -150, r: d.r, s: d.s, hp: d.hp * S.D.hp * S.K.hp, t: 0, st: 0, ph: rnd(0, 6.28), beh: 'come', lockable: true, flash: 0, ry: 0, lockT: 0, marks: 0, mm: d.mm || 1, shield: !!d.shield, tink: 0, vzN: 0 }, o);
     e.maxHp = e.hp; e.x0 = e.x; e.y0 = e.y; e.z0 = e.z;
     if (e.g && groups[e.g]) groups[e.g].n++;

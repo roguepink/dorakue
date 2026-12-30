@@ -108,6 +108,12 @@ const ZONES = {
     ['flower', 18, 2.5, 14, 1.2, 2.0], ['flower2', 12, 2.5, 16, 1.2, 1.9], ['rock', 6, 5, 24, 0.9, 2.0], ['fence', 5, 3.9, 3.95, 1.2, 1.2],
     ['cloud', 2.4, 20, 64, 1.6, 3.2, [11, 26]],
   ] },
+  // 走る場面の 広い道(rw = 道の はば)
+  michi: { strip: 'road', rw: 13.4, props: [
+    ['tree', 16, 11, 40, 1.5, 2.8], ['tree2', 9, 17, 70, 2.2, 3.6], ['bigtree', 2.2, 21, 60, 1.0, 1.5], ['bush', 14, 7.8, 26, 1.0, 1.9],
+    ['flower', 24, 7.2, 14, 1.2, 2.0], ['flower2', 16, 7.2, 16, 1.2, 1.9], ['rock', 6, 8, 24, 0.9, 2.0], ['fence', 9, 7.1, 7.2, 1.2, 1.2], ['hay', 3, 9, 20, 1.0, 1.6],
+    ['cloud', 2.4, 20, 64, 1.6, 3.2, [11, 26]],
+  ] },
   village: { strip: 'road', props: [
     ['house', 9, 10, 34, 1.2, 1.7], ['house2', 7, 11, 44, 1.2, 1.8], ['hay', 6, 6, 20, 1.0, 1.6], ['fence', 12, 3.9, 3.95, 1.2, 1.2], ['windmill', 1.6, 22, 44, 1.6, 2.2],
     ['tree', 8, 9, 50, 1.5, 2.6], ['bush', 8, 5, 24, 1.0, 1.8], ['flower', 14, 2.5, 12, 1.2, 2.0], ['cloud', 2.4, 20, 64, 1.6, 3.2, [11, 26]],
@@ -232,7 +238,7 @@ const TALL = new Set(['tree', 'tree2', 'bigtree', 'pine', 'gtrunk', 'vine', 'dtr
 const FLOATY = { isleB: 0.7, temple: 0.6, cwisp: 0.5, cloud: 0.35, dcloud: 0.35, lily: 0.06 };
 const FLAME = { torch: ['#ffb04a', 2.15, 1.5], torchR: ['#ff7a4a', 2.15, 1.5], candle: ['#7affd0', 3.5, 1.3], brazier: ['#ffa040', 1.9, 2.0], lantern: ['#b0ffd0', 1.62, 1.3, 0.42] };
 const LIVE = {
-  meadow: { birds: '#ffffff', shade: 1, petal: ['#ffffff', '#ffc0dc'] }, village: { birds: '#ffffff', shade: 1, petal: ['#ffe9a0', '#ffffff'] }, river: { birds: '#ffffff', shade: 1, twink: '#ffffff' }, tunnel: { petal: ['#b8e86a', '#e8f08a'], twink: '#ffffff' }, rapids: { birds: '#ffffff', shade: 1, twink: '#ffffff' },
+  meadow: { birds: '#ffffff', shade: 1, petal: ['#ffffff', '#ffc0dc'] }, michi: { birds: '#ffffff', shade: 1, petal: ['#ffffff', '#ffc0dc'] }, village: { birds: '#ffffff', shade: 1, petal: ['#ffe9a0', '#ffffff'] }, river: { birds: '#ffffff', shade: 1, twink: '#ffffff' }, tunnel: { petal: ['#b8e86a', '#e8f08a'], twink: '#ffffff' }, rapids: { birds: '#ffffff', shade: 1, twink: '#ffffff' },
   grove: { shade: 1, petal: ['#b8e86a', '#ffe07a'], birds: '#f0ffd0' }, deep: { petal: ['#a8d85a', '#e0d060'] }, stream: { petal: ['#b8e86a', '#ffe07a'], twink: '#f0ffe0' }, kinoko: { petal: ['#8af0ff', '#e0a8ff'] },
   rapid: { twink: '#c8f0ff' }, lake: { twink: '#c8e0ff' }, graves: { birds: '#2a1e4a', shade: 1 }, parade: { birds: '#2a1e4a', petal: ['#ffc8f0', '#c8d0ff'] }, moor: { birds: '#2a1e4a', twink: '#c8ffe8' },
   ash: { smoke: '#7a6460', birds: '#3a1a18' }, lava: { smoke: '#7a5450', twink: '#ffe08a' }, crater: { twink: '#ffe08a', smoke: '#8a5a50' }, iceslide: { twink: '#ffffff' }, icecave: { snow: 1 }, aurora: { snow: 1 },
@@ -337,6 +343,8 @@ function shellMesh(def) {
   const m = new THREE.Mesh(g, bendy(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
   m.frustumCulled = false; m.position.y = -0.4; return m;
 }
+// 道の はば: 走る場面は 広く(飛びたったら だんだん ふつうの はばへ)
+const damp2 = (s) => s.w + (13.4 - s.w) * roadK; let roadK = 0;
 const MKEYS = ['near', 'far', 'hemi', 'sun', 'night', 'gy'], CKEYS = ['fog', 'hemiC', 'sky', 'ground'];
 
 let liftY = 0;
@@ -469,6 +477,7 @@ export const Scene = {
   },
 
   update(dt, dtReal, camX, camY) {
+    roadK = S.foot || S.fk > 0.98 ? 1 : damp(roadK, 0, 0.8, dt);
     const dd = S.v * dt, LV = LIVE[zone] || {};
     this.bk = damp(this.bk, S.phase === 'boss' ? 1 : S.phase === 'mid' ? 0.5 : 0, 0.7, dt); this.bolt = Math.max(0, this.bolt - dt * 2.6);
     if (zone === 'thunder' && (boltT -= dt) < 0) { boltT = boltT < -0.02 ? rnd(4, 8) : 0.16; this.bolt = 0.42; }      // 遠くの いなびかり
@@ -511,7 +520,7 @@ export const Scene = {
     const ov = s.strip && s !== floorS ? 6 : 0, zN = clamp(-(s.d0 - ov - S.dist), -300, 40), zF = clamp(-(s.d1 + ov - S.dist), -300, 40), len = zN - zF;
     if (!(len > 0.5)) { s.m.visible = false; if (s.face) s.face.visible = false; return; }
     s.m.visible = true;
-    s.m.scale.set(s.w, s.h || 1, len); s.m.position.z = (zN + zF) / 2; if (s.strip) this.shapeStrip(s, len, zN < 39.9, zF > -299);
+    s.m.scale.set(s === strips.road ? damp2(s) : s.w, s.h || 1, len); s.m.position.z = (zN + zF) / 2; if (s.strip) this.shapeStrip(s, len, zN < 39.9, zF > -299);
     if (s.face) { s.face.visible = zN < 39.9 && zN > -290; if (s.face.visible) { s.face.scale.set(s.w, s.h, 1); s.face.position.set(0, -0.4, zN + 0.05); } }
     s.tex.repeat.set(1, len / s.tile);
     s.tex.offset.y = (((S.dist - zN) / s.tile + flow) % 1 + 1) % 1;

@@ -6,6 +6,7 @@ import { Pl } from './player.js';
 import { Enemies, EB } from './enemy.js';
 import { Objs } from './objs.js';
 import { Boss } from './boss.js';
+import { Ashi } from './ashi.js';
 import { clamp, rnd, hashValue } from '../util.js';
 
 const th = [];                 // このコマの あぶない物
@@ -48,6 +49,7 @@ export const Auto = {
       for (const h of Boss.haz) { if (h.am) continue; if (h.kind === 'hole') { wantX = h.x; wantY = h.y; found = true; break; } if (h.safe && h.t < 1.6) { wantX = clamp(px, h.safe[0] + 1.2, h.safe[1] - 1.2); wantY = clamp(wantY, h.safe[2] + 1, h.safe[3] - 1); found = true; break; } }
       // 穴の あいた かべ(うろ・岩の穴)は 早めに 穴の まん中へ
       if (!found) { let bo = null; for (const o of Objs.obs) { if (!o.def.hole && !o.def.open && o.kind !== 'facade' || o.passed || o.am || o.z == null || o.z > 0 || o.z < -S.v * (0.9 + R)) continue; if (!bo || o.z > bo.z) bo = o; } if (bo) { const H = bo.def.hole ? bo.def.hole(bo) : { x: bo.x, y: wantY }; if (H.r > 5) { wantX = clamp(wantX, H.x - 3, H.x + 3); } else { wantX = H.x; wantY = H.y; found = true; } } }
+      { const r = S.foot && Ashi.near; if (!found && r && r.z > -62) { let b = r.gates[0]; for (const g of r.gates) if (g.def.want + g.v * 0.1 > b.def.want + b.v * 0.1) b = g; if (R > 0.35 || r.z > -30) { wantX = b.x; found = true; } } }
       if (!found) for (const p of Objs.picks) if (p.z > -55 && Math.abs(p.x) <= C.X) { wantX = p.x; wantY = p.y; found = true; break; }
       if (!found) {
         let best = null;

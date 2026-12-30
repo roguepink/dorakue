@@ -86,6 +86,7 @@ const CAPE = { allen: [1.0, 0.24, 0.22], garudo: [0.25, 0.45, 1.0], mina: [0.75,
 // ひっさつの いま: ultQ = 順番に わざを出す人 / ultN = つぎの人 / strikes = いま見えている わざ [{ id, m, t }]
 // ghost = 印をつけた後、放つ前に ちから(ほし・わかれた弾など)が 倒した敵の数。つぎの斉射の 数に 入れる(印は むだにならない)
 let m2 = 0, ghost = 0, just = 0, ultQ = [], ultN = 0, ultAll = 0, ultUse = 0; const strikes = [];      // ultUse = この面で 何回目の ひっさつか
+const live0 = () => S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss'; let dustT = 0;
 let rainT = 0, rainN = 0, ultT = 0, markT = 0, fullT = 0, lowT = 0, capeB = null;
 
 export const Pl = {
@@ -224,7 +225,10 @@ export const Pl = {
     if (this.rollT > 0) { this.rollT -= dt; nx += this.rollV * dt; }
     if (this.rollCd > 0) this.rollCd -= dt;
     if ((S.gust || S.wind) && this.rollT <= 0) nx += ((S.gust || 0) + (S.wind || 0)) * dt;      // ボスの 風で 流される
-    nx = clamp(nx, -C.X, C.X); ny = clamp(ny, C.Y0, S.yMax);
+    const XM = C.X + (C.FOOT.X - C.X) * S.fk; nx = clamp(nx, -XM, XM);
+    // 地面モード: 高さは きまった所(指は 左右だけ)。とびたつ時は しぜんに 上へ
+    if (S.foot) ny = damp(this.y, C.FOOT.y, 7, dt); else if (S.launch > 0) ny = Math.max(ny, damp(this.y, 5.4, 2.4, dt));
+    ny = clamp(ny, C.Y0, Math.max(S.yMax, this.y));
     const ivx = (nx - this.x) / Math.max(dtReal, 0.001), ivy = (ny - this.y) / Math.max(dtReal, 0.001);
     this.vx = damp(this.vx, ivx, 14, dtReal); this.vy = damp(this.vy, ivy, 14, dtReal);
     if (Math.abs(mv[0]) > 0.02) this.lastDir = Math.sign(mv[0]);
@@ -234,11 +238,13 @@ export const Pl = {
     const bk0 = clamp(-this.vx * 0.065, -0.95, 0.95), ns0 = clamp(this.vy * 0.046, -0.5, 0.5);
     for (const m of members) { const r = m.i ? 13 - m.i * 2.2 : 26; m.bk = damp(m.bk || 0, bk0, r, dtReal); m.ns = damp(m.ns || 0, ns0, r, dtReal); }
     // 川面すれすれ(低く飛ぶと 水しぶき・点)
+    if (S.fk > 0.6 && live0() && (dustT += dt) > 0.07) { dustT = 0; const m = members[Math.random() * n | 0]; if (m) Fx.spark(m.x + rnd(-0.3, 0.3), 0.18, m.z + 0.6, S.ura ? '#6a4a68' : '#e8d8b0', 0.9, 0.4, rnd(-1.5, 1.5), rnd(1, 2.6), 4); }
     if (S.lowBonus && this.y < 2.0) { lowT += dt; if (lowT > 0.12) { lowT = 0; S.score += C.SCORE.low; S.lowN = (S.lowN || 0) + 1; Fx.spark(this.x + rnd(-0.8, 0.8), 0.3, rnd(0, 2), '#dff6ff', 0.9, 0.45, rnd(-3, 3), rnd(3, 7), 6); } }
 
     // ---- 仲間の場所
     for (const m of members) {
       const s = this.slot(m.i, n, this.t);
+      if (S.fk > 0.001) { const g = this.form === 'tate' ? [m.i ? (m.i % 2 ? -0.95 : 0.95) : 0, 0, 1.15 * m.i] : this.form === 'yoko' ? [s[0], 0, 0.5 * Math.abs(s[0] / 1.7) + (m.i && !s[0] ? 1.6 : 0)] : [s[0] * 1.15, 0, s[1] * 1.15]; for (let q = 0; q < 3; q++) s[q] += (g[q] - s[q]) * S.fk; }
       if (m.away > 0) { m.away -= dt; m.z = damp(m.z, 7, 3, dt); m.y = damp(m.y, this.y + 5, 3, dt); if (m.away <= 0) Sfx.play('pick'); }
       else { const k = m.i === 0 ? 60 : (this.form === 'wa' ? 16 : 11); m.x = damp(m.x, this.x + s[0], k, dt); m.y = Math.max(0.5, damp(m.y, this.y + s[1], k, dt)); m.z = damp(m.z, s[2], 9, dt); }
       if (m.i === 0) { m.x = this.x; m.y = this.y; }
@@ -371,7 +377,7 @@ export const Pl = {
     const ht = this.hurtT > 0 ? this.hurtT / 0.55 : 0, blink = ultT <= 0 && this.inv > 0 && this.rollT <= 0 && ht < 0.35 && Math.floor(t * 16) % 2 === 0;
     { const r = ht > 0 ? ht * (0.55 + 0.45 * Math.sin(t * 40)) : 0, em = lambert().emissive; em.setRGB(r * 0.9, r * 0.05, r * 0.08); }      // 当たった: 赤く 点めつ
     // 飛ぶ姿勢: 体を ぐっと前へたおす・動いた方へ 体ごと かたむく・上下で 頭が上がる/下がる・くるりん で1回転
-    const fast = 1 + clamp(S.speed - 1, 0, 0.8), cs = C.HERO_S / 0.6, still = clamp(1 - Math.hypot(this.vx, this.vy) * 0.25, 0, 1);
+    const fk = S.fk, HS = C.HERO_S + (C.FOOT.hero - C.HERO_S) * fk, fast = 1 + clamp(S.speed - 1, 0, 0.8), cs = HS / 0.6, still = clamp(1 - Math.hypot(this.vx, this.vy) * 0.25, 0, 1);
     const landK = this.land > 0 ? Math.sin((1 - this.land / 0.3) * Math.PI) : 0;      // くるりんの あと: ふわっと しずんで もどる
     capeB.begin();
     for (const m of members) {
@@ -382,21 +388,23 @@ export const Pl = {
       o.visible = !(blink && m.away <= 0) && m.z < 6.5;
       // 待っている時は ゆっくり ただよう(1人ずつ ずれる)。当たると のけぞって 少し ばらける
       const bob = Math.sin(t * 3.1 + m.i * 1.9) * (0.06 + 0.07 * still) - landK * 0.32, sway = Math.sin(t * 1.7 + m.i * 2.1) * 0.07 * still + ht * ht * (m.i % 2 ? 0.7 : -0.7) * (m.i ? 1 : 0.3);
-      o.position.set(m.x + sway, m.y + bob + ht * 0.25, m.z + ht * 0.7); o.scale.set(C.HERO_S * tuck * (1 + landK * 0.08), C.HERO_S * tuck, C.HERO_S * tuck * (1 - landK * 0.06));
+      const rn = t * 14 + m.i * 1.3, hopY = Math.abs(Math.sin(rn)) * 0.13 + Math.sin(rp * Math.PI) * 1.5, footY = 0.8 * HS + 0.02 + hopY;      // 走る時: 足が 地面・はねる。くるりんは 横とび
+      o.position.set(m.x + sway * (1 - fk), (m.y + bob) * (1 - fk) + footY * fk + ht * 0.25, m.z + ht * 0.7); o.scale.set(HS * tuck * (1 + landK * 0.08), HS * tuck, HS * tuck * (1 - landK * 0.06));
       const wob = this.form === 'wa' && m.i > 0 ? Math.sin(t * 2.4 + m.i) * 0.2 : Math.sin(t * 2.2 + m.i * 2.3) * (0.05 + 0.05 * still) + ht * this.hurtX * 0.5;
-      o.rotation.set(-1.34 + nose, bank * 0.35, bank + spin + wob);
+      o.rotation.set((-1.34 + nose) * (1 - fk) - (0.16 - ht * 0.5) * fk, bank * 0.35 * (1 + fk * 0.6), bank * (1 - 0.72 * fk) + spin + wob * (1 - fk));
       const fl = Math.sin(t * 9 + m.i * 1.7);
       h.armR.rotation.x = 2.85 + fl * 0.05 - ht * 1.2; h.armL.rotation.x = 0.5 + fl * 0.1 + ht * 1.4; h.armL.rotation.z = -0.3 - ht * 0.5; h.armR.rotation.z = 0.1 + ht * 0.5;
       h.legL.rotation.x = 0.1 + fl * 0.2 * fast + ht * 0.6; h.legR.rotation.x = 0.1 - fl * 0.2 * fast - ht * 0.3;
+      if (fk > 0.001) { const sn = Math.sin(rn), mix = (o2, k2, v) => { o2.rotation[k2] += (v - o2.rotation[k2]) * fk; }; mix(h.legL, 'x', sn * 1.05); mix(h.legR, 'x', -sn * 1.05); mix(h.armL, 'x', -sn * 0.9); mix(h.armL, 'z', -0.12); mix(h.armR, 'x', -1.25 + sn * 0.12); mix(h.armR, 'z', 0.06); }
       if (m.away > 0 || !o.visible) continue;
       // マント: かたから うしろへ。風で はためき、動いた方と逆に なびく
       const w1 = Math.sin(t * 13 * fast + m.i * 1.7), w2 = Math.sin(t * 13 * fast + m.i * 1.7 - 1.4);
-      const ry = clamp(bank * 0.62, -0.6, 0.6), rx1 = -0.2 + w1 * 0.1 * fast + clamp(nose * 0.76, -0.5, 0.5), rx2 = rx1 - 0.12 + w2 * 0.3 * fast;
-      const L1 = 0.5 * cs, rz = bank + spin, cc = m.cape;
-      const sx = m.x + sway - Math.sin(rz) * 0.16 * cs, sy = m.y + bob + Math.cos(rz) * 0.16 * cs, sz = m.z - 0.12 * cs;
-      capeB.add(sx, sy, sz, 0.4 * cs, 1, L1, ry, rx1, rz, cc[0], cc[1], cc[2]);
-      capeB.add(sx + Math.sin(ry) * Math.cos(rx1) * L1, sy - Math.sin(rx1) * L1, sz + Math.cos(ry) * Math.cos(rx1) * L1, 0.54 * cs, 1, 0.6 * cs, ry * 1.5, rx2, rz + w2 * 0.12, cc[0] * 0.85, cc[1] * 0.85, cc[2] * 0.85);
-      Fx.sh(m.x, m.z, 1.3, m.y);
+      const ry = clamp(bank * 0.62, -0.6, 0.6), rx1 = -0.2 + w1 * 0.1 * fast + clamp(nose * 0.76, -0.5, 0.5), rx2a = rx1 - 0.12 + w2 * 0.3 * fast;
+      const L1 = 0.5 * cs, rz = (bank * (1 - 0.72 * fk)) + spin, cc = m.cape, rx1f = rx1 + (0.98 + w1 * 0.1 - rx1) * fk, rx2 = rx2a + (0.62 + w2 * 0.22 - rx2a) * fk;
+      const sx = m.x + sway * (1 - fk) - Math.sin(rz) * 0.16 * cs, sy = (m.y + bob) * (1 - fk) + (footY + 0.12 * cs) * fk + Math.cos(rz) * 0.16 * cs, sz = m.z - 0.12 * cs + 0.3 * cs * fk;
+      capeB.add(sx, sy, sz, 0.4 * cs, 1, L1, ry, rx1f, rz, cc[0], cc[1], cc[2]);
+      capeB.add(sx + Math.sin(ry) * Math.cos(rx1f) * L1, sy - Math.sin(rx1f) * L1, sz + Math.cos(ry) * Math.cos(rx1f) * L1, 0.54 * cs, 1, 0.6 * cs, ry * 1.5, rx2, rz + w2 * 0.12, cc[0] * 0.85, cc[1] * 0.85, cc[2] * 0.85);
+      Fx.sh(m.x, m.z, 1.3 + 0.5 * fk, m.y * (1 - fk)); if (fk > 0.5) continue;
       // 風のすじ(マントの先から うしろへ。はやいほど 長く)
       Fx.streak.add(m.x - 0.3 * cs, m.y + 0.1, m.z + 1.5 + 1.2 * fast, 0.16, 1, 2.2 * fast, 0, 0, 0, 0.35, 0.5, 0.6);
       Fx.streak.add(m.x + 0.3 * cs, m.y + 0.1, m.z + 1.5 + 1.2 * fast, 0.16, 1, 2.2 * fast, 0, 0, 0, 0.35, 0.5, 0.6);
@@ -406,7 +414,7 @@ export const Pl = {
     const pu = 0.5 + 0.12 * Math.sin(t * 10), c = this.barrier > 0 ? [0.6, 1, 0.8] : this.inv > 0 ? PINK : CY;
     Fx.hg(this.x, this.y, 0.4, 0.8 + pu * 0.4, c, 0.4); Fx.hg(this.x, this.y, 0.4, 0.4, WHITE, 1);
     Fx.hr(this.x, this.y, 0.4, C.HIT_R * 2.4, C.HIT_R * 2.4, WHITE, 0.5);
-    if (!S.sky) Fx.l(this.x, this.y - 0.5, this.x, 0.1, 0.2, 0.09, WHITE, 0.4);
+    if (!S.sky && fk < 0.5) Fx.l(this.x, this.y - 0.5, this.x, 0.1, 0.2, 0.09, WHITE, 0.4);
     if (!S.sky) Fx.gring.add(this.x, 0.09, 0.2, 2.2, 1, 2.2, 0, 0, 0, 0.5, 0.9, 1);
     if (this.rollT > 0) { const k = this.rollT / C.ROLL.time; Fx.hr(this.x, this.y, 0, C.ROLL.reflect * 2 * (1.2 - k * 0.4), C.ROLL.reflect * 2 * (1.2 - k * 0.4), CY, k, t * 9); Fx.g(this.x, this.y, 0, 6, CY, k * 0.6); }
     if (S.songT > 0) { const k = (t * 1.6) % 1; Fx.hr(this.x, this.y, 0, 2 + k * 5, 2 + k * 5, [1, 0.6, 0.85], 0.8 * (1 - k)); }
