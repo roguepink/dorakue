@@ -148,7 +148,7 @@ export const Mura = {
     const sw = (k, name, i) => tile(i, name, 'set', k, s[k] ? 'あり' : 'なし', !s[k]);
     return '<div class="tiles">' + sw('bgm', 'おんがく', 'music') + sw('sfx', 'こうかおん', 'sound') + sw('shake', 'がめんの ゆれ', 'shake') +
       tile('speed', 'うごき', 'sens', '', SENS_NAME[d.sens]) + tile('moji', 'じの おおきさ', 'set', 'big', s.big ? 'おおきい' : 'ふつう') + tile('image', 'がしつ', 'quality', '', s.quality === 'low' ? 'かるい' : 'ふつう') + '</div>' +
-      '<p class="note head">べつの あそびかた(おまけ)</p><div class="row2"><button type="button" class="sbtn" data-a="omake" data-v="hashiru.html#noinstall">はしる ばん</button><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button></div>' +
+      '<p class="note head">べつの あそびかた(おまけ)</p><button type="button" class="sbtn" data-a="omake" data-v="classic/">むかしの 2D ばん</button>' +
       '<p class="note head">そのほか</p><div class="row2"><button type="button" class="sbtn" data-a="title">タイトルへ</button><button type="button" class="sbtn kesu" data-a="wipe">セーブを けす</button></div>';
   },
 
