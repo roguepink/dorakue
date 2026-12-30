@@ -90,7 +90,7 @@ export const Mura = {
     h += '</div>';
     if (d.cleared || URA_MEN.some((n) => Stg.uraOpen(n))) {
       h += '<p class="note uraH">うらステージ</p><div id="uraList">';
-      for (const n of URA_MEN) { const no = URA_NO + n, ok = Stg.canPlay(no), k = Stg.key(no, d.diff), rank = d.ranks[k], sub = rank ? '<span class="r2">' + medals(d.medals[k]) + '<i class="kr r' + rank + '">' + rank + '</i></span>' : '<small>' + (ok ? 'こわいけど いってみる?' : n + 'めん クリアで ひらく') + '</small>'; h += '<button type="button" class="stbtn ura' + (ok ? '' : ' lock') + '" data-a="stage" data-v="' + no + '"><em>' + (ok ? n : ic('lock')) + '</em><span class="txt"><b>' + (ok ? STAGES[no].name : '???') + '</b>' + sub + '</span></button>'; }
+      for (const n of URA_MEN) { const no = URA_NO + n, ok = Stg.canPlay(no), k = Stg.key(no, d.diff), rank = d.ranks[k], sub = rank ? '<span class="r2">' + medals(d.medals[k]) + '<i class="kr r' + rank + '">' + rank + '</i></span>' : '<small>' + (ok ? 'いってみる?' : n + 'めん クリアで ひらく') + '</small>'; h += '<button type="button" class="stbtn ura' + (ok ? '' : ' lock') + '" data-a="stage" data-v="' + no + '"><em>' + (ok ? n : ic('lock')) + '</em><span class="txt"><b>' + (ok ? STAGES[no].name : '???') + '</b>' + sub + '</span></button>'; }
       h += '</div>';
     }
     const open = Stg.modesOpen();
