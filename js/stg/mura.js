@@ -7,6 +7,7 @@ import { HERO_DEFS } from '../heroes.js';
 import { MuraScene } from '../murascene.js';
 import { C } from './cfg.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
+import { URA_MEN, URA_NO } from './stages/uramen.js';
 import { Stg, FORGE, FORGE_MAX, forgeCost, LAST } from './save.js';
 import { Zukan, HERO_TEXT } from './zukan.js';
 import { Sugata } from './sugata.js';
@@ -87,6 +88,11 @@ export const Mura = {
       h += '<button type="button" class="stbtn' + (ok ? '' : ' lock') + (next ? ' now' : '') + '" data-a="stage" data-v="' + n + '"><em>' + (ok ? n : ic('lock')) + '</em><span class="txt"><b>' + STAGE_NAMES[n] + '</b>' + sub + '</span></button>';
     }
     h += '</div>';
+    if (d.cleared || URA_MEN.some((n) => Stg.uraOpen(n))) {
+      h += '<p class="note uraH">うらステージ</p><div id="uraList">';
+      for (const n of URA_MEN) { const no = URA_NO + n, ok = Stg.canPlay(no), k = Stg.key(no, d.diff), rank = d.ranks[k], sub = rank ? '<span class="r2">' + medals(d.medals[k]) + '<i class="kr r' + rank + '">' + rank + '</i></span>' : '<small>' + (ok ? 'こわいけど いってみる?' : n + 'めん クリアで ひらく') + '</small>'; h += '<button type="button" class="stbtn ura' + (ok ? '' : ' lock') + '" data-a="stage" data-v="' + no + '"><em>' + (ok ? n : ic('lock')) + '</em><span class="txt"><b>' + (ok ? STAGES[no].name : '???') + '</b>' + sub + '</span></button>'; }
+      h += '</div>';
+    }
     const open = Stg.modesOpen();
     for (const [id, name, text] of MODES) {
       const m = d.modes[id][d.diff];

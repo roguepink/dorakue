@@ -21,6 +21,7 @@ import { Hud } from './hud.js';
 import { ic, fade, more, show as uiShow } from './ui.js';
 import { Auto } from './auto.js';
 import { STAGES, STAGE_NAMES } from './stages/index.js';
+import { URA_HP, URA_NO, menName, omoteOf } from './stages/uramen.js';
 import { Stg, JOIN, LAST } from './save.js';
 import { Mura, SENS_NAME } from './mura.js';
 import { HERO_DEFS } from '../heroes.js';
@@ -39,7 +40,7 @@ const HITS = [2, 4, 9];      // ランク S・A・B は 当たった数も こ�
 // 点と 当たりの数から ランク(勝った時だけ)
 const rankOf = (sc) => { if (S.hits === 0) return 'S'; const R = stage.rank || [60000, 40000, 22000]; for (let i = 0; i < 3; i++) if (sc >= R[i] && S.hits <= HITS[i]) return 'SAB'[i]; return 'C'; };
 let playN = 0;
-let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, tipT0 = -99, moved = 0, dropN = 0, drawT = 0, orbT = 0;
+let last = 0, booted = false, endT = -1, endKind = null, stage = STAGES[clamp(Math.round(hashNum('stage', 1)), 1, 10) + (hashFlag('ura') ? 100 : 0)] || STAGES[1], cardT = 0, tut = 0, tutT = 0, tipT0 = -99, moved = 0, dropN = 0, drawT = 0, orbT = 0;
 // run = 'ぜんめん とおし'・'ボスラッシュ' の いま { kind, list 面の番号, i, score, gold, cleared, carry }(ふつうの面では null)
 // got = この面で もらった ごほうびの数(1 = 中ボスのあと、2 = ボスの前)
 let got = 0, bossT = 1e9, run = null, pow = { atk: 1, lockDmg: 1, ult: 1, inv: 0 }, keep = 0, lvWas = 1, spots = [], finds = [], warm = 0;
@@ -61,11 +62,13 @@ const Game = {
     playN++;                                          // 遊びの通し番号(前の回のタイマーを 見分ける)
     const d = Save.data.stg, keepPw = cont ? S.pw : null, keepGot = cont ? got : 0;
     if (!inRun) run = null;
+    S.ura = !!(STAGES[no] || stage).ura;      // 隊の 姿も かわるので 先に 決める
     d.party = Stg.fixParty(d.party); Pl.setParty(hashValue('party') ? hashValue('party').split(',') : d.party);
     pow = Stg.power(); keep = pow.keep;
     if (no && STAGES[no] && STAGES[no] !== stage) { stage = STAGES[no]; if (Scene.setTheme) Scene.setTheme(stage.theme); }
-    S.stageNo = stage.no;
+    S.stageNo = stage.no; S.ura = !!stage.ura;
     S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
+    if (S.ura) S.D = Object.assign({}, S.D, { hp: S.D.hp * URA_HP });      // うら: 敵の 体力 1.3倍
     if (inRun && run && run.kind === 'all' && run.i) S.D = Object.assign({}, S.D, { hp: S.D.hp * (1 + 0.05 * run.i), shoot: S.D.shoot * (1 + 0.04 * run.i) });      // とおし: ちからが たまる分、面が 進むほど 敵も 少し 強く
     Object.assign(S, {
       mist: -3, mistTo: -3, wind: 0, phase: 'fly', modal: null, t: t0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V, yMax: C.Y1, yMaxTo: C.Y1,
@@ -104,7 +107,7 @@ const Game = {
 
   // 遊んでいない画面へ(phase = 'title' か 'mura')
   rest(phase) {
-    run = null;
+    run = null; S.ura = !!stage.ura;
     Ashi.reset(); Enemies.reset(); EB.clear(); Objs.reset(); Boss.reset(); Fx.clear(); Pl.reset();
     Object.assign(S, { foot: 0, fk: 0, launch: 0, atk: 0, mist: -3, mistTo: -3, wind: 0, phase, modal: null, t: 0, time: 0, dist: 0, speed: 1, speedTo: 1, v: C.V * 0.8, yMax: C.Y1, yMaxTo: C.Y1, flat: false, lowBonus: false, hitBy: {}, combo: 0, score: 0 });
     bend.value.set(0, 0); Scene.reset(); Stage.load(stage); Stage.reset(0);
@@ -218,16 +221,18 @@ const Game = {
         const m = d.medals[key] || (d.medals[key] = {});
         m.clear = true; if (S.hits === 0) m.nohit = true; if (rank === 'S') m.s = true;
         // はじめて クリアした面: 仲間が ふえる・あそび方が ふえる
-        if (stage.no > d.cleared) {
+        if (stage.ura) { if (!d.ura[omoteOf(stage.no)]) { d.ura[omoteOf(stage.no)] = 1; res.news.push(['hero', menName(stage.no) + 'を せいは した!']); } }
+        else if (stage.no > d.cleared) {
           const id = JOIN[stage.no]; d.cleared = stage.no;
           if (id && Stg.hasHero(id)) { res.news.push(['hero', HERO_DEFS[id].name + 'が なかまに なった!']); d.hints.hensei = 0; }
+          if (STAGES[URA_NO + stage.no] && Stg.uraOpen(stage.no)) res.news.push(['hero', '「うら' + stage.no + 'めん」が ひらいた…']);
           if (stage.no === LAST) res.news.push(['hero', '「ぜんめん とおし」「ボスラッシュ」が ひらいた!']);
         }
         S.phase = 'clear';
       }
-      res.gold = Stg.goldFor(res, R, stage.no) + (S.goldAdd || 0); d.gold += res.gold;
+      res.gold = Math.round(Stg.goldFor(res, R, omoteOf(stage.no)) * (stage.ura ? 1.3 : 1)) + (S.goldAdd || 0); d.gold += res.gold;
       res.next = win && Stg.canPlay(stage.no + 1) ? stage.no + 1 : 0;
-      res.head = stage.no + 'めん ' + (STAGE_NAMES[stage.no] || stage.name);
+      res.head = menName(stage.no) + ' ' + (STAGE_NAMES[stage.no] || stage.name);
     }
     if (finds.length) { const n = finds.map((x) => Zukan.nameOf(x[0], x[1])).filter(Boolean); if (n.length) res.news.push(['find', 'ずかん: ' + n.slice(0, 3).join('・') + (n.length > 3 ? ' ほか' + (n.length - 3) : '')]); finds = []; }
     delete d.pendingClear;

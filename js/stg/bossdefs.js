@@ -7,6 +7,7 @@ import { Enemies } from './enemy.js';
 import { Engine } from '../engine.js';
 import { Sfx } from '../sfx.js';
 import { pose, ude, kiseki } from './kamae.js';
+import { uraDefs } from './bossdefsura.js';
 import { rnd, clamp, damp, smooth } from '../util.js';
 import * as THREE from '../../vendor/three/build/three.module.js';
 
@@ -57,6 +58,7 @@ export function moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }) {
 
   const L = [1.2, 1.2, 1.2];
   return {
+    ...uraDefs({ A, jidou, koe, ude, tubasa, hinoko, okoru, hasiru, oikake, juuji, donut, kago, rane, nami, tame, aite, P, wk, aku, off, L }),      // うらステージ
     // ================================================ 2面 もり: コウモリ
     mureOsa: {
       name: 'バサリンのおさ', src: 'basaOsa', kata: true, mid: true, move: 'fly', hp: 12000, scale: 1.42, r: 4.0, diveW: 2.3, cy: 0.6, baseY: 6.2, shotMul: 1, slamR: 2.6, col: '#5ad0c8', lit: L, score: 3500, z: -22, skin: 'wind', sx: 4.6, sy: 1.6, kakuseiText: 'おこった! むれを よぶぞ',

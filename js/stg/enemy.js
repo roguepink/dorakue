@@ -10,6 +10,7 @@ import { Fx, rgb, WHITE } from './fx.js';
 import { Sfx } from '../sfx.js';
 import { P, merge, box, sph, cyl, cone, ico } from '../geo.js';
 import { rnd, clamp, damp, smooth } from '../util.js';
+import { URA } from './ura.js';
 
 // ---- その面だけの まもの(顔は +z = こちら側。1 = だいたい 体の半分)
 const half = (r, a = 9, b = 5) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -83,6 +84,8 @@ export const DEFS = {
   kagebo: { geo: GEO.kagebo, name: 'カゲボウ', desc: 'まおうの かげ。きみの うごきを まねする', s: 2.9, r: 2.0, off: 0.2, hp: 75, score: 340, col: '#ff7ab8', rim: '#ff8ad0', max: 44 },
   himawashi: { geo: GEO.himawashi, name: 'ヒマワシ', desc: 'ひのたまを くるくる まわして なげてくる', s: 2.7, r: 2.2, off: 0.1, hp: 140, score: 480, col: '#ffa04a', rim: '#ffe08a', max: 6, mm: 2, sub: { geo: GEO.tama, max: 18, n: 3, pose: (e, i) => { if (i >= e.balls) return null; const a = e.t * 3 + i * 2.094; return [e.x + Math.cos(a) * 3.1, e.y + Math.sin(a) * 2.2, e.z + 0.8, 1.9, 1.9, 1.9, a, 0, 0, 1.2]; } } },
 };
+// うらステージの まもの: おもての 強さ・動きの まま、形と 名前だけ うらの物に
+for (const k in URA) DEFS['u_' + k] = Object.assign({}, DEFS[k], { ura: 1, omote: k, eye: null, sub: null, wakare: k === 'purun' }, URA[k]);
 
 const ease = (k) => 1 - (1 - k) * (1 - k);
 // ---- 動き(e.t = 生まれてからの秒)。x0,y0 = 出た時の場所
@@ -291,6 +294,7 @@ export const Enemies = {
   group() { const id = gid++; groups[id] = { n: 0, killed: 0, lost: 0 }; return id; },
 
   spawn(type, o = {}) {
+    if (S.ura && DEFS['u_' + type]) type = 'u_' + type;      // うらステージ: うらの まものに 入れかえる
     const d = DEFS[type]; if (!d) { console.warn('敵の名前が ちがいます:', type); return null; }
     if (list.length > 74) return null;
     const e = Object.assign({ type, def: d, x: 0, y: 5, z: -150, r: d.r, s: d.s, hp: d.hp * S.D.hp * S.K.hp, t: 0, st: 0, ph: rnd(0, 6.28), beh: 'come', lockable: true, flash: 0, ry: 0, lockT: 0, marks: 0, mm: d.mm || 1, shield: !!d.shield, tink: 0, vzN: 0 }, o);
@@ -303,7 +307,7 @@ export const Enemies = {
 
   // src: 'shot' / 'lock' / 'ult' / 'reflect'。info = { n: 同時ロックの数 }
   damage(e, dmg, src, info) {
-    if (e.dead) return;
+    if (e.dead || (e.mini && e.t < 0.3)) return;
     if (this.onDamage) this.onDamage(e, dmg, src, info);
     if (e.onDamage) { e.onDamage(dmg, src, info); return; }
     if (e.def.hard && src === 'shot') dmg *= 0.25;          // よろいの敵は 自動の弾が ほとんど効かない(ロックオンで)
@@ -313,7 +317,7 @@ export const Enemies = {
   },
   kill(e, src, info) {
     if (e.dead) return; e.dead = true;
-    const kind = DIE[e.type] || 'fly', D = e.def;
+    const kind = DIE[e.def.omote || e.type] || 'fly', D = e.def;
     Fx.burst(e.x, e.y, e.z, D.col, 6, 9, 1.0 * e.r, 0.45); Fx.burst(e.x, e.y, e.z, '#ffffff', 3, 5, 0.8, 0.28); Fx.pop(e.x, e.y, e.z + 0.5, e.r * 1.4, e.r * 4.6, 0.26, D.rimC, 0.8);
     Fx.g(e.x, e.y, e.z, e.r * 4.5, WHITE, 0.55);
     if (kind === 'hard') { Fx.shards(e.x, e.y, e.z, D.col, 8, 10, e.r * 0.5, 0.75); Fx.shards(e.x, e.y, e.z, '#8a90a8', 4, 7, e.r * 0.36, 0.7); }
@@ -323,6 +327,7 @@ export const Enemies = {
     const gr = e.g && groups[e.g]; let wipe = false;
     if (gr) { gr.killed++; if (gr.killed === gr.n && gr.n >= 3 && !gr.lost) wipe = true; }
     if (this.onKill) this.onKill(e, src, info, wipe);
+    if (D.wakare && !e.mini && src !== 'ult' && e.z < -16 && list.length < 48) for (const q of [-1, 1]) this.spawn(e.type, { mini: 1, beh: e.beh === 'march' ? 'march' : 'come', vz: e.beh === 'march' ? e.vz : 22, x: e.x + q * 1.3, y: e.y, z: e.z - 3, s: e.s * 0.6, r: e.r * 0.7, hp: e.maxHp * 0.3, pts: 40 });      // たおすと 2つに わかれる
     if (S.D.revenge && e.z < -26 && src !== 'ult') EB.aim(e);
   },
 

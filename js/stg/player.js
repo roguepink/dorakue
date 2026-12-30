@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine, Batch } from '../engine.js';
 import { buildHero } from '../heroes.js';
-import { P, merge, box, lambert } from '../geo.js';
+import { P, merge, box, cone, lambert } from '../geo.js';
 import { C } from './cfg.js';
 import { S, View, lam } from './core.js';
 import { Fx, rgb, WHITE } from './fx.js';
@@ -82,6 +82,13 @@ const WHY = { bullet: 'たまに あたった!', enemy: 'てきに ぶつかっ�
 // 弾の見た目(色は cfg.js の SHOT)
 const members = [], shots = [], lasers = [], marks = [];
 const CY = [0.5, 0.95, 1], OR = [1, 0.62, 0.15], PINK = [1, 0.35, 0.55], OR2 = [1, 0.42, 0.05], HEAD = [1, 0.85, 0.5];
+// うらステージの やみの すがた: 色を しずめて、ちいさな つのと つばさを つける(手は 2本の まま)
+const YAMI_CAPE = [[0.62, 0.05, 0.14], [0.3, 0.08, 0.42], [0.5, 0.06, 0.3], [0.2, 0.08, 0.36]]; let yamiG = null, yamiM = null;
+function yamiHero(m) {
+  if (!yamiM) { yamiM = lambert().clone(); yamiM.color.set('#a894d8'); yamiM.emissive.set('#1c0830'); } m.group.traverse((o) => { if (o.isMesh) o.material = yamiM; });      // みんなで 使う 材質は さわらない
+  yamiG = yamiG || merge([-1, 1].flatMap((s) => [P(cone(0.075, 0.34, 5), '#f0e0c0', { p: [s * 0.19, 1.62, 0.02], r: [0, 0, -s * 0.5], shade: 0.7 }), P(cone(0.05, 0.62, 4), '#3a1030', { p: [s * 0.42, 1.05, -0.26], r: [0, 0, -s * 1.0], shade: 0.8 }), P(cone(0.2, 0.62, 3), '#a01c3c', { p: [s * 0.48, 0.86, -0.27], r: [0, 0, -s * 1.9], s: [1, 1, 0.16], shade: 0.9 }), P(cone(0.16, 0.46, 3), '#7a1434', { p: [s * 0.36, 0.72, -0.27], r: [0, 0, -s * 2.5], s: [1, 1, 0.16], shade: 0.9 })]));
+  m.group.add(new THREE.Mesh(yamiG, lambert()));
+}
 const CAPE = { allen: [1.0, 0.24, 0.22], garudo: [0.25, 0.45, 1.0], mina: [0.75, 0.3, 1.0], clif: [0.4, 0.95, 0.65], leaf: [0.7, 1.0, 0.25], jin: [1.0, 0.66, 0.15], lulu: [1.0, 0.5, 0.78], drako: [0.95, 0.4, 0.1] };   // そらとぶ マントの色
 // ひっさつの いま: ultQ = 順番に わざを出す人 / ultN = つぎの人 / strikes = いま見えている わざ [{ id, m, t }]
 // ghost = 印をつけた後、放つ前に ちから(ほし・わかれた弾など)が 倒した敵の数。つぎの斉射の 数に 入れる(印は むだにならない)
@@ -109,10 +116,11 @@ export const Pl = {
     members.length = 0; shots.length = 0;
     this.ids.forEach((id, i) => {
       const model = buildHero(id), outer = new THREE.Group();
+      if (S.ura) yamiHero(model);
       outer.rotation.order = 'ZXY'; outer.scale.setScalar(C.HERO_S);
       model.group.position.set(0, -0.8, 0.1);
       outer.add(model.group); Engine.scene.add(outer);
-      members.push({ id, i, model, outer, x: this.x, y: this.y, z: i * 1.2, cd: i * 0.07, away: 0, shot: C.SHOT[id], col: rgb(C.SHOT[id].col), cape: CAPE[id] || [1, 1, 1], n: 0 });
+      members.push({ id, i, model, outer, x: this.x, y: this.y, z: i * 1.2, cd: i * 0.07, away: 0, shot: C.SHOT[id], col: rgb(C.SHOT[id].col), cape: S.ura ? YAMI_CAPE[i % 4] : CAPE[id] || [1, 1, 1], n: 0 });
     });
   },
   init() {

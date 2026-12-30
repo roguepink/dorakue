@@ -14,6 +14,7 @@ import './bosskata.js';
 import './bosskata2.js';
 import './bosskata3.js';
 import './bosskata4.js';
+import './bosskataura.js';
 import { moreDefs } from './bossdefs.js';
 import { kataMat } from './kata.js';
 import { ANIM, pose } from './kamae.js';

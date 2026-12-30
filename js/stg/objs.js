@@ -17,6 +17,7 @@ import { Fx, rgb, WHITE } from './fx.js';
 import { redBox } from './enemy.js';
 import { Sfx } from '../sfx.js';
 import { clamp } from '../util.js';
+import { uraObst } from './urakeshiki.js';
 
 const STONE = '#b8b0a0', STONE2 = '#989080';
 // 石の橋(水道橋のような2段。下の3つのアーチを くぐる)
@@ -251,16 +252,16 @@ export const Objs = {
     heartB = new Batch(heartGeo(), bendy(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })), 8, { colors: false });
   },
   // よける物の形を 先に作っておく(面を読みこんだ時に まとめて)
-  need(kind) { const d = OBST[kind]; if (d && !ob[kind]) ob[kind] = new Batch(d.geo(), d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : lam(), d.max * (d.twin != null ? 2 : 1), { colors: false });
+  need(kind0) { const d = OBST[kind0], kind = S.ura ? 'u_' + kind0 : kind0, geo = () => (S.ura ? uraObst(kind0, d.geo()) : d.geo()); if (d && !ob[kind]) ob[kind] = new Batch(geo(), d.mat === 'lit' ? bendy(new THREE.MeshBasicMaterial({ vertexColors: true })) : lam(), d.max * (d.twin != null ? 2 : 1), { colors: false });
     // カメラの すぐ前に 来た時だけ つかう 半とうめい版(見た目だけ。当たりは そのまま)
     if (d && !d.quiet && !obN[kind]) { const lit = d.mat === 'lit'; if (lit) nearF = nearF || bendy(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); else nearL = nearL || bendy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: true, depthWrite: false }));
-      obN[kind] = new Batch(ob[kind].mesh ? ob[kind].mesh.geometry : d.geo(), lit ? nearF : nearL, 8, { colors: false }); } },
+      obN[kind] = new Batch(ob[kind].mesh ? ob[kind].mesh.geometry : geo(), lit ? nearF : nearL, 8, { colors: false }); } },
   reset() { obs.length = 0; rings.length = 0; picks.length = 0; suck.length = 0; bursts.length = 0; },
 
   // lead 秒あとに 隊の所へ来るように置く
   addObst(kind, x, lead, o = {}) {
     const def = OBST[kind]; if (!def) { console.warn('よける物の名前が ちがいます:', kind); return null; }
-    const it = Object.assign({ kind, def, x, d: S.dist + lead * S.v, s: def.s, r: def.r, a0: Math.random() * 6.28, spin: 0.55, passed: false }, o);
+    const it = Object.assign({ kind, k: S.ura ? 'u_' + kind : kind, def, x, d: S.dist + lead * S.v, s: def.s, r: def.r, a0: Math.random() * 6.28, spin: 0.55, passed: false }, o);
     this.need(kind); it.rects = def.rects ? def.rects(it) : []; obs.push(it); return it;
   },
   // kind: 'ring' ふつう / 'a' 'b' わかれ道 / 'heal' ハートがもどる
@@ -330,7 +331,7 @@ export const Objs = {
     for (const o of obs) {
       const z = o.z, d = o.def; if (z == null || z < C.SPAWN_Z - 20 || (d.zMax && z > d.zMax)) continue;
       const tt = Math.max(0, -z / Math.max(1, S.v)), H = d.hole && d.hole(o);
-      const p = d.pose ? d.pose(o, tt) : null, nr = z > NEAR && obN[o.kind]; if (nr && z > 4.5) continue; const b = nr || ob[o.kind]; if (nr && z > nz) nz = z;
+      const p = d.pose ? d.pose(o, tt) : null, nr = z > NEAR && obN[o.k]; if (nr && z > 4.5) continue; const b = nr || ob[o.k]; if (nr && z > nz) nz = z;
       // 通りすぎた 木や 柱は、カメラの前を ふさがないように 横へ すばやく よける(見た目だけ)
       const yk = z > 0 && !H && !d.pass && !d.wideShadow && !d.quiet && !d.twin && !d.open ? ((p ? p.x : o.x) < px ? -1 : 1) * (0.4 + 0.1 * z) * z : 0;
       if (d.open) { const g = d.open(o, tt); b.add(o.x + g, 0, z, 1, 1, 1); b.add(o.x - g, 0, z, 1, 1, 1, Math.PI); }      // しまる門(2まい)
