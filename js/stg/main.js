@@ -90,7 +90,7 @@ const Game = {
     tut = (t0 === 0 && stage.no === 1 && !run && d.plays < 2 && !S.auto) ? 1 : 0; tutT = 0; moved = 0;
     tipT0 = -99; if (tut) Hud.tip('ゆびを <b>すべらせて</b> うごこう', 0);
     d.plays++; saveSave();
-    Sound.bgm(stage.bgm || 'field');
+    Sound.bgm(stage.bgm || 'field'); Sound.warm(['midboss', stage.bossBgm || 'boss', 'clear', 'mura']);
     window.__stats.result = null;
   },
 
@@ -191,7 +191,7 @@ const Game = {
     if (endKind === 'win' && stage.no === LAST && (!run || (run.kind === 'all' && run.i === run.list.length - 1)) && (!S.auto || hashFlag('ending'))) { d.pendingClear = stage.no; Game.ending(() => { S.phase = 'clear'; show('hud', true); Game.finish(); }, !!d.hints.ending, run ? null : { no: stage.no, nohit: S.hits === 0, rank: rankOf(S.score + Math.max(0, C.SCORE.nomiss - C.SCORE.miss * S.hits)) }); d.hints.ending = 1; saveSave(); return; }
     Game.finish();
   },
-  ending(done, ask, res) { S.phase = 'ending'; show('hud', false); Fx.clear(); Hud.fork(null, null); Hud.drawFork(); Sound.bgm(null); Ending.play(done, ask, res); },
+  ending(done, ask, res) { S.phase = 'ending'; show('hud', false); Fx.clear(); Hud.fork(null, null); Hud.drawFork(); Sound.bgm('castle'); Ending.play(done, ask, res); },
 
   finish() {
     const win = endKind === 'win', d = Save.data.stg, key = stage.no + '-' + S.diff, st = window.__stats;
@@ -234,7 +234,7 @@ const Game = {
     saveSave();
     S.result = res; window.__result = res; st.result = res.result;
     if (win) { Hud.result(res); Sfx.play(res.news.some((x) => x[0] === 'hero') ? 'join' : 'rank'); }
-    else Hud.over(res, !run && !S.continued && S.checkT > 0);
+    else { Sound.bgm('mura'); Hud.over(res, !run && !S.continued && S.checkT > 0); }
     if (win || run) Share.prepare({ head: res.head, diff: S.D.name, big: run ? '' : rank, score: res.score, isBest: res.best, sub: (run ? run.cleared + 'めん クリア ・ ' : '') + 'さいだいコンボ ×' + res.maxCombo + ' ・ どうじ ×' + res.maxLock, medals: run ? null : [true, S.hits === 0, rank === 'S'] });
   },
   // とおし・ラッシュの 1面が終わった。つづくなら true(すぐ つぎの面へ)
