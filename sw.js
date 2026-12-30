@@ -10,7 +10,7 @@ const CORE = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'css/stg
   'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js',
   'js/stg/main.js', 'js/engine.js', 'js/config.js', 'js/util.js', 'js/audio.js', 'js/save.js', 'js/sfx.js', 'js/stg/cfg.js', 'js/stg/core.js', 'js/stg/fx.js',
   'js/geo.js', 'js/stg/scene.js', 'js/world.js', 'js/fx.js', 'js/state.js', 'js/stg/objs.js', 'js/stg/enemy.js', 'js/enemies.js', 'js/party.js', 'js/heroes.js',
-  'js/bullets.js', 'js/gates.js', 'js/skills.js', 'js/formation.js', 'js/pickups.js', 'js/stg/player.js', 'js/stg/boss.js', 'js/bosses/base.js', 'js/hazards.js',
+  'js/bullets.js', 'js/gates.js', 'js/skills.js', 'js/formation.js', 'js/pickups.js', 'js/stg/player.js', 'js/stg/boss.js', 'js/stg/ashi.js', 'js/stg/kata.js', 'js/stg/bosskata.js', 'js/stg/kamae.js', 'js/stg/wazaboss.js', 'js/bosses/base.js', 'js/hazards.js',
   'js/bosses/kingpurun.js', 'js/bosses/giantbasaky.js', 'js/bosses/iwaotoko.js', 'js/bosses/ghostlord.js', 'js/bosses/parts.js', 'js/bosses/drago.js',
   'js/bosses/icegolem.js', 'js/bosses/hellbird.js', 'js/bosses/blackdrago.js', 'js/bosses/yamikishi.js', 'js/bosses/zolga.js', 'js/stg/stage.js', 'js/stg/hud.js',
   'js/stg/auto.js', 'js/stg/stages/index.js', 'js/stg/stages/st01.js', 'js/stg/stages/st02.js', 'js/stg/stages/st03.js', 'js/stg/stages/st04.js',

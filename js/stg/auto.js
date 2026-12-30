@@ -6,6 +6,7 @@ import { Pl } from './player.js';
 import { Enemies, EB } from './enemy.js';
 import { Objs } from './objs.js';
 import { Boss } from './boss.js';
+import { KINDS } from './wazaboss.js';
 import { Ashi } from './ashi.js';
 import { clamp, rnd, hashValue } from '../util.js';
 
@@ -31,6 +32,7 @@ export const Auto = {
     }
     for (const h of Boss.haz) {
       if (h.am == null) h.am = Math.random() < blind * 0.6; if (h.am || h.t > look + 0.3 || h.kind === 'mark') continue;
+      if (KINDS[h.kind]) { th.push({ k: 9, h, tt: Math.max(0.05, h.kind === 'ten' ? h.t : h.t - h.D), win: 0.3 }); continue; }
       if (h.follow && h.kind !== 'slam' && h.t > h.follow + 0.1) continue;
       if (h.kind === 'rects') { th.push({ k: 5, rects: h.rects, tt: h.t, win: 0.3 }); continue; }
       if (h.kind === 'h') th.push({ k: 2, c: h.c, hw: h.hw, tt: h.t, win: 0.25 });
@@ -131,6 +133,7 @@ function bad1(t, x, y, m) {
   if (t.k === 5) { for (const q of t.rects) if (x > q[0] - m - 0.3 && x < q[1] + m + 0.3 && y > q[2] - m - 0.3 && y < q[3] + m + 0.3) return true; return false; }
   if (t.k === 4) return Math.hypot(x - t.x, y - t.y) > t.r - m - 0.25;
   if (t.k === 6) return Math.abs(-Math.sin(t.h.an) * (x - t.h.cx) + Math.cos(t.h.an) * (y - t.h.cy)) < t.hw + m + 0.3;
+  if (t.k === 9) return KINDS[t.h.kind].bad(t.h, x, y, m + 0.15);
   if (t.y1 && y > t.y1 + m) return false;
   return Math.abs(x - t.c) < t.hw + m + 0.3;
 }
