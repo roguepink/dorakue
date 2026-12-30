@@ -17,7 +17,7 @@ const KEN = {
   hoeru: { kamae: [-0.5, 0.3, 1.05, -0.9, 0.2, 0, 0.3], utsu: [-0.75, 0.45, 1.35, -0.7, 0.3, 0, -0.32] },
 };
 const HIDARI = { yasumi: [0.1, 0, -0.42, -1.0], yoko: [-0.6, 0, -0.6, -1.1], tate: [-0.4, 0, -0.5, -0.9], tsuki: [-0.7, 0, -0.5, -1.3], nage: [-1.0, 0, -0.4, -0.5], kakageru: [-0.3, 0, -0.8, -0.6], hoeru: [-0.75, -0.45, -1.35, -0.7] };
-function ude(b, dt, k) {
+export function ude(b, dt, k) {
   const m = b.model, a = b.act; let R = KEN.yasumi, L = HIDARI.yasumi, sp = 6;
   if (b.stun > 0) { R = [-0.1, 0, 0.15, -0.3, 0.6, 0, 0.42]; L = [-0.1, 0, -0.15, -0.3]; }
   else if (a) {
@@ -30,7 +30,7 @@ function ude(b, dt, k) {
   m.body.rotation.y = c.R[5] * 0.55; m.body.rotation.x = c.R[6] * 0.7; m.head.rotation.x = -c.R[6] * 0.6 + br; m.head.rotation.z = b.stun > 0 ? Math.sin(b.life * 7) * 0.16 : 0;
 }
 // 剣が ふられた 光の すじ
-function kiseki(b, o, len, col) {
+export function kiseki(b, o, len, col) {
   const w = new THREE.Vector3(), u = new THREE.Vector3(); o.localToWorld(w.set(0, 0, len)); o.localToWorld(u.set(0, 0, len * 0.45)); const L = b.trail || (b.trail = []); const fast = b.act && b.act.e > 0 && b.act.e < 0.22;
   if (fast) L.push([w.x, w.y, w.z, u.x, u.y, 1]); for (let i = L.length - 1; i >= 0; i--) { L[i][5] -= 0.075; if (L[i][5] <= 0) L.splice(i, 1); }
   for (let i = 1; i < L.length; i++) { const A = L[i - 1], B = L[i], k = B[5]; Fx.l(A[0], A[1], B[0], B[1], B[2], 1.6 * k, col, 0.8 * k); Fx.l((A[0] + A[3]) / 2, (A[1] + A[4]) / 2, (B[0] + B[3]) / 2, (B[1] + B[4]) / 2, B[2], 2.4 * k, col, 0.4 * k); }

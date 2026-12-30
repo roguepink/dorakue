@@ -10,17 +10,11 @@
 import * as THREE from '../../vendor/three/build/three.module.js';
 import { Engine, Batch } from '../engine.js';
 import { BOSSES } from '../bosses/base.js';
-import '../bosses/kingpurun.js';
-import '../bosses/giantbasaky.js';
-import '../bosses/iwaotoko.js';
-import '../bosses/ghostlord.js';
-import '../bosses/drago.js';
-import '../bosses/icegolem.js';
-import '../bosses/hellbird.js';
-import '../bosses/blackdrago.js';
-import '../bosses/yamikishi.js';
-import '../bosses/zolga.js';
 import './bosskata.js';
+import './bosskata2.js';
+import './bosskata3.js';
+import './bosskata4.js';
+import { moreDefs } from './bossdefs.js';
 import { kataMat } from './kata.js';
 import { ANIM, pose } from './kamae.js';
 import { addWaza, KINDS, wazaUpdate, wazaDraw, wazaClear, setBall } from './wazaboss.js';
@@ -148,11 +142,7 @@ function armsFly(b, dt, X, Y, swing = 0.5, up = 0) {
 const casting = (b, dt) => { let k = 0; for (const h of haz) if (h.t > 0.12 && h.t < 1.5) k = 1; return (b.castK = damp(b.castK || 0, k, 7, dt)); };
 
 // 1体ずつ ちがう かまえ(わざの 前ぶれの間): [前後の かたむき, 左右の かたむき, 上下, 横のふくらみ, たてののび, ふるえ, ひねり]
-const KAMAE = {
-  ooPurun: [0, 0, 0, 0, -0.2, 0, 0], kingPurun: [0, 0, 0, 0, -0.24, 0, 0], mureOsa: [-0.34, 0, 0.8, 0, 0, 0, 0], giantBasaky: [-0.2, 0, 0.5, 0.05, 0, 0, 0], iwakoroDai: [0, 0, 0, 0, 0, 0.16, 0], iwaOtoko: [-0.09, 0, -0.5, 0.03, -0.04, 0.05, 0],
-  yurei3: [0, 0.12, 0.6, 0, 0.1, 0, 0], ghostLord: [-0.08, 0, 0.7, 0.04, 0.06, 0, 0], hinotori: [0.3, 0, -0.5, 0.06, 0, 0, 0], drago: [-0.1, 0, 0.5, 0.05, 0, 0, 0], yukiOtoko: [-0.13, 0, 0.3, 0.05, 0, 0, 0], iceGolem: [-0.06, 0.05, -0.4, 0, 0, 0.07, 0],
-  kaminariGumo: [0, 0, 0, 0.16, 0.1, 0.05, 0], hellBird: [-0.26, 0.1, 0.6, 0, 0, 0, 0], yamiMadoushi: [0, 0, 0.8, 0, 0.05, 0, 0.14], blackDrago: [-0.12, 0.05, 0.6, 0.05, 0, 0.03, 0], tetsuMonban: [0.05, 0, -0.3, 0, 0, 0, 0.24], yamiKishi: [0.04, 0, -0.2, 0, 0, 0, 0.13], shinigamiKozuchi: [0, 0.2, 0.3, 0, 0, 0, 0.1], zolga: [-0.08, 0, 0.6, 0.05, 0.03, 0, 0],
-};
+const KAMAE = { iwaGuchi: [0, 0, 0, 0, 0, 0.14, 0], raijin: [0, 0, 0.3, 0.03, 0, 0.05, 0] };
 const REST = [0, 0, 0, 0, 0, 0, 0];
 
 // 見せ場の わざ: 体力が 3分の1に なったら 1回だけ。ちからを ためる → よけ方が 1つの 大わざ
@@ -219,351 +209,8 @@ export const BOSS_DEFS = {
       ],
     },
   },
-  // ---- 2面 もり: 羽の音のむれ → 大コウモリ(羽で 胸の宝石を かくす)
-  mureOsa: {
-    name: 'バサリンのおさ', src: 'mureOsa', mid: true, move: 'fly', hp: 12000, scale: 2.7, r: 3.9, diveW: 2.3, cy: 0.5, baseY: 6.4, shotMul: 1, slamR: 2.6, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 3500, z: -22, skin: 'wind', sx: 5, sy: 1.8,
-    anim(b) { wing(b.model, Math.sin(b.life * 10) * 0.6); b.model.body.rotation.z = Math.sin(b.life * 2) * 0.08; },
-    attacks: [
-      function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b); yield 3.6; },
-      function* (b) { A.shield(b, 'basaky', 6, { hp: 30 }); S.tip && S.tip('まわりの むれは <b>ロックオン</b>で!'); yield 1.4; A.fan(b, 3, 5); yield 1.8; },
-      function* (b) { A.say(b, 'かぜ! はんたいへ なぞって'); A.gust(b, S.px > 0 ? 1 : -1, 2.6, 3.4); yield 3.2; },
-      function* (b) { A.fan(b, 3, 5); yield 1.0; A.fan(b, 3, 5, { dy: 1.6 }); yield 1.8; },
-    ],
-  },
-  giantBasaky: {
-    name: 'ジャイアントバサリン', src: 'giantBasaky', tight: 0.15, oi: [6.0, 2], move: 'fly', enter: 'over', hp: 37800, scale: 3.2, r: 5.0, diveW: 2.4, cy: 0.5, baseY: 6.8, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#5ad0c8', lit: [1.7, 1.75, 1.75], score: 11000, z: -23, sway: 3.5, skin: 'wind', sx: 5, sy: 1.6,
-    *miseba(b) { A.say(b, 'もりの おおたつまき! みどりへ'); let s = S.px < -2 ? 0 : S.px > 2 ? 2 : 1; for (const T of [2.6, 2.6, 2.5, 2.5]) { s = s === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1; A.lanes(b, s, T); Engine.shake(0.4); yield 1.75; } yield 1.6; },
-    intro: 'そらから くるぞ!', tip: 'はねが ひらいたら むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'もっと はやくなった!',
-    weak: (b) => [b.x, b.y + 0.2 * b.def.scale, b.z + 1.42 * b.def.scale + 0.3], open: (b) => b.dive || b.gust || (b.life % 8.5) < 6,
-    anim(b, dt) {
-      const m = b.model, cl = b.def.open(b) ? 0 : 1; b.cl = damp(b.cl || 0, cl, 6, dt); const f = Math.sin(b.life * (b.phase === 2 ? 11 : 8)) * 0.55 * (1 - b.cl);
-      m.wl.rotation.set(0, b.cl * 1.35, -f); m.wr.rotation.set(0, -b.cl * 1.35, f); m.wl.position.z = m.wr.position.z = b.cl * 1.5;      // 羽で 胸を かくす
-    },
-    attacks: [
-      function* (b) { A.fan(b, 3, 5); yield 1.6; },
-      function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b); yield 3.7; },
-      function* (b) { A.say(b, 'つよい かぜ! はんたいへ'); A.gust(b, S.px > 0 ? 1 : -1); yield 1.2; A.fan(b, 3, 6); yield 2.4; },
-      function* (b) { A.say(b, 'おとの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.2), S.py + off(1.8), 2.4, 2.2); yield 2.8; },
-      function* (b) { A.say(b, 'むれを よぶ'); A.shield(b, 'basaky', 7); yield 2.4; A.fan(b, 3, 5); yield 1.4; },
-    ],
-    kakusei: {
-      at: 0.5,
-      attacks: [
-        function* (b) { A.say(b, 'きゅうこうか 2れんぞく!'); A.dive(b, 1.9); yield 3.3; A.dive(b, 1.8); yield 3.7; },
-        function* (b) { A.say(b, 'おとの わ! 2れんぞく'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.3, 2.1); yield 1.5; A.hole(b, S.px + off(3.4), S.py + off(1.8), 2.3, 2.1); yield 2.6; },
-        function* (b) { A.say(b, 'つよい かぜ! はんたいへ'); const d = S.px > 0 ? 1 : -1; A.gust(b, d, 2.6); yield 3.0; A.gust(b, -d, 2.6); yield 3.0; },
-        function* (b) { A.fan(b, 5, 9); yield 1.2; A.shield(b, 'basaky', 6); yield 2.4; },
-      ],
-    },
-  },
-  // ---- 3面 どうくつ: 大岩 → 岩の巨人(うでを とばすと 胸が 開く)
-  iwakoroDai: {
-    name: 'イワコロ大', src: 'iwakoroDai', slow: 0.88, mid: true, hp: 12500, scale: 3.3, r: 5.0, cy: 0, baseY: 5.4, hopH: 2.6, shotMul: 1, slamR: 2.9, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [1.9, 1.65, 1.6], score: 4000, z: -22, skin: 'rock', splash: '#c8c0e0',
-    anim(b, dt) { b.model.ball.rotation.x += dt * (b.leap ? 14 : 5); b.model.ball.rotation.z = Math.sin(b.life) * 0.3; },
-    attacks: [
-      function* (b) { A.say(b, 'ころがり タックル!'); yield* hop(b, 1); },
-      function* (b) { A.say(b, 'いわが ふる! まるから でろ'); A.meteor(b, 3, 2.0, 2.0, 0.6); yield 3.4; },
-      function* (b) { A.say(b, 'いわの かべ! あいた ところへ'); A.lanes(b, S.px < -2 ? 1 + (Math.random() * 2 | 0) : S.px > 2 ? (Math.random() * 2 | 0) : (Math.random() < 0.5 ? 0 : 2), 2.3); yield 2.9; },
-      function* (b) { A.fan(b, 3, 5); yield 1.8; },
-    ],
-  },
-  iwaOtoko: {
-    name: 'イワオトコ', src: 'iwaOtoko', tight: 0.15, oi: [5.4, 2], slow: 0.88, move: 'walk', hp: 35000, scale: 2.5, r: 6.0, cy: 6.4, baseY: -0.8, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.55, 1], col: '#c8c0e0', lit: [2.0, 1.75, 1.65], score: 12000, z: -22, sway: 3, skin: 'rock', splash: '#d8d0f0',
-    *miseba(b) { A.say(b, 'だいじしん! うえへ にげろ'); for (let i = 0; i < 5; i++) { A.wall(b, 'h', 1.8 + i * 0.28, 2.6 + i * 0.28, 2.3); Engine.shake(0.5 + i * 0.15); Fx.wave(b.x, b.z, 2, 16, 0.7, '#d8d0f0'); Sfx.play('slam'); yield 1.5; } yield 1.6; },
-    intro: 'いわの きょじんだ!', tip: 'うでを とばすと むねの <b>あかい いし</b>が ひらく!', kakuseiText: 'りょううでを とばす!',
-    weak: (b) => [b.x, b.y + 3.3 * b.def.scale, b.z + 1.9 * b.def.scale], open: (b) => b.openT > 0,
-    anim(b, dt) {
-      const m = b.model, sc = b.def.scale, st = b.life * 6; m.body.rotation.z = Math.sin(st) * 0.05; m.body.rotation.x = b.openT > 0 ? -0.12 : 0;
-      for (const [k, s, a] of [['l', -1, m.al], ['r', 1, m.ar]]) {
-        const q = b.arms && b.arms[k]; let x = s * 2.5, y = 4.4, z = 0, rx = Math.sin(st + (s > 0 ? 0 : 3.14)) * 0.5, sc2 = 1;
-        if (q) {      // うでが とぶ: かまえる → 丸へ → 手前で くだけて もどる
-          q.t += dt; const p = q.t / q.T;
-          if (p < 0.45) { rx = -2.4 * smooth(p / 0.3); z = 0.6; } else if (p < 1) { const e = smooth((p - 0.45) / 0.55); rx = -1.57; sc2 = 1 + (1.75 / sc - 1) * e; x += ((q.h.x - b.x) / sc - x) * e; y += ((q.h.y - b.y) / sc - y) * e; z = 0.6 + ((-2 - b.z) / sc - 0.6) * e; }
-          else { const e = clamp((q.t - q.T - 2.4) / 0.8, 0, 1); sc2 = Math.max(0.01, e); y += (1 - e) * 6; if (e >= 1) b.arms[k] = null; }
-        }
-        a.position.set(x, y, z); a.rotation.x = rx; a.scale.setScalar(sc2);
-      }
-    },
-    attacks: [
-      function* (b) { A.say(b, 'ロケット パンチ! まるから でろ'); A.punch(b, 'l'); yield 5.0; },
-      function* (b) { A.say(b, 'いわの かべ! あいた ところへ'); A.lanes(b, Math.random() * 3 | 0, 2.4); yield 3.0; },
-      function* (b) { A.fan(b, 3, 5); yield 1.5; },
-      function* (b) { A.say(b, 'ロケット パンチ! まるから でろ'); A.punch(b, 'r'); yield 5.0; },
-      function* (b) { A.say(b, 'いわが ふる! まるから でろ'); A.meteor(b, 5, 2.0, 1.7); yield 3.6; },
-      function* (b) { A.say(b, 'じひびき! うえへ'); A.wall(b, 'h', 2.0, 2.6, 2.0); yield 2.6; },
-    ],
-    kakusei: {
-      at: 0.5,
-      attacks: [
-        function* (b) { A.say(b, 'りょううで パンチ!'); A.punch(b, 'l', 1.6); yield 1.3; A.punch(b, 'r', 1.6); yield 5.2; },
-        function* (b) { A.say(b, 'いわの かべ 2れんぞく!'); A.lanes(b, Math.random() * 3 | 0, 2.3); yield 1.8; A.lanes(b, Math.random() * 3 | 0, 2.3); yield 2.9; },
-        function* (b) { A.say(b, 'ロケット パンチ!'); A.punch(b, 'l', 1.5); yield 2.2; A.fan(b, 5, 8); yield 2.8; },
-        function* (b) { A.say(b, 'じひびき! うえへ'); A.wall(b, 'h', 2.0, 2.6, 1.9); yield 1.2; A.meteor(b, 4, 1.9, 1.8); yield 3.4; },
-      ],
-    },
-  },
-  // ---- 4面 はかば: 3きょうだい → おばけの ぬし(消える・分身)
-  yurei3: {
-    name: 'ユウレイ3きょうだい', src: 'yurei3', mid: true, move: 'float', hp: 11500, scale: 3.0, r: 4.6, cy: 3.4, baseY: 2.2, shotMul: 1, slamR: 2.7, halo: [0.55, 0.45, 1], col: '#d8d0ff', score: 4500, z: -22, skin: 'ghost', ghost: true, sx: 3, sy: 1.0,
-    anim(b, dt) {      // 3人が 輪になって まわる。へるたびに 1人ずつ にげる
-      const n = b.hp > b.maxHp * 0.66 ? 3 : b.hp > b.maxHp * 0.33 ? 2 : 1; b.gone = b.gone || [1, 1, 1];
-      b.model.g.forEach((m, i) => { const a = b.life * 1.1 + i * 2.094, on = i < n ? 1 : 0; b.gone[i] = damp(b.gone[i], on, 4, dt); m.position.set(Math.cos(a) * 2.5, Math.sin(b.life * 3 + i * 2.1) * 0.3 + (1 - b.gone[i]) * 5, Math.sin(a) * 1.6); m.scale.setScalar(0.72 * Math.max(0.01, b.gone[i])); m.rotation.z = Math.sin(b.life * 2 + i) * 0.12; });
-    },
-    attacks: [
-      function* (b) { A.say(b, 'じゅんばんに うつよ'); for (let i = 0; i < 3; i++) { A.fan(b, 1, 0); yield 0.45; } yield 1.4; },
-      function* (b) { A.warp(b, off(5)); yield 0.9; A.say(b, 'おいかける ひかり! よこへ'); A.snipe(b); yield 1.0; A.snipe(b); yield 2.2; },
-      function* (b) { A.say(b, 'ひとだまの かべ! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.3); yield 2.9; },
-    ],
-  },
-  ghostLord: {
-    name: 'ゴーストロード', src: 'ghostLord', tight: 0.2, oi: [6.0, 2], move: 'float', enter: 'fade', hp: 27500, scale: 2.9, r: 5.2, cy: 6.0, baseY: -1.4, coreR: 2.3, shotMul: 0.35, slamR: 3, halo: [0.6, 0.45, 1], col: '#c8a8ff', score: 13000, z: -21, sway: 3, skin: 'ghost', ghost: true, sx: 4, sy: 0.9,
-    *miseba(b) { A.say(b, 'おばけの ぎょうれつ! すきまへ'); const d = S.px > 0 ? -1 : 1; for (let i = 0; i < 3; i++) { A.curtain(b, d * [2.6, 0.2, -2.2][i], [5, 5.8, 5][i], 3.3, 2.7); yield 2.8; } yield 1.5; },
-    intro: 'おばけの ぬしが でた!', tip: 'ろうそくの <b>むらさきの いし</b>を ねらおう', kakuseiText: 'ぶんしん! ひかる いしが ほんもの',
-    weak: (b) => [b.x, b.y + 4.0 * b.def.scale, b.z + 1.2 * b.def.scale], open: (b) => b.vis > 0.5,
-    anim(b, dt) {
-      const m = b.model, sc = b.def.scale; m.body.rotation.z = Math.sin(b.life * 1.3) * 0.06;
-      for (const [s, a] of [[-1, m.al], [1, m.ar]]) {
-        let x = s * 1.55, y = 2.5 + Math.sin(b.life * 3 + s) * 0.2, z = 0.3, q = 1;
-        if (b.clap) { const p = Math.min(1, b.clap.t / b.clap.T), e = smooth(p / 0.55), c = smooth((p - 0.72) / 0.28); x += (s * (11 - 9.4 * c) / sc - b.x / sc - x) * e; y += ((b.clap.h.c - b.y) / sc + 0.5 - y) * e; z += ((-1 - b.z) / sc - z) * e; q = 1 + e * 0.5; }
-        a.position.set(x, y, z); a.scale.setScalar(q);
-      }
-      if (b.clap) { b.clap.t += dt; if (b.clap.t > b.clap.T + 0.35) b.clap = null; }
-    },
-    attacks: [
-      function* (b) { A.say(b, 'ひとだまの かべ! すきまへ'); A.curtain(b, S.px + off(3.6), S.py + off(1.8), 2.3, 2.3); yield 2.9; },
-      function* (b) { A.warp(b, off(5)); yield 0.9; A.fan(b, 3, 5); yield 1.6; },
-      function* (b) { A.say(b, 'りょうてで はさむ! うえか したへ'); A.clap(b); yield 2.8; },
-      function* (b) { A.say(b, 'おいかける ひかり! よこへ'); A.snipe(b); yield 1.1; A.snipe(b); yield 2.3; },
-      function* (b) { A.warp(b, -b.x); yield 0.9; A.shield(b, 'yurei', 5, { s: 2.7, r: 1.6, hp: 45 }); yield 2.6; },
-    ],
-    kakusei: {
-      at: 0.55,
-      attacks: [
-        function* (b) { A.say(b, 'ぶんしん! ひかる いしが ほんもの'); A.clones(b, 7); yield 1.4; A.fan(b, 3, 5); yield 1.6; A.snipe(b); yield 2.6; A.fan(b, 3, 5); yield 1.6; },
-        function* (b) { A.say(b, 'ひとだまの かべ 2れんぞく!'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 2.7; },
-        function* (b) { A.warp(b, off(5)); yield 0.8; A.say(b, 'りょうてで はさむ!'); A.clap(b, 1.6); yield 2.6; },
-        function* (b) { A.say(b, 'はんぶん! ひかる ほうへ'); A.half(b, S.px > 0 ? 1 : -1, 2.1); yield 1.4; A.warp(b, off(4)); yield 1.4; },
-      ],
-    },
-  },
-  // ---- 5面 かざん: 火の鳥 → 赤い竜(第2形態は 口が 弱点)
-  hinotori: {
-    name: 'ひのとり', src: 'hinotori', slow: 0.92, diveW: 2.4, mid: true, move: 'fly', hp: 11500, scale: 2.35, r: 4.2, cy: 0.5, baseY: 6.6, shotMul: 1, slamR: 2.6, halo: [0.9, 0.5, 0.2], col: '#ffb04a', score: 5000, z: -22, skin: 'fire', sx: 4.5, sy: 2,
-    anim(b) { wing(b.model, Math.sin(b.life * 9) * 0.6); if (Math.random() < 0.4) Fx.spark(b.x + rnd(-3, 3), b.y + rnd(-1.5, 1.5), b.z, '#ffb04a', 1.6, 0.5, rnd(-2, 2), rnd(-4, 1), 12); },
-    attacks: [
-      function* (b) { A.say(b, 'ひの きゅうこうか! よこへ'); A.dive(b, 1.6); yield 2.9; A.dive(b, 1.5); yield 3.4; },
-      function* (b) { A.say(b, 'ひのたまの あめ! まるから でろ'); A.meteor(b, 6, 1.9, 1.7, 0.42); yield 4.2; },
-      function* (b) { A.fan(b, 5, 8); yield 1.7; },
-      function* (b) { A.say(b, 'ひの かべ! うえか したへ'); A.wall(b, 'h', S.py, 1.7, 1.9, { skin: 'fire' }); yield 2.5; },
-    ],
-  },
-  drago: {
-    name: 'かざんりゅう ドラゴ', src: 'drago', tight: 0.35, oi: [3.4, 2], move: 'fly', hp: 27500, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.8, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.8, 0.32, 0.12], col: '#ff8a4a', score: 16000, z: -23, sway: 3.5, skin: 'fire', splash: '#ffb04a', sx: 4.5, sy: 1.2,
-    *miseba(b) { A.say(b, 'だいふんか! はんたいがわへ'); let d = S.px > 0 ? 1 : -1; for (let i = 0; i < 4; i++) { A.half(b, d, 2.3); d = -d; Engine.shake(0.6); for (let n = 0; n < 10; n++) Fx.spark(b.x + rnd(-6, 6), 0.4, b.z + rnd(-4, 2), n % 2 ? '#ffb04a' : '#ff6a2a', 2.4, 0.9, rnd(-5, 5), rnd(14, 26), 16); yield 1.85; } yield 1.4; },
-    intro: 'ようがんから りゅうが でた!', tip: 'むねの <b>ほうせき</b>を ねらおう', kakuseiText: 'だい2けいたい! よわいのは くち!',
-    weak: (b) => (b.phase === 2 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
-    anim(b, dt) {
-      const m = b.model; wing(m, Math.sin(b.life * (b.phase === 2 ? 6.5 : 5)) * 0.5);
-      const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35 + Math.sin(b.life * 2) * 0.05; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase === 2 ? 1.2 : 0); m.head.position.z = 1.55 + b.hk * 0.6;
-      const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5;
-      if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#ff9a3a', 1.4, 0.6, rnd(-2, 2), rnd(2, 6), 10);
-    },
-    attacks: [
-      function* (b) { A.say(b, 'ひの いき! ひかる れつへ'); A.breath(b, S.px > 0 ? -1 : 1); yield 4.0; },
-      function* (b) { A.fan(b, 3, 5); yield 1.5; },
-      function* (b) { A.say(b, 'ひのたまの あめ! まるから でろ'); A.meteor(b, 5, 2.0, 1.8); yield 3.6; },
-      function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.8); yield 3.8; },
-      function* (b) { A.say(b, 'しっぽ! はんたいがわへ'); A.half(b, S.px > 0 ? 1 : -1, 2.0); yield 2.7; },
-    ],
-    kakusei: {
-      at: 0.4, heal: 0.2, grow: 1.18,
-      attacks: [
-        function* (b) { A.say(b, 'おうふく ひの いき!'); const d = S.px > 0 ? -1 : 1; A.breath(b, d, 1.6, 0.45); yield 3.1; A.breath(b, -d, 1.6, 0.45); yield 3.7; },
-        function* (b) { A.say(b, 'ほのおの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.3, 2.1); yield 1.5; A.hole(b, S.px + off(3.4), S.py + off(1.8), 2.3, 2.1); yield 2.7; },
-        function* (b) { A.say(b, 'とっしん 2れんぞく!'); A.dive(b, 1.6); yield 3.0; A.dive(b, 1.5); yield 3.5; },
-        function* (b) { A.meteor(b, 6, 2.0, 1.7, 0.38); yield 2.6; A.say(b, 'しっぽ! はんたいがわへ'); A.half(b, S.px > 0 ? 1 : -1, 1.9); yield 2.7; },
-        function* (b) { A.say(b, 'マグマの はしら! あいた ところへ'); A.lanes(b, Math.random() * 3 | 0, 2.2); yield 1.7; A.lanes(b, Math.random() * 3 | 0, 2.2); yield 2.8; },
-      ],
-    },
-  },
-  // ---- 6面 こおり: ゆきおとこ(大玉ころがし)→ アイスゴーレム(まわりの こおりを こわすと 胸の石が 開く)
-  yukiOtoko: {
-    name: 'ゆきおとこ', src: 'yukiOtoko', mid: true, hp: 13500, scale: 2.3, r: 4.8, cy: 5.4, baseY: -0.2, hopH: 2.4, shotMul: 1, slamR: 3.0, col: '#dfeaff', score: 5500, z: -22, skin: 'ice', splash: '#f0faff',
-    anim(b, dt) { armsFly(b, dt, 2.1, 3.6, 0.3, casting(b, dt)); },
-    attacks: [
-      function* (b) { A.say(b, 'ゆきだま ころがし! よこか うえへ'); A.rollball(b, 2.0, 2.7); yield 1.5; A.rollball(b, 1.8, 2.5); yield 2.7; },
-      function* (b) { A.say(b, 'ゆきだまなげ! まるから でろ'); A.meteor(b, 4, 1.9, 1.6, 0.45); yield 3.4; },
-      function* (b) { A.say(b, 'のしかかり!'); yield* hop(b, 1); },
-      function* (b) { A.say(b, 'ふぶき! はんたいへ なぞって'); A.gust(b, S.px > 0 ? 1 : -1, 2.6, 4); yield 1.0; A.fan(b, 3, 5); yield 2.2; },
-    ],
-  },
-  iceGolem: {
-    name: 'アイスゴーレム', src: 'iceGolem', tight: 0.3, oi: [4.6, 2], move: 'walk', hp: 36500, scale: 2.3, r: 5.6, cy: 5.8, baseY: -0.6, coreR: 2.2, shotMul: 0.3, slamR: 3, halo: [0.35, 0.75, 1], col: '#9ae6ff', lit: [2.5, 2.2, 1.9], score: 17000, z: -22, sway: 3, skin: 'ice', splash: '#e8f8ff',
-    intro: 'こおりの きょじんだ!', tip: 'まわりの <b>こおり</b>を こわすと むねが ひらく!', kakuseiText: 'こおりが あつく なった!',
-    guard: { n: 4, hp: 170, r: 4.4, open: 9, s: 1.0, col: '#bff2ff' },
-    weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.9 * b.def.scale * b.big], open: (b) => b.openT > 0,
-    anim(b, dt) { b.model.body.rotation.z = Math.sin(b.life * 6) * 0.05; b.model.body.rotation.x = b.openT > 0 ? -0.12 : 0; armsFly(b, dt, 2.55, 4.4, 0.5, casting(b, dt)); },
-    attacks: [
-      function* (b) { A.say(b, 'こおりの はしら! ななめに よけろ'); A.slash(b, off(0.7), 1.8, 1.3); yield 2.7; },
-      function* (b) { A.say(b, 'つららが ふる! まるから でろ'); A.meteor(b, 5, 1.9, 1.7, 0.45); yield 3.6; },
-      function* (b) { A.fan(b, 3, 5); yield 1.5; },
-      function* (b) { A.say(b, 'こおりの かべ! あいた ところへ'); A.lanes(b, Math.random() * 3 | 0, 2.3); yield 2.8; },
-      function* (b) { A.say(b, 'じひびき! うえへ'); A.wall(b, 'h', 2.0, 2.6, 2.0); yield 2.5; },
-    ],
-    kakusei: {
-      at: 0.5, grow: 1.12,
-      attacks: [
-        function* (b) { A.say(b, 'ななめ 2れんぞく!'); A.slash(b, 0.7, 1.7, 1.3); yield 1.4; A.slash(b, -0.7, 1.6, 1.3); yield 2.6; },
-        function* (b) { A.say(b, 'だいふぶき! かぜに さからえ'); A.gust(b, S.px > 0 ? 1 : -1, 3.0, 4.6); A.meteor(b, 3, 1.8, 1.9, 0.5); yield 3.8; },
-        function* (b) { A.say(b, 'こおりの まど! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.3, 2.2); yield 2.7; },
-        function* (b) { A.say(b, 'こおりの パンチ! まるから でろ'); A.punch(b, Math.random() < 0.5 ? 'l' : 'r', 1.6); yield 2.4; A.fan(b, 5, 8); yield 1.6; },
-      ],
-    },
-  },
-  // ---- 7面 てんくう: かみなりぐも → ヘルバード(きゅうこうかの あと 胸の石が 開く)
-  kaminariGumo: {
-    name: 'かみなりぐも', src: 'kaminariGumo', mid: true, move: 'float', hp: 14500, scale: 3.0, r: 4.4, cy: 0.4, baseY: 7.0, shotMul: 1, slamR: 2.8, col: '#fff06a', score: 6000, z: -22, skin: 'bolt', sx: 5, sy: 1.4,
-    anim(b) { const m = b.model; m.body.scale.setScalar(1 + Math.sin(b.life * 3) * 0.05); m.b1.visible = Math.sin(b.life * 9) > -0.3; m.b2.visible = Math.sin(b.life * 9 + 2) > -0.3; },
-    attacks: [
-      function* (b) { A.say(b, 'かみなり! ひかった ところから でろ'); A.bolts(b, 3, 1.9, 0.6); yield 3.9; },
-      function* (b) { A.fan(b, 3, 6); yield 1.6; },
-      function* (b) { A.say(b, 'かみなりの カーテン! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 2.7; },
-      function* (b) { A.say(b, 'いなずまぎり! せんから はなれろ'); A.slash(b, off(0.6), 1.8, 1.3); yield 1.4; A.bolts(b, 2, 1.9, 0.6); yield 3.3; },
-    ],
-  },
-  hellBird: {
-    name: 'ヘルバード', src: 'hellBird', tight: 0.4, oi: [3.1, 2], move: 'fly', hp: 34000, scale: 3.15, r: 5.0, cy: 0.5, baseY: 6.4, coreR: 2.2, shotMul: 0.35, slamR: 3, col: '#c08aff', lit: [1.7, 1.6, 1.7], score: 18000, z: -23, sway: 3.5, skin: 'wind', splash: '#e8f0ff', sx: 5.5, sy: 1.8,
-    intro: 'くもの したから くるぞ!', tip: 'きゅうこうかの あと <b>むねの いし</b>が ひらく!', kakuseiText: 'かぜが つよく なった!',
-    weak: (b) => [b.x, b.y + 0.1, b.z + 2.0 * b.def.scale * b.big], open: (b) => b.openT > 0,
-    anim(b) { const f = Math.sin(b.life * (b.phase > 1 ? 9 : 7)) * (b.openT > 0 && !b.dive ? 0.25 : 0.55); wing(b.model, f); if (Math.random() < 0.3) Fx.spark(b.x + rnd(-6, 6), b.y + rnd(-2, 2), b.z, '#c0a0ff', 1.6, 0.6, rnd(-2, 2), rnd(-5, 0), 10); },
-    attacks: [
-      function* (b) { A.say(b, 'きゅうこうか! よこへ'); A.dive(b, 1.7); yield 3.2; b.openT = 5.5; sayBand('いまだ! むねを うて', '#ffe85a'); yield 2.4; },
-      function* (b) { A.say(b, 'はねの かべ! うえか したへ'); A.wall(b, 'h', S.py, 1.7, 1.9); yield 1.3; A.wall(b, 'h', S.py, 1.6, 1.9); yield 2.6; },
-      function* (b) { A.say(b, 'とっぷう! はんたいへ なぞって'); A.gust(b, S.px > 0 ? 1 : -1, 2.8, 4.8); yield 0.8; A.fan(b, 3, 5); yield 2.6; b.openT = 4; },
-      function* (b) { A.say(b, 'はねの あめ! まるから でろ'); A.meteor(b, 5, 1.8, 1.7, 0.42); yield 3.6; b.openT = 4; },
-    ],
-    kakusei: {
-      at: 0.5, grow: 1.1,
-      attacks: [
-        function* (b) { A.say(b, 'きゅうこうか 2れんぞく!'); A.dive(b, 1.6); yield 3.0; A.dive(b, 1.5); yield 3.1; b.openT = 5.5; sayBand('いまだ! むねを うて', '#ffe85a'); yield 2.2; },
-        function* (b) { A.say(b, 'おおたつまき! あいた ところへ'); const s = Math.random() * 3 | 0; A.lanes(b, s, 2.2); yield 1.9; A.lanes(b, s === 1 ? 2 : 1, 2.2); yield 2.9; b.openT = 4.5; },
-        function* (b) { A.say(b, 'かみなり おとし! うごきつづけろ'); A.bolts(b, 5, 1.6, 0.5); yield 4.4; b.openT = 4.5; },
-        function* (b) { A.say(b, 'うしろから くる!'); A.pass(b); yield 4.6; b.openT = 4; },
-      ],
-    },
-  },
-  // ---- 8面 やみのもり: やみのマドウシ(きえる・きり)→ ブラックドラゴ(どくの きりの上から 角を ねらう)
-  yamiMadoushi: {
-    name: 'やみのマドウシ', src: 'yamiMadoushi', mid: true, move: 'float', hp: 15000, scale: 1.95, r: 3.8, cy: 4.2, baseY: 0.4, shotMul: 1, slamR: 2.6, halo: [0.6, 0.4, 1], col: '#c08aff', lit: [1.7, 1.6, 1.8], score: 6500, z: -22, skin: 'dark', sx: 5, sy: 1.2,
-    anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 1.5 + Math.sin(b.life * 2) * 0.06; m.al.rotation.x = -c * 2.4 - Math.sin(b.life * 2) * 0.06; m.body.position.y = Math.sin(b.life * 1.6) * 0.12; },
-    attacks: [
-      function* (b) { A.warp(b, S.px > 0 ? -4 : 4); yield 1.0; A.fan(b, 5, 8); yield 1.7; },
-      function* (b) { A.say(b, 'どくの きり! うえへ にげろ'); A.mist(b, 4.4, 5.0); yield 1.6; A.meteor(b, 3, 1.6, 1.7, 0.6); yield 4.2; },
-      function* (b) { A.say(b, 'やみの まど! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 2.8; },
-      function* (b) { A.say(b, 'ひかる めの おばけ!'); A.shield(b, 'yurei', 4); yield 1.4; A.warp(b, off(4)); yield 1.4; },
-    ],
-  },
-  blackDrago: {
-    name: 'ブラックドラゴ', src: 'blackDrago', tight: 0.4, oi: [3.0, 3], slow: 0.86, move: 'fly', hp: 42000, scale: 2.5, r: 6.0, cy: 6.0, baseY: -1.6, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [0.6, 0.35, 1], col: '#a88aff', lit: [2.7, 2.6, 2.8], score: 19000, z: -23, sway: 6, skin: 'shade', calm2: true, splash: '#d0b0ff', sx: 4.8, sy: 1.4,
-    intro: 'やみの なかに おおきな かげ…!', tip: 'どくの きりは <b>うえ</b>へ。むねの いしを ねらおう', kakuseiText: 'よわいのは くち! ねらおう',
-    weak: (b) => (b.phase > 1 ? [b.x, b.y + (b.model.head.position.y + 0.1) * b.def.scale * b.big, b.z + (b.model.head.position.z + 1.6) * b.def.scale * b.big] : [b.x, b.y + 2.45 * b.def.scale, b.z + 2.3 * b.def.scale]),
-    anim(b, dt) { const m = b.model; wing(m, Math.sin(b.life * 5.4) * 0.5); const br = b.breathT > 0 ? 1 : 0; b.hk = damp(b.hk || 0, br, 5, dt); m.head.rotation.x = b.hk * 0.35; m.head.position.y = 4.85 - b.hk * 0.6 - (b.phase > 1 ? 0.7 : 0); m.head.position.z = 1.55 + b.hk * 0.6; const u = b.breathS ? clamp(1 - b.breathT / b.breathS, 0, 1) : 0; m.head.rotation.y = b.hk * -(b.breathDir || 1) * (1 - 2 * u) * 0.5; if (Math.random() < 0.3) Fx.spark(b.x + rnd(-4, 4), b.y + rnd(0, 6), b.z, '#b07aff', 1.6, 0.7, rnd(-2, 2), rnd(1, 4), 4); },
-    attacks: [
-      function* (b) { A.say(b, 'やみの いき! ひかる れつへ'); A.breath(b, S.px > 0 ? -1 : 1); yield 4.0; },
-      function* (b) { A.say(b, 'どくの きり! うえへ'); A.mist(b, 4.2, 5.4); yield 3.0; A.bolts(b, 2, 1.9, 0.7); yield 3.0; },
-      function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.8); yield 3.6; },
-      function* (b) { A.say(b, 'つめ! せんから はなれろ'); A.slash(b, off(0.8), 1.7, 1.4); yield 2.5; },
-    ],
-    kakusei: {
-      at: 0.5, grow: 1.12,
-      attacks: [
-        function* (b) { A.say(b, 'ふかい きり! うえで よけろ'); A.mist(b, 4.8, 7.5); yield 1.6; A.snipe(b, 1.4, 1.7); yield 2.0; A.snipe(b, 1.4, 1.6); yield 3.4; },
-        function* (b) { A.say(b, 'つめ 2れんぞく!'); A.slash(b, 0.8, 1.9, 1.3); yield 1.7; A.slash(b, -0.8, 1.8, 1.3); yield 2.8; },
-        function* (b) { A.say(b, 'おうふく やみの いき!'); const d = S.px > 0 ? -1 : 1; A.breath(b, d, 1.8, 0.5); yield 3.5; A.breath(b, -d, 1.8, 0.5); yield 4.0; },
-        function* (b) { A.say(b, 'やみの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.6, 2.3); yield 1.9; A.hole(b, S.px + off(3.0), S.py + off(1.6), 2.6, 2.3); yield 3.0; },
-      ],
-    },
-  },
-  // ---- 9面 しろのまえ: てつのもんばん → やみのきし(ぶきを ふった あとに 胸の石が 開く・分身・十字ぎり)
-  tetsuMonban: {
-    name: 'てつのもんばん', src: 'tetsuMonban', mid: true, move: 'walk', hp: 17000, scale: 1.9, r: 4.2, cy: 4.2, baseY: -0.3, shotMul: 0.8, slamR: 2.8, halo: [0.5, 0.65, 1], col: '#d8e0ff', lit: [1.4, 1.4, 1.4], score: 7000, z: -22, skin: 'steel', sway: 3,
-    anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 2.3 + Math.sin(b.life * 3) * 0.12; m.al.rotation.x = -0.25 + Math.sin(b.life * 3 + 3) * 0.1; m.body.position.y = Math.abs(Math.sin(b.life * 4)) * 0.12; },
-    attacks: [
-      function* (b) { A.say(b, 'たてぎり! よこへ'); A.snipe(b, 1.5, 1.7); yield 2.4; },
-      function* (b) { A.say(b, 'よこなぎ! うえか したへ'); A.wall(b, 'h', S.py, 1.8, 1.8); yield 2.5; },
-      function* (b) { A.say(b, 'たての とっしん! はんたいがわへ'); A.half(b, S.px > 0 ? 1 : -1, 2.0); yield 2.7; },
-      function* (b) { A.say(b, 'てつの たま! まるから でろ'); A.meteor(b, 4, 1.8, 1.7, 0.45); yield 3.2; },
-    ],
-  },
-  yamiKishi: {
-    name: 'やみのきし', src: 'yamiKishi', tight: 0.4, oi: [3.0, 3], move: 'float', gift: true, hp: 42000, scale: 2.2, r: 5.0, cy: 5.0, baseY: -0.4, coreR: 2.2, shotMul: 0.35, slamR: 3, halo: [0.7, 0.5, 1], col: '#d0a0ff', lit: [3.0, 2.8, 3.1], score: 21000, z: -22, sway: 3, skin: 'dark', splash: '#e0d0ff', sx: 4, sy: 0.6,
-    intro: 'もんの まえに きしが いる!', tip: 'けんを ふった あと <b>むねの いし</b>が ひらく!', kakuseiText: 'ほんきの けんだ!',
-    weak: (b) => [b.x, b.y + 3.3 * b.def.scale * b.big, b.z + 1.5 * b.def.scale * b.big], open: (b) => b.openT > 0,
-    anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 2.5 + Math.sin(b.life * 2.4) * 0.12; m.ar.rotation.z = c * 0.3; m.al.rotation.x = b.openT > 0 ? 0.6 : -0.5; m.body.position.y = Math.sin(b.life * 2) * 0.12; },
-    attacks: [
-      function* (b) { A.say(b, 'ななめぎり! せんから はなれろ'); A.slash(b, off(0.8), 1.6, 1.35); yield 2.0; b.openT = 4.2; yield 1.6; },
-      function* (b) { A.say(b, 'たてぎり よこぎり!'); A.snipe(b, 1.4, 1.6); yield 1.4; A.wall(b, 'h', S.py, 1.6, 1.6); yield 2.1; b.openT = 4.2; yield 1.6; },
-      function* (b) { A.warp(b, S.px > 0 ? -4.5 : 4.5); yield 1.0; A.fan(b, 5, 8); yield 1.6; b.openT = 3; yield 0.6; },
-      function* (b) { A.say(b, 'ばってんぎり! うえ した よこへ'); A.slash(b, 0.8, 1.9, 1.15, { follow: 0.8 }); A.slash(b, -0.8, 1.9, 1.15, { follow: 0.8 }); yield 2.3; b.openT = 4.6; yield 1.8; },
-    ],
-    kakusei: {
-      at: 0.5, grow: 1.12,
-      attacks: [
-        function* (b) { A.say(b, '3れんぞく ぎり!'); A.slash(b, 0.8, 1.6, 1.3); yield 1.3; A.slash(b, -0.8, 1.5, 1.3); yield 1.3; A.snipe(b, 1.4, 1.5); yield 2.0; b.openT = 5; yield 1.8; },
-        function* (b) { A.say(b, 'ぶんしん! かんむりが ほんもの'); A.clones(b, 6); yield 1.4; A.fan(b, 5, 8); yield 2.0; b.openT = 4; A.fan(b, 3, 5); yield 1.8; },
-        function* (b) { A.say(b, 'やみの とっしん! よこへ'); A.dive(b, 1.6); yield 3.1; b.openT = 4.6; yield 1.6; },
-        function* (b) { A.say(b, 'やみの けん! あいた ところへ'); const s = Math.random() * 3 | 0; A.lanes(b, s, 2.2); yield 1.9; A.lanes(b, s === 1 ? 0 : 1, 2.2); yield 2.7; b.openT = 4.6; yield 1.2; },
-      ],
-    },
-  },
-  // ---- 10面 まおうのしろ: しにがみコヅチ → まおうゾルガ(3けいたい。今までの 面の わざも 出る)
-  shinigamiKozuchi: {
-    name: 'しにがみコヅチ', src: 'shinigamiKozuchi', mid: true, hp: 10500, scale: 2.35, r: 4.6, cy: 4.0, baseY: 0, hopH: 2.6, shotMul: 1, slamR: 3.0, halo: [0.7, 0.4, 1], col: '#d08aff', lit: [1.7, 1.6, 1.8], score: 8000, z: -22, skin: 'dark',
-    anim(b, dt) { const c = casting(b, dt), m = b.model; m.al.rotation.x = -c * 2.3 + Math.sin(b.life * 3) * 0.2; m.ar.rotation.x = -c * 2.3 - Math.sin(b.life * 3) * 0.2; },
-    attacks: [
-      function* (b) { A.say(b, 'こづちが ふる! まるから でろ'); A.meteor(b, 5, 1.9, 1.7, 0.4); yield 3.4; },
-      function* (b) { A.say(b, 'じひびき! うえへ'); A.wall(b, 'h', 1.9, 2.6, 1.8); yield 1.2; A.wall(b, 'h', 1.9, 2.6, 1.9); yield 2.5; },
-      function* (b) { A.say(b, 'のしかかり 2かい!'); yield* hop(b, 2); },
-      function* (b) { A.say(b, 'おおたま! よこか うえへ'); A.rollball(b, 1.8, 2.7, { skin: 'dark' }); yield 1.4; A.rollball(b, 1.7, 2.6, { skin: 'dark' }); yield 2.6; },
-    ],
-  },
-  zolga: {
-    name: 'まおうゾルガ', src: 'zolga', tight: 0, oi: [15, 2], move: 'float', gift: true, morph: 1.5, dieT: 2.9, hp: 64000, hpD: [0.75, 1, 0.75], scale: 2.55, r: 5.4, cy: 5.2, baseY: -0.2, coreR: 2.3, shotMul: 0.35, slamR: 3.2, halo: [1, 0.45, 0.75], col: '#ff8ad5', lit: [2.5, 2.3, 2.6], score: 40000, z: -22, sway: 3, skin: 'dark', splash: '#ffd0f0', sx: 4, sy: 1.0,
-    intro: 'ついに きたな! まおう ゾルガ!', tip: 'むねの <b>あかい いし</b>を ねらおう', kakuseiText: 'つばさが はえた!',
-    guard: { form: true, n: 4, hp: 130, r: 4.4, open: 10, s: 1.0, col: '#ff9ae0' },
-    weak: (b) => [b.x, b.y + 2.8 * b.def.scale * b.big, b.z + 1.3 * b.def.scale * b.big], open: (b) => b.phase < 3 || b.openT > 0,
-    anim(b, dt) { const c = casting(b, dt), m = b.model; m.ar.rotation.x = -c * 1.7 + Math.sin(b.life * 2) * 0.06; m.al.rotation.x = -c * 2.4 - Math.sin(b.life * 2) * 0.06; m.body.position.y = Math.sin(b.life * 1.6) * 0.14; if (b.phase > 1) { m.wl.visible = m.wr.visible = true; const f = Math.sin(b.life * 4) * 0.28; m.wl.rotation.y = 0.3 + f; m.wr.rotation.y = -0.3 - f; } if (b.phase > 2 && Math.random() < 0.4) Fx.spark(b.x + rnd(-6, 6), rnd(0, 3), b.z + 2, '#ff8ad5', 2, 0.8, rnd(-1, 1), rnd(4, 9), 0); },
-    attacks: [
-      function* (b) { A.say(b, 'やみの たま! まるから でろ'); A.meteor(b, 4, 1.9, 1.7, 0.42); yield 3.2; },
-      function* (b) { A.say(b, 'ワープ!'); A.warp(b, S.px > 0 ? -4.5 : 4.5); yield 1.0; A.fan(b, 5, 8); yield 1.8; },
-      function* (b) { A.say(b, 'なみの わ! まんなかを くぐれ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.4, 2.1); yield 2.6; },
-      function* (b) { A.say(b, 'やみの かべ! うえか したへ'); A.wall(b, 'h', S.py, 1.8, 1.8); yield 1.3; A.snipe(b, 1.4, 1.6); yield 2.3; },
-    ],
-    forms: [
-      { at: 0.68, grow: 1.1, text: 'つばさが はえた! よけて うとう',
-        attacks: [
-          function* (b) { A.say(b, 'ひの いき! ひかる れつへ'); A.breath(b, S.px > 0 ? -1 : 1, 1.6, 0.48); yield 3.8; },
-          function* (b) { A.say(b, 'かみなり! うごきつづけろ'); A.bolts(b, 4, 1.6, 0.5); yield 3.8; },
-          function* (b) { A.say(b, 'とっしん! よこへ'); A.dive(b, 1.6); yield 3.4; },
-          function* (b) { A.say(b, 'こおりの まど! すきまへ'); A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 1.6; A.curtain(b, S.px + off(3.4), S.py + off(1.6), 2.4, 2.1); yield 2.7; },
-        ] },
-      { at: 0.36, grow: 1.28, on: (b) => makeGuard(b), text: 'まわりの いしを こわそう!',
-        attacks: [
-          // いままでの 面の わざが 1面から じゅんばんに 出る
-          function* (b) { A.say(b, 'プルンの なみの わ! まんなかへ'); A.hole(b, S.px + off(3.2), S.py + off(1.6), 2.4, 2.0); yield 2.5; },
-          function* (b) { A.say(b, 'バサリンの きゅうこうか! よこへ'); A.dive(b, 1.6); yield 3.4; },
-          function* (b) { A.say(b, 'いわの かべ! あいた ところへ'); const s = Math.random() < 0.5 ? 0 : 2; A.lanes(b, s, 2.1, 'rock'); yield 1.8; A.lanes(b, 2 - s, 2.2, 'rock'); yield 2.7; },
-          function* (b) { A.say(b, 'ゴーストの ワープ!'); A.warp(b, S.px > 0 ? -4.5 : 4.5); yield 1.0; A.half(b, S.px > 0 ? 1 : -1, 1.8, 'ghost'); yield 2.4; },
-          function* (b) { A.say(b, 'ドラゴの ひの いき! ひかる れつへ'); A.breath(b, S.px > 0 ? -1 : 1, 1.6, 0.45, 'fire'); yield 3.5; },
-          function* (b) { A.say(b, 'こおりの ばってんぎり! せんから でろ'); A.slash(b, 0.8, 1.9, 1.15, { follow: 0.8, skin: 'ice' }); A.slash(b, -0.8, 1.9, 1.15, { follow: 0.8, skin: 'ice' }); yield 2.7; },
-          function* (b) { A.say(b, 'てんくうの かみなり! うごきつづけろ'); A.bolts(b, 4, 1.7, 0.5); yield 3.8; },
-          function* (b) { A.say(b, 'やみの きり! うえで よけろ'); A.mist(b, 4.4, 4.2); yield 1.7; A.snipe(b, 1.4, 1.7); yield 2.8; },
-          function* (b) { A.say(b, 'きしの たてぎり よこぎり!'); A.snipe(b, 1.4, 1.6); yield 1.3; A.wall(b, 'h', S.py, 1.7, 1.7, { skin: 'steel' }); yield 2.4; },
-          function* (b) { A.say(b, 'まおうの いんせき! まるから でろ'); A.meteor(b, 6, 2.0, 1.7, 0.4); yield 4.0; },
-        ] },
-    ],
-  },
 };
+Object.assign(BOSS_DEFS, moreDefs({ A, haz, hop, makeGuard, armsFly, sayBand }));      // 2〜10面は bossdefs.js
 
 // わざの えらび方: 1めぐり目は じゅんばん通り(少しずつ 覚える)。そのあとは まぜて 出す(同じ わざは つづかない)
 function pick(b, list) {
@@ -590,21 +237,8 @@ export function rimMat(def, bend) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: !!def.ghost }); if (bend) bendy(m); else m.onBeforeCompile = () => {};
   rimLit(m, def.halo || [0.75, 0.85, 1], def.halo ? 0.9 : 0.4); return m;
 }
-// かくせいで 赤く光る 目: 形を 作った時の 目の場所(体や 頭の 中の座標)から、明るい色の 頂点だけを さがす
-const EYES = [[0.42, 1.85, 1.3], [0.42, 5.45, 1.02], [0.5, 0.3, 0.72], [0.42, 1.55, 1.68], [0.3, 4.96, 0.9], [0.34, 4.28, 0.9]];
-const EYE_AT = { kingPurun: [0.82, 1.62, 2.0], giantBasaky: EYES[0], iwaOtoko: EYES[1], ghostLord: [0.5, 2.6, 1.28], drago: EYES[2], iceGolem: EYES[1], hellBird: EYES[3], blackDrago: EYES[2], yamiKishi: EYES[4], zolga: EYES[5] };
-function redEyes(b) {
-  if (b.eyes) return; if (b.model.eyes) { b.eyes = b.model.eyes.p.map((q) => ({ o: b.model.eyes.o, p: new THREE.Vector3(...q) })); return; } const e = EYE_AT[b.def.src]; if (!e) return; let best = null;
-  b.model.group.traverse((o) => {
-    const p = o.geometry && o.geometry.attributes.position, c = o.geometry && o.geometry.attributes.color; if (!p || !c) return; const ix = [];
-    const dark = b.def.src === 'kingPurun' || b.def.src === 'ghostLord';      // 黒い 目の ボス
-    for (let i = 0; i < p.count; i++) { const m = Math.max(c.getX(i), c.getY(i), c.getZ(i)); if (Math.hypot(Math.abs(p.getX(i)) - e[0], p.getY(i) - e[1], p.getZ(i) - e[2]) < 0.42 && (dark ? m < 0.1 : m > 0.45)) ix.push(i); }
-    if (ix.length && (!best || ix.length > best.ix.length)) best = { o, c, ix };
-  });
-  b.eyes = []; if (!best) return;
-  for (const i of best.ix) best.c.setXYZ(i, 3.2, 0.12, 0.1); best.c.needsUpdate = true;
-  for (const s of [-1, 1]) b.eyes.push({ o: best.o, p: new THREE.Vector3(e[0] * s, e[1], e[2] + 0.2) });
-}
+// かくせいで 赤く光る 目(場所は 形の eyes)
+const redEyes = (b) => { if (!b.eyes) b.eyes = b.model.eyes ? b.model.eyes.p.map((q) => ({ o: b.model.eyes.o, p: new THREE.Vector3(...q) })) : []; };
 const EV = new THREE.Vector3();
 
 export const Boss = {
@@ -747,7 +381,7 @@ export const Boss = {
       }
     } else if (b.state === 'flee') { b.z -= 60 * dt; b.y = def.baseY + hopQ * def.hopH; if (b.t > 2) { const cb = this.onDown; const bb = b; this.dispose(); if (cb) cb(bb, false); return; } }
     if (K2(b)) b.big = damp(b.big, K2(b), 1.5, dt);
-    if (def.kata) ANIM[def.src](b, dt); if (def.anim) def.anim(b, dt);
+    if (def.kata && ANIM[def.src]) ANIM[def.src](b, dt); if (def.anim) def.anim(b, dt);
     b.ry = damp(b.ry, ryTo, 7, dt);
     // かまえ(kq 0→1)・うった 反動(lunge)・顔ごと 隊を見る(lk)
     { let kq = b.breathT > 0 ? 0.6 : 0; if (b.state === 'fight') for (const h of haz) if (h.t > 0.1 && h.t < 1.5) kq = 1; b.kq = damp(b.kq || 0, kq, kq ? 5 : 12, dt); if (b.lunge > 0) b.lunge -= dt; const free = !b.pass && !b.dive && !b.leap && !(b.back > 0) && b.state === 'fight'; b.lk = damp(b.lk || 0, free ? clamp((S.px - b.x) * 0.03, -0.13, 0.13) : 0, 4, dt); }
@@ -802,11 +436,11 @@ export const Boss = {
       wazaDraw(b, t); const def = b.def, g = b.model.group, sc = def.scale * b.big * (b.state === 'dying' ? 1 - (def.dieT ? 0.45 * Math.min(1, b.t / def.dieT) : 0.2 * Math.min(1, b.t)) * (1 + 0.34 * Math.pow(clamp(1 - ((def.dieT || (def.mid ? 0.9 : 1.8)) - b.t) / 0.28, 0, 1), 2)) : b.morph > 0 ? 1 + 0.1 * Math.sin(b.morph * 22) * (1 - b.morph / def.morph) : 1) * clamp((S.hush ? 6 - b.z : 7 - b.z) / (S.hush ? 16 : 19), 0.001, 1), sq = b.sq || 1;      // カメラの すぐ前では 小さく(つばさや 体で 画面が ふさがらない)
       const kv = KAMAE[def.src] || REST, kq = b.kq || 0, lu = b.lunge > 0 ? Math.sin(b.lunge / 0.25 * Math.PI) : 0, br = Math.sin(b.life * 2.1), sh = kv[5] * kq * Math.sin(t * 52);
       g.position.set(b.x + sh, b.y + (def.lift || 0) + kv[2] * kq + (def.move === 'float' ? 0.16 * br : 0), b.z + lu * 0.9); g.scale.set(sc * (1 - 0.008 * br + kv[3] * kq), sc * (1 + 0.018 * br + (def.move ? kv[4] * kq : 0)), sc * (1 + kv[3] * kq)); g.rotation.y = b.ry + (b.lk || 0) + kv[6] * kq * (S.px < b.x ? 1 : -1);
-      g.rotation.x = kv[0] * kq - Math.sign(kv[0] || -1) * 0.07 * lu; if (b.model.head) b.model.head.rotation.y = (b.lk || 0) * 2.6;
+      g.rotation.x = kv[0] * kq - Math.sign(kv[0] || -1) * 0.07 * lu; if (b.model.head) b.model.head.rotation.y = (b.lk || 0) * 2.6 + (b.hy || 0);
       g.rotation.z = b.state === 'dying' ? Math.sin(b.t * 40) * 0.08 : kv[1] * kq * Math.sin(b.life * 3);
       if (!def.move && b.model.body) b.model.body.scale.set(2 - sq, sq, 2 - sq);
       if (def.ghost) { b.mat.opacity = 0.12 + 0.82 * clamp(b.vis, 0, 1); b.mat.depthWrite = b.vis > 0.6; }
-      if (b.clones) for (const c of b.clones) { if (c.out) continue; const a = b.life * 0.9 + (c.k > 0 ? 2.094 : 4.188); c.x = b.cloneSwap * 6.5 * Math.cos(a); c.y = b.y + Math.sin(a * 1.7) * 0.8; c.m.group.position.set(c.x, c.y, b.z - 1.5); c.m.group.scale.setScalar(sc * 0.94); if (def.anim) { c.m.al.position.set(-1.55, 2.5, 0.3); c.m.ar.position.set(1.55, 2.5, 0.3); } c.tg.x = c.x; c.tg.y = c.y + def.cy; c.tg.z = b.z - 1.5; }
+      if (b.clones) for (const c of b.clones) { if (c.out) continue; const a = b.life * 0.9 + (c.k > 0 ? 2.094 : 4.188); c.x = b.cloneSwap * 6.5 * Math.cos(a); c.y = b.y + Math.sin(a * 1.7) * 0.8; c.m.group.position.set(c.x, c.y, b.z - 1.5); c.m.group.scale.setScalar(sc * 0.94); for (const q of ['al', 'ar', 'fl', 'fr', 'body']) if (c.m[q]) { c.m[q].rotation.copy(b.model[q].rotation); if (q[0] === 'a') { c.m[q].position.copy(b.model[q].position); c.m[q].scale.copy(b.model[q].scale); } } c.tg.x = c.x; c.tg.y = c.y + def.cy; c.tg.z = b.z - 1.5; }
       if (b.breathT > 0 && b.model.head) {      // 火のいき: 口から 当たる れつへ
         const hx = b.x, hy = b.y + b.model.head.position.y * sc, hz = b.z + 3 * sc; let nx = null; for (const h of haz) if (h.kind === 'v' && h.soft && (!nx || h.t < nx.t)) nx = h;
         if (nx && nx.t < 0.7) for (let i = 0; i < 9; i++) { const q = (i / 9 + t * 2.4) % 1; Fx.g(hx + (nx.c - hx) * q + rnd(-0.4, 0.4), hy + (3.5 - hy) * q + rnd(-0.6, 0.6), hz * (1 - q), 1.6 + q * 3.2, def.skin !== 'fire' ? SKIN[def.skin] || BLUE : q < 0.4 ? [1, 0.85, 0.4] : [1, 0.45, 0.1], 0.36 * (1 - q * 0.5)); }
