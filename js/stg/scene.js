@@ -245,6 +245,15 @@ const LIVE = {
   skysea: { birds: '#ffffff' }, skyisle: { birds: '#ffffff', petal: ['#ffd0e8', '#ffffff'] }, darkwood: { birds: '#120c28', petal: ['#a890e0', '#7ac8b0'] }, swamp: { twink: '#a0ffc0' },
   outroad: { birds: '#141c38', shade: 1 }, stbridge: { birds: '#141c38' }, evilroad: { birds: '#1c0814', smoke: '#5a3444' }, magma10: { twink: '#ffe08a' },
 };
+// 7面の 雲の道(空に うかぶ 走る道)・10面 さいごの 空
+ZONES.kumomichi = { strip: 'road', air: ZONES.skyisle.air, mood: { gy: -13, fog: '#e0a4bc', sky: '#fff0f4' }, props: [['cmound', 26, 9, 60, 3, 8, [-13, -7]], ['cwisp', 14, 8, 16, 1.2, 2.4, [-1.2, 0.4]], ['isleB', 6, 15, 44, 0.9, 2.0, [-6, 7]], ['temple', 2, 16, 40, 1.0, 1.8, [-5, 4]], ['rainbow', 0.9, 0, 0, 1, 1.25, [-2, 0]]] };
+ZONES.makaisora = { strip: null, air: ['#ff9a6a', 3.0, 0.5], mood: { gy: -15, fog: '#5a1c3c', near: 60, far: 200, sky: '#ffc8d8', ground: '#c08898' }, props: [['dmound', 26, 3, 70, 4, 9, [-16, -11]], ['tower', 3, 20, 48, 1.2, 2.0, [-14, -6]], ['rock', 9, 11, 40, 1.4, 3.4, [-7, 9]]] };
+LIVE.kumomichi = LIVE.skyisle; LIVE.makaisora = { birds: '#1c0814' };
+// 〜_w = 走る時の 広い道: わきの 物を 道の 外へ よせた 写し
+for (const z of ['grove', 'cavein', 'graves', 'ash', 'aurora', 'eyewood', 'outroad', 'corridor']) {
+  ZONES[z + '_w'] = Object.assign({}, ZONES[z], { props: ZONES[z].props.map((p) => { const q = p.slice(); if (q[3] > 0 && q[2] < 7.4 && !(q[6] && q[6][0] > 8)) { const d = 7.4 - q[2]; q[2] += d; q[3] = Math.max(q[2] + 0.3, q[3] + d * 0.6); } return q; }) });
+  if (LIVE[z]) LIVE[z + '_w'] = LIVE[z];
+}
 // 天井つきの場所(トンネル)の 半分の幅・高さ・もようの長さ
 const SHELLS = { cave: { w: 21, h: 18, tile: 34, rep: 2 }, hall: { w: 34, h: 30, tile: 46, rep: 3 }, church: { w: 13, h: 19, tile: 15, rep: 1, pointed: true }, crater: { w: 25, h: 34, tile: 44, rep: 3 } };
 
@@ -358,7 +367,9 @@ export const Scene = {
     const E = Engine;
     E.torch.intensity = 0; E.sun.position.set(-5, 10, 4);
     E.scene.background = new THREE.Color(BASE.top);
-    sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(4, 4, () => {}), fog: false, depthWrite: false, depthTest: false }));
+    // 絵の 上のはしが 見えないように、上へ 半分だけ 折りかえして つづける
+    const sg = new THREE.PlaneGeometry(1, 1.5); sg.translate(0, 0.25, 0); { const u = sg.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) * 1.5); }
+    sky = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: canvasTex(4, 4, () => {}), fog: false, depthWrite: false, depthTest: false }));
     sky.renderOrder = -10; sky.frustumCulled = false; E.scene.add(sky);
     // 星空: mood の night(0〜1)で ふつうの空に かさなる
     nightM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1034'); g.addColorStop(0.4, '#152a5e'); g.addColorStop(0.62, '#2a4a86'); g.addColorStop(1, '#1c2c5e'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 130; i++) { c.globalAlpha = 0.4 + Math.random() * 0.6; c.fillStyle = i % 5 ? '#ffffff' : '#ffe9b0'; const s = Math.random() < 0.12 ? 1.8 : 0.9; c.fillRect(Math.random() * w, Math.random() * h * 0.6, s, s); } c.globalAlpha = 1; c.fillStyle = '#3a5a94'; c.beginPath(); c.moveTo(0, h * 0.68); for (let x = 0; x <= w; x += 12) c.lineTo(x, h * (0.6 - 0.05 * Math.abs(Math.sin(x * 0.09)) - 0.03 * Math.sin(x * 0.31))); c.lineTo(w, h * 0.7); c.lineTo(0, h * 0.7); c.fill(); }), fog: false, depthWrite: false, transparent: true, opacity: 0 }));      // depthTest は 切らない(切ると とうめいの物は さいごに描かれるので、ボスや敵の上に かぶさってしまう)
@@ -391,7 +402,7 @@ export const Scene = {
   setTheme(theme = {}) {
     T = Object.assign({}, BASE, theme); const E = Engine, my = ++gen;
     E.scene.background.set(T.top); topC.set(T.top); E.hemi.groundColor.set(T.hemiG); E.sun.color.set(T.sunC);
-    const swap = (mat, tex) => { if (mat.map) mat.map.dispose(); mat.map = tex; };
+    const swap = (mat, tex) => { if (mat.map) mat.map.dispose(); mat.map = tex; if (mat === sky.material) tex.wrapT = THREE.MirroredRepeatWrapping; };
     // 空(まず色のグラデーション。絵が読めたら貼りかえる)
     skyReady = false; swap(sky.material, canvasTex(8, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, T.grad[0]); g.addColorStop(0.45, T.grad[1]); g.addColorStop(0.6, T.grad[2]); g.addColorStop(0.64, T.fog); g.addColorStop(1, T.fog); c.fillStyle = g; c.fillRect(0, 0, w, h); }));
     sky.scale.set(700, 260, 1);
@@ -477,7 +488,7 @@ export const Scene = {
   },
 
   update(dt, dtReal, camX, camY) {
-    roadK = S.foot || S.fk > 0.98 ? 1 : damp(roadK, 0, 0.8, dt);
+    roadK = S.foot && S.t < 1 ? 1 : damp(roadK, S.foot ? 1 : 0, S.foot ? 1.8 : 0.8, dt);
     const dd = S.v * dt, LV = LIVE[zone] || {};
     this.bk = damp(this.bk, S.phase === 'boss' ? 1 : S.phase === 'mid' ? 0.5 : 0, 0.7, dt); this.bolt = Math.max(0, this.bolt - dt * 2.6);
     if (zone === 'thunder' && (boltT -= dt) < 0) { boltT = boltT < -0.02 ? rnd(4, 8) : 0.16; this.bolt = 0.42; }      // 遠くの いなびかり

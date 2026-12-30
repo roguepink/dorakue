@@ -118,7 +118,8 @@ export const Pl = {
   init() {
     this.setParty(this.ids); Waza.init();
     // そらとぶ マント: うすい板を 2まい つないで はためかせる(4人ぶんを 1回で描く)
-    capeB = new Batch(merge([P(box(1, 0.05, 0.5), '#ffffff', { p: [0, 0, 0.25], s: [0.8, 1, 1], shade: 0.9 }), P(box(1, 0.05, 0.5), '#e8e8e8', { p: [0, 0, 0.75], shade: 0.7 })]), lam(), 4 * 2);
+    // マント: 5本の ひだが まるく つながる。すそは 少し ひろがる
+    capeB = new Batch(merge([-2, -1, 0, 1, 2].map((i) => P(box(0.24, 0.05, 1), i % 2 ? '#ffffff' : '#dcdcdc', { p: [i * 0.2, -0.035 * i * i - (i % 2 ? 0 : 0.03), 0.5], r: [0, i * 0.05, -i * 0.16], shade: 0.75 }))), lam(), 4 * 2);
   },
   reset() {
     this.x = 0; this.y = 4.2; this.vx = this.vy = 0; this.form = 'tate'; this.inv = 0; this.rollT = 0; this.rollCd = 0; this.barrier = 0; this.t = 0; this.hurtT = this.land = this.was = this.hurtX = 0;
@@ -400,10 +401,10 @@ export const Pl = {
       // マント: かたから うしろへ。風で はためき、動いた方と逆に なびく
       const w1 = Math.sin(t * 13 * fast + m.i * 1.7), w2 = Math.sin(t * 13 * fast + m.i * 1.7 - 1.4);
       const ry = clamp(bank * 0.62, -0.6, 0.6), rx1 = -0.2 + w1 * 0.1 * fast + clamp(nose * 0.76, -0.5, 0.5), rx2a = rx1 - 0.12 + w2 * 0.3 * fast;
-      const L1 = 0.5 * cs, rz = (bank * (1 - 0.72 * fk)) + spin, cc = m.cape, rx1f = rx1 + (0.98 + w1 * 0.1 - rx1) * fk, rx2 = rx2a + (0.62 + w2 * 0.22 - rx2a) * fk;
+      const L1 = 0.5 * cs, rz = (bank * (1 - 0.72 * fk)) + spin, cc = m.cape, rx1f = rx1 + (1.12 + w1 * 0.08 - rx1) * fk, rx2 = rx2a + (0.86 + w2 * 0.2 - rx2a) * fk, L2 = (0.6 - 0.16 * fk) * cs;
       const sx = m.x + sway * (1 - fk) - Math.sin(rz) * 0.16 * cs, sy = (m.y + bob) * (1 - fk) + (footY + 0.12 * cs) * fk + Math.cos(rz) * 0.16 * cs, sz = m.z - 0.12 * cs + 0.3 * cs * fk;
       capeB.add(sx, sy, sz, 0.4 * cs, 1, L1, ry, rx1f, rz, cc[0], cc[1], cc[2]);
-      capeB.add(sx + Math.sin(ry) * Math.cos(rx1f) * L1, sy - Math.sin(rx1f) * L1, sz + Math.cos(ry) * Math.cos(rx1f) * L1, 0.54 * cs, 1, 0.6 * cs, ry * 1.5, rx2, rz + w2 * 0.12, cc[0] * 0.85, cc[1] * 0.85, cc[2] * 0.85);
+      capeB.add(sx + Math.sin(ry) * Math.cos(rx1f) * L1, sy - Math.sin(rx1f) * L1, sz + Math.cos(ry) * Math.cos(rx1f) * L1, 0.54 * cs, 1.2, L2, ry * 1.5, rx2, rz + w2 * 0.12, cc[0] * 0.85, cc[1] * 0.85, cc[2] * 0.85);
       Fx.sh(m.x, m.z, 1.3 + 0.5 * fk, m.y * (1 - fk)); if (fk > 0.5) continue;
       // 風のすじ(マントの先から うしろへ。はやいほど 長く)
       Fx.streak.add(m.x - 0.3 * cs, m.y + 0.1, m.z + 1.5 + 1.2 * fast, 0.16, 1, 2.2 * fast, 0, 0, 0, 0.35, 0.5, 0.6);
