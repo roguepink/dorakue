@@ -4,7 +4,7 @@ import { Kata } from './kata.js';
 import { G, hari, me, kuchi, futa, tsubasa, ude, kobushi, tsumeTe, ashi, fusa, GOLD, IVORY, INK } from './katabuhin.js';
 // すその ひろがる ローブ: y0 上 → 0 下・r0 → r1
 const robe = (k, y0, r0, r1, c, ura, o = {}) => k.nuno((u, v) => { const a = u * 6.283, r = r0 + (r1 - r0) * Math.pow(v, 1.3) + 0.14 * v * v * Math.sin(a * (o.hida || 9)); return [Math.sin(a) * r, y0 * (1 - v) + 0.05 - (o.boro ? 0.35 * v * v * Math.abs(Math.sin(a * 4.5)) : 0), Math.cos(a) * r * 0.88]; }, ura, Object.assign({ ura: c, nu: 30, nv: 7, shade: 0.4 }, o));
-const mant = (mat, body, y, z, w0, w1, h, c, ura, boro = 0.3) => { const g = G(0, y, z), k = new Kata(); body.add(g); k.nuno((u, v) => { const x = (u - 0.5) * 2; return [x * (w0 + (w1 - w0) * v), -h * v - boro * v * Math.abs(Math.sin(u * 15.7)), -0.35 - 1.0 * v + 0.24 * Math.cos(u * 22) * v + 0.5 * x * x * (1 - v)]; }, ura, { ura: c, nu: 16, nv: 5, shade: 0.4 }); hari(mat)(g, k); return g; };
+export const mant = (mat, body, y, z, w0, w1, h, c, ura, boro = 0.3) => { const g = G(0, y, z), k = new Kata(); body.add(g); k.nuno((u, v) => { const x = (u - 0.5) * 2; return [x * (w0 + (w1 - w0) * v), -h * v - boro * v * Math.abs(Math.sin(u * 15.7)), -0.35 - 1.0 * v + 0.24 * Math.cos(u * 22) * v + 0.5 * x * x * (1 - v)]; }, ura, { ura: c, nu: 16, nv: 5, shade: 0.4 }); hari(mat)(g, k); return g; };
 
 // ================================================================ 8面 中ボス「やみのマドウシ」: ふかい ずきんの 大まどうし。三日月の つえ・まわりに うかぶ まほうの 本
 function madouOu(mat) {
@@ -28,7 +28,7 @@ function madouOu(mat) {
 }
 
 // ---- よろいの 人(9面の 2体)の 共通
-function yoroiHito(mat, o) {
+export function yoroiHito(mat, o) {
   const group = G(), body = G(), add = hari(mat); group.add(body); const C = o.c, C2 = o.c2, D = o.d, F = o.fuchi; let k = new Kata();
   k.rokuro([[0.9, 1.45], [1.05, 1.9], [1.0, 2.3], [1.55, 3.0], [1.75, 3.55], [1.5, 4.05], [0.75, 4.35], [0, 4.4]], C, { s: [1.08, 1, 0.82], m: 1, n: 20, shade: 0.5 });
   futa(k, [[0, 0.72], [1.0, 0.62], [1.32, 0.12], [0.75, -0.55], [0, -0.82]], 0.2, C2, { p: [0.02, 3.4, 1.28], r: [-0.12, 0.18, 0], m: 1, b: 0.07 }); for (let i = 0; i < 3; i++) futa(k, [[0, 0.22], [0.78 - i * 0.05, 0.12], [0.68 - i * 0.04, -0.2], [0, -0.12]], 0.12, i % 2 ? C2 : C, { p: [0.01, 2.62 - i * 0.32, 1.02 - i * 0.03], r: [0.05, 0.16, 0], m: 1 });

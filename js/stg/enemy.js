@@ -11,6 +11,7 @@ import { Sfx } from '../sfx.js';
 import { P, merge, box, sph, cyl, cone, ico } from '../geo.js';
 import { rnd, clamp, damp, smooth } from '../util.js';
 import { URA } from './ura.js';
+import { URA2 } from './ura2.js';
 
 // ---- その面だけの まもの(顔は +z = こちら側。1 = だいたい 体の半分)
 const half = (r, a = 9, b = 5) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -85,7 +86,8 @@ export const DEFS = {
   himawashi: { geo: GEO.himawashi, name: 'ヒマワシ', desc: 'ひのたまを くるくる まわして なげてくる', s: 2.7, r: 2.2, off: 0.1, hp: 140, score: 480, col: '#ffa04a', rim: '#ffe08a', max: 6, mm: 2, sub: { geo: GEO.tama, max: 18, n: 3, pose: (e, i) => { if (i >= e.balls) return null; const a = e.t * 3 + i * 2.094; return [e.x + Math.cos(a) * 3.1, e.y + Math.sin(a) * 2.2, e.z + 0.8, 1.9, 1.9, 1.9, a, 0, 0, 1.2]; } } },
 };
 // うらステージの まもの: おもての 強さ・動きの まま、形と 名前だけ うらの物に
-for (const k in URA) DEFS['u_' + k] = Object.assign({}, DEFS[k], { ura: 1, omote: k, eye: null, sub: null, wakare: k === 'purun' }, URA[k]);
+const URA_ALL = Object.assign({}, URA, URA2);
+for (const k in URA_ALL) { const u = URA_ALL[k]; DEFS['u_' + k] = Object.assign({}, DEFS[k], { ura: 1, omote: k, eye: null, wakare: k === 'purun' }, u, { sub: u.subGeo ? Object.assign({}, DEFS[k].sub, { geo: u.subGeo }) : null }); }
 
 const ease = (k) => 1 - (1 - k) * (1 - k);
 // ---- 動き(e.t = 生まれてからの秒)。x0,y0 = 出た時の場所

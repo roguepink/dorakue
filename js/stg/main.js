@@ -62,11 +62,11 @@ const Game = {
     playN++;                                          // 遊びの通し番号(前の回のタイマーを 見分ける)
     const d = Save.data.stg, keepPw = cont ? S.pw : null, keepGot = cont ? got : 0;
     if (!inRun) run = null;
-    S.ura = !!(STAGES[no] || stage).ura;      // 隊の 姿も かわるので 先に 決める
+    S.ura = !!(STAGES[no] || stage).ura; S.uraNo = no > 100 ? no - 100 : 0;      // 隊の 姿も かわるので 先に 決める
     d.party = Stg.fixParty(d.party); Pl.setParty(hashValue('party') ? hashValue('party').split(',') : d.party);
     pow = Stg.power(); keep = pow.keep;
     if (no && STAGES[no] && STAGES[no] !== stage) { stage = STAGES[no]; if (Scene.setTheme) Scene.setTheme(stage.theme); }
-    S.stageNo = stage.no; S.ura = !!stage.ura;
+    S.stageNo = stage.no; S.ura = !!stage.ura; S.uraNo = stage.no > 100 ? stage.no - 100 : 0;
     S.diff = clamp(Math.round(hashNum('diff', d.diff)), 0, 2); S.D = C.DIFF[S.diff];
     if (S.ura) S.D = Object.assign({}, S.D, { hp: S.D.hp * URA_HP });      // うら: 敵の 体力 1.3倍
     if (inRun && run && run.kind === 'all' && run.i) S.D = Object.assign({}, S.D, { hp: S.D.hp * (1 + 0.05 * run.i), shoot: S.D.shoot * (1 + 0.04 * run.i) });      // とおし: ちからが たまる分、面が 進むほど 敵も 少し 強く

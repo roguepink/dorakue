@@ -7,13 +7,13 @@ import * as THREE from '../../vendor/three/build/three.module.js';
 import { P, merge, box, sph, cyl, cone, ico } from '../geo.js';
 
 const TAU = Math.PI * 2;
-const two = (fn) => [-1, 1].flatMap(fn);
-const ring = (n, fn) => Array.from({ length: n }, (_, i) => fn(i / n * TAU, i)).flat();
-const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i, n > 1 ? i / (n - 1) * 2 - 1 : 0)).flat();      // 2つめ = -1〜1
-const BONE = '#e8dcc0', BONE2 = '#c8b48e', DARK = '#120a14', GUM = '#8a2a4a', TOOTH = '#fff4d8';
+export const two = (fn) => [-1, 1].flatMap(fn);
+export const ring = (n, fn) => Array.from({ length: n }, (_, i) => fn(i / n * TAU, i)).flat();
+export const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i, n > 1 ? i / (n - 1) * 2 - 1 : 0)).flat();      // 2つめ = -1〜1
+export const BONE = '#e8dcc0', BONE2 = '#c8b48e', DARK = '#120a14', GUM = '#8a2a4a', TOOTH = '#fff4d8';
 
 // 目玉: 白目(黄ばみ)・ひとみ(たて長にも)・すじ。(dx,dy)= 見ている向き
-function eye(x, y, z, r, o = {}) {
+export function eye(x, y, z, r, o = {}) {
   const dx = (o.dx || 0) * r, dy = (o.dy || 0) * r, iris = o.iris || '#d8263a';
   return [
     P(sph(r, 10, 8), o.white || '#f6efc8', { p: [x, y, z], shade: 0.8 }),
@@ -23,9 +23,9 @@ function eye(x, y, z, r, o = {}) {
   ];
 }
 // まぶた(ねむそう・いじわる): 上から かぶさる 半分の玉。tilt = かたむき、open = 0 とじ〜1 ひらき
-const lid = (x, y, z, r, col, tilt = 0, open = 0.6) => P(new THREE.SphereGeometry(r * 1.1, 10, 5, 0, TAU, 0, Math.PI * (0.52 - 0.2 * open)), col, { p: [x, y, z], r: [0.22, 0, tilt], shade: 0.85 });
+export const lid = (x, y, z, r, col, tilt = 0, open = 0.6) => P(new THREE.SphereGeometry(r * 1.1, 10, 5, 0, TAU, 0, Math.PI * (0.52 - 0.2 * open)), col, { p: [x, y, z], r: [0.22, 0, tilt], shade: 0.85 });
 // 口: よこ長の 黒い 穴 + 歯(上下 ばらばら)。w 幅の半分・h 高さの半分・n 歯の数・bend = 口もとの 上がり(にたり)
-function mouth(x, y, z, w, h, n, o = {}) {
+export function mouth(x, y, z, w, h, n, o = {}) {
   const out = [], up = o.bend == null ? 0.35 : o.bend, seg = 7;
   for (let i = 0; i < seg; i++) { const u = i / (seg - 1) * 2 - 1, k = Math.sqrt(Math.max(0.12, 1 - u * u)); out.push(P(sph(1, 7, 5), i % 2 ? DARK : '#1c0a18', { p: [x + u * w * 0.86, y + u * u * up * h * 2, z - u * u * (o.curve || 0)], s: [w * 0.26, h * k, 0.1], shade: 1 })); }
   for (let i = 0; i < n; i++) for (const s of [1, -1]) {
@@ -37,13 +37,13 @@ function mouth(x, y, z, w, h, n, o = {}) {
   return out;
 }
 // まがった つの(つなげた 円すい台)。q = 左右
-function horn(q, x, y, z, len, r, col = BONE2, curl = 0.42, n = 5, out0 = 0.5) {
+export function horn(q, x, y, z, len, r, col = BONE2, curl = 0.42, n = 5, out0 = 0.5) {
   const out = []; let px = x, py = y, pz = z, a = out0; const L = len / n;
   for (let i = 0; i < n; i++) { const r0 = r * (1 - i / n), r1 = r * (1 - (i + 1) / n) + 0.01; const nx = px + Math.sin(a) * L, ny = py + Math.cos(a) * L; out.push(P(cyl(r1, r0, L * 1.12, 6), i % 2 ? col : '#8a7452', { p: [q * (px + nx) / 2, (py + ny) / 2, pz], r: [0, 0, -q * a], shade: 0.9 })); px = nx; py = ny; a -= curl; }
   return out;
 }
 // ほねの つばさ(うで + ゆび + やぶれた まく)
-function boneWing(q, x, y, z, s, skin, bone = BONE) {
+export function boneWing(q, x, y, z, s, skin, bone = BONE) {
   const out = [P(cyl(0.045 * s, 0.07 * s, 0.75 * s, 5), bone, { p: [q * (x + 0.3 * s), y + 0.2 * s, z], r: [0, 0, -q * 1.0] })], bx = x + 0.62 * s, by = y + 0.4 * s;
   [[1.0, 0.45, 1.15], [0.85, -0.12, 1.0], [0.45, -0.55, 0.85], [0.05, -0.75, 0.7]].forEach(([dx, dy, l], i) => {
     const a = Math.atan2(dy, dx); out.push(P(cyl(0.018 * s, 0.04 * s, l * s, 4), bone, { p: [q * (bx + Math.cos(a) * l * 0.5 * s), by + Math.sin(a) * l * 0.5 * s, z], r: [0, 0, q * (a - Math.PI / 2)] }), P(cone(0.05 * s, 0.16 * s, 4), DARK, { p: [q * (bx + Math.cos(a) * l * 1.04 * s), by + Math.sin(a) * l * 1.04 * s, z], r: [0, 0, q * (a - Math.PI / 2)] }));
@@ -52,9 +52,9 @@ function boneWing(q, x, y, z, s, skin, bone = BONE) {
   return out;
 }
 // 小さな 手(ゆび3本)
-const hand = (x, y, z, s, col, r = 0) => [P(sph(0.13 * s, 6, 5), col, { p: [x, y, z] }), ...range(3, (i, u) => [P(cone(0.05 * s, 0.24 * s, 4), col, { p: [x + Math.sin(r + u * 0.6) * 0.18 * s, y - Math.cos(r + u * 0.6) * 0.18 * s, z + 0.03], r: [Math.PI, 0, r + u * 0.6] })])];
+export const hand = (x, y, z, s, col, r = 0) => [P(sph(0.13 * s, 6, 5), col, { p: [x, y, z] }), ...range(3, (i, u) => [P(cone(0.05 * s, 0.24 * s, 4), col, { p: [x + Math.sin(r + u * 0.6) * 0.18 * s, y - Math.cos(r + u * 0.6) * 0.18 * s, z + 0.03], r: [Math.PI, 0, r + u * 0.6] })])];
 // たれている しずく
-const drip = (x, y, z, r, l, col) => [P(cyl(r * 0.55, r, l, 6), col, { p: [x, y - l * 0.5, z], shade: 0.8 }), P(sph(r * 0.72, 6, 5), col, { p: [x, y - l, z], s: [1, 1.35, 1], shade: 0.8 })];
+export const drip = (x, y, z, r, l, col) => [P(cyl(r * 0.55, r, l, 6), col, { p: [x, y - l * 0.5, z], shade: 0.8 }), P(sph(r * 0.72, 6, 5), col, { p: [x, y - l, z], s: [1, 1.35, 1], shade: 0.8 })];
 
 const G = {
   // くさったプルン: とけかけの まるい体。大きさの ちがう 3つの目。口は おなかに。あしは 小さな はだし
