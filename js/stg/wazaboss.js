@@ -75,6 +75,8 @@ export function wazaClear(b) { if (b.oo) { b.oo.tg.dead = true; b.oo = null; } c
 
 // ---- haz の 新しい 種類。upd → true なら 終わり / danger(x,y,h) = 自動操作・当たり用
 const lineD = (h, x, y, an) => Math.abs(-Math.sin(an) * (x - h.cx) + Math.cos(an) * (y - h.cy));
+// 長く つづく わざ(まわる光・なぎはらい)は、1つの わざで 当たるのは 1回だけ(むてきが 切れて また 当たらないように)
+const ikkai = (h, src, hit) => { if (h.did) return; const n = S.hits; hit(src); if (S.hits > n) h.did = 1; };
 export const KINDS = {
   ten: {
     upd(h, dt, hit) { if (h.t > 0) return false; if (h.pts.some((p) => Math.hypot(S.px - p[0], S.py - p[1]) < h.r + C.HIT_R * 0.5)) hit('meteor'); Engine.shake(0.7); Sfx.play('explode'); for (const p of h.pts) { Fx.pop(p[0], p[1], 0, h.r, h.r * 3.4, 0.38, '#ffb060', 1); Fx.shards(p[0], p[1], 0, '#ffd0a0', 3, 10, 0.5, 0.45); } return true; },
@@ -82,14 +84,14 @@ export const KINDS = {
     draw(h, t, a, bl) { const k = 1 - h.t / h.T; for (const p of h.pts) { Fx.hr(p[0], p[1], 0, h.r * 2, h.r * 2, RED, a * bl); Fx.hr(p[0], p[1], 0, h.r * 2 * k, h.r * 2 * k, HOT, 0.8); Fx.hg(p[0], p[1], 0, h.r * 2.2 * k, RED, 0.35 * k); } },
   },
   spin: {
-    upd(h, dt, hit) { const on = h.t < h.D; h.an += h.w * dt * (on ? 1 : 0); if (on) { for (let i = 0; i < h.n; i++) if (lineD(h, S.px, S.py, h.an + i * 1.571) < h.hw + C.HIT_R * 0.4) hit('slash'); if (!h.on) { h.on = 1; Sfx.play('thunder'); Engine.shake(0.6); } } return h.t <= 0; },
+    upd(h, dt, hit) { const on = h.t < h.D; h.an += h.w * dt * (on ? 1 : 0); if (on) { for (let i = 0; i < h.n; i++) if (lineD(h, S.px, S.py, h.an + i * 1.571) < h.hw + C.HIT_R * 0.4) ikkai(h, 'slash', hit); if (!h.on) { h.on = 1; Sfx.play('thunder'); Engine.shake(0.6); } } return h.t <= 0; },
     bad(h, x, y, m) { if (h.t > h.D + 0.5) return false; for (let i = 0; i < h.n; i++) for (const q of [0, 0.25, 0.5]) if (lineD(h, x, y, h.an + i * 1.571 + h.w * q) < h.hw + C.HIT_R + m) return true; return false; },
     draw(h, t, a, bl, b) { const on = h.t < h.D, k = on ? Math.min(1, (h.D - h.t) * 5, h.t * 5) : 0; for (let i = 0; i < h.n; i++) { const an = h.an + i * 1.571, c = Math.cos(an), s = Math.sin(an), L = 15; if (on) { Fx.hl(h.cx - c * L, h.cy - s * L, h.cx + c * L, h.cy + s * L, 0, h.hw * 3.4 * k, HOT, 0.75); Fx.hl(h.cx - c * L, h.cy - s * L, h.cx + c * L, h.cy + s * L, 0, h.hw * 1.2 * k, WHITE, 0.95); for (const e of [-1, 1]) Fx.l(b.x, b.y + b.def.cy, h.cx + c * e * 6, h.cy + s * e * 6, b.z * 0.4, 0.5, HOT, 0.5); }
       else { Fx.hl(h.cx - c * L, h.cy - s * L, h.cx + c * L, h.cy + s * L, 0, 0.25, RED, a * bl); for (const e of [-1, 1]) for (const r of [2.5, 5]) { const x = h.cx + c * r * e, y = h.cy + s * r * e, w = Math.sign(h.w) * e; Fx.hl(x, y, x - s * w * 1.3, y + c * w * 1.3, 0, 0.24, RED, a * bl); } } } Fx.hg(h.cx, h.cy, 0, on ? 3 : 1.4, HOT, 0.9); },
   },
   sweep: {
     x(h) { const e = clamp((h.D - h.t) / h.D, 0, 1); return h.dir * (-10 + 20 * e); },
-    upd(h, dt, hit) { if (h.t < h.D) { if (!h.on) { h.on = 1; Sfx.play('whoosh'); } if (Math.abs(S.px - this.x(h)) < h.hw + C.HIT_R && S.py > h.y0 - 0.2 && S.py < h.y1) hit('wall'); } return h.t <= 0; },
+    upd(h, dt, hit) { if (h.t < h.D) { if (!h.on) { h.on = 1; Sfx.play('whoosh'); } if (Math.abs(S.px - this.x(h)) < h.hw + C.HIT_R && S.py > h.y0 - 0.2 && S.py < h.y1) ikkai(h, 'wall', hit); } return h.t <= 0; },
     bad: (h, x, y, m) => h.t < h.D + 0.8 && y > h.y0 - 0.2 - m && y < h.y1 + m,
     draw(h, t, a, bl) { redBox(-9.5, h.y0, 9.5, Math.min(h.y1, 10.6), 0, 0.3, a * bl); const low = h.y0 < 2, y = low ? h.y1 + 0.8 : h.y0 - 0.8; for (const x of [-5, 0, 5]) { const d = low ? 0.7 : -0.7, u = 0.3 * Math.sin(t * 8); Fx.hl(x - 0.7, y + u - d, x, y + u, 0, 0.24, GREEN, a); Fx.hl(x + 0.7, y + u - d, x, y + u, 0, 0.24, GREEN, a); }
       if (h.t < h.D) { const x = this.x(h); Fx.hl(x, h.y0, x, h.y1, 0, 2.6, HOT, 0.8); Fx.hl(x, h.y0, x, h.y1, 0, 0.9, WHITE, 1); Fx.hg(x, (h.y0 + h.y1) / 2, 0, 5, HOT, 0.6); } else { const x = -h.dir * 9; Fx.hg(x, (h.y0 + h.y1) / 2, 0, 3 + Math.sin(t * 20), HOT, 0.9); } },
