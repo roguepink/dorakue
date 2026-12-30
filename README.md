@@ -7,7 +7,7 @@
 **完全無料・広告なし・課金なし・登録なし。** スマホを縦に持って、開けばすぐ遊べます。
 
 - あそぶ(LINE に貼るのは この住所だけ): **https://roguepink.github.io/dorakue/**
-- おまけ: 「はしる ばん」(`hashiru.html`)と「むかしの 2D ばん」(`classic/`)。むら →「せってい」から遊べます
+- おまけ: 「むかしの 2D ばん」(`classic/`)。むら →「せってい」から遊べます(走る場面は 本編に入りました)
 - 絵(タイトル・背景・アイコン)と音楽は AI で作成しています。効果音は その場で合成しています
 
 ## 遊び方
@@ -35,7 +35,7 @@ index.html            シューティング版の画面・代わりの画面(3D 
 css/stg.css           見た目
 js/stg/               シューティング版の中身(足し方は js/stg/README.md)
 js/bosses/ heroes.js geo.js engine.js audio.js sfx.js save.js util.js など   2つの版で いっしょに使う物
-hashiru.html          おまけ「はしる ばん」の入口(css/game.css・js/*.js・js/chapters/)
+hashiru.html          前の 走る版(入り口は 外してある)(css/game.css・js/*.js・js/chapters/)
 classic/index.html    むかしの 2D 版
 sw.js                 電波がなくても遊べるようにする(要る物だけ先に覚え、音楽と絵は開いたときに覚える)
 docs/SPEC-shooter.md  設計書(シューティング) / docs/SPEC.md・chapter-guide.md 走る版

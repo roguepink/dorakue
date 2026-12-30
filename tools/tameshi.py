@@ -40,5 +40,8 @@ c = sub(c, r"location\.href='\.\./'", "location.href='../index.html'")
 m = (out / 'js/stg/mura.js').read_text()
 m = sub(m, r'data-v="classic/"', 'data-v="classic/index.html"')
 (out / 'js/stg/mura.js').write_text(m)
+v = (out / 'js/stg/save.js').read_text()      # 試し版は どの面・うらステージも すぐ えらべる
+v = sub(v, r"const unlockAll = hashFlag\('unlock'\);", 'const unlockAll = true;')
+(out / 'js/stg/save.js').write_text(v)
 fs = [p for p in out.rglob('*') if p.is_file()]
 print(len(fs), 'こ', round(sum(p.stat().st_size for p in fs) / 1e6, 1), 'MB', out)

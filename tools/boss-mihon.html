@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#1a0d16}canvas{display:block}</style><script type=module>
+// 確かめ用: ボス・中ボスを ならべて 写す(tools/boss_mihon.py が 開く)
+import * as T from '../vendor/three/build/three.module.js';import{BOSSES}from'../js/bosses/base.js';import{BOSS_DEFS}from'../js/stg/boss.js';import{rimMat}from'../js/stg/boss.js';import{ANIM}from'../js/stg/kamae.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.toneMapping=T.ACESFilmicToneMapping;document.body.append(r.domElement);
+window.ids=Object.keys(BOSS_DEFS);
+window.snap=(id,w,h,ry=0.35,phase=1)=>{const def=BOSS_DEFS[id];r.setSize(w,h);const s=new T.Scene();s.background=new T.Color(0x8fb4d8);s.add(new T.HemisphereLight(0xffffff,0x707090,1.7));const d=new T.DirectionalLight(0xfff0dc,2.2);d.position.set(3,6,7);s.add(d);
+const m=rimMat(def),M=BOSSES[def.src].build(m),g=M.group;g.rotation.y=ry;s.add(g);
+const b={id,def,model:M,mat:m,x:0,y:0,z:0,life:1.3,phase,hp:1,maxHp:1,big:1,openT:0,vis:1,cx:0,cy2:0,orbit:0,sq:1,castK:0,kq:0,state:'fight',act:window.act?{n:window.act,h:{t:window.at||0.3,T:1},dir:1,e:0,back:9}:null};if(phase>1&&M.yoroi){for(const y of M.yoroi)y.visible=false;for(const y of M.ikari)y.visible=true}try{for(let i=0;i<30;i++){def.kata&&ANIM[def.src](b,1/30);def.anim&&def.anim(b,1/30);b.life+=1/60}}catch(e){console.log(id,e.message)}
+if(M.crown&&!def.kata)M.crown.position.set(0,3.4,0);g.updateMatrixWorld(true);const B=new T.Box3().setFromObject(g),c=B.getCenter(new T.Vector3()),z=B.getSize(new T.Vector3());
+const H=Math.max(z.y,z.x*h/w)*1.12,cam=new T.PerspectiveCamera(26,w/h,.1,400);cam.position.set(c.x,c.y+H*.04,c.z+H/2/Math.tan(13*Math.PI/180)+z.z*.4);cam.lookAt(c);r.render(s,cam);let n=0;g.traverse(o=>{if(o.geometry)n+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return[n,def.name,r.domElement.toDataURL('image/jpeg',.9)]};window.ok=1;
+</script>
