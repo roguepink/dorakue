@@ -3,10 +3,13 @@
 import { hashFlag } from './util.js';
 import { Save } from './save.js';
 
+// 音楽の大きさ。iPhone は これが 効かない(いつも 1)ので、曲のファイルの方を 先に 小さくしてある(tools/kyoku_oto.py)
+const BGMV = 0.85;
 export const Sound = {
   ctx: null, master: null, sfx: null, noiseBuf: null, _want: null,
   muted: hashFlag('auto') || hashFlag('mute'),
-  bgmName: null, bgmEl: null, bgmMissing: {}, paused: false,
+  bgmName: null, bgmEl: null, bgmMissing: {}, paused: false, k: 1,      // k = いまの 効果音の 大きさ(だいじな音は 大きく。sfx.js の OOKIKU)
+
 
   // 最初にさわった時に呼ぶ
   init() {
@@ -25,8 +28,8 @@ export const Sound = {
     } catch (e) { /* 音が出せない端末は黙る */ }
   },
   applySettings() {
-    if (this.sfx) this.sfx.gain.value = Save.data.settings.sfx ? 0.55 : 0;
-    if (this.bgmEl) { this.bgmEl.muted = !Save.data.settings.bgm; this.bgmEl.volume = Save.data.settings.bgm ? 0.5 : 0; }   // iPhone は volume が効かないので muted も
+    if (this.sfx) this.sfx.gain.value = Save.data.settings.sfx ? 1 : 0;
+    if (this.bgmEl) { this.bgmEl.muted = !Save.data.settings.bgm; this.bgmEl.volume = Save.data.settings.bgm ? BGMV : 0; }   // iPhone は volume が効かないので muted も
   },
   now() { return this.ctx ? this.ctx.currentTime : 0; },
 
@@ -37,7 +40,7 @@ export const Sound = {
     const osc = c.createOscillator(); osc.type = o.type || 'square';
     osc.frequency.setValueAtTime(o.f, t);
     if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t + o.d);
-    const g = c.createGain(), v = o.v != null ? o.v : 0.2, a = o.a != null ? o.a : 0.005;
+    const g = c.createGain(), v = (o.v != null ? o.v : 0.2) * this.k, a = o.a != null ? o.a : 0.005;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a);
     g.gain.exponentialRampToValueAtTime(0.0008, t + o.d);
     osc.connect(g); g.connect(this.sfx); osc.start(t); osc.stop(t + o.d + 0.03);
@@ -46,7 +49,7 @@ export const Sound = {
     if (!this.ctx || this.paused) return;
     const c = this.ctx, t = (o.t || 0) + c.currentTime;
     const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
-    const g = c.createGain(); g.gain.setValueAtTime(o.v != null ? o.v : 0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + o.d);
+    const g = c.createGain(); g.gain.setValueAtTime((o.v != null ? o.v : 0.2) * this.k, t); g.gain.exponentialRampToValueAtTime(0.001, t + o.d);
     let n = s;
     if (o.f) { const fl = c.createBiquadFilter(); fl.type = o.hp ? 'highpass' : 'lowpass'; fl.frequency.setValueAtTime(o.f, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + o.d); s.connect(fl); n = fl; }
     n.connect(g); g.connect(this.sfx); s.start(t); s.stop(t + o.d + 0.03);
@@ -94,10 +97,10 @@ export const Sound = {
     const p = el.play(); if (!p || !p.catch) return;
     p.catch((e) => { if (e && e.name === 'NotAllowedError') addEventListener('pointerdown', () => { if (this.bgmEl === el && !this.paused) this._go(el); }, { once: true, capture: true }); });
   },
-  _fadeIn(el, k) { const iv = setInterval(() => { if (el._tk !== k || this.bgmEl !== el) { clearInterval(iv); return; } const g = Save.data.settings.bgm ? 0.5 : 0; el.volume = Math.min(g, el.volume + 0.06); if (el.volume >= g - 0.001) clearInterval(iv); }, 40); },
+  _fadeIn(el, k) { const iv = setInterval(() => { if (el._tk !== k || this.bgmEl !== el) { clearInterval(iv); return; } const g = Save.data.settings.bgm ? BGMV : 0; el.volume = Math.min(g, el.volume + 0.1); if (el.volume >= g - 0.001) clearInterval(iv); }, 40); },
   _fadeOut(el) {
-    const k = ++el._tk; el.volume = Math.min(el.volume, 0.45); if (el.volume > 0.451) { el.pause(); return; }      // iPhone は 音の大きさを 変えられない → すぐ 止める
-    const iv = setInterval(() => { if (el._tk !== k) { clearInterval(iv); return; } const v = el.volume - 0.04; if (v <= 0) { clearInterval(iv); el.pause(); } else el.volume = v; }, 50);
+    const k = ++el._tk; el.volume = Math.min(el.volume, BGMV * 0.9); if (el.volume > BGMV * 0.9 + 0.001) { el.pause(); return; }      // iPhone は 音の大きさを 変えられない → すぐ 止める
+    const iv = setInterval(() => { if (el._tk !== k) { clearInterval(iv); return; } const v = el.volume - 0.07; if (v <= 0) { clearInterval(iv); el.pause(); } else el.volume = v; }, 50);
   },
   // 画面を離れた・中断した → 止める / 戻った → 鳴らす
   suspend() { this.paused = true; if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); if (this._els) for (const el of this._els) el.pause(); },

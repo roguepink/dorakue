@@ -5,7 +5,7 @@ export const URA_NO = 100;
 export const isUra = (no) => no > URA_NO;
 export const omoteOf = (no) => (no > URA_NO ? no - URA_NO : no);
 export const menName = (no) => (isUra(no) ? 'うら' : '') + omoteOf(no) + 'めん';
-export const URA_HP = 1.3;
+export const URA_HP = 1.3, URA_SHOOT = [1, 1.25, 1], URA_TT = [1, 0.93, 1];      // [やさしい, ふつう, むずかしい] 撃つ回数・弾が 着くまでの 秒
 
 // mid / boss = おもての ボスの かわりに 出る あくま
 const BOSS = {
