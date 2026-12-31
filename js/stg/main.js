@@ -431,7 +431,8 @@ function boot() {
   const live = () => (S.phase === 'fly' || S.phase === 'mid' || S.phase === 'boss') && !S.modal;
   const press = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); Sound.init(); fn(); });
   press('btnForm', () => { if (live()) Hud.setForm(Pl.nextForm()); });
-  press('btnRoll', () => { if (live()) { if (Pl.oshita()) Hud.osu(true); else { Hud.osu(false); Sfx.play('ng'); } } });
+  const osuBaria = () => { if (Pl.oshita()) Hud.osu(true); else { Hud.osu(false); Sfx.play('ng'); } };      // 右下のボタンも X キーも 同じ動き
+  press('btnRoll', () => { if (live()) osuBaria(); });
   press('btnUlt', () => { if (live() && !Pl.ult()) Sfx.play('ng'); });
   press('btnPause', () => Game.pause(true));
   const click = (id, fn) => $(id).addEventListener('click', () => { Sound.init(); Sfx.play('btn'); fn(); });
@@ -460,7 +461,7 @@ function boot() {
     if (c === 'Escape' || c === 'KeyP') { Game.pause(S.modal !== 'pause'); return; }
     if (!live()) return;
     if (c === 'KeyC') Hud.setForm(Pl.nextForm());
-    else if (c === 'KeyX' || c === 'ShiftLeft') { if (!Pl.roll(0)) Sfx.play('ng'); }
+    else if (c === 'KeyX' || c === 'ShiftLeft') osuBaria();
     else if (c === 'Space') { if (!Pl.ult()) Sfx.play('ng'); }
   };
   document.addEventListener('visibilitychange', () => {
